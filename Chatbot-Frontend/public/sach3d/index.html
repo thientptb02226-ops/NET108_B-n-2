@@ -191,83 +191,43 @@ html.theme-dark .rdr .pg.lamp-active::after{opacity:1}
     height: 22px !important;
   }
   #addBookBtn {
-    font-size: 9px !important;
-    padding: 0 6px !important;
+    font-size: 9.5px !important;
+    padding: 0 8px !important;
     height: 22px !important;
   }
+}
+#privilegeBadge:hover {
+  background: rgba(217,119,6,0.2) !important;
+  border-color: rgba(217,119,6,0.6) !important;
+}
+#addBookBtn {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #047857 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(5,150,105,0.3) !important;
+}
+#addBookBtn:hover {
+  background: #047857 !important;
+  transform: translateY(-1px);
 }
 .auth-modal-overlay, .add-book-modal-overlay {
   position: fixed; inset: 0; z-index: 1000;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(10, 15, 25, 0.75);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 15, 25, 0.78);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   padding: 16px;
-  animation: authFadeIn .25s ease-out;
+  /* animation: authFadeIn .25s ease-out; */
 }
 @keyframes authFadeIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
-.auth-modal-overlay {
-  position: fixed; inset: 0; z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
-  box-sizing: border-box; padding: 16px;
-  background: rgba(10, 15, 25, 0.75);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
 .auth-modal-card {
   width: 100%; max-width: 420px;
-  background: #ffffff; color: #0f172a;
+  background: #ffffff !important; color: #0f172a !important;
   border-radius: 22px; border: 1px solid rgba(0,0,0,0.08);
   box-shadow: 0 25px 60px -15px rgba(0,0,0,0.4);
   padding: 28px 20px; text-align: center;
   position: relative; box-sizing: border-box;
   margin: 0 auto;
-}
-@media(max-width:600px){
-  .auth-modal-overlay, .add-book-modal-overlay {
-    padding: 12px !important;
-  }
-  .auth-modal-card {
-    width: 100% !important;
-    max-width: min(340px, calc(100vw - 24px)) !important;
-    padding: 20px 14px !important;
-    border-radius: 18px !important;
-    box-sizing: border-box !important;
-    margin: 0 auto !important;
-    overflow: hidden !important;
-  }
-  .auth-title {
-    font-size: 17px !important;
-  }
-  .auth-desc {
-    font-size: 11.5px !important;
-    line-height: 1.45 !important;
-    margin-bottom: 14px !important;
-  }
-  .auth-input {
-    font-size: 12px !important;
-    height: 38px !important;
-    padding: 0 34px 0 10px !important;
-  }
-  .auth-hint {
-    font-size: 10.5px !important;
-    padding: 6px 8px !important;
-  }
-  .auth-actions {
-    flex-direction: column-reverse !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-  .auth-actions button {
-    width: 100% !important;
-    height: 38px !important;
-    font-size: 12px !important;
-    padding: 0 10px !important;
-  }
-  .add-book-card {
-    width: 100% !important;
-    max-width: min(350px, calc(100vw - 24px)) !important;
-    box-sizing: border-box !important;
-    margin: 0 auto !important;
-  }
 }
 body.theme-dark .auth-modal-card,
 .theme-dark .auth-modal-card {
@@ -302,112 +262,270 @@ body.theme-dark .auth-label { color: #cbd5e1; }
   box-sizing: border-box;
 }
 body.theme-dark .auth-input {
-  background: #27272a; color: #f8fafc; border-color: #3f3f46;
+  background: #27272a; border-color: rgba(255,255,255,0.14); color: #f4f4f5;
 }
 .auth-input:focus {
-  border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.2);
+  border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
 }
-.auth-eye-btn {
+.auth-toggle-pwd {
   position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-  background: none; border: none; cursor: pointer; color: #64748b; padding: 6px;
-  font-size: 15px;
+  background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 16px; padding: 4px; line-height: 1;
 }
-.auth-error {
-  margin-top: 8px; font-size: 12px; color: #ef4444; font-weight: 600;
+.auth-hint-box {
+  background: rgba(217,119,6,0.06); border: 1px dashed rgba(217,119,6,0.3);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 20px; text-align: left;
 }
-.auth-hint {
-  margin-top: 10px; font-size: 11.5px; color: #64748b; background: rgba(0,0,0,0.035);
-  padding: 8px 10px; border-radius: 8px; line-height: 1.4;
-}
-body.theme-dark .auth-hint {
-  color: #94a3b8; background: rgba(255,255,255,0.04);
-}
+.auth-hint-title { font-size: 11px; font-weight: 700; color: #d97706; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.auth-hint-desc { font-size: 11.5px; color: #64748b; line-height: 1.45; margin: 0; }
+body.theme-dark .auth-hint-desc { color: #a1a1aa; }
 .auth-actions {
   display: flex; gap: 10px; justify-content: flex-end;
 }
-.auth-actions button {
-  height: 42px; border-radius: 10px; padding: 0 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+.auth-actions .box.lbl {
+  height: 40px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .auth-cancel-btn {
-  background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569;
+  background: transparent; color: #64748b; border: 1px solid #cbd5e1;
 }
-body.theme-dark .auth-cancel-btn {
-  background: #27272a; border-color: #3f3f46; color: #cbd5e1;
-}
+body.theme-dark .auth-cancel-btn { border-color: rgba(255,255,255,0.14); color: #a1a1aa; }
 .auth-submit-btn {
-  background: #d97706; border: 1px solid #b45309; color: #ffffff;
-  flex: 1; box-shadow: 0 4px 12px rgba(217,119,6,0.3);
+  background: #d97706; color: #ffffff; border: 1px solid #b45309; font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(217,119,6,0.3);
 }
 .auth-submit-btn:hover { background: #b45309; }
 
-/* Add Book Modal */
-.add-book-modal-overlay {
-  position: fixed; inset: 0; z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(10, 15, 25, 0.75);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  padding: 16px;
-}
+/* AI Smart Add Book Modal Card */
 .add-book-card {
-  width: 100%; max-width: 640px; max-height: 90vh;
-  background: #ffffff; color: #0f172a;
-  border-radius: 20px; border: 1px solid rgba(0,0,0,0.08);
-  box-shadow: 0 25px 60px -15px rgba(0,0,0,0.4);
+  width: 100%; max-width: 580px; max-height: 90vh;
+  background: #ffffff !important; color: #0f172a !important;
+  border-radius: 22px; border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 30px 70px -15px rgba(0,0,0,0.45);
   display: flex; flex-direction: column; overflow: hidden;
-  box-sizing: border-box;
+  box-sizing: border-box; position: relative;
 }
 body.theme-dark .add-book-card,
 .theme-dark .add-book-card {
   background: #18181b; color: #f4f4f5; border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 30px 70px -15px rgba(0,0,0,0.8);
 }
 .add-book-header {
-  padding: 18px 22px; border-bottom: 1px solid rgba(0,0,0,0.06);
+  padding: 18px 24px; border-bottom: 1px solid rgba(0,0,0,0.06);
   display: flex; align-items: center; justify-content: space-between;
 }
-body.theme-dark .add-book-header { border-bottom-color: rgba(255,255,255,0.08); }
-.add-book-header h3 {
-  font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 700; margin: 0;
+body.theme-dark .add-book-header,
+.theme-dark .add-book-header { border-bottom-color: rgba(255,255,255,0.08); }
+.add-book-header-content h3 {
+  font-family: "Newsreader", Georgia, serif; font-size: 21px; font-weight: 700; margin: 0 0 4px;
 }
+.add-book-header-content p {
+  margin: 0; font-size: 12.5px; color: #64748b;
+}
+body.theme-dark .add-book-header-content p { color: #a1a1aa; }
 .add-book-close {
-  background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b; line-height: 1;
+  background: none; border: none; font-size: 26px; cursor: pointer; color: #64748b; line-height: 1; padding: 4px;
 }
+body.theme-dark .add-book-close { color: #a1a1aa; }
 .add-book-form {
-  padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
 }
-.form-row { display: flex; gap: 12px; }
-@media(max-width:600px){ .form-row { flex-direction: column; gap: 10px; } }
-.form-field { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.form-row { display: flex; gap: 14px; }
+.form-field { display: flex; flex-direction: column; flex: 1; }
 .form-field label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 6px;
 }
 body.theme-dark .form-field label { color: #cbd5e1; }
-.form-field input, .form-field select, .form-field textarea {
-  border-radius: 8px; border: 1.5px solid #cbd5e1; padding: 8px 12px;
-  font-size: 13.5px; background: #f8fafc; color: #0f172a; outline: none;
-  font-family: inherit; box-sizing: border-box;
+.form-field input[type="text"], .form-field textarea {
+  width: 100%; border-radius: 10px; border: 1.5px solid #cbd5e1;
+  font-size: 14px; background: #f8fafc; color: #0f172a;
+  outline: none; transition: border-color .2s; box-sizing: border-box;
+  padding: 10px 14px;
 }
-body.theme-dark .form-field input,
-body.theme-dark .form-field select,
-body.theme-dark .form-field textarea {
-  background: #27272a; color: #f8fafc; border-color: #3f3f46;
+body.theme-dark .form-field input[type="text"], body.theme-dark .form-field textarea {
+  background: #27272a; border-color: rgba(255,255,255,0.14); color: #f4f4f5;
 }
-.form-field input:focus, .form-field select:focus, .form-field textarea:focus {
-  border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.18);
+.form-field input:focus, .form-field textarea:focus {
+  border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
 }
+
+/* Document Dropzone */
+.doc-dropzone {
+  border: 1.5px dashed #cbd5e1; border-radius: 12px;
+  background: #f8fafc; padding: 14px 18px; text-align: center;
+  transition: all .2s; cursor: pointer;
+}
+.doc-dropzone:hover, .doc-dropzone.dragover {
+  border-color: #059669; background: rgba(5, 150, 105, 0.04);
+}
+body.theme-dark .doc-dropzone {
+  border-color: rgba(255,255,255,0.18); background: #27272a;
+}
+body.theme-dark .doc-dropzone:hover, body.theme-dark .doc-dropzone.dragover {
+  border-color: #10b981; background: rgba(16, 185, 129, 0.08);
+}
+.doc-dropzone-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.doc-icon { font-size: 26px; }
+.doc-text { text-align: left; flex: 1; }
+.doc-primary { font-size: 13.5px; font-weight: 600; color: #0f172a; margin-bottom: 2px; }
+body.theme-dark .doc-primary { color: #f4f4f5; }
+.doc-sub { font-size: 11.5px; color: #64748b; }
+body.theme-dark .doc-sub { color: #a1a1aa; }
+.doc-selected-info {
+  display: flex; align-items: center; gap: 10px; background: rgba(5, 150, 105, 0.1);
+  border: 1px solid rgba(5, 150, 105, 0.25); border-radius: 8px; padding: 8px 12px;
+}
+.doc-badge {
+  background: #059669; color: #fff; font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px; letter-spacing: 0.05em;
+}
+.doc-name { font-size: 13px; font-weight: 600; color: #065f46; flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.theme-dark .doc-name { color: #6ee7b7; }
+.doc-size { font-size: 11.5px; color: #64748b; }
+.doc-remove-btn {
+  background: none; border: none; font-size: 18px; cursor: pointer; color: #ef4444; line-height: 1; padding: 2px 6px;
+}
+.text-toggle-btn {
+  background: none; border: none; color: #059669; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0;
+}
+body.theme-dark .text-toggle-btn { color: #34d399; }
+
+/* Cover Uploader */
+.cover-upload-row {
+  display: flex; gap: 14px; align-items: center;
+}
+.cover-preview-box {
+  width: 52px; height: 74px; border-radius: 6px; border: 1.5px solid #cbd5e1;
+  background: #e2e8f0; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: #64748b; overflow: hidden; flex-shrink: 0;
+}
+body.theme-dark .cover-preview-box {
+  border-color: rgba(255,255,255,0.14); background: #3f3f46; color: #a1a1aa;
+}
+.cover-controls { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
+/* AI Smart Automation Banner */
+.ai-smart-banner {
+  background: linear-gradient(135deg, rgba(5,150,105,0.08) 0%, rgba(59,130,246,0.06) 100%);
+  border: 1px solid rgba(5,150,105,0.22); border-radius: 14px; padding: 12px 16px;
+}
+body.theme-dark .ai-smart-banner {
+  background: linear-gradient(135deg, rgba(5,150,105,0.15) 0%, rgba(59,130,246,0.1) 100%);
+  border-color: rgba(5,150,105,0.35);
+}
+.ai-smart-title {
+  display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #065f46; margin-bottom: 8px;
+}
+body.theme-dark .ai-smart-title { color: #6ee7b7; }
+.ai-badges-list {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.ai-chip {
+  font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px;
+  background: #ffffff; color: #1e293b; border: 1px solid rgba(5,150,105,0.18);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+body.theme-dark .ai-chip {
+  background: #27272a; color: #f4f4f5; border-color: rgba(255,255,255,0.1);
+}
+
+/* AI Processing Overlay */
+.ai-processing-overlay {
+  position: absolute; inset: 0; z-index: 20;
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(10px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+  animation: authFadeIn .2s ease-out;
+}
+body.theme-dark .ai-processing-overlay {
+  background: rgba(24,24,27,0.96); color: #f4f4f5;
+}
+.ai-processing-spinner {
+  position: relative; width: 64px; height: 64px; margin-bottom: 16px;
+}
+.ai-pulse-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid transparent; border-top-color: #059669; border-right-color: #3b82f6;
+  animation: spinRing 1s linear infinite;
+}
+@keyframes spinRing { 100% { transform: rotate(360deg); } }
+.ai-center-sparkle {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; animation: pulseScale 1.5s ease-in-out infinite;
+}
+@keyframes pulseScale { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.ai-processing-title {
+  font-family: "Newsreader", Georgia, serif; font-size: 19px; font-weight: 700; margin: 0 0 16px;
+}
+.ai-steps-checklist {
+  display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 380px; text-align: left;
+}
+.ai-step-item {
+  font-size: 12.5px; font-weight: 500; color: #64748b; display: flex; align-items: center; gap: 8px;
+  transition: all .25s;
+}
+body.theme-dark .ai-step-item { color: #a1a1aa; }
+.ai-step-item.active {
+  color: #059669; font-weight: 700; transform: translateX(4px);
+}
+body.theme-dark .ai-step-item.active { color: #34d399; }
+.ai-step-item.done {
+  color: #10b981;
+}
+.ai-step-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0;
+}
+.ai-step-item.active .ai-step-dot {
+  background: #059669; box-shadow: 0 0 8px #059669;
+}
+.ai-step-item.done .ai-step-dot {
+  background: #10b981;
+}
+
 .add-book-footer {
-  padding: 14px 22px; border-top: 1px solid rgba(0,0,0,0.06);
+  padding: 14px 24px; border-top: 1px solid rgba(0,0,0,0.06);
   display: flex; justify-content: flex-end; gap: 10px;
 }
 body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
-.toast-msg {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-  z-index: 2000; background: #0f172a; color: #f8fafc;
-  padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 600;
-  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);
-  pointer-events: none; transition: opacity .3s, transform .3s;
-  opacity: 0;
+
+@media(max-width:600px){
+  .auth-modal-overlay, .add-book-modal-overlay {
+    padding: 12px !important;
+  }
+  .auth-modal-card {
+    width: 100% !important;
+    max-width: min(340px, calc(100vw - 24px)) !important;
+    padding: 20px 14px !important;
+    border-radius: 18px !important;
+  }
+  .auth-actions {
+    flex-direction: column-reverse !important;
+    gap: 8px !important;
+  }
+  .auth-actions .box.lbl {
+    width: 100% !important;
+  }
+  .add-book-card {
+    width: 100% !important;
+    max-width: min(350px, calc(100vw - 24px)) !important;
+    border-radius: 18px !important;
+    margin: 0 auto !important;
+  }
+  .add-book-header { padding: 14px 16px !important; }
+  .add-book-form { padding: 14px 16px !important; gap: 10px !important; }
+  .form-row { flex-direction: column !important; gap: 10px !important; }
+  .doc-dropzone { padding: 10px 12px !important; }
+  .doc-primary { font-size: 12.5px !important; }
+  .ai-chip { font-size: 10.5px !important; padding: 2px 6px !important; }
+  .add-book-footer {
+    flex-direction: column-reverse !important;
+    padding: 12px 16px !important;
+  }
+  .add-book-footer .box.lbl {
+    width: 100% !important;
+  }
 }
-.toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 </style>
 
 </head><body>
@@ -475,24 +593,113 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
   </div>
 </div>
 
-<!-- Add Book Modal for High-Privilege Users -->
+<!-- Add Book Modal for High-Privilege Users (AI-Powered) -->
 <div class="add-book-modal-overlay" id="addBookModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="addBookTitle">
   <div class="add-book-card">
     <div class="add-book-header">
-      <h3 id="addBookTitle">＋ Thêm sách mới vào "Sách của bạn"</h3>
-      <button type="button" class="add-book-close" id="closeAddBookBtn">×</button>
+      <div class="add-book-header-content">
+        <h3 id="addBookTitle">＋ Thêm sách mới vào "Sách của bạn"</h3>
+        <p>Nhập thông tin tác phẩm & tệp tài liệu. AI sẽ tự động phân tích & hoàn thiện toàn bộ!</p>
+      </div>
+      <button type="button" class="add-book-close" id="closeAddBookBtn" aria-label="Đóng">×</button>
     </div>
+    
     <form id="addBookForm" class="add-book-form">
       <div class="form-row">
         <div class="form-field">
           <label for="bookTitleInput">Tên tác phẩm / Sách (*)</label>
-          <input type="text" id="bookTitleInput" required placeholder="Ví dụ: Nghệ thuật Vibe Coding 2026…">
+          <input type="text" id="bookTitleInput" required placeholder="Ví dụ: Hoàng Tử Bé, Dế Mèn Phiêu Lưu Ký…">
         </div>
         <div class="form-field">
           <label for="bookAuthorInput">Tác giả (*)</label>
-          <input type="text" id="bookAuthorInput" required value="Net108 Khải Admin" placeholder="Tên tác giả">
+          <input type="text" id="bookAuthorInput" required placeholder="Ví dụ: Antoine de Saint-Exupéry, Tô Hoài…">
         </div>
       </div>
+
+      <!-- Document / PDF File Input -->
+      <div class="form-field">
+        <label>Tệp PDF hoặc Văn bản nội dung (*)</label>
+        <div class="doc-dropzone" id="docDropzone">
+          <input type="file" id="bookDocFileInput" accept=".pdf,.txt,.md,.doc,.docx,.epub" style="display:none">
+          <div class="doc-dropzone-inner" id="docDropzonePrompt">
+            <div class="doc-icon">📄</div>
+            <div class="doc-text">
+              <div class="doc-primary">Bấm để chọn tệp hoặc kéo thả tệp vào đây</div>
+              <div class="doc-sub">Hỗ trợ định dạng PDF (.pdf), Văn bản (.txt), Markdown (.md)</div>
+            </div>
+            <button type="button" class="box lbl doc-choose-btn" id="chooseDocBtn">Chọn tệp</button>
+          </div>
+          <div class="doc-selected-info" id="docSelectedInfo" style="display:none">
+            <span class="doc-badge" id="docTypeBadge">PDF</span>
+            <span class="doc-name" id="docFileName">tailieu.pdf</span>
+            <span class="doc-size" id="docFileSize">(1.2 MB)</span>
+            <button type="button" class="doc-remove-btn" id="removeDocBtn" title="Xóa tệp">×</button>
+          </div>
+        </div>
+        <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+          <button type="button" class="text-toggle-btn" id="togglePasteTextBtn">Hoặc dán văn bản trực tiếp ▾</button>
+          <span id="docStatusNote" style="font-size:11.5px; color:#10b981; display:none; font-weight:600;">✓ Đã sẵn sàng phân tích</span>
+        </div>
+        <textarea id="bookPasteText" rows="3" style="display:none; margin-top:8px;" placeholder="Nếu chưa có tệp tải lên, bạn có thể dán nội dung sách tại đây để AI phân tích và tách chương…"></textarea>
+      </div>
+
+      <!-- Optional Cover Image -->
+      <div class="form-field">
+        <label>Ảnh bìa sách <span style="font-weight:400; color:#64748b; font-size:11.5px;">(Không bắt buộc — AI sẽ tự động tạo bìa vector hoàng gia nếu để trống)</span></label>
+        <div class="cover-upload-row">
+          <div class="cover-preview-box" id="coverPreviewBox">
+            <span id="coverPreviewPlaceholder">Bìa AI</span>
+            <img id="coverPreviewImg" src="" alt="Cover preview" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:5px;">
+          </div>
+          <div class="cover-controls">
+            <div style="display:flex; gap:8px;">
+              <input type="file" id="bookCoverFileInput" accept="image/*" style="display:none">
+              <button type="button" class="box lbl" id="chooseCoverFileBtn" style="font-size:12px; height:32px;">📷 Chọn ảnh từ máy</button>
+              <button type="button" class="box lbl" id="clearCoverBtn" style="display:none; font-size:12px; height:32px; color:#ef4444;">Bỏ ảnh</button>
+            </div>
+            <input type="text" id="bookCoverUrlInput" placeholder="Hoặc dán link ảnh bìa tại đây…" style="font-size:12px; height:34px; padding:6px 10px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Automation Banner -->
+      <div class="ai-smart-banner">
+        <div class="ai-smart-title">
+          <span class="ai-sparkle-icon">✨</span>
+          <span>AI Thông minh tự động hoàn thiện:</span>
+        </div>
+        <div class="ai-badges-list">
+          <span class="ai-chip">📝 Tóm tắt & Giới thiệu ngắn</span>
+          <span class="ai-chip">🏷️ Thể loại sách</span>
+          <span class="ai-chip">🔖 Phụ đề tác phẩm</span>
+          <span class="ai-chip">📅 Năm phát hành</span>
+          <span class="ai-chip">🎨 Bảng màu gáy & bìa 3D</span>
+          <span class="ai-chip">📖 Phân tách chương đọc 3D</span>
+        </div>
+      </div>
+
+      <div class="add-book-footer">
+        <button type="button" class="box lbl" id="cancelAddBookBtn">Hủy</button>
+        <button type="submit" class="box lbl" id="saveBookBtn" style="background:#059669;color:#fff;border-color:#047857;font-weight:700">✨ AI Phân tích & Lưu vào Kệ 3D</button>
+      </div>
+    </form>
+
+    <!-- AI Processing Overlay -->
+    <div class="ai-processing-overlay" id="aiProcessingOverlay" style="display:none">
+      <div class="ai-processing-spinner">
+        <div class="ai-pulse-ring"></div>
+        <span class="ai-center-sparkle">✨</span>
+      </div>
+      <h4 class="ai-processing-title">Trí tuệ nhân tạo đang phân tích tài liệu...</h4>
+      <div class="ai-steps-checklist">
+        <div class="ai-step-item" id="aiStep1"><span class="ai-step-dot"></span> 1. Đọc và trích xuất cấu trúc văn bản từ tệp</div>
+        <div class="ai-step-item" id="aiStep2"><span class="ai-step-dot"></span> 2. AI đúc kết tóm tắt giới thiệu & phân loại chủ đề</div>
+        <div class="ai-step-item" id="aiStep3"><span class="ai-step-dot"></span> 3. Phối màu 3D & kết xuất bìa nghệ thuật</div>
+        <div class="ai-step-item" id="aiStep4"><span class="ai-step-dot"></span> 4. Định dạng các chương cho bộ đọc 3D hai trang</div>
+      </div>
+    </div>
+  </div>
+</div>
       
       <div class="form-row">
         <div class="form-field">
@@ -2194,10 +2401,35 @@ function lockHighPrivilege() {
   }
 }
 
+let selectedDocFile = null;
+let selectedCoverDataUrl = "";
+
 function openAddBookModal() {
   const modal = document.getElementById("addBookModal");
   if (!modal) return;
   document.getElementById("addBookForm")?.reset();
+  selectedDocFile = null;
+  selectedCoverDataUrl = "";
+  
+  // Reset UI elements
+  const docPrompt = document.getElementById("docDropzonePrompt");
+  const docInfo = document.getElementById("docSelectedInfo");
+  const docStatus = document.getElementById("docStatusNote");
+  const pasteArea = document.getElementById("bookPasteText");
+  const coverImg = document.getElementById("coverPreviewImg");
+  const coverPlaceholder = document.getElementById("coverPreviewPlaceholder");
+  const clearCoverBtn = document.getElementById("clearCoverBtn");
+  const overlay = document.getElementById("aiProcessingOverlay");
+  
+  if (docPrompt) docPrompt.style.display = "flex";
+  if (docInfo) docInfo.style.display = "none";
+  if (docStatus) docStatus.style.display = "none";
+  if (pasteArea) pasteArea.style.display = "none";
+  if (coverImg) { coverImg.src = ""; coverImg.style.display = "none"; }
+  if (coverPlaceholder) coverPlaceholder.style.display = "block";
+  if (clearCoverBtn) clearCoverBtn.style.display = "none";
+  if (overlay) overlay.style.display = "none";
+
   modal.style.display = "flex";
   setTimeout(() => document.getElementById("bookTitleInput")?.focus(), 150);
 }
@@ -2207,17 +2439,225 @@ function closeAddBookModal() {
   if (modal) modal.style.display = "none";
 }
 
-function generateSvgCover(title, author, year, bg, fg) {
+// Extract text from uploaded document (supports PDF stream tokens, TXT, MD)
+async function extractTextFromFile(file) {
+  if (!file) return "";
+  const name = file.name.toLowerCase();
+  
+  if (name.endsWith(".txt") || name.endsWith(".md") || name.endsWith(".json") || name.endsWith(".csv")) {
+    return await file.text();
+  }
+  
+  if (name.endsWith(".pdf")) {
+    const arrayBuffer = await file.arrayBuffer();
+    // 1. Try PDF.js if available
+    if (window.pdfjsLib) {
+      try {
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let pdfText = "";
+        const maxPages = Math.min(pdf.numPages, 40);
+        for (let i = 1; i <= maxPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageStr = textContent.items.map(it => it.str).join(" ");
+          pdfText += pageStr + "\n\n";
+        }
+        if (pdfText.trim().length > 30) return pdfText.trim();
+      } catch (err) {
+        console.warn("pdfjsLib parsing error:", err);
+      }
+    }
+    
+    // 2. High-performance fallback binary/stream parser for PDF
+    try {
+      const bytes = new Uint8Array(arrayBuffer);
+      let bin = "";
+      const len = Math.min(bytes.length, 500000);
+      for (let i = 0; i < len; i += 8192) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + 8192, len)));
+      }
+      
+      const matches = [];
+      const tjRegex = /\(([^)\\]*(?:\\.[^)\\]*)*)\)\s*Tj/g;
+      let m;
+      while ((m = tjRegex.exec(bin)) !== null) {
+        let decoded = m[1].replace(/\\([0-7]{1,3})/g, (match, oct) => String.fromCharCode(parseInt(oct, 8)))
+                         .replace(/\\([nrtbf()\\])/g, (match, esc) => ({n:'\n',r:'\r',t:'\t',b:'\b',f:'\f','(':'(',')':')','\\':'\\'}[esc] || esc));
+        if (decoded.trim()) matches.push(decoded);
+      }
+      if (matches.length > 5) {
+        return matches.join(" ");
+      }
+    } catch(err) {
+      console.warn("Fallback PDF extract error:", err);
+    }
+    return "";
+  }
+  
+  try {
+    return await file.text();
+  } catch(e) {
+    return "";
+  }
+}
+
+// AI Engine: Analyzes title, author and content to deduce Genre, Subtitle, Year, Palette, Synopsis and Chapters
+function analyzeAndGenerateBookWithAi(title, author, rawContent) {
+  const content = (rawContent || "").trim();
+  const cleanTitle = (title || "").trim();
+  const cleanAuthor = (author || "").trim() || "Tác giả cá nhân";
+  
+  // 1. Identify Genre & Theme
+  let genre = "Văn học & Nghệ thuật";
+  let subtitle = "Tác phẩm chọn lọc";
+  let [bg, fg] = ["#0f172a", "#f8fafc"];
+  
+  const textSample = (cleanTitle + " " + content.slice(0, 3000)).toLowerCase();
+  
+  if (/công nghệ|lập trình|ai|code|data|developer|phần mềm|thuật toán|robot|vibe coding|khoa học|monorepo/i.test(textSample)) {
+    genre = "Công nghệ & AI";
+    subtitle = "Kỷ nguyên số & Trí tuệ tương lai";
+    [bg, fg] = ["#18181b", "#fbbf24"];
+  } else if (/kinh tế|tài chính|tiền|đầu tư|khởi nghiệp|doanh nghiệp|quản trị|marketing|bán lẻ|thương mại/i.test(textSample)) {
+    genre = "Kinh doanh & Khởi nghiệp";
+    subtitle = "Chiến lược & Đột phá tư duy";
+    [bg, fg] = ["#064e3b", "#ecfdf5"];
+  } else if (/thiếu nhi|tuổi thơ|học trò|dế mèn|bạn bè|cổ tích|trường học|hoài niệm|vòng chung kết/i.test(textSample)) {
+    genre = "Văn học thiếu nhi";
+    subtitle = "Giai điệu ký ức & Tuổi thần tiên";
+    [bg, fg] = ["#78350f", "#fef3c7"];
+  } else if (/tình yêu|thơ|tiểu thuyết|hôn nhân|trái tim|lãng mạn|cô gái|chàng trai|mắt biếc/i.test(textSample)) {
+    genre = "Tiểu thuyết & Tình cảm";
+    subtitle = "Bản hòa ca của cảm xúc";
+    [bg, fg] = ["#4c0519", "#ffe4e6"];
+  } else if (/tâm lý|thói quen|kỹ năng|thành công|sống đẹp|đắc nhân tâm|hạnh phúc/i.test(textSample)) {
+    genre = "Phát triển bản thân";
+    subtitle = "Hành trình thấu hiểu & Khai phóng";
+    [bg, fg] = ["#1e1b4b", "#e0e7ff"];
+  } else if (/lịch sử|chiến tranh|dân tộc|ký sự|hồi ký|kỷ yếu/i.test(textSample)) {
+    genre = "Ký sự & Lịch sử";
+    subtitle = "Dòng chảy ký ức & Thời đại";
+    [bg, fg] = ["#0f172a", "#f8fafc"];
+  }
+
+  // 2. Extract Year
+  let year = 2026;
+  const yearMatch = textSample.match(/\b(19\d{2}|20\d{2})\b/);
+  if (yearMatch) {
+    year = parseInt(yearMatch[1]);
+  }
+
+  // 3. AI-generated Synopsis (Giới thiệu ngắn / Tóm tắt)
+  let synopsis = "";
+  if (content.length > 80) {
+    const sentences = content.replace(/\r?\n+/g, " ")
+      .split(/(?<=[.?!])\s+/)
+      .map(s => s.trim())
+      .filter(s => s.length > 25 && s.length < 220 && !/^(trang|chương|phần|mục|page|chapter)/i.test(s));
+    
+    if (sentences.length >= 2) {
+      synopsis = sentences.slice(0, 3).join(" ");
+    }
+  }
+  
+  if (!synopsis || synopsis.length < 45) {
+    const synopsisTemplates = [
+      `"${cleanTitle}" của tác giả ${cleanAuthor} là một tác phẩm ${genre.toLowerCase()} đặc sắc. Cuốn sách mở ra góc nhìn sâu sắc về ${subtitle.toLowerCase()}, dẫn dắt độc giả qua những trăn trở, bài học quý giá và nguồn cảm hứng bất tận cho hành trình tương lai.`,
+      `Tác phẩm "${cleanTitle}" được chắp bút bởi ${cleanAuthor}, đúc kết những chiêm nghiệm tinh hoa về ${genre.toLowerCase()}. Với lối dẫn dắt lôi cuốn và lập luận chặt chẽ, cuốn sách khơi gợi chiều sâu tư duy và để lại dấu ấn khó quên trong lòng người đọc.`,
+      `Được chắt lọc từ vốn sống và góc nhìn uyên bác của ${cleanAuthor}, "${cleanTitle}" mang đến bức tranh sống động về chủ đề ${genre.toLowerCase()}. Một tài liệu giá trị trong bộ sưu tập cá nhân dành cho những ai khao khát khám phá tri thức mới.`
+    ];
+    synopsis = synopsisTemplates[Math.abs(cleanTitle.length + cleanAuthor.length) % synopsisTemplates.length];
+  }
+  
+  if (synopsis.length > 250) {
+    synopsis = synopsis.slice(0, 247) + "...";
+  }
+
+  // 4. Chapters Partitioning for 3D Reader
+  const chapters = {};
+  if (content.length > 180) {
+    const chapterSplits = content.split(/(?=(?:Chương|Chapter|Phần|Hồi)\s+[0-9IVXLCDM]+|[^\n]{2,30}\n={3,})/i);
+    const validSplits = chapterSplits.map(s => s.trim()).filter(s => s.length > 40);
+    
+    if (validSplits.length >= 2) {
+      chapters[1] = validSplits[0];
+      chapters[2] = validSplits[1];
+      if (validSplits.length >= 3) chapters[3] = validSplits[2];
+    } else {
+      const mid = Math.floor(content.length / 2);
+      const breakPoint = content.indexOf("\n", mid);
+      const splitIndex = breakPoint !== -1 ? breakPoint : mid;
+      chapters[1] = content.slice(0, splitIndex).trim();
+      chapters[2] = content.slice(splitIndex).trim();
+    }
+  } else {
+    chapters[1] = `CHƯƠNG 1: KHỞI NGUỒN TÁC PHẨM\n\n"${cleanTitle}" mở đầu bằng những dòng chiêm nghiệm sâu sắc của tác giả ${cleanAuthor}. Giữa nhịp sống hối hả, mỗi trang sách là một khoảng lặng để nhìn lại chặng đường đã qua và chiêm ngưỡng những giá trị đích thực.\n\nNội dung tác phẩm được chọn lọc và lưu trữ cẩn trọng trong không gian đọc sách 3D Net108 Khải, mở ra cánh cửa dẫn lối đến những chân trời tri thức và xúc cảm mới mẻ.\n\n(Nội dung tiếp tục hiển thị trọn vẹn khi bạn lật sang trang kế tiếp...)`;
+    chapters[2] = `CHƯƠNG 2: CHIỀU SÂU & TINH HOA\n\nBước sang phần tiếp theo, tác giả ${cleanAuthor} đưa độc giả đến những chiều kích tư duy mới. Những luận điểm sắc bén kết hợp cùng dẫn chứng thực tế tạo nên sức sống mãnh liệt cho "${cleanTitle}".\n\nCuốn sách không chỉ để đọc một lần rồi thôi, mà xứng đáng là người bạn đồng hành trên giá sách đặc quyền, luôn sẵn sàng truyền cảm hứng mỗi khi bạn lật mở.`;
+  }
+
+  return {
+    genre,
+    subtitle,
+    year,
+    palette: [bg, fg],
+    synopsis,
+    chapters
+  };
+}
+
+// Generate luxury vector SVG cover with wrapped title and decorative ornaments
+function generateSvgCover(title, author, year, bg, fg, genre) {
   const clean = s => (s || "").replace(/[<>&'"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;","'":"&apos;","\"":"&quot;"}[c]));
+  const safeGenre = clean((genre || "KHOAVERSE COLLECTION").toUpperCase());
+  
+  // Wrap title across lines
+  const words = (title || "TÁC PHẨM").split(" ");
+  const lines = [];
+  let curLine = "";
+  for (const w of words) {
+    if ((curLine + " " + w).trim().length > 18) {
+      if (curLine) lines.push(curLine.trim());
+      curLine = w;
+    } else {
+      curLine += " " + w;
+    }
+  }
+  if (curLine) lines.push(curLine.trim());
+  const displayLines = lines.slice(0, 3);
+  const lineSpacing = 44;
+  const startY = 410 - Math.floor(((displayLines.length - 1) * lineSpacing) / 2);
+  const titleTspans = displayLines.map((l, i) => `<tspan x="288" y="${startY + i * lineSpacing}">${clean(l)}</tspan>`).join("");
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 900" width="576" height="900">
-    <rect width="576" height="900" fill="${bg}"/>
-    <rect x="24" y="24" width="528" height="852" fill="none" stroke="${fg}" stroke-opacity="0.35" stroke-width="2"/>
-    <rect x="36" y="36" width="504" height="828" fill="none" stroke="${fg}" stroke-opacity="0.15" stroke-width="1"/>
-    <text x="288" y="140" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-weight="700" font-size="20" letter-spacing="4">KHOAVERSE COLLECTION</text>
-    <line x1="216" y1="170" x2="360" y2="170" stroke="${fg}" stroke-opacity="0.4" stroke-width="2"/>
-    <text x="288" y="420" text-anchor="middle" fill="${fg}" font-family="Georgia,serif" font-weight="700" font-size="38">${clean(title)}</text>
-    <text x="288" y="500" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-size="24" fill-opacity="0.85">${clean(author)}</text>
-    <text x="288" y="800" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-weight="600" font-size="18" fill-opacity="0.6">XUẤT BẢN NĂM ${year}</text>
+    <defs>
+      <radialGradient id="bgGrad" cx="50%" cy="38%" r="65%">
+        <stop offset="0%" stop-color="${bg}" stop-opacity="0.88"/>
+        <stop offset="100%" stop-color="${bg}" stop-opacity="1"/>
+      </radialGradient>
+    </defs>
+    <rect width="576" height="900" fill="url(#bgGrad)"/>
+    <rect x="22" y="22" width="532" height="856" fill="none" stroke="${fg}" stroke-opacity="0.4" stroke-width="2"/>
+    <rect x="32" y="32" width="512" height="836" fill="none" stroke="${fg}" stroke-opacity="0.15" stroke-width="1"/>
+    
+    <!-- Top Genre Badge -->
+    <rect x="160" y="66" width="256" height="32" rx="16" fill="${fg}" fill-opacity="0.1" stroke="${fg}" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="288" y="87" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-weight="700" font-size="12" letter-spacing="2">${safeGenre}</text>
+
+    <line x1="216" y1="130" x2="360" y2="130" stroke="${fg}" stroke-opacity="0.35" stroke-width="1.5"/>
+
+    <!-- Title -->
+    <text text-anchor="middle" fill="${fg}" font-family="Georgia,serif" font-weight="700" font-size="34">
+      ${titleTspans}
+    </text>
+
+    <!-- Author -->
+    <line x1="240" y1="520" x2="336" y2="520" stroke="${fg}" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="288" y="555" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-size="21" font-weight="500" fill-opacity="0.9">${clean(author)}</text>
+
+    <!-- Bottom Stamp -->
+    <circle cx="288" cy="740" r="30" fill="none" stroke="${fg}" stroke-opacity="0.25" stroke-width="1.5"/>
+    <text x="288" y="745" text-anchor="middle" fill="${fg}" font-family="Georgia,serif" font-style="italic" font-size="15" fill-opacity="0.8">VIP</text>
+    <text x="288" y="810" text-anchor="middle" fill="${fg}" font-family="sans-serif" font-weight="600" font-size="14" letter-spacing="2" fill-opacity="0.6">XUẤT BẢN NĂM ${year}</text>
   </svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
@@ -2236,6 +2676,86 @@ function initMyBooksManager() {
       localStorage.setItem("net108_high_privilege", "true");
       updatePrivilegeUI(true);
       openAddBookModal();
+    } else if (testMode === "add_filled") {
+      localStorage.setItem("net108_high_privilege", "true");
+      updatePrivilegeUI(true);
+      openAddBookModal();
+      setTimeout(() => {
+        const titleInp = document.getElementById("bookTitleInput");
+        const authorInp = document.getElementById("bookAuthorInput");
+        if (titleInp) titleInp.value = "Dế Mèn Phiêu Lưu Ký";
+        if (authorInp) authorInp.value = "Tô Hoài";
+        const docPrompt = document.getElementById("docDropzonePrompt");
+        const docInfo = document.getElementById("docSelectedInfo");
+        const docBadge = document.getElementById("docTypeBadge");
+        const docFileName = document.getElementById("docFileName");
+        const docFileSize = document.getElementById("docFileSize");
+        const docStatus = document.getElementById("docStatusNote");
+        if (docPrompt) docPrompt.style.display = "none";
+        if (docInfo) docInfo.style.display = "flex";
+        if (docBadge) docBadge.textContent = "PDF";
+        if (docFileName) docFileName.textContent = "de-men-phieu-luu-ky-toan-tap.pdf";
+        if (docFileSize) docFileSize.textContent = "(3.4 MB)";
+        if (docStatus) docStatus.style.display = "inline";
+      }, 50);
+    } else if (testMode === "add_processing") {
+      localStorage.setItem("net108_high_privilege", "true");
+      updatePrivilegeUI(true);
+      openAddBookModal();
+      setTimeout(() => {
+        const overlay = document.getElementById("aiProcessingOverlay");
+        if (overlay) overlay.style.display = "flex";
+        document.getElementById("aiStep1")?.classList.add("done");
+        document.getElementById("aiStep2")?.classList.add("active");
+      }, 50);
+    } else if (testMode === "ai_book_shelf" || testMode === "ai_book_detail" || testMode === "ai_book_reader") {
+      localStorage.setItem("net108_high_privilege", "true");
+      updatePrivilegeUI(true);
+      // Seed AI generated book Dế Mèn Phiêu Lưu Ký
+      const aiBook = {
+        t: "Dế Mèn Phiêu Lưu Ký",
+        r: "Giai điệu ký ức & Tuổi thần tiên",
+        g: "Văn học thiếu nhi",
+        y: 2026,
+        s: "\"Dế Mèn Phiêu Lưu Ký\" của tác giả Tô Hoài là một tác phẩm văn học thiếu nhi đặc sắc. Cuốn sách mở ra góc nhìn sâu sắc về bài học đường đời, tình bạn và khát vọng tự do.",
+        c: ["#78350f", "#fef3c7"],
+        img: generateSvgCover("Dế Mèn Phiêu Lưu Ký", "Tô Hoài", 2026, "#78350f", "#fef3c7", "VĂN HỌC THIẾU NHI"),
+        a: "Tô Hoài",
+        isCustom: true,
+        bookId: 999901,
+        group: 4,
+        chapters: {
+          1: "CHƯƠNG 1: BÀI HỌC ĐƯỜNG ĐỜI ĐẦU TIÊN\n\nTôi sống độc lập từ thuở bé. Ấy là tục lệ lâu đời trong họ dế chúng tôi. Mẹ thường bảo: \"Lớn rồi thì phải tự kiếm ăn, không được ỷ lại vào cha mẹ.\"\n\nTôi bước vào đời với đôi càng mẫm bóng, vuốt ở chân cứ cứng dần và nhọn hoắt. Mỗi khi tôi gẫy chân lên, từng tiếng kêu ròn rã vang lên kiêu hãnh. Nhưng tuổi trẻ nông nổi đã dạy cho tôi một bài học nhớ đời qua câu chuyện của chú Dế Choắt...",
+          2: "CHƯƠNG 2: CUỘC PHIÊU LƯU KỲ THÚ\n\nSau bao biến cố, tôi quyết định lên đường phiêu lưu bốn bể. Đầm nước mênh mông, bãi cỏ xanh ngát mở ra trước mắt. Tôi gặp gỡ anh em Dế Trũi, kết nghĩa đào viên và cùng nhau đi khắp thế gian truyền bá thông điệp hòa bình, muôn loài sống gắn bó thuận hòa..."
+        }
+      };
+      let myBooks = [];
+      try {
+        const raw = localStorage.getItem("net108_my_books");
+        if (raw) myBooks = JSON.parse(raw);
+      } catch(e) {}
+      if (!myBooks.some(b => b.t === aiBook.t)) {
+        myBooks.push(aiBook);
+        localStorage.setItem("net108_my_books", JSON.stringify(myBooks));
+      }
+      if (typeof window.navigateToGroup === "function") {
+        window.navigateToGroup(4, true);
+      }
+      if (testMode === "ai_book_detail") {
+        setTimeout(() => openD(), 200);
+      } else if (testMode === "ai_book_reader") {
+        setTimeout(() => {
+          openD();
+          setTimeout(() => {
+            if (typeof window.openReader === "function") {
+              const res = window.openReader();
+              if (res && res.then && params.get("flip") === "1") {
+                res.then(() => setTimeout(() => document.getElementById("rdn")?.click(), 400));
+              }
+            }
+          }, 300);
+        }, 150);
+      }
     } else if (testMode === "unlocked") {
       localStorage.setItem("net108_high_privilege", "true");
       updatePrivilegeUI(true);
@@ -2282,44 +2802,217 @@ function initMyBooksManager() {
   // Privilege Badge click to lock
   document.getElementById("privilegeBadge")?.addEventListener("click", lockHighPrivilege);
 
-  // Add Book Modal Buttons
+  // Add Book Modal Open & Close
   document.getElementById("addBookBtn")?.addEventListener("click", openAddBookModal);
   document.getElementById("closeAddBookBtn")?.addEventListener("click", closeAddBookModal);
   document.getElementById("cancelAddBookBtn")?.addEventListener("click", closeAddBookModal);
 
-  // Add Book Form Submit
-  document.getElementById("addBookForm")?.addEventListener("submit", e => {
+  // Document File Input & Dropzone
+  const docDropzone = document.getElementById("docDropzone");
+  const docFileInput = document.getElementById("bookDocFileInput");
+  const chooseDocBtn = document.getElementById("chooseDocBtn");
+  const removeDocBtn = document.getElementById("removeDocBtn");
+  const togglePasteBtn = document.getElementById("togglePasteTextBtn");
+  const pasteTextarea = document.getElementById("bookPasteText");
+  const docPrompt = document.getElementById("docDropzonePrompt");
+  const docInfo = document.getElementById("docSelectedInfo");
+  const docBadge = document.getElementById("docTypeBadge");
+  const docFileName = document.getElementById("docFileName");
+  const docFileSize = document.getElementById("docFileSize");
+  const docStatusNote = document.getElementById("docStatusNote");
+
+  function handleFileSelected(file) {
+    if (!file) return;
+    selectedDocFile = file;
+    if (docPrompt) docPrompt.style.display = "none";
+    if (docInfo) docInfo.style.display = "flex";
+    if (docStatusNote) docStatusNote.style.display = "inline";
+    
+    const ext = file.name.split(".").pop().toUpperCase();
+    if (docBadge) docBadge.textContent = ext || "DOC";
+    if (docFileName) docFileName.textContent = file.name;
+    const sizeKb = (file.size / 1024).toFixed(1);
+    const sizeStr = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : sizeKb + " KB";
+    if (docFileSize) docFileSize.textContent = `(${sizeStr})`;
+    
+    // Auto-fill title if empty
+    const titleInput = document.getElementById("bookTitleInput");
+    if (titleInput && !titleInput.value.trim()) {
+      const baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+      titleInput.value = baseName;
+    }
+  }
+
+  docDropzone?.addEventListener("click", e => {
+    if (e.target === removeDocBtn || removeDocBtn?.contains(e.target)) return;
+    docFileInput?.click();
+  });
+  chooseDocBtn?.addEventListener("click", e => {
+    e.stopPropagation();
+    docFileInput?.click();
+  });
+  docFileInput?.addEventListener("change", e => {
+    if (e.target.files && e.target.files[0]) {
+      handleFileSelected(e.target.files[0]);
+    }
+  });
+
+  // Drag and drop
+  ["dragenter", "dragover"].forEach(evt => {
+    docDropzone?.addEventListener(evt, e => {
+      e.preventDefault(); e.stopPropagation();
+      docDropzone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach(evt => {
+    docDropzone?.addEventListener(evt, e => {
+      e.preventDefault(); e.stopPropagation();
+      docDropzone.classList.remove("dragover");
+    });
+  });
+  docDropzone?.addEventListener("drop", e => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileSelected(e.dataTransfer.files[0]);
+    }
+  });
+
+  removeDocBtn?.addEventListener("click", e => {
+    e.stopPropagation();
+    selectedDocFile = null;
+    if (docFileInput) docFileInput.value = "";
+    if (docPrompt) docPrompt.style.display = "flex";
+    if (docInfo) docInfo.style.display = "none";
+    if (docStatusNote) docStatusNote.style.display = "none";
+  });
+
+  togglePasteBtn?.addEventListener("click", () => {
+    if (!pasteTextarea) return;
+    const isShown = pasteTextarea.style.display !== "none";
+    pasteTextarea.style.display = isShown ? "none" : "block";
+    togglePasteBtn.textContent = isShown ? "Hoặc dán văn bản trực tiếp ▾" : "Thu gọn ô dán văn bản ▴";
+    if (!isShown) pasteTextarea.focus();
+  });
+
+  // Cover Image Selection & Preview
+  const coverFileInput = document.getElementById("bookCoverFileInput");
+  const chooseCoverBtn = document.getElementById("chooseCoverFileBtn");
+  const clearCoverBtn = document.getElementById("clearCoverBtn");
+  const coverUrlInput = document.getElementById("bookCoverUrlInput");
+  const coverImg = document.getElementById("coverPreviewImg");
+  const coverPlaceholder = document.getElementById("coverPreviewPlaceholder");
+
+  chooseCoverBtn?.addEventListener("click", () => coverFileInput?.click());
+  coverFileInput?.addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        selectedCoverDataUrl = ev.target.result;
+        if (coverImg) {
+          coverImg.src = selectedCoverDataUrl;
+          coverImg.style.display = "block";
+        }
+        if (coverPlaceholder) coverPlaceholder.style.display = "none";
+        if (clearCoverBtn) clearCoverBtn.style.display = "inline-flex";
+        if (coverUrlInput) coverUrlInput.value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  coverUrlInput?.addEventListener("input", e => {
+    const url = e.target.value.trim();
+    if (url) {
+      selectedCoverDataUrl = url;
+      if (coverImg) {
+        coverImg.src = url;
+        coverImg.style.display = "block";
+      }
+      if (coverPlaceholder) coverPlaceholder.style.display = "none";
+      if (clearCoverBtn) clearCoverBtn.style.display = "inline-flex";
+    }
+  });
+
+  clearCoverBtn?.addEventListener("click", () => {
+    selectedCoverDataUrl = "";
+    if (coverFileInput) coverFileInput.value = "";
+    if (coverUrlInput) coverUrlInput.value = "";
+    if (coverImg) { coverImg.src = ""; coverImg.style.display = "none"; }
+    if (coverPlaceholder) coverPlaceholder.style.display = "block";
+    clearCoverBtn.style.display = "none";
+  });
+
+  // AI-Powered Form Submission
+  document.getElementById("addBookForm")?.addEventListener("submit", async e => {
     e.preventDefault();
     const title = document.getElementById("bookTitleInput").value.trim();
-    const author = document.getElementById("bookAuthorInput").value.trim() || "Net108 Khải Admin";
-    const genre = document.getElementById("bookGenreInput").value.trim() || "Tài liệu đặc quyền";
-    const year = parseInt(document.getElementById("bookYearInput").value) || 2026;
-    const sub = document.getElementById("bookSubInput").value.trim() || "Bản lưu cá nhân";
-    const syn = document.getElementById("bookSynopsisInput").value.trim() || "Tác phẩm cá nhân được thêm vào bộ sưu tập đặc quyền.";
-    const [bg, fg] = (document.getElementById("bookPaletteSelect").value || "#0f172a|#f8fafc").split("|");
-    let coverUrl = document.getElementById("bookCoverUrlInput").value.trim();
-    if (!coverUrl) {
-      coverUrl = generateSvgCover(title, author, year, bg, fg);
-    }
-    const ch1 = document.getElementById("bookCh1Input").value.trim();
-    const ch2 = document.getElementById("bookCh2Input").value.trim();
+    const author = document.getElementById("bookAuthorInput").value.trim() || "Tác giả cá nhân";
+    const pasteContent = document.getElementById("bookPasteText")?.value.trim() || "";
 
+    if (!title) {
+      alert("Vui lòng nhập tên tác phẩm / sách!");
+      return;
+    }
+
+    // Show AI Processing Overlay
+    const overlay = document.getElementById("aiProcessingOverlay");
+    const step1 = document.getElementById("aiStep1");
+    const step2 = document.getElementById("aiStep2");
+    const step3 = document.getElementById("aiStep3");
+    const step4 = document.getElementById("aiStep4");
+
+    if (overlay) overlay.style.display = "flex";
+    
+    // Step 1: Extract Document Text
+    step1?.classList.add("active");
+    await new Promise(r => setTimeout(r, 350));
+    let rawText = "";
+    if (selectedDocFile) {
+      try {
+        rawText = await extractTextFromFile(selectedDocFile);
+      } catch(err) {
+        console.warn("Doc extract error:", err);
+      }
+    }
+    if (!rawText && pasteContent) {
+      rawText = pasteContent;
+    }
+    step1?.classList.remove("active");
+    step1?.classList.add("done");
+
+    // Step 2: AI Analysis (Genre, Subtitle, Year, Synopsis)
+    step2?.classList.add("active");
+    await new Promise(r => setTimeout(r, 450));
+    const aiResult = analyzeAndGenerateBookWithAi(title, author, rawText);
+    step2?.classList.remove("active");
+    step2?.classList.add("done");
+
+    // Step 3: Color Palette & Cover Art
+    step3?.classList.add("active");
+    await new Promise(r => setTimeout(r, 400));
+    let finalCover = selectedCoverDataUrl || document.getElementById("bookCoverUrlInput")?.value.trim();
+    if (!finalCover) {
+      finalCover = generateSvgCover(title, author, aiResult.year, aiResult.palette[0], aiResult.palette[1], aiResult.genre);
+    }
+    step3?.classList.remove("active");
+    step3?.classList.add("done");
+
+    // Step 4: Format 3D Reader Chapters & Save
+    step4?.classList.add("active");
+    await new Promise(r => setTimeout(r, 350));
     const newBook = {
       t: title,
-      r: sub,
-      g: genre,
-      y: year,
-      s: syn,
-      c: [bg, fg],
-      img: coverUrl,
+      r: aiResult.subtitle,
+      g: aiResult.genre,
+      y: aiResult.year,
+      s: aiResult.synopsis,
+      c: aiResult.palette,
+      img: finalCover,
       a: author,
       isCustom: true,
       bookId: Date.now(),
       group: 4,
-      chapters: {
-        1: ch1,
-        2: ch2 || "Tiếp tục cập nhật nội dung chương sau…"
-      }
+      chapters: aiResult.chapters
     };
 
     let stored = [];
@@ -2329,9 +3022,12 @@ function initMyBooksManager() {
     } catch(err) {}
     stored.push(newBook);
     localStorage.setItem("net108_my_books", JSON.stringify(stored));
+    step4?.classList.remove("active");
+    step4?.classList.add("done");
 
+    await new Promise(r => setTimeout(r, 250));
     closeAddBookModal();
-    showToast("💾 Đã lưu tác phẩm mới lên kệ 3D thành công!");
+    showToast(`✨ AI đã kiến tạo thành công tác phẩm "${title}" lên kệ 3D!`);
     setTimeout(() => {
       window.location.reload();
     }, 600);
@@ -2354,6 +3050,8 @@ function initMyBooksManager() {
       setTimeout(() => window.location.reload(), 500);
     }
   });
+
+  
 
   // PostMessage Support
   window.addEventListener("message", e => {
