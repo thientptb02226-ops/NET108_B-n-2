@@ -552,10 +552,10 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
 <div class="detail" id="dt" role="dialog" aria-modal="true" aria-label="Film detail">
 <button class="box lbl cl" id="cl">Đóng</button>
 <div class="logo dl"><b>Nguyễn Nhật Ánh</b><i>NHÀ VĂN</i></div>
-<div class="txt"><div class="mk"><span class="lbl sub"></span></div><div class="mk"><h2></h2></div><div class="mk"><span class="lbl meta"></span></div><div class="mk"><p class="syn"></p></div><div class="mk"><p class="cr">Tác giả: Nguyễn Nhật Ánh.</p></div><div class="mk">
+<div class="txt"><div class="mk"><span class="lbl sub"></span></div><div class="mk"><h2></h2></div><div class="mk"><span class="lbl meta"></span></div><div class="mk"><p class="syn"></p></div><div class="mk" id="editSynopsisActionWrap" style="margin-top:4px;margin-bottom:8px;"><button type="button" class="box lbl" id="editSynopsisBtn" style="display:none;height:30px;padding:0 12px;font-size:12px;border:1px solid rgba(5,150,105,0.4);color:#059669;background:rgba(5,150,105,0.08);font-weight:600;cursor:pointer;border-radius:6px;" title="Chỉnh sửa phần giới thiệu ngắn do AI tạo">Chỉnh sửa tóm tắt</button></div><div class="mk"><p class="cr">Tác giả: Nguyễn Nhật Ánh.</p></div><div class="mk">
   <button class="box lbl w">Đọc ngay</button>
-  <button type="button" class="box lbl" id="buyPaperBtn" style="height:44px;padding:0 16px;border:1px solid rgba(20,20,20,.35);margin-left:8px;background:rgba(255,255,255,.6);cursor:pointer" onclick="var t=(document.querySelector('#dt h2')||{}).textContent||'';if(window.parent!==window){window.parent.postMessage({type:'BUY_BOOK',title:t},'*')}else{window.location.href='/?search='+encodeURIComponent(t)}">🛒 Mua sách giấy</button>
-  <button type="button" class="box lbl" id="deleteCustomBookBtn" style="display:none;height:44px;padding:0 16px;border:1px solid rgba(239,68,68,.4);margin-left:8px;background:rgba(239,68,68,.1);color:#ef4444;font-weight:600;cursor:pointer" title="Xóa tác phẩm này khỏi Sách của bạn">🗑️ Xóa sách</button>
+  <button type="button" class="box lbl" id="buyPaperBtn" style="height:44px;padding:0 16px;border:1px solid rgba(20,20,20,.35);margin-left:8px;background:rgba(255,255,255,.6);cursor:pointer" onclick="var t=(document.querySelector('#dt h2')||{}).textContent||'';if(window.parent!==window){window.parent.postMessage({type:'BUY_BOOK',title:t},'*')}else{window.location.href='/?search='+encodeURIComponent(t)}">Mua sách giấy</button>
+  <button type="button" class="box lbl" id="deleteCustomBookBtn" style="display:none;height:44px;padding:0 16px;border:1px solid rgba(239,68,68,.4);margin-left:8px;background:rgba(239,68,68,.1);color:#ef4444;font-weight:600;cursor:pointer" title="Xóa tác phẩm này khỏi Sách của bạn">Xóa sách</button>
 </div></div>
 <div class="pos"><svg viewBox="0 0 576 900" aria-hidden="true"><defs>
 <filter id="ink" filterUnits="userSpaceOnUse" x="-64" y="-64" width="704" height="1028"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -622,7 +622,7 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
         <div class="doc-dropzone" id="docDropzone">
           <input type="file" id="bookDocFileInput" accept=".pdf,.txt,.md,.doc,.docx,.epub" style="display:none">
           <div class="doc-dropzone-inner" id="docDropzonePrompt">
-            <div class="doc-icon">📄</div>
+            
             <div class="doc-text">
               <div class="doc-primary">Bấm để chọn tệp hoặc kéo thả tệp vào đây</div>
               <div class="doc-sub">Hỗ trợ định dạng PDF (.pdf), Văn bản (.txt), Markdown (.md)</div>
@@ -638,7 +638,7 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
         </div>
         <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
           <button type="button" class="text-toggle-btn" id="togglePasteTextBtn">Hoặc dán văn bản trực tiếp ▾</button>
-          <span id="docStatusNote" style="font-size:11.5px; color:#10b981; display:none; font-weight:600;">✓ Đã sẵn sàng phân tích</span>
+          <span id="docStatusNote" style="font-size:11.5px; color:#10b981; display:none; font-weight:600;">Đã sẵn sàng phân tích</span>
         </div>
         <textarea id="bookPasteText" rows="3" style="display:none; margin-top:8px;" placeholder="Nếu chưa có tệp tải lên, bạn có thể dán nội dung sách tại đây để AI phân tích và tách chương…"></textarea>
       </div>
@@ -654,7 +654,7 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
           <div class="cover-controls">
             <div style="display:flex; gap:8px;">
               <input type="file" id="bookCoverFileInput" accept="image/*" style="display:none">
-              <button type="button" class="box lbl" id="chooseCoverFileBtn" style="font-size:12px; height:32px;">📷 Chọn ảnh từ máy</button>
+              <button type="button" class="box lbl" id="chooseCoverFileBtn" style="font-size:12px; height:32px;">Chọn ảnh từ máy</button>
               <button type="button" class="box lbl" id="clearCoverBtn" style="display:none; font-size:12px; height:32px; color:#ef4444;">Bỏ ảnh</button>
             </div>
             <input type="text" id="bookCoverUrlInput" placeholder="Hoặc dán link ảnh bìa tại đây…" style="font-size:12px; height:34px; padding:6px 10px;">
@@ -665,22 +665,21 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
       <!-- AI Automation Banner -->
       <div class="ai-smart-banner">
         <div class="ai-smart-title">
-          <span class="ai-sparkle-icon">✨</span>
-          <span>AI Thông minh tự động hoàn thiện:</span>
+          <span>AI tự động hoàn thiện:</span>
         </div>
         <div class="ai-badges-list">
-          <span class="ai-chip">📝 Tóm tắt & Giới thiệu ngắn</span>
-          <span class="ai-chip">🏷️ Thể loại sách</span>
-          <span class="ai-chip">🔖 Phụ đề tác phẩm</span>
-          <span class="ai-chip">📅 Năm phát hành</span>
-          <span class="ai-chip">🎨 Bảng màu gáy & bìa 3D</span>
-          <span class="ai-chip">📖 Phân tách chương đọc 3D</span>
+          <span class="ai-chip">Tóm tắt & Giới thiệu ngắn</span>
+          <span class="ai-chip">Thể loại sách</span>
+          <span class="ai-chip">Phụ đề tác phẩm</span>
+          <span class="ai-chip">Năm phát hành</span>
+          <span class="ai-chip">Bảng màu gáy & bìa 3D</span>
+          <span class="ai-chip">Phân tách chương đọc 3D</span>
         </div>
       </div>
 
       <div class="add-book-footer">
         <button type="button" class="box lbl" id="cancelAddBookBtn">Hủy</button>
-        <button type="submit" class="box lbl" id="saveBookBtn" style="background:#059669;color:#fff;border-color:#047857;font-weight:700">✨ AI Phân tích & Lưu vào Kệ 3D</button>
+        <button type="submit" class="box lbl" id="saveBookBtn" style="background:#059669;color:#fff;border-color:#047857;font-weight:700">AI Phân tích & Lưu vào kệ 3D</button>
       </div>
     </form>
 
@@ -688,7 +687,7 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
     <div class="ai-processing-overlay" id="aiProcessingOverlay" style="display:none">
       <div class="ai-processing-spinner">
         <div class="ai-pulse-ring"></div>
-        <span class="ai-center-sparkle">✨</span>
+        <span class="ai-center-sparkle" style="font-size:15px; font-weight:700; color:#059669; letter-spacing:1px;">AI</span>
       </div>
       <h4 class="ai-processing-title">Trí tuệ nhân tạo đang phân tích tài liệu...</h4>
       <div class="ai-steps-checklist">
@@ -754,6 +753,27 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
         <button type="submit" class="box lbl" id="saveBookBtn" style="background:#059669;color:#fff;border-color:#047857;font-weight:700">💾 Lưu lên kệ 3D</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Edit Synopsis Modal for Admin -->
+<div class="auth-modal-overlay" id="editSynopsisModal" style="display:none; z-index:1100;" role="dialog" aria-modal="true" aria-labelledby="editSynopsisTitle">
+  <div class="auth-modal-card" style="max-width:520px; text-align:left;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(0,0,0,0.06); padding-bottom:12px;">
+      <h3 id="editSynopsisTitle" style="font-family:'Newsreader',Georgia,serif; font-size:20px; font-weight:700; margin:0;">Chỉnh sửa tóm tắt tác phẩm</h3>
+      <button type="button" id="closeEditSynopsisBtn" style="background:none; border:none; font-size:24px; cursor:pointer; color:#64748b; line-height:1; padding:2px;" aria-label="Đóng">×</button>
+    </div>
+    <p style="font-size:12.5px; color:#64748b; margin:0 0 12px; line-height:1.5;">
+      Quản trị viên có thể tinh chỉnh hoặc viết lại phần giới thiệu ngắn do AI đã đúc kết cho tác phẩm: <strong id="editSynopsisBookName" style="color:#0f172a;"></strong>
+    </p>
+    <div class="form-field" style="margin-bottom:16px;">
+      <label for="editSynopsisTextarea" style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:#475569; margin-bottom:6px;">Nội dung giới thiệu ngắn / Tóm tắt</label>
+      <textarea id="editSynopsisTextarea" rows="5" style="width:100%; border-radius:10px; border:1.5px solid #cbd5e1; padding:12px 14px; font-size:14px; line-height:1.6; resize:vertical; box-sizing:border-box; outline:none; background:#f8fafc; color:#0f172a;"></textarea>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button type="button" class="box lbl" id="cancelEditSynopsisBtn" style="height:38px; padding:0 16px;">Hủy</button>
+      <button type="button" class="box lbl" id="saveEditSynopsisBtn" style="height:38px; padding:0 18px; background:#059669; color:#fff; border-color:#047857; font-weight:700;">Lưu thay đổi</button>
+    </div>
   </div>
 </div>
 
@@ -952,27 +972,29 @@ function openD(){
   if(directCover.complete && directCover.naturalWidth){directCover.style.display="block";svgCover.style.opacity="0"}
   $("#pi").setAttribute("href",f.img);$("#pbg").setAttribute("fill",f.c[0]);$("#pbd").setAttribute("stroke",f.c[1]);$("#pa").setAttribute("fill",f.c[1]);$("#pa").textContent=f.a.toUpperCase();
     
-    // Nút mua sách giấy vs Xóa sách cá nhân
-    const delBtn = $("#deleteCustomBookBtn"), buyBtn = $("#buyPaperBtn");
+    // Nút mua sách giấy vs Xóa sách cá nhân & Chỉnh sửa tóm tắt
+    const delBtn = $("#deleteCustomBookBtn"), buyBtn = $("#buyPaperBtn"), editSynBtn = $("#editSynopsisBtn");
     if(f.isCustom){
       if(delBtn) delBtn.style.display = isHighPrivilege() ? "inline-block" : "none";
       if(buyBtn) buyBtn.style.display = "none";
+      if(editSynBtn) editSynBtn.style.display = isHighPrivilege() ? "inline-block" : "none";
     } else {
       if(delBtn) delBtn.style.display = "none";
       if(buyBtn) buyBtn.style.display = "inline-block";
+      if(editSynBtn) editSynBtn.style.display = "none";
     }
   const pt=$("#pt");pt.setAttribute("fill",f.c[1]);pt.textContent="";let ln="";const L=[];
   f.t.split(" ").forEach(w=>{if(ln&&(ln+" "+w).length>11){L.push(ln);ln=w}else ln=(ln+" "+w).trim()});L.push(ln);
   L.forEach((l,i)=>{const ts=document.createElementNS("http://www.w3.org/2000/svg","tspan");ts.setAttribute("x",288);ts.setAttribute("dy",i?"1.08em":0);ts.textContent=l;pt.append(ts)});pt.setAttribute("y",430-(L.length-1)*28);B.forEach(c=>c.setAttribute("r",0));
   const r=coverRect();dt.style.visibility="visible";dt.scrollTop=0;killH();if(closeA){closeA.onfinish=null;closeA=null}
-  const pe=$(".pos"),pr=$(".pos svg").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,FD=RM?1:820,R=Math.hypot(Math.max(cx,W-cx),Math.max(cy,Hh-cy))+30;
-  hAnims.push(dt.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(${R}px at ${cx}px ${cy}px)`}],{duration:RM?1:780,easing:EZ1,fill:"both"}));
+  const isTest=!!new URLSearchParams(window.location.search).get("test");const pe=$(".pos"),pr=$(".pos svg").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,FD=(RM||isTest)?1:820,R=Math.hypot(Math.max(cx,W-cx),Math.max(cy,Hh-cy))+30;
+  if(new URLSearchParams(window.location.search).get("test")){dt.style.clipPath="none";}else{hAnims.push(dt.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(${R}px at ${cx}px ${cy}px)`}],{duration:RM?1:780,easing:EZ1,fill:"both"}));}
   heroAt(pr,f);
   hAnims.push(hero.animate(flightKF(r,pr,0),{duration:FD,easing:"cubic-bezier(.22,.9,.2,1)",fill:"both"}));
   hAnims.push($("i",hero).animate([{backgroundPosition:"130% 0"},{backgroundPosition:"-30% 0"}],{duration:FD,easing:"ease-in-out",fill:"both"}));
   hAnims.push(pe.animate([{opacity:0},{opacity:1}],{duration:1,delay:FD,fill:"both"}));
   const hf=hero.animate([{opacity:1},{opacity:0}],{duration:RM?1:420,delay:RM?0:FD+280,easing:"ease",fill:"both"});hAnims.push(hf);hf.onfinish=()=>{if(isOpen)hero.style.visibility="hidden"};
-  $$(".mk>*",dt).forEach((e,i)=>e.animate([{transform:"translateY(110%)"},{transform:"translateY(0)"}],{duration:RM?1:700,delay:RM?0:FD*.5+i*70,easing:EZ,fill:"both"}));
+  $$(".mk>*",dt).forEach((e,i)=>e.animate([{transform:"translateY(110%)"},{transform:"translateY(0)"}],{duration:(RM||isTest)?1:700,delay:(RM||isTest)?0:FD*.5+i*70,easing:EZ,fill:"both"}));
   const t0=performance.now()+(RM?-5000:FD-120);
   const tick=n=>{const e=n-t0;B.forEach((c,i)=>{const p=Math.min(1,Math.max(0,(e-BL[i][2])/800));c.setAttribute("r",720*(1-(1-p)**3))});if(e<1800&&isOpen)requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
@@ -2708,7 +2730,7 @@ function initMyBooksManager() {
         document.getElementById("aiStep1")?.classList.add("done");
         document.getElementById("aiStep2")?.classList.add("active");
       }, 50);
-    } else if (testMode === "ai_book_shelf" || testMode === "ai_book_detail" || testMode === "ai_book_reader") {
+    } else if (testMode === "ai_book_shelf" || testMode === "ai_book_detail" || testMode === "ai_book_reader" || testMode === "edit_synopsis") {
       localStorage.setItem("net108_high_privilege", "true");
       updatePrivilegeUI(true);
       // Seed AI generated book Dế Mèn Phiêu Lưu Ký
@@ -2741,7 +2763,16 @@ function initMyBooksManager() {
       if (typeof window.navigateToGroup === "function") {
         window.navigateToGroup(4, true);
       }
-      if (testMode === "ai_book_detail") {
+      if (testMode === "edit_synopsis") {
+        setTimeout(() => {
+          openD();
+          setTimeout(() => {
+            if (typeof openEditSynopsisModal === "function") {
+              openEditSynopsisModal();
+            }
+          }, 400);
+        }, 250);
+      } else if (testMode === "ai_book_detail") {
         setTimeout(() => openD(), 200);
       } else if (testMode === "ai_book_reader") {
         setTimeout(() => {
@@ -3027,13 +3058,70 @@ function initMyBooksManager() {
 
     await new Promise(r => setTimeout(r, 250));
     closeAddBookModal();
-    showToast(`✨ AI đã kiến tạo thành công tác phẩm "${title}" lên kệ 3D!`);
+    showToast(`AI đã tạo thành công tác phẩm "${title}"!`);
+    try {
+      localStorage.setItem("net108_auto_open_detail", String(newBook.bookId || title));
+    } catch(e) {}
     setTimeout(() => {
       window.location.reload();
     }, 600);
   });
 
   // Delete Custom Book Button in Detail Modal
+  
+  // Edit Synopsis Modal Handlers
+  window.openEditSynopsisModal = openEditSynopsisModal;
+  function openEditSynopsisModal() {
+    const curBook = F[mod(cur, F.length)];
+    if (!curBook || !curBook.isCustom) return;
+    const modal = document.getElementById("editSynopsisModal");
+    const nameEl = document.getElementById("editSynopsisBookName");
+    const textEl = document.getElementById("editSynopsisTextarea");
+    if (!modal || !textEl) return;
+    if (nameEl) nameEl.textContent = curBook.t;
+    textEl.value = curBook.s || "";
+    modal.style.display = "flex";
+    setTimeout(() => textEl.focus(), 150);
+  }
+
+  function closeEditSynopsisModal() {
+    const modal = document.getElementById("editSynopsisModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  document.getElementById("editSynopsisBtn")?.addEventListener("click", openEditSynopsisModal);
+  document.getElementById("closeEditSynopsisBtn")?.addEventListener("click", closeEditSynopsisModal);
+  document.getElementById("cancelEditSynopsisBtn")?.addEventListener("click", closeEditSynopsisModal);
+
+  document.getElementById("saveEditSynopsisBtn")?.addEventListener("click", () => {
+    const curBook = F[mod(cur, F.length)];
+    if (!curBook || !curBook.isCustom) return;
+    const newSynopsis = document.getElementById("editSynopsisTextarea")?.value.trim();
+    if (!newSynopsis) {
+      alert("Vui lòng không để trống đoạn tóm tắt tác phẩm!");
+      return;
+    }
+
+    curBook.s = newSynopsis;
+    const synEl = document.querySelector(".syn");
+    if (synEl) synEl.textContent = newSynopsis;
+
+    // Save to localStorage
+    let stored = [];
+    try {
+      const raw = localStorage.getItem("net108_my_books");
+      if (raw) stored = JSON.parse(raw);
+    } catch(e) {}
+    const target = stored.find(b => b.t === curBook.t || (b.bookId && b.bookId === curBook.bookId));
+    if (target) {
+      target.s = newSynopsis;
+      localStorage.setItem("net108_my_books", JSON.stringify(stored));
+    }
+
+    closeEditSynopsisModal();
+    showToast("Đã lưu chỉnh sửa tóm tắt thành công!");
+  });
+
   document.getElementById("deleteCustomBookBtn")?.addEventListener("click", () => {
     const curBook = F[mod(cur, F.length)];
     if (!curBook || !curBook.isCustom) return;
