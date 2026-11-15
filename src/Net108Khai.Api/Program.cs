@@ -148,6 +148,13 @@ if (args.Contains("--grant-role", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
+if (args.Contains("--verify-db", StringComparer.OrdinalIgnoreCase))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await DatabaseDiagnostics.VerifyAsync(scope.ServiceProvider.GetRequiredService<CommerceDbContext>());
+    return;
+}
+
 if (string.IsNullOrWhiteSpace(app.Configuration["Smtp:Host"]) ||
     string.IsNullOrWhiteSpace(app.Configuration["Smtp:From"]) ||
     (!app.Environment.IsDevelopment() &&

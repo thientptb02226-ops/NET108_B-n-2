@@ -1,0 +1,53 @@
+# Hợp đồng API mục tiêu nhiều seller và nhiều kho
+
+**Trạng thái:** bản thiết kế W02 ngày 2026-11-15, **chưa phải endpoint đang chạy**. Quy tắc thuế, COD, phí giao, hủy/đổi trả, quyền nội dung và provider còn `TBD`; các route/payload tương ứng chưa được chốt để triển khai. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
+
+## Quy ước chung
+
+- Base path `/api/v1`, JSON UTF-8, thời gian UTC ISO 8601. ID dùng UUID trừ Identity user ID. Tiền VND dùng số nguyên `long` với tên `*Vnd`; không dùng số thực hoặc quy đổi ngoại tệ trên client.
+- Mọi dữ liệu riêng dùng bearer token; route seller admin yêu cầu membership theo `sellerId` và role phù hợp. API suy ra user ID từ token, kiểm seller của object ở DB. Không coi `sellerId` trong body là quyền.
+- Danh sách trả `items`, `nextCursor?` hoặc page/total theo nhu cầu đã chốt; không trộn hai cơ chế trong cùng một route. `ETag`/`version` cho bản ghi chỉnh sửa cạnh tranh.
+- Lỗi theo Problem Details: `status`, `title` là mã ổn định, `detail` an toàn, `traceId`. `401` chưa xác thực; `403` thiếu quyền; `404` không có/không thuộc phạm vi; `409` xung đột tồn/phiên bản/trạng thái; `422` thiếu quy tắc giá/giao/thuế; `429` giới hạn; `502/503` provider hoặc dịch vụ chưa sẵn.
+- POST ghi nhận `Idempotency-Key` + hash payload và user; replay cùng payload trả cùng kết quả, payload khác trả `409`. Webhook dùng provider event ID và chữ ký riêng.
+
+## Public catalog và đọc mẫu
+
+| Route mục tiêu | Quyền | Contract cốt lõi / lỗi |
+| --- | --- | --- |
+| `GET /products?q=&category=&sellerId=&cursor=` | Công khai | Mỗi item: `id`, `seller{id,name}`, `category`, `name`, media có alt text, variant `id/sku`, offer effective, `availableToSell`, `checkedAt`, `bookPreview{slug,available}`; chỉ bản published. |
+| `GET /products/{id}` | Công khai | Chi tiết và variant của seller; `404` nếu nháp/thu hồi. Giá/tồn có thời điểm và không được client giữ làm quote. |
+| `GET /book-previews` | Công khai | Chỉ preview published có quyền; `slug`, title, author, cover, liên kết sách giấy. |
+| `GET /book-previews/{slug}` | Công khai | Metadata và mục lục chương được duyệt; không trả object key gốc. `404` nếu quyền thu hồi hoặc không phát hành. |
+| `GET /book-previews/{slug}/chapters/{ordinal}` | Công khai | Chỉ phần nội dung được duyệt, số thứ tự/trang hợp lệ; chống enumeration bản nháp. |
+
+Thiết kế route đọc mẫu không truyền tệp MP3 lên server; nhạc người dùng chọn do browser xử lý. Nội dung preview cần nguồn, quyền công bố và người duyệt trong back office.
+
+## Tài khoản, giỏ, quote và checkout
+
+| Route mục tiêu | Quyền | Contract cốt lõi / lỗi |
+| --- | --- | --- |
+| `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/forgotPassword`, `/auth/resetPassword`, `/auth/confirm-email-code`, `/auth/external/*`, `/auth/me` | Theo [BACKEND-AUTH](BACKEND-AUTH.md) | Luồng baseline; frontend cần email code, OAuth callback đổi mã một lần, tránh token URL. Seller membership của nhân viên là bổ sung target. |
+| `POST /carts`, `GET /carts/{id}` | Người mua/chủ giỏ | Cart lines có seller, variant, qty và giá chỉ là ước tính; không coi tổng giỏ là số tiền phải trả. |
+| `PUT /carts/{id}/items/{variantId}` | Chủ giỏ | `quantity` hợp lệ; `404` nếu cart khác chủ, `409` SKU ẩn/hết hàng. |
+| `POST /checkout-quotes` | Chủ giỏ | Input `cartId`, địa chỉ/điểm nhận, lựa chọn giao; output `quoteId`, `expiresAt`, `version`, `sellerGroups[]` với breakdown, `totalVnd`, `canCheckout`, `unavailableReasons[]`. Không phát hành quote cuối khi chính sách tiền/giao còn `TBD`. |
+| `POST /checkout-batches` | Chủ quote + xác nhận | Input `quoteId`, `version`; header `Idempotency-Key`; output `batchId`, `orders[]` gồm `id/sellerId/status/totalVnd`, `replayed`. Replay khác payload `409`; quote hết hạn/giá đổi `409` kèm dữ liệu làm mới, không tự đặt lại. |
+| `GET /checkout-batches/{id}`, `GET /orders`, `GET /orders/{id}` | Chủ tài nguyên | Batch liên kết đơn seller; order có snapshot dòng/tiền và timeline. Object khác chủ `404`. |
+| `POST /orders/{id}/cancel` | Chủ đơn, khi policy cho phép | Trả transition và lý do; `409/422` khi không thể hủy. Policy thời hạn còn `TBD`. |
+
+**Bất biến UI/API:** trước POST checkout, UI hiển thị tổng và phân nhóm seller từ quote server; response thành công chỉ khi có batch/order ID. Cổng thanh toán được tích hợp cuối, nhưng `pending_payment` không phải “đã trả tiền”. Kho nào cấp hàng do backend quyết định; UI chỉ hiển thị khả dụng và giao dự kiến khi đã có quy tắc.
+
+## Seller back office, giao/hoàn và AI
+
+| Route mục tiêu | Quyền | Contract cốt lõi / lỗi |
+| --- | --- | --- |
+| `GET /seller-memberships/me` | Đã xác thực | Seller ID, tên, role và warehouse scope; không trả membership người khác. |
+| `/sellers/{sellerId}/products`, `/variants`, `/book-previews` | Seller CatalogManager | CRUD nháp, media, quyền/duyệt preview và xuất bản; kiểm seller owner và `version`. |
+| `/sellers/{sellerId}/warehouses`, `/stock-balances`, `/stock-adjustments` | Seller InventoryManager | Kho thuộc seller, movement có actor/lý do; stock không âm. |
+| `/sellers/{sellerId}/orders`, `/shipments`, `/returns` | Role được cấp | Giao/hoàn từng order và dòng; trạng thái/điều kiện còn chờ chính sách giao và đổi trả. |
+| `POST /payments/webhooks/{provider}` | Provider đã xác thực | Chữ ký/timestamp/event ID, inbox dedup; provider `TBD`, không công bố route cho client. |
+| `/conversations`, `/conversations/{id}/turns`, `/agent-actions/{id}/confirm` | User/chủ hội thoại hoặc CS được cấp | Nguồn, checkedAt, preview/confirmation token gắn payload/TTL, audit; model không tự có quyền ghi. |
+| `/sellers/{sellerId}/knowledge-sources`, `/handoffs` | Seller role được cấp | Chỉ version tri thức đã duyệt được phục vụ khách; ticket chỉ lộ PII cần thiết. |
+
+## Bàn giao và cổng duyệt
+
+Antigravity trả về cho từng màn hình: trường còn thiếu, trạng thái loading/empty/error/success, quyền và ví dụ response cần bổ sung. Codex sẽ chốt schema OpenAPI machine-readable sau khi chủ dự án quyết định C01 và UI đối chiếu. Bản này **không thay thế** `/openapi/v1.json` của backend hiện chạy; không tick `C02.2`, `C02.3` hoặc `W02` chỉ vì file thiết kế tồn tại.

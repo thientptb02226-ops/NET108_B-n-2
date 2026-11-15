@@ -25,6 +25,7 @@ docs/
 
 ### 📁 `01-tong-quan/` — Tổng Quan & Định Hướng
 - [AI-COMMERCE-WATERFALL.md](01-tong-quan/AI-COMMERCE-WATERFALL.md): Quy trình 6 cổng Waterfall (`W01`–`W06`) nghiệm thu hệ thống AI-Native Commerce.
+- [AI-COMMERCE-PHASE1-DESIGN-PACK.md](01-tong-quan/AI-COMMERCE-PHASE1-DESIGN-PACK.md): Kiểm kê, use case, DFD, trạng thái, contract và các quyết định còn mở ở giai đoạn phân tích thiết kế.
 - [AI-COMMERCE-TASK-BOARD.md](01-tong-quan/AI-COMMERCE-TASK-BOARD.md): Bảng tick việc nhỏ (Atomic Task Board) nguồn trạng thái duy nhất của dự án.
 - [AI-COMMERCE-AGENT-HANDOFF.md](01-tong-quan/AI-COMMERCE-AGENT-HANDOFF.md): Bản phân chia trách nhiệm và bàn giao giữa AI Codex & Antigravity.
 - [AI-COMMERCE-PHAN-CONG-5-THANH-VIEN.md](01-tong-quan/AI-COMMERCE-PHAN-CONG-5-THANH-VIEN.md): Phân công chức năng backend, AI và vận hành cho 5 thành viên, không gồm frontend.
@@ -38,6 +39,9 @@ docs/
 - [BACKEND-API-V1.md](02-ky-thuat/BACKEND-API-V1.md): Đặc tả hợp đồng API v1 (OpenAPI) giữa Frontend và Backend.
 - [BACKEND-AUTH.md](02-ky-thuat/BACKEND-AUTH.md): Kiến trúc xác thực JWT, RBAC, OAuth và Cookie an toàn.
 - [SQLSERVER-TRANSITION-LAB3.md](02-ky-thuat/SQLSERVER-TRANSITION-LAB3.md): Quyết định chuyển provider Commerce, migration Code First, dữ liệu cũ và ranh giới yêu cầu Lab 3.
+- [COMMERCE-DATABASE-DESIGN.md](02-ky-thuat/COMMERCE-DATABASE-DESIGN.md): ERD và từ điển bảng Code First mục tiêu cho nhiều seller/kho, đọc mẫu và AI.
+- [COMMERCE-DB-CONNECTION-AND-UTILITIES.md](02-ky-thuat/COMMERCE-DB-CONNECTION-AND-UTILITIES.md): Cách kiểm kết nối SQL Server, migration và kiểm kê tiện ích backend.
+- [COMMERCE-TARGET-API-V1.md](02-ky-thuat/COMMERCE-TARGET-API-V1.md): Bản thiết kế API nhiều seller/kho để đối chiếu UI; phân biệt với endpoint baseline đang chạy.
 - [mcp-reference-architecture.md](02-ky-thuat/mcp-reference-architecture.md): Kiến trúc Model Context Protocol (MCP) Server.
 
 ### 📁 `03-san-pham/` — Sản Phẩm & Nghiệp Vụ
@@ -52,6 +56,7 @@ docs/
 ### 📁 `06-design/` — Thiết Kế UI/UX & Động Lực Học
 - [sdlc-vs-adlc.html](06-design/sdlc-vs-adlc.html): Trang tương tác trực quan sơ đồ SDLC, ADLC và mô hình phối hợp Người - AI Agent.
 - [FRONTEND_DESIGN_SYSTEM.md](06-design/FRONTEND_DESIGN_SYSTEM.md): Hệ thống Design Tokens, Atomic Components & Feedback States.
+- [ANTIGRAVITY-PHASE1-UI-PROMPT.md](06-design/ANTIGRAVITY-PHASE1-UI-PROMPT.md): Prompt hoàn thiện bản đồ màn hình, prototype và kiểm UI Giai đoạn 1.
 - [APPLE_DESIGN_SYSTEM.md](06-design/APPLE_DESIGN_SYSTEM.md): Tiêu chuẩn Apple Design, vật lý lò xo (spring physics) và tương tác trực tiếp 1:1.
 - [VIETNAMESE_UX_GUIDELINES.md](06-design/VIETNAMESE_UX_GUIDELINES.md): Quy luật content tiếng Việt trong trải nghiệm mua sắm đàm thoại.
 - [Lab1_NET108_UseCases_StarUML.mdj](06-design/Lab1_NET108_UseCases_StarUML.mdj): File sơ đồ Use Case StarUML của hệ thống.

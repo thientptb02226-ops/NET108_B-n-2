@@ -4,6 +4,12 @@ Các khái niệm nghiệp vụ dùng chung giữa kênh bán hàng, vận hành
 
 ## Bán hàng
 
+**Người bán (Seller)**: Đơn vị sở hữu hàng chào bán và chịu trách nhiệm với đơn của mình trên nền tảng. Một người dùng có thể được cấp quyền làm việc cho nhiều người bán.
+
+**Tư cách thành viên người bán (Seller membership)**: Quan hệ giữa người dùng và người bán, xác định vai trò quản trị trong phạm vi người bán đó.
+
+**Kho (Warehouse)**: Nơi giữ tồn vật lý thuộc một người bán. Một người bán có thể có nhiều kho; hàng của người bán khác không được ghi vào kho này.
+
 **Sản phẩm (Product)**: Mặt hàng được giới thiệu và bán; có mã SKU, mô tả và trạng thái hiển thị.
 
 **Biến thể (Variant)**: Phiên bản có thể mua của sản phẩm, khác nhau bởi thuộc tính như kích cỡ hoặc màu. Mỗi biến thể có SKU riêng.
@@ -14,11 +20,15 @@ Các khái niệm nghiệp vụ dùng chung giữa kênh bán hàng, vận hành
 
 **Giỏ hàng (Cart)**: Ý định mua chưa được xác nhận của khách, chứa các dòng hàng và số lượng.
 
+**Lượt checkout (Checkout batch)**: Một lần khách xác nhận giỏ và tổng tiền. Khi giỏ có hàng của nhiều người bán, lượt này có thể tạo nhiều đơn, mỗi đơn thuộc một người bán.
+
 **Đơn hàng (Order)**: Cam kết mua đã được xác nhận với giá, thuế, phí và địa chỉ được chốt tại thời điểm đặt hàng.
 
 **Dòng đơn (Order line)**: Bản chụp biến thể, số lượng và giá tại lúc đơn được xác nhận.
 
 **Giữ hàng (Reservation)**: Cam kết tạm thời dành số lượng tồn cho một đơn hoặc phiên thanh toán trong thời hạn xác định.
+
+**Bản đọc mẫu (Book preview)**: Phần nội dung của một sách giấy được phép công bố miễn phí, gồm các chương/đoạn đã duyệt; không đồng nghĩa với quyền bán hoặc đọc toàn bộ ebook.
 
 **Thanh toán (Payment)**: Việc thu hoặc hoàn tiền cho đơn; có vòng đời riêng với đơn.
 

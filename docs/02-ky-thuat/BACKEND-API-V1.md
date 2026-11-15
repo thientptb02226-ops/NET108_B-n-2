@@ -1,6 +1,6 @@
 # Hợp đồng backend v1 cho Antigravity
 
-**Trạng thái:** các route dưới đây đã có code và build; provider đã chuyển sang SQL Server từ Lab 3 nhưng chưa có kiểm thử tích hợp trên máy hiện tại vì Docker Engine không chạy. OpenAPI động ở `/openapi/v1.json` khi chạy Development. Base URL Compose: `http://localhost:8080`. Frontend chỉ xem API trả về là dữ liệu thật sau khi smoke test đi qua.
+**Trạng thái:** các route dưới đây là contract **baseline một seller/kho tổng** đã có code và build; SQL Server LocalDB đã kiểm kết nối ngày 15/11 bằng `--verify-db` và `/health/ready`. Docker Engine không chạy trong lượt này. OpenAPI động ở `/openapi/v1.json` khi chạy Development. Base URL Compose: `http://localhost:8080`. Contract mục tiêu nhiều seller/kho còn thiết kế tại [bộ Giai đoạn 1](../01-tong-quan/AI-COMMERCE-PHASE1-DESIGN-PACK.md); không giả sử route baseline đã hỗ trợ marketplace.
 
 ## Xác thực
 
@@ -13,7 +13,7 @@
 ```json
 {
   "items": [{
-    "id": "product-guid", "name": "Áo thun", "description": "...", "currency": "VND",
+    "id": "product-guid", "name": "Sổ tay học tập", "description": "...", "currency": "VND",
     "variants": [{ "id": "variant-guid", "sku": "SKU-001", "name": "Mặc định", "priceVnd": 199000, "stock": 20 }]
   }],
   "page": 1, "pageSize": 20, "total": 1

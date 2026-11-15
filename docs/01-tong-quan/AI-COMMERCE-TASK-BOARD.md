@@ -8,8 +8,8 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 
 | Giai đoạn | Mã | Phụ trách | Điều kiện tick | Cần trước | Tick | Ngày | Bằng chứng |
 | --- | --- | --- | --- | --- | :---: | --- | --- |
-| Yêu cầu | W01 | Chủ dự án | Chốt phạm vi release và toàn bộ quyết định C01 liên quan, tiêu chí chấp nhận | — | ☐ | — | — |
-| Thiết kế | W02 | Codex + Antigravity + chủ dự án | Domain, schema, OpenAPI, UI, bảo mật, migration và test plan được duyệt | W01 | ☐ | — | — |
+| Yêu cầu | W01 | Chủ dự án | Chốt phạm vi release và toàn bộ quyết định C01 liên quan, tiêu chí chấp nhận | — | ☐ | — | Đã chọn nhiều seller/kho 2026-11-15; giá/thuế/giao/hoàn, quyền nội dung, AI/SLO còn TBD trong `AI-COMMERCE-PHASE1-DESIGN-PACK.md` |
+| Thiết kế | W02 | Codex + Antigravity + chủ dự án | Domain, schema, OpenAPI, UI, bảo mật, migration và test plan được duyệt | W01 | ☐ | — | Schema target và kiểm kết nối ở `docs/02-ky-thuat/`; UI/contract đa seller chưa được Antigravity và chủ dự án duyệt |
 | Triển khai | W03 | Codex + Antigravity | Mọi task C/F thuộc phạm vi release có code/build/review và bằng chứng kỹ thuật | W02 | ☐ | — | — |
 | Kiểm thử hệ thống | W04 | Codex + Antigravity | DB, contract, E2E, security, load, restore/rollback đạt tiêu chí release | W03 | ☐ | — | — |
 | Nghiệm thu | W05 | Chủ dự án | Kịch bản UAT và giới hạn release được chấp nhận, C18 có bằng chứng | W04 | ☐ | — | — |
@@ -20,7 +20,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 0. Nền | C00.1 | Codex | Build .NET và kiểm cú pháp Compose; ghi phiên bản/lệnh/kết quả | — | ☑ | 2026-11-09 | `dotnet build Net108Khai.slnx --no-restore`: 0 lỗi; `docker compose config --quiet`: qua; .NET SDK 10.0.402 |
 | 0. Nền | C00.2 | Codex | Khởi động DB/API bằng Docker; health `ready` trả thành công | C00.1 | ☑ | 2026-11-11 | `docker compose up --build -d`: SQL Server healthy, migrator thành công, API chạy; `GET /health/ready`: `ready` |
 | 0. Nền | C00.3 | Codex | Smoke đặt đơn/replay và kiểm AI có/không provider; lưu kết quả thật | C00.2 | ☐ | — | — |
-| 0. Nền | C01.1 | Chủ dự án | Chốt loại hàng, biến thể, người bán, kho và kênh ưu tiên bằng quyết định ghi ngày | — | ☐ | — | — |
+| 0. Nền | C01.1 | Chủ dự án | Chốt loại hàng, biến thể, người bán, kho và kênh ưu tiên bằng quyết định ghi ngày | — | ☐ | — | Đã chọn đồ học tập/sách giấy và nhiều seller/kho; SKU, seller/kho thực, quyền đọc mẫu còn TBD |
 | 0. Nền | C01.2 | Chủ dự án | Chốt giá/thuế, thanh toán/COD, giao hàng và hoàn đổi bằng quyết định ghi ngày | — | ☐ | — | — |
 | 0. Nền | C01.3 | Chủ dự án | Chốt provider AI, dữ liệu cá nhân/retention và mục tiêu tải/SLO | — | ☐ | — | — |
 | 0. Nền | C02.1 | Codex | Chốt glossary và state machine Order/Payment/Reservation với nhánh lỗi | C01 liên quan | ☐ | — | — |

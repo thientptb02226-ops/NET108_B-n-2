@@ -1,20 +1,22 @@
 # Đặc tả hệ thống AI native Commerce — Net108Khai
 
-Phiên bản 0.1, ngày 09/11/2026. Tài liệu này là **kiến trúc mục tiêu**, kèm đối chiếu với bản API chạy được trong repo. Các quy tắc thương mại chưa được Net108Khai cung cấp được đánh dấu **cần chốt**.
+Phiên bản 0.2, cập nhật ngày 15/11/2026. Tài liệu này là **kiến trúc mục tiêu**, kèm đối chiếu với bản API chạy được trong repo. Các quy tắc thương mại chưa được Net108Khai cung cấp được đánh dấu **cần chốt**.
+
+Đầu ra phân tích Giai đoạn 1, quyết định còn mở và bằng chứng kiểm được ghi tại [bộ thiết kế W01–W02](../01-tong-quan/AI-COMMERCE-PHASE1-DESIGN-PACK.md); [thiết kế CSDL](../02-ky-thuat/COMMERCE-DATABASE-DESIGN.md) tách schema mục tiêu khỏi migration đang chạy.
 
 ## 1. Mục tiêu và giả định
 
-Net108Khai được giả định là doanh nghiệp bán hàng tại Việt Nam, phục vụ web/mobile và có nhân viên vận hành. Hệ thống lấy dữ liệu giao dịch làm nguồn sự thật; AI tham gia xuyên suốt khám phá, tư vấn, hỗ trợ và vận hành nhưng mọi thay đổi có tác động đều đi qua API nghiệp vụ. Đơn vị tiền mặc định là VND; hỗ trợ đa tiền tệ là khả năng mở rộng, chưa mặc định triển khai. Mỗi đơn thuộc một người bán; mô hình marketplace và nhiều nhà bán là **cần chốt**.
+Net108Khai được giả định là nền tảng bán hàng tại Việt Nam, phục vụ web/mobile và có nhân viên vận hành. Hệ thống lấy dữ liệu giao dịch làm nguồn sự thật; AI tham gia xuyên suốt khám phá, tư vấn, hỗ trợ và vận hành nhưng mọi thay đổi có tác động đều đi qua API nghiệp vụ. Đơn vị tiền mặc định là VND; hỗ trợ đa tiền tệ là khả năng mở rộng, chưa mặc định triển khai. **Quyết định ngày 15/11/2026:** bản đầu cần nhiều người bán và nhiều kho. Mỗi đơn thuộc đúng một người bán; một lượt checkout có thể tách thành nhiều đơn. Quy tắc phí, thuế và thanh toán cho lượt checkout nhiều người bán còn `TBD`.
 
 Mục tiêu kinh doanh cần đo: tăng tỷ lệ tìm được sản phẩm phù hợp, tỷ lệ thêm giỏ, tỷ lệ hoàn tất đơn, giá trị đơn và chất lượng hỗ trợ; đồng thời kiểm soát hoàn trả, chi phí AI và sai lệch thông tin. Các chỉ số có baseline trước khi đặt chỉ tiêu tuyệt đối.
 
-**Ranh giới bản chạy đầu tiên:** chỉ có catalog mẫu, giỏ hàng, tạo đơn `pending_payment` và hỏi đáp catalog qua provider AI cấu hình ngoài. Chưa có đăng nhập, thanh toán, vận chuyển, quản trị, RAG hay agent ghi dữ liệu. Không dùng bản này cho giao dịch thật.
+**Baseline ban đầu ngày 09/11:** catalog mẫu, giỏ hàng, tạo đơn `pending_payment` và hỏi đáp catalog qua provider AI cấu hình ngoài. Từ đó đã có thêm Identity và API quản trị cơ bản; xem mục 12 để phân biệt tính năng đang chạy với mục tiêu. Chưa có thanh toán, vận chuyển, RAG hay agent ghi dữ liệu. Không dùng bản này cho giao dịch thật.
 
 ### Định hướng danh mục và góc đọc (quyết định phạm vi ngày 10/11/2026)
 
 Net108Khai tập trung vào **đồ dùng học tập và sách giấy**, đồng thời có khu **đọc mẫu miễn phí và nghe nhạc khi đọc**. Danh mục dự kiến gồm văn phòng phẩm, phụ kiện góc học tập và sách giấy. AI tư vấn theo môn học, mục tiêu, độ tuổi và ngân sách; gợi ý sản phẩm hoặc bộ sách có trong catalog, kèm giá/tồn thực tế, không tự tạo tên sách, nội dung hay cam kết hiệu quả học tập.
 
-Tham khảo [KhoaVerse](https://khoaverse.fun/) cho trải nghiệm đọc và nhạc nền; không sao chép nội dung, dữ liệu hoặc coi website tham khảo là giấy phép khai thác thương mại. **Phạm vi bản đầu:** sách giấy đi qua tồn kho, vận chuyển và hoàn hàng; trang đọc mẫu chỉ hiển thị đoạn được phép công bố; trình phát nhạc dùng tệp người dùng tự chọn từ thiết bị. Không bán ebook toàn văn hoặc phát thư viện nhạc từ máy chủ trong bản đầu. Các khả năng này chỉ được đưa vào bản sau khi chốt quyền nội dung và thiết kế quyền truy cập số. Quyền công bố từng đoạn đọc mẫu, danh mục SKU, người bán và kho vẫn cần chốt trong `C01.1/W01`; quyết định phạm vi này chưa đóng toàn bộ cổng Waterfall.
+Tham khảo [KhoaVerse](https://khoaverse.fun/) cho trải nghiệm đọc và nhạc nền; không sao chép nội dung, dữ liệu hoặc coi website tham khảo là giấy phép khai thác thương mại. **Phạm vi bản đầu:** sách giấy đi qua tồn kho, vận chuyển và hoàn hàng; trang đọc mẫu chỉ hiển thị đoạn được phép công bố; trình phát nhạc dùng tệp người dùng tự chọn từ thiết bị. Không bán ebook toàn văn hoặc phát thư viện nhạc từ máy chủ trong bản đầu. Các khả năng này chỉ được đưa vào bản sau khi chốt quyền nội dung và thiết kế quyền truy cập số. Danh sách SKU, quyền công bố từng đoạn đọc mẫu và phân công seller/kho thực tế vẫn cần chốt trong `C01.1/W01`; quyết định nhiều seller/kho chưa đóng toàn bộ cổng Waterfall.
 
 **Luồng hai không gian:** vào `/` thấy cửa hàng Commerce với danh mục đồ học tập, sách, tìm kiếm, giỏ và trợ lý AI. Thanh điều hướng có mục **Đọc sách online** dẫn tới `/read`; trên thẻ/trang chi tiết sách có **Xem sách** dẫn tới `/read/{slug}` nếu sách có bản đọc mẫu được xuất bản. `/read` là thư viện truyện/sách mẫu; `/read/{slug}` mở trải nghiệm đọc riêng, có đường quay về cửa hàng và đường xem/mua sách giấy tương ứng. Nút xem sách không được dẫn tới trang trắng hoặc văn bản mẫu tự bịa khi chưa có nội dung được duyệt.
 
@@ -86,7 +88,7 @@ flowchart LR
 | Conversations & AgentTools | Conversation, turn, tool call, confirmation | Model không tự cấp quyền; mọi write qua policy gateway |
 | Analytics | Sự kiện, funnel, chỉ số, báo cáo | Không dùng analytics làm nguồn sự thật giao dịch |
 
-Tham chiếu chéo dùng ID và sự kiện, tránh join trực tiếp giữa các module khi tách service. Cần chốt: nhiều kho, hàng số, đơn đặt trước, biến thể, B2B, thuế và quy tắc hóa đơn.
+Tham chiếu chéo dùng ID và sự kiện, tránh join trực tiếp giữa các module khi tách service. Nhiều người bán và nhiều kho đã được chọn ngày 15/11/2026; cần chốt tiếp hàng đặt trước, biến thể cụ thể, B2B, thuế và quy tắc hóa đơn.
 
 ## 6. Luồng nghiệp vụ và trạng thái
 
@@ -189,13 +191,13 @@ Trace xuyên kênh → API → tool → provider → DB với `correlationId`. M
 | Mục | Trong repo hiện tại |
 | --- | --- |
 | .NET API, SQL Server, Docker Compose | Có cấu hình và build; Compose dev chạy migrator trước API theo thiết kế, chưa kiểm thử container trên máy hiện tại |
-| EF Core code first và migration versioned | Có migration SQL Server mới cho schema `commerce`, tạo script T-SQL idempotent được; chưa thử áp dụng trên SQL Server thật |
+| EF Core code first và migration versioned | Migration SQL Server `SqlServerInitial` đã áp dụng trên LocalDB; 15 bảng baseline đọc được qua `--verify-db` ngày 15/11. Schema nhiều seller/kho mục tiêu chưa có migration. |
 | Catalog và biến thể | Có model và API đọc/quản trị cơ bản; chưa có offer/khuyến mại hoặc media |
 | Identity bearer, mã email, đặt lại mật khẩu, OAuth Google/Facebook, RBAC và kiểm quyền giỏ/đơn | Có code và hợp đồng trong `BACKEND-AUTH.md`; OAuth chỉ bật khi cấu hình credential, chưa kiểm thử tích hợp với DB/SMTP/provider thật |
 | Giỏ và checkout tạo đơn `pending_payment` | Có code; khóa transaction, trừ tồn và ghi movement, idempotency; chưa kiểm thử đồng thời trên DB thật |
 | Đơn hết hạn/hủy | Có worker hết hạn 30 phút và API hủy/hoàn tồn; chưa kiểm thử tích hợp |
 | AI chọn SKU | Có khi cấu hình provider; server lấy giá/tồn từ DB, giới hạn 200 biến thể; chưa kiểm thử provider thật |
-| Pricing engine, payment, shipping, tenant | Chưa; payment được chủ dự án yêu cầu tích hợp cuối |
+| Pricing engine, payment, shipping, seller/warehouse isolation | Chưa; đã quyết định nhiều seller/kho ngày 15/11, payment tích hợp cuối. |
 | RAG, tool gateway, confirmation, handoff, eval | Chưa |
 | Admin UI, observability, production hardening | Chưa; backend đã có khóa Data Protection bền vững/mã hóa theo cấu hình, rate limit và lockout, nhưng chưa nghiệm thu bảo mật production |
 
@@ -203,7 +205,7 @@ Các thư mục `Trello-Clone-*` và `Chatbot-Frontend` là khung trống khi b�
 
 ## 13. Quyết định cần chủ dự án chốt
 
-1. Net108Khai bán loại hàng nào, có biến thể/hàng số/đặt trước không; một hay nhiều người bán/kho?
+1. Đã chốt đồ dùng học tập, sách giấy, đọc mẫu miễn phí, MP3 người dùng tự chọn và nhiều người bán/nhiều kho. Còn cần chốt SKU/biến thể cụ thể, hàng đặt trước, danh tính seller/kho đầu tiên và quyền công bố từng bản đọc mẫu.
 2. Kênh ưu tiên, lưu lượng dự kiến, khu vực giao hàng, ngôn ngữ và mức cá nhân hóa được khách đồng ý?
 3. Phương thức thanh toán, COD, nhà vận chuyển, thuế/hóa đơn và chính sách hoàn/đổi?
 4. Provider/model AI được phép dùng, vị trí xử lý dữ liệu, giới hạn chi phí và yêu cầu lưu/xóa transcript?
