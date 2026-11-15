@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Product, Variant, CartLine, Order } from './types';
-import { api, DEMO_PRODUCTS } from './api';
+import { api, DEMO_PRODUCTS, getSavedUser } from './api';
 import { ProductCard } from './components/catalog/ProductCard';
 import { ProductDetailModal } from './components/catalog/ProductDetailModal';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { CheckoutModal } from './components/checkout/CheckoutModal';
+import { MultiSellerQuoteModal } from './components/checkout/MultiSellerQuoteModal';
+import { AuthModal } from './components/auth/AuthModal';
+import { AccountModal } from './components/auth/AccountModal';
+import { SellerBackOfficeModal } from './components/seller/SellerBackOfficeModal';
 import { OrderHistoryView } from './components/orders/OrderHistoryView';
 import { AssistantChat } from './components/assistant/AssistantChat';
 import { ProductCardSkeleton, ErrorState, EmptyState } from './components/common/FeedbackStates';
@@ -31,7 +35,10 @@ import {
   Tag,
   Smartphone,
   ShoppingCart,
+  Store,
+  ShieldCheck,
 } from 'lucide-react';
+import { UserProfile, CheckoutBatchResponse } from './types';
 import { KhoaverseLibraryView } from './components/reader/KhoaverseLibraryView';
 import { ReelCarouselHero } from './components/hero/ReelCarouselHero';
 import { MallHeroShowcase } from './components/hero/MallHeroShowcase';
@@ -87,9 +94,18 @@ export const App: React.FC = () => {
     return null;
   });
 
-  // Modals state
+  // Modals & User state
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isMultiSellerQuoteOpen, setIsMultiSellerQuoteOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => getSavedUser());
+
+  useEffect(() => {
+    api.getMe().then((u) => setCurrentUser(u)).catch(() => {});
+  }, []);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [isSellerBackOfficeOpen, setIsSellerBackOfficeOpen] = useState(false);
 
   // Listen to postMessage from Runway Lookbook iframe
   useEffect(() => {
@@ -98,11 +114,9 @@ export const App: React.FC = () => {
         setActiveRunwayLook(null);
       }
       if (e.data?.type === 'RUNWAY_ADD_TO_CART') {
-        const { name, option, size, price, quantity = 1, buyNow } = e.data;
-        const numPrice = parseInt(String(price).replace(/[^0-9]/g, ''), 10) || 1000;
-        const priceVnd = numPrice * 25400; // ~$1 = 25,400 VND
+        const { name, option, size, quantity = 1, buyNow } = e.data;
         const titleSuffix = [option, size ? `Size ${size}` : null].filter(Boolean).join(' • ');
-        const fullTitle = titleSuffix ? `${name} (${titleSuffix})` : `Maison Vell — ${name}`;
+        const fullTitle = `[Bản mẫu minh họa 3D] ${name} ${titleSuffix ? `(${titleSuffix})` : ''}`;
         const qty = Math.max(1, parseInt(String(quantity), 10) || 1);
         const sku = `MV-${String(name).toUpperCase().replace(/\s+/g, '-')}-${String(option || 'DEFAULT').toUpperCase().replace(/\s+/g, '-')}-${String(size || 'S')}`;
 
@@ -119,14 +133,17 @@ export const App: React.FC = () => {
               variantId: `mv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
               sku,
               name: fullTitle,
-              priceVnd,
+              priceVnd: 0, // Explicit 0 VND illustration
               quantity: qty,
+              sellerId: 'seller-illustration',
+              sellerName: 'Maison Vell 3D (Minh họa)',
+              warehouseId: 'WH-VIRTUAL',
             },
           ];
         });
 
         if (buyNow) {
-          setIsCheckoutOpen(true);
+          setIsMultiSellerQuoteOpen(true);
         } else {
           setIsCartOpen(true);
         }
@@ -179,6 +196,9 @@ export const App: React.FC = () => {
           name: `${selectedProduct?.name || 'Sản phẩm'} - ${variant.name}`,
           priceVnd: variant.priceVnd,
           quantity,
+          sellerId: selectedProduct?.sellerId || 'seller-tri-thuc',
+          sellerName: selectedProduct?.sellerName || 'Nhà sách Tri Thức Trẻ',
+          warehouseId: selectedProduct?.warehouseId || 'WH-HCM-01',
         },
       ];
     });
@@ -202,6 +222,13 @@ export const App: React.FC = () => {
   const handleOrderSuccess = (order: Order) => {
     setOrders((prev) => [order, ...prev]);
     setCartLines([]);
+  };
+
+  const handleOrderBatchSuccess = (batch: CheckoutBatchResponse) => {
+    setOrders((prev) => [...batch.orders, ...prev]);
+    setCartLines([]);
+    setIsMultiSellerQuoteOpen(false);
+    setActiveTab('orders');
   };
 
   // Filter products by selected category
@@ -372,21 +399,48 @@ export const App: React.FC = () => {
 
           {/* Right Action Icons (Matching Mockup) */}
           <div className="hidden md:flex items-center gap-5 text-[#141414] select-none">
-            {/* Login / Register */}
-            <button
-              onClick={() => {
-                window.location.href = '/Login/Login';
-              }}
-              className="flex items-center gap-2 hover:text-[#0A5C36] transition-colors cursor-pointer group text-left"
-            >
-              <div className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-600 group-hover:text-[#0A5C36] transition-colors">
-                <User className="w-4 h-4" />
-              </div>
-              <div className="text-left text-[11px] leading-tight">
-                <div className="font-bold">Đăng nhập</div>
-                <div className="text-zinc-500 text-[10px]">Đăng ký</div>
-              </div>
-            </button>
+            {/* Seller Back Office Portal Shortcut (if staff/seller/admin) */}
+            {currentUser && currentUser.roles.some(r => ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent'].includes(r)) && (
+              <button
+                onClick={() => setIsSellerBackOfficeOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
+                title="Mở cổng quản trị người bán & kho hàng"
+              >
+                <Store className="w-3.5 h-3.5 text-teal-600" />
+                <span>Cổng Seller</span>
+              </button>
+            )}
+
+            {/* Login / Register / Account */}
+            {currentUser ? (
+              <button
+                onClick={() => setIsAccountModalOpen(true)}
+                className="flex items-center gap-2 hover:text-[#0A5C36] transition-colors cursor-pointer group text-left"
+              >
+                <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center font-bold text-xs text-emerald-800">
+                  {currentUser.email.charAt(0).toUpperCase()}
+                </div>
+                <div className="text-left text-[11px] leading-tight">
+                  <div className="font-bold text-slate-900 truncate max-w-[100px]">{currentUser.email.split('@')[0]}</div>
+                  <div className="text-emerald-700 text-[10px] font-medium flex items-center gap-0.5">
+                    <ShieldCheck className="w-2.5 h-2.5" /> {currentUser.roles[0]}
+                  </div>
+                </div>
+              </button>
+            ) : (
+              <button
+                onClick={() => setIsAuthModalOpen(true)}
+                className="flex items-center gap-2 hover:text-[#0A5C36] transition-colors cursor-pointer group text-left"
+              >
+                <div className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-600 group-hover:text-[#0A5C36] transition-colors">
+                  <User className="w-4 h-4" />
+                </div>
+                <div className="text-left text-[11px] leading-tight">
+                  <div className="font-bold">Đăng nhập</div>
+                  <div className="text-zinc-500 text-[10px]">Đăng ký</div>
+                </div>
+              </button>
+            )}
 
             {/* Wishlist */}
             <button
@@ -711,7 +765,10 @@ export const App: React.FC = () => {
                 Gợi ý văn phòng phẩm, chọn sách học sinh theo lứa tuổi và giải đáp thắc mắc tức thì.
               </p>
             </div>
-            <AssistantChat onSelectProduct={(p) => setSelectedProduct(p)} />
+            <AssistantChat 
+              onSelectProduct={(p) => setSelectedProduct(p)} 
+              onOpenSampleRead={(slug) => navigateTo(`/read/${slug}`)}
+            />
           </div>
         )}
 
@@ -868,7 +925,15 @@ export const App: React.FC = () => {
         totalVnd={totalCartVnd}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
-        onCheckout={() => setIsCheckoutOpen(true)}
+        onCheckout={() => setIsMultiSellerQuoteOpen(true)}
+      />
+
+      <MultiSellerQuoteModal
+        isOpen={isMultiSellerQuoteOpen}
+        onClose={() => setIsMultiSellerQuoteOpen(false)}
+        lines={cartLines}
+        totalVnd={totalCartVnd}
+        onOrderBatchSuccess={handleOrderBatchSuccess}
       />
 
       <CheckoutModal
@@ -878,6 +943,39 @@ export const App: React.FC = () => {
         totalVnd={totalCartVnd}
         onOrderSuccess={handleOrderSuccess}
       />
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onAuthSuccess={(user) => {
+          setCurrentUser(user);
+          setIsAuthModalOpen(false);
+        }}
+      />
+
+      {currentUser && (
+        <AccountModal
+          isOpen={isAccountModalOpen}
+          onClose={() => setIsAccountModalOpen(false)}
+          currentUser={currentUser}
+          onUserUpdated={(updated) => setCurrentUser(updated)}
+          onLogout={() => {
+            api.logout();
+            setCurrentUser(null);
+            setIsAccountModalOpen(false);
+          }}
+          onOpenOrders={() => setActiveTab('orders')}
+          onOpenSellerBackOffice={() => setIsSellerBackOfficeOpen(true)}
+        />
+      )}
+
+      {currentUser && (
+        <SellerBackOfficeModal
+          isOpen={isSellerBackOfficeOpen}
+          onClose={() => setIsSellerBackOfficeOpen(false)}
+          currentUser={currentUser}
+        />
+      )}
 
       {/* 10. BỘ CHỌN MẪU MÃ & THỬ ĐỒ 3D RUNWAY (MODAL DIALOG TINH GỌN, TỐI GIẢN) */}
       {activeRunwayLook !== null && (

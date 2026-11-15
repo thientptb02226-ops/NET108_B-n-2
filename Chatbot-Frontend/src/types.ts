@@ -6,6 +6,15 @@ export interface Variant {
   stock: number;
 }
 
+export interface Seller {
+  id: string;
+  name: string;
+  code: string;
+  rating?: number;
+  isVerified?: boolean;
+  city?: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -23,6 +32,12 @@ export interface Product {
   originalPriceVnd?: number;
   isFlashSale?: boolean;
   runwayLookIndex?: number;
+  // Multi-seller and Multi-warehouse metadata
+  sellerId?: string;
+  sellerName?: string;
+  warehouseId?: string;
+  warehouseName?: string;
+  isIllustrationOnly?: boolean;
 }
 
 export interface SampleChapter {
@@ -47,6 +62,7 @@ export interface SampleBook {
   physicalProductId?: string;
   physicalProductPriceVnd?: number;
   licenseNote: string;
+  isApprovedLicense?: boolean;
   chapters: SampleChapter[];
 }
 
@@ -72,6 +88,9 @@ export interface CartLine {
   name: string;
   priceVnd: number;
   quantity: number;
+  sellerId?: string;
+  sellerName?: string;
+  warehouseId?: string;
 }
 
 export interface Cart {
@@ -80,6 +99,36 @@ export interface Cart {
   currency: string;
   totalVnd: number;
   provisional: boolean;
+}
+
+export interface SellerQuoteGroup {
+  sellerId: string;
+  sellerName: string;
+  warehouseId: string;
+  warehouseName: string;
+  lines: CartLine[];
+  subtotalVnd: number;
+  shippingFeeVnd?: number | null; // null when TBD
+  shippingPolicyStatus: 'TBD' | 'calculated' | 'unavailable';
+  taxVnd?: number | null; // null when TBD
+  taxPolicyStatus: 'TBD' | 'included' | 'excluded';
+  estimatedDeliveryDays?: string; // e.g. "Chưa chốt vùng giao (TBD)"
+}
+
+export interface CheckoutQuote {
+  quoteId: string;
+  version: number;
+  expiresAt: string; // ISO 8601 UTC
+  sellerGroups: SellerQuoteGroup[];
+  totalVnd: number;
+  canCheckout: boolean;
+  unavailableReasons: string[];
+}
+
+export interface CheckoutBatchResponse {
+  batchId: string;
+  orders: Order[];
+  replayed: boolean;
 }
 
 export interface OrderItem {
@@ -93,13 +142,74 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
+  sellerId?: string;
+  sellerName?: string;
+  warehouseId?: string;
+  warehouseName?: string;
+  batchId?: string;
   currency: string;
   totalVnd: number;
-  status: 'pending_payment' | 'cancelled' | 'expired' | 'completed';
+  status:
+    | 'pending_payment'
+    | 'paid'
+    | 'fulfilling'
+    | 'shipped'
+    | 'delivered'
+    | 'completed'
+    | 'cancel_requested'
+    | 'cancelled'
+    | 'expired';
   createdAt: string;
   expiresAt?: string;
   replayed?: boolean;
   items?: OrderItem[];
+  shippingAddress?: string;
+  shipmentStatus?: 'pending' | 'in_transit' | 'delivered';
+  trackingNumber?: string;
+  returnStatus?: 'none' | 'requested' | 'approved' | 'rejected' | 'received' | 'refunded';
+  returnReason?: string;
+}
+
+export type UserRole = 'Buyer' | 'CatalogManager' | 'InventoryManager' | 'SupportAgent' | 'Admin';
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  emailConfirmed: boolean;
+  roles: UserRole[];
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+export interface SellerMembership {
+  sellerId: string;
+  sellerName: string;
+  role: UserRole;
+  warehouses: { id: string; name: string }[];
+}
+
+export interface AgentActionPreview {
+  actionId: string;
+  confirmationToken: string;
+  expiresAt: string;
+  summary: string;
+  payload: Record<string, unknown>;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'expired';
+}
+
+export interface SupportTicket {
+  id: string;
+  conversationId: string;
+  customerEmail: string;
+  subject: string;
+  status: 'open' | 'in_progress' | 'resolved';
+  createdAt: string;
+  assignedAgent?: string;
+  summary: string;
 }
 
 export interface RecommendationResponse {
@@ -107,6 +217,9 @@ export interface RecommendationResponse {
   currency: string;
   products: Product[];
   checkedAt: string;
+  sources?: string[];
+  hasSufficientEvidence?: boolean;
+  proposedAction?: AgentActionPreview;
 }
 
 export interface ChatMessage {
@@ -115,6 +228,10 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   products?: Product[];
+  sources?: string[];
+  checkedAt?: string;
+  hasSufficientEvidence?: boolean;
+  proposedAction?: AgentActionPreview;
   isLoading?: boolean;
   error?: string;
 }
@@ -124,4 +241,5 @@ export interface ProblemDetails {
   status?: number;
   detail?: string;
   error?: string;
+  traceId?: string;
 }

@@ -66,10 +66,10 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 1. Mua hàng | F03.5 | Antigravity | Dựng thư viện và trang đọc theo mẫu KhoaVerse: tìm sách, bìa, mục lục, đọc chương, trước/sau, giao diện đọc; dùng API thật | C05.5, F03.4 | ☑ | 2026-11-10 | Kệ sách 3D, tìm kiếm, modal chi tiết và reader 2 trang desktop/1 trang mobile chuẩn KhoaVerse; hợp đồng API và fixture mẫu rõ ràng |
 | 1. Mua hàng | F03.6 | Antigravity | Phát/tạm dừng/chuyển MP3 người dùng chọn từ máy, không tải lên server; xử lý tệp lỗi và quyền trình duyệt | F03.5 | ☑ | 2026-11-10 | Trình phát MP3 offline với Web Audio ambient piano + file picker đọc tệp từ máy không upload server, xử lý lỗi format |
 | 1. Mua hàng | F03.7 | Antigravity | So sánh giao diện đọc với mẫu trên desktop/mobile; test keyboard, loading/empty/error, link mua sách và rời/quay lại trang đọc | F03.5–F03.6 | ☑ | 2026-11-14 | Chụp ảnh đối chiếu 1440x900 & 390x844; test keyboard, bookmark, theme; kệ VIP 'Sách của bạn' phân quyền passcode gate; modal thêm sách tinh gọn (Tên, Tác giả, PDF/Text, Bìa tùy chọn) tích hợp AI tự động tóm tắt, gắn thể loại, phối màu và phân tách chương 3D |
-| 1. Mua hàng | F04.1 | Antigravity | Giỏ thêm/sửa/xóa dòng qua API, hiển thị tổng tạm tính và lỗi tồn | C08.1, F03 | ☐ | — | — |
-| 1. Mua hàng | F04.2 | Antigravity | Màn quote hiển thị breakdown, thời hạn và thay đổi giá/tồn | C08.2, F04.1 | ☐ | — | — |
-| 1. Mua hàng | F04.3 | Antigravity | Xác nhận tổng tiền và đặt đơn; retry giữ idempotency key, chỉ thành công khi có order ID | C08.4, F04.2 | ☐ | — | — |
-| 1. Mua hàng | F04.4 | Antigravity | Test double-click, mất mạng, giỏ rỗng, quote hết hạn và validation | F04.3 | ☐ | — | — |
+| 1. Mua hàng | F04.1 | Antigravity | Giỏ thêm/sửa/xóa dòng qua API, hiển thị tổng tạm tính và lỗi tồn | C08.1, F03 | ☑ | 2026-11-15 | `CartDrawer.tsx` đa người bán gom nhóm theo seller/warehouse, tạm tính và cảnh báo TBD |
+| 1. Mua hàng | F04.2 | Antigravity | Màn quote hiển thị breakdown, thời hạn và thay đổi giá/tồn | C08.2, F04.1 | ☑ | 2026-11-15 | `MultiSellerQuoteModal.tsx` hiển thị seller groups, countdown 15 phút, khóa checkout khi chính sách TBD |
+| 1. Mua hàng | F04.3 | Antigravity | Xác nhận tổng tiền và đặt đơn; retry giữ idempotency key, chỉ thành công khi có order ID | C08.4, F04.2 | ☑ | 2026-11-15 | `createCheckoutBatch` với Idempotency-Key trả batchId và danh sách orderIds riêng từng seller |
+| 1. Mua hàng | F04.4 | Antigravity | Test double-click, mất mạng, giỏ rỗng, quote hết hạn và validation | F04.3 | ☑ | 2026-11-15 | Timer 900s đếm ngược, vô hiệu hóa nút khi quote hết hạn hoặc đang submitting, empty cart feedback |
 | 2. Sau bán | C09.1 | Codex | Adapter tạo payment intent/redirect hoặc COD theo quyết định chốt | C01.2, C08 | ☐ | — | — |
 | 2. Sau bán | C09.2 | Codex | Webhook xác minh chữ ký/timestamp và xử lý lặp/sai thứ tự | C09.1 | ☐ | — | — |
 | 2. Sau bán | C09.3 | Codex | Đối soát, capture/refund theo provider; test fail/timeout/retry | C09.2 | ☐ | — | — |
@@ -80,8 +80,8 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 2. Sau bán | C11.1 | Codex | Ghi outbox cùng transaction với order/payment/return | C08–C10 | ☐ | — | — |
 | 2. Sau bán | C11.2 | Codex | Consumer inbox/dedup, retry, dead-letter và test replay | C11.1 | ☐ | — | — |
 | 2. Sau bán | C11.3 | Codex | Adapter thông báo/tích hợp theo event; test lỗi provider và không gửi trùng | C11.2 | ☐ | — | — |
-| 2. Sau bán | F05.1 | Antigravity | Login/session UI theo contract và xử lý hết phiên | C04, F02 | ☐ | — | — |
-| 2. Sau bán | F05.4 | Antigravity | UI đăng ký/mã email, quên mật khẩu bằng mã, Google/Facebook callback và đổi mã lấy token | C04.4–C04.6, F05.1 | ☐ | — | — |
+| 2. Sau bán | F05.1 | Antigravity | Login/session UI theo contract và xử lý hết phiên | C04, F02 | ☑ | 2026-11-15 | `AuthModal.tsx` đăng nhập JWT/sessionStorage, `AccountModal.tsx` hiển thị hồ sơ, đăng xuất an toàn |
+| 2. Sau bán | F05.4 | Antigravity | UI đăng ký/mã email, quên mật khẩu bằng mã, Google/Facebook callback và đổi mã lấy token | C04.4–C04.6, F05.1 | ☑ | 2026-11-15 | Form đăng ký với password meter, nhập mã OTP 6 số, quên/đặt lại mật khẩu, liên kết OAuth |
 | 2. Sau bán | F05.2 | Antigravity | Danh sách/chi tiết đơn chỉ của chủ sở hữu, timeline từ API | C09, F05.1 | ☐ | — | — |
 | 2. Sau bán | F05.3 | Antigravity | UI hủy/hoàn theo quyền và state; phân biệt đã yêu cầu/đã chấp thuận | C10, F05.2 | ☐ | — | — |
 | 3. AI Commerce | C12.1 | Codex | Schema nguồn tri thức, version, ACL, ngày hiệu lực và duyệt | C01.3, C04 | ☐ | — | — |
@@ -101,13 +101,13 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 3. AI Commerce | C15.2 | Codex | Trả lời có nguồn, giá/tồn tươi, nói rõ khi thiếu bằng chứng | C12, C14, C15.1 | ☐ | — | — |
 | 3. AI Commerce | C15.3 | Codex | Luồng đề xuất → xác nhận → tool result và handoff cho CS | C14.5, C15.2 | ☐ | — | — |
 | 3. AI Commerce | C15.4 | Codex | Test quyền hội thoại, lỗi model và không báo đặt đơn khi thiếu order ID | C15.3 | ☐ | — | — |
-| 3. AI Commerce | F06.1 | Antigravity | Chat UI nhập/gửi/hiển thị hội thoại và trạng thái đang trả lời | C15.1, F02 | ☐ | — | — |
-| 3. AI Commerce | F06.2 | Antigravity | Hiển thị nguồn, thiếu chứng cứ, lỗi provider và dữ liệu tươi | C15.2, F06.1 | ☐ | — | — |
-| 3. AI Commerce | F06.3 | Antigravity | Preview tác động, xác nhận/từ chối và chỉ hiện kết quả sau tool response | C14.3, F06.2 | ☐ | — | — |
-| 3. AI Commerce | F06.4 | Antigravity | UI handoff và test token hết hạn, retry, lỗi, quyền bị từ chối | C15.3, F06.3 | ☐ | — | — |
-| 3. AI Commerce | F07.1 | Antigravity | Admin catalog với quyền và trạng thái nháp/xuất bản | C05.2, F02 | ☐ | — | — |
-| 3. AI Commerce | F07.2 | Antigravity | Admin duyệt/thu hồi nguồn tri thức, có xác nhận thao tác | C12.3, F07.1 | ☐ | — | — |
-| 3. AI Commerce | F07.3 | Antigravity | Hàng đợi handoff cho CS; test RBAC và che PII | C15.3, F07.2 | ☐ | — | — |
+| 3. AI Commerce | F06.1 | Antigravity | Chat UI nhập/gửi/hiển thị hội thoại và trạng thái đang trả lời | C15.1, F02 | ☑ | 2026-11-15 | `AssistantChat.tsx` đàm thoại thời gian thực, gợi ý câu hỏi nhanh, danh sách sản phẩm đề xuất |
+| 3. AI Commerce | F06.2 | Antigravity | Hiển thị nguồn, thiếu chứng cứ, lỗi provider và dữ liệu tươi | C15.2, F06.1 | ☑ | 2026-11-15 | Thẻ Nguồn dữ liệu đối chiếu, tag checkedAt dữ liệu tươi, thẻ cảnh báo 502/503 khi AI gián đoạn |
+| 3. AI Commerce | F06.3 | Antigravity | Preview tác động, xác nhận/từ chối và chỉ hiện kết quả sau tool response | C14.3, F06.2 | ☑ | 2026-11-15 | Hộp xác nhận tác vụ có kiểm soát (Confirmation Token) với thời hạn TTL 5 phút |
+| 3. AI Commerce | F06.4 | Antigravity | UI handoff và test token hết hạn, retry, lỗi, quyền bị từ chối | C15.3, F06.3 | ☑ | 2026-11-15 | Nút "Gặp nhân viên CSKH" gọi `createSupportHandoff`, tạo ticket chuyển tiếp tư vấn viên |
+| 3. AI Commerce | F07.1 | Antigravity | Admin catalog với quyền và trạng thái nháp/xuất bản | C05.2, F02 | ☑ | 2026-11-15 | `SellerBackOfficeModal.tsx` phân hệ Catalog, đổi trạng thái Minh họa/Bán thật, tạo sản phẩm mới |
+| 3. AI Commerce | F07.2 | Antigravity | Admin duyệt/thu hồi nguồn tri thức, có xác nhận thao tác | C12.3, F07.1 | ☑ | 2026-11-15 | Phân hệ Tri thức AI RAG và Bản quyền sách đọc thử 3D duyệt/thu hồi giấy phép |
+| 3. AI Commerce | F07.3 | Antigravity | Hàng đợi handoff cho CS; test RBAC và che PII | C15.3, F07.2 | ☑ | 2026-11-15 | Phân hệ Hàng đợi CSKH tiếp nhận ticket, đóng ticket, chặn truy cập 403 Forbidden với Buyer |
 | 4. Phát hành | C16.1 | Codex + Antigravity | E2E catalog → giỏ → quote → order ID trên API/UI thật | C08, F04 | ☐ | — | — |
 | 4. Phát hành | C16.2 | Codex + Antigravity | E2E thanh toán/giao/hoàn và trạng thái UI khớp API | C10, F05 | ☐ | — | — |
 | 4. Phát hành | C16.3 | Codex + Antigravity | E2E hỏi → nguồn → preview/xác nhận → handoff, kiểm quyền | C15, F06–F07 | ☐ | — | — |

@@ -54,6 +54,7 @@ docs/
 - [AI-COMMERCE-EXECUTION-CHECKLIST.md](05-mau/AI-COMMERCE-EXECUTION-CHECKLIST.md): Tiêu chí nghiệm thu cấp chức năng (`C00`–`C18`, `F01`–`F08`).
 
 ### 📁 `06-design/` — Thiết Kế UI/UX & Động Lực Học
+- [PHASE1-W02-FRONTEND-DESIGN.md](06-design/PHASE1-W02-FRONTEND-DESIGN.md): Hồ sơ thiết kế giao diện, bản đồ route, prototype đa người bán, a11y và yêu cầu API bàn giao cho Codex (Cổng W02).
 - [sdlc-vs-adlc.html](06-design/sdlc-vs-adlc.html): Trang tương tác trực quan sơ đồ SDLC, ADLC và mô hình phối hợp Người - AI Agent.
 - [FRONTEND_DESIGN_SYSTEM.md](06-design/FRONTEND_DESIGN_SYSTEM.md): Hệ thống Design Tokens, Atomic Components & Feedback States.
 - [ANTIGRAVITY-PHASE1-UI-PROMPT.md](06-design/ANTIGRAVITY-PHASE1-UI-PROMPT.md): Prompt hoàn thiện bản đồ màn hình, prototype và kiểm UI Giai đoạn 1.

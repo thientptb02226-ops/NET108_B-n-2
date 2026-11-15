@@ -1,7 +1,7 @@
 import React from 'react';
 import { Product } from '../../types';
 import { formatVnd } from '../../api';
-import { ShoppingBag, Star, BookOpen, Flame } from 'lucide-react';
+import { ShoppingBag, Star, BookOpen, Flame, Store, AlertTriangle } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface ProductCardProps {
@@ -55,6 +55,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect, onR
 
         {/* Top-Left Ribbon Tags */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-20">
+          {product.isIllustrationOnly && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight bg-amber-500 text-white shadow-xs">
+              <AlertTriangle className="w-2.5 h-2.5" />
+              Minh họa
+            </span>
+          )}
           {product.tags && product.tags.length > 0 && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight bg-[#08482D] text-white shadow-xs">
               <Flame className="w-2.5 h-2.5 fill-current text-[#E84E25]" />
@@ -88,6 +94,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect, onR
         >
           {product.name}
         </h4>
+
+        {/* Multi-Seller Tag */}
+        {product.sellerName && (
+          <div className="flex items-center gap-1 text-[11px] text-[#08482D] font-medium mb-1.5 truncate">
+            <Store className="w-3 h-3 text-[#08482D] shrink-0" />
+            <span className="truncate">{product.sellerName}</span>
+          </div>
+        )}
 
         {/* Social Proof (Ratings & Sales Count) */}
         <div className="flex items-center gap-2 text-[11px] text-[#6D6A63] mb-2.5 font-medium">
@@ -156,23 +170,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect, onR
 
             <motion.button
               type="button"
-              disabled={isOutOfStock}
-              whileHover={!isOutOfStock ? { scale: 1.04 } : undefined}
-              whileTap={!isOutOfStock ? { scale: 0.94 } : undefined}
+              disabled={isOutOfStock || product.isIllustrationOnly}
+              whileHover={(!isOutOfStock && !product.isIllustrationOnly) ? { scale: 1.04 } : undefined}
+              whileTap={(!isOutOfStock && !product.isIllustrationOnly) ? { scale: 0.94 } : undefined}
               transition={{ type: 'spring', stiffness: 550, damping: 30 }}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelect(product);
               }}
               className={`h-8 px-3.5 rounded-xl text-xs font-bold transition-colors duration-200 flex items-center gap-1 shadow-xs ${
-                isOutOfStock
+                product.isIllustrationOnly
+                  ? 'bg-amber-100 text-amber-800 border border-amber-300 cursor-not-allowed'
+                  : isOutOfStock
                   ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed border border-zinc-300'
                   : 'bg-[#08482D] hover:bg-[#E84E25] text-white shadow-xs'
               }`}
-              aria-label={`Mua ngay ${product.name}`}
+              aria-label={product.isIllustrationOnly ? `Bản mẫu minh họa ${product.name}` : `Mua ngay ${product.name}`}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{isOutOfStock ? 'Hết' : 'Mua'}</span>
+              <span>{product.isIllustrationOnly ? 'Minh họa' : isOutOfStock ? 'Hết' : 'Mua'}</span>
             </motion.button>
           </div>
         </div>

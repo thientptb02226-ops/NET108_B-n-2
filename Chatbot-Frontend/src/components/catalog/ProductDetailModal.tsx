@@ -4,7 +4,7 @@ import { formatVnd } from '../../api';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
-import { Check, ShoppingBag, Plus, Minus, BookOpen } from 'lucide-react';
+import { Check, ShoppingBag, Plus, Minus, BookOpen, Store, Building2, AlertTriangle } from 'lucide-react';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -68,6 +68,36 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Multi-Seller & Warehouse Card */}
+        {product.sellerName && (
+          <div className="p-3 bg-zinc-50 border border-zinc-200 rounded-2xl flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2">
+              <Store className="w-4 h-4 text-emerald-700" />
+              <div>
+                <span className="font-bold text-zinc-900 block">{product.sellerName}</span>
+                <span className="text-[11px] text-zinc-500">Mã nhà bán: {product.sellerId}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 text-zinc-600 bg-white px-2.5 py-1 rounded-xl border border-zinc-200/80">
+              <Building2 className="w-3.5 h-3.5 text-zinc-500" />
+              <span>Kho: <strong className="text-zinc-800">{product.warehouseName || product.warehouseId || 'Kho mặc định'}</strong></span>
+            </div>
+          </div>
+        )}
+
+        {/* Illustration Alert Banner */}
+        {product.isIllustrationOnly && (
+          <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl space-y-1.5 text-xs text-amber-900">
+            <div className="flex items-center gap-2 font-bold text-amber-950">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Sản phẩm minh họa công nghệ 3D (Không bán)</span>
+            </div>
+            <p className="text-[11px] leading-relaxed text-amber-800">
+              Mặt hàng này nằm trong bản thử nghiệm công nghệ 3D Runway Lookbook. Đây <strong>không</strong> thuộc danh mục bán lẻ chính thức của Net108Khai (Sách & Dụng cụ học tập) và nút đặt hàng bị vô hiệu hóa.
+            </p>
+          </div>
+        )}
 
         {/* Variant Selection */}
         <div className="space-y-2">
@@ -187,12 +217,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </Button>
           <Button
             variant="primary"
-            disabled={selectedVariant.stock <= 0 || isAdded}
+            disabled={selectedVariant.stock <= 0 || isAdded || product.isIllustrationOnly}
             onClick={handleAddToCart}
-            className="flex-1"
+            className={`flex-1 ${product.isIllustrationOnly ? 'opacity-60 cursor-not-allowed bg-zinc-400 hover:bg-zinc-400' : ''}`}
             icon={isAdded ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
           >
-            {isAdded ? 'Đã thêm thành công!' : 'Thêm vào giỏ hàng'}
+            {product.isIllustrationOnly 
+              ? 'Sản phẩm minh họa (Không bán)' 
+              : isAdded 
+              ? 'Đã thêm thành công!' 
+              : 'Thêm vào giỏ hàng'}
           </Button>
         </div>
       </div>
