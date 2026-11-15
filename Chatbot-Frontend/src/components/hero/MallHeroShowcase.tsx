@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import {
   ShieldCheck,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 
 interface MallHeroShowcaseProps {
+  showBanner?: boolean;
   onAddToCart?: (item: { name: string; priceVnd: number; imageUrl: string; sku: string }) => void;
   onExploreClick?: () => void;
   onCategoryClick?: (category: string) => void;
@@ -23,6 +24,7 @@ interface MallHeroShowcaseProps {
 }
 
 export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
+  showBanner = false,
   onAddToCart,
   onExploreClick,
   onCategoryClick,
@@ -30,10 +32,77 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
 }) => {
   // Slider state
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
 
   const toggleWishlist = (id: string) => {
     setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  // 3 Hero banner slides (Chạy trượt ngang mượt mà - Horizontal Sliding Carousel)
+  const heroSlides = [
+    {
+      id: 0,
+      titlePrefix: 'Chạm cảm hứng',
+      titleHighlight: 'học tập mỗi ngày',
+      hasSketch: true,
+      subtitle:
+        'Sách hay, dụng cụ học tập, văn phòng phẩm và quà tặng được chọn lọc dành cho học tập, làm việc và cuộc sống sáng tạo.',
+      ctaText: 'Khám phá ngay',
+      ctaAction: onExploreClick,
+      image: '/assets/hero/hero_desk_clean.jpg',
+      bgClass: 'bg-[#FAF7F2]',
+    },
+    {
+      id: 1,
+      titlePrefix: 'Sổ tay & Planner',
+      titleHighlight: 'khơi nguồn cảm hứng',
+      hasSketch: false,
+      subtitle:
+        'Dòng sổ tay Daily Planner A5 bìa cứng, giấy dày 100gsm chống thấm mực, bút gel pastel êm ái cho kế hoạch năm học mới.',
+      ctaText: 'Xem sổ tay & planner',
+      ctaAction: () => onCategoryClick?.('stationery'),
+      image: '/assets/hero/hero_slide_planner.jpg',
+      bgClass: 'bg-[#F4F9F5]',
+    },
+    {
+      id: 2,
+      titlePrefix: 'Tủ sách tinh hoa',
+      titleHighlight: 'phát triển bản thân',
+      hasSketch: false,
+      subtitle:
+        'Những cuốn sách hay nhất về tư duy, kỹ năng sống và văn học kinh điển giúp bạn mở rộng góc nhìn và hoàn thiện mỗi ngày.',
+      ctaText: 'Khám phá tủ sách',
+      ctaAction: () => onCategoryClick?.('books'),
+      image: '/assets/hero/hero_slide_books.jpg',
+      bgClass: 'bg-[#FBF8F3]',
+    },
+  ];
+
+  // Tự động chạy qua ngang mỗi 5 giây (Tạm dừng khi rê chuột lên banner)
+  useEffect(() => {
+    if (isHovered) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isHovered, heroSlides.length]);
+
+  // Hỗ trợ vuốt chạm qua ngang trên màn hình cảm ứng & thiết bị di động
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null) return;
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (diff > 45) {
+      setCurrentSlide((s) => (s < heroSlides.length - 1 ? s + 1 : 0));
+    } else if (diff < -45) {
+      setCurrentSlide((s) => (s > 0 ? s - 1 : heroSlides.length - 1));
+    }
+    setTouchStartX(null);
   };
 
   // Best seller products matching the user's mockup
@@ -107,111 +176,131 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
 
   return (
     <div className="w-full space-y-4">
-      {/* 1. MAIN HERO BANNER (Full Width Rounded Card with Left Text & Right Desk Photo) */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#FAF7F2] border border-[#0A5C36]/10 shadow-[0_8px_30px_-6px_rgba(10,92,54,0.06)] min-h-[290px] sm:min-h-[330px] flex items-center">
-        {/* Mobile Gradient Protection to guarantee text legibility on all small screens */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#FAF7F2] via-[#FAF7F2]/90 to-[#FAF7F2]/40 z-5 lg:hidden pointer-events-none" />
-
-        {/* Left Content Area */}
-        <div className="relative z-10 w-full lg:w-[50%] p-6 sm:p-10 lg:pl-12 flex flex-col justify-center space-y-3.5 select-none">
-          {/* Main Headline */}
-          <div className="space-y-0.5">
-            <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#141414] tracking-tight leading-[1.15]">
-              Chạm cảm hứng
-            </h1>
-            <div className="relative inline-flex items-center">
-              <span className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#EA580C] tracking-tight leading-[1.15]">
-                học tập mỗi ngày
-              </span>
-              {/* Playful Orange Sketch Marks Accent */}
-              <svg
-                className="absolute -top-3.5 -right-7 w-6 h-6 text-[#EA580C]"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                aria-hidden="true"
+      {/* 1. MAIN HERO BANNER (Chạy qua ngang - Horizontal Carousel Track) */}
+      {showBanner && (
+        <div
+          className="relative rounded-3xl overflow-hidden border border-[#0A5C36]/10 shadow-[0_8px_30px_-6px_rgba(10,92,54,0.06)] min-h-[290px] sm:min-h-[330px] select-none"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {/* Horizontal Sliding Track */}
+          <div
+            className="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
+            style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+          >
+            {heroSlides.map((slide, idx) => (
+              <div
+                key={slide.id}
+                className={`w-full shrink-0 min-h-[290px] sm:min-h-[330px] ${slide.bgClass} relative flex items-center`}
               >
-                <path d="M4 14L8 6" />
-                <path d="M12 16L14 4" />
-                <path d="M18 17L22 8" />
-              </svg>
-            </div>
+                {/* Mobile Gradient Protection to guarantee text legibility on all small screens */}
+                <div className="absolute inset-0 bg-gradient-to-r from-inherit via-inherit/90 to-transparent z-5 lg:hidden pointer-events-none" />
+
+                {/* Left Content Area */}
+                <div className="relative z-10 w-full lg:w-[50%] p-6 sm:p-10 lg:pl-12 flex flex-col justify-center space-y-3.5 select-none">
+                  {/* Main Headline */}
+                  <div className="space-y-0.5">
+                    <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#141414] tracking-tight leading-[1.15]">
+                      {slide.titlePrefix}
+                    </h1>
+                    <div className="relative inline-flex items-center">
+                      <span className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#EA580C] tracking-tight leading-[1.15]">
+                        {slide.titleHighlight}
+                      </span>
+                      {/* Playful Orange Sketch Marks Accent on slide 0 */}
+                      {slide.hasSketch && (
+                        <svg
+                          className="absolute -top-3.5 -right-7 w-6 h-6 text-[#EA580C]"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M4 14L8 6" />
+                          <path d="M12 16L14 4" />
+                          <path d="M18 17L22 8" />
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Subtitle */}
+                  <p className="text-xs sm:text-sm text-[#525252] max-w-md leading-relaxed font-normal">
+                    {slide.subtitle}
+                  </p>
+
+                  {/* CTA Button */}
+                  <div className="pt-2">
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                      onClick={slide.ctaAction}
+                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#EA580C] hover:bg-[#D44A00] text-white font-bold text-sm tracking-wide shadow-md shadow-[#EA580C]/25 transition-colors cursor-pointer"
+                    >
+                      <span>{slide.ctaText}</span>
+                      <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                    </motion.button>
+                  </div>
+                </div>
+
+                {/* Right Setup Photograph */}
+                <div className="absolute right-0 top-0 bottom-0 w-full lg:w-[60%] h-full pointer-events-none overflow-hidden flex items-center justify-end">
+                  <img
+                    src={slide.image}
+                    alt={slide.titlePrefix}
+                    className="h-full w-full object-cover object-center lg:object-right select-none opacity-90 lg:opacity-100"
+                    style={{
+                      maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 20%, black 45%)',
+                      WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 20%, black 45%)',
+                    }}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* Subtitle */}
-          <p className="text-xs sm:text-sm text-[#525252] max-w-md leading-relaxed font-normal">
-            Sách hay, dụng cụ học tập, văn phòng phẩm và quà tặng được chọn lọc dành cho học tập, làm việc và cuộc sống sáng tạo.
-          </p>
+          {/* Slider Navigation Arrows */}
+          <button
+            type="button"
+            onClick={() => setCurrentSlide((s) => (s > 0 ? s - 1 : heroSlides.length - 1))}
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-zinc-700 hover:text-black shadow-md flex items-center justify-center transition-transform hover:scale-110 active:scale-90 border border-black/5 cursor-pointer"
+            aria-label="Slide trước"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
 
-          {/* CTA Button */}
-          <div className="pt-2">
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-              onClick={onExploreClick}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#EA580C] hover:bg-[#D44A00] text-white font-bold text-sm tracking-wide shadow-md shadow-[#EA580C]/25 transition-colors cursor-pointer"
-            >
-              <span>Khám phá ngay</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-            </motion.button>
+          <button
+            type="button"
+            onClick={() => setCurrentSlide((s) => (s < heroSlides.length - 1 ? s + 1 : 0))}
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-zinc-700 hover:text-black shadow-md flex items-center justify-center transition-transform hover:scale-110 active:scale-90 border border-black/5 cursor-pointer"
+            aria-label="Slide tiếp theo"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          {/* Slider Pagination Dots (Clickable & Active Pill animation) */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-white/85 backdrop-blur-xs px-2.5 py-1 rounded-full border border-black/5 shadow-xs">
+            {heroSlides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setCurrentSlide(i)}
+                className={`transition-all duration-300 rounded-full cursor-pointer ${
+                  currentSlide === i ? 'w-6 h-2 bg-[#0A5C36]' : 'w-2 h-2 bg-zinc-300 hover:bg-zinc-400'
+                }`}
+                aria-label={`Chuyển tới slide ${i + 1}`}
+              />
+            ))}
           </div>
         </div>
-
-        {/* Right Desk Setup Photograph */}
-        <div className="absolute right-0 top-0 bottom-0 w-full lg:w-[60%] h-full pointer-events-none overflow-hidden flex items-center justify-end">
-          <img
-            src="/assets/hero/hero_desk_clean.jpg"
-            alt="Không gian học tập và văn phòng phẩm Net108Khai Mall"
-            className="h-full w-full object-cover object-center lg:object-right select-none opacity-90 lg:opacity-100"
-            style={{
-              maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 20%, black 45%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 20%, black 45%)',
-            }}
-          />
-        </div>
-
-        {/* Slider Navigation Arrows */}
-        <button
-          type="button"
-          onClick={() => setCurrentSlide((s) => (s > 0 ? s - 1 : 2))}
-          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-zinc-700 hover:text-black shadow-md flex items-center justify-center transition-transform hover:scale-110 active:scale-90 border border-black/5"
-          aria-label="Slide trước"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCurrentSlide((s) => (s < 2 ? s + 1 : 0))}
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-zinc-700 hover:text-black shadow-md flex items-center justify-center transition-transform hover:scale-110 active:scale-90 border border-black/5"
-          aria-label="Slide tiếp theo"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-
-        {/* Slider Pagination Dots (Active Green Pill + Inactive Dots) */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-white/80 backdrop-blur-xs px-2.5 py-1 rounded-full border border-black/5 shadow-xs">
-          <span
-            className={`transition-all duration-300 rounded-full ${
-              currentSlide === 0 ? 'w-5 h-2 bg-[#0A5C36]' : 'w-2 h-2 bg-zinc-300'
-            }`}
-          />
-          <span
-            className={`transition-all duration-300 rounded-full ${
-              currentSlide === 1 ? 'w-5 h-2 bg-[#0A5C36]' : 'w-2 h-2 bg-zinc-300'
-            }`}
-          />
-          <span
-            className={`transition-all duration-300 rounded-full ${
-              currentSlide === 2 ? 'w-5 h-2 bg-[#0A5C36]' : 'w-2 h-2 bg-zinc-300'
-            }`}
-          />
-        </div>
-      </div>
+      )}
 
       {/* 2. FIVE VALUE PROPOSITION BADGES (Trust Bar Directly Under Hero Banner) */}
       <div className="bg-white rounded-2xl border border-[#0A5C36]/10 shadow-[0_2px_12px_-4px_rgba(10,92,54,0.05)] py-3.5 px-4 sm:px-6">

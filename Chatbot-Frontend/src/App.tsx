@@ -33,6 +33,7 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { KhoaverseLibraryView } from './components/reader/KhoaverseLibraryView';
+import { ReelCarouselHero } from './components/hero/ReelCarouselHero';
 import { MallHeroShowcase } from './components/hero/MallHeroShowcase';
 import { motion } from 'motion/react';
 
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   // Navigation tabs inside Commerce
   const [activeTab, setActiveTab] = useState<'catalog' | 'assistant' | 'orders'>('catalog');
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'stationery' | 'books' | 'flash' | 'bestseller'>('all');
+  const [heroMode, setHeroMode] = useState<'reel' | 'banner'>('reel');
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -537,9 +539,41 @@ export const App: React.FC = () => {
         </div>
       </nav>
 
-      {/* 4. MAIN HERO SHOWCASE (Full Width Banner, 5 Trust Badges, 6 Categories & Best Sellers) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 w-full">
+      {/* 4. 3D REEL CAROUSEL HERO (Chạy qua ngang theo yêu cầu: curved reel with auto-motion & drag) */}
+      {heroMode === 'reel' ? (
+        <div className="relative">
+          <ReelCarouselHero />
+          {/* Subtle switcher button */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-end -mt-3 mb-2 relative z-20">
+            <button
+              onClick={() => setHeroMode('banner')}
+              className="text-[11px] font-medium text-zinc-500 hover:text-[#0A5C36] bg-white/90 hover:bg-white px-3 py-1 rounded-full border border-black/8 shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+              title="Chuyển sang xem Banner Nhà sách"
+            >
+              <span>Xem Banner Nhà sách</span>
+              <span>›</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="flex justify-end mb-2">
+            <button
+              onClick={() => setHeroMode('reel')}
+              className="text-[11px] font-semibold text-[#0A5C36] hover:text-[#074327] bg-[#EAF4EE] hover:bg-[#DDF0E3] px-3 py-1 rounded-full border border-[#0A5C36]/20 shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+              title="Quay lại 3D Reel Carousel"
+            >
+              <span>🎬 Xem 3D Reel Carousel (Chạy qua ngang)</span>
+              <span>›</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 5. MAIN HERO SHOWCASE (5 Trust Badges, 6 Categories & Best Sellers) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6 w-full">
         <MallHeroShowcase
+          showBanner={heroMode === 'banner'}
           onAddToCart={(item) => {
             setCartLines((prev) => {
               const existing = prev.find((l) => l.sku === item.sku);
