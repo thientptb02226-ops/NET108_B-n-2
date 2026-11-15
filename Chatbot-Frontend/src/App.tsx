@@ -533,24 +533,6 @@ export const App: React.FC = () => {
               <Tag className="w-3.5 h-3.5 text-[#EA580C]" />
               <span>Khuyến mãi</span>
             </button>
-
-            <span className="text-zinc-200">|</span>
-
-            {/* 3D Gateways */}
-            <button
-              onClick={() => navigateTo('/read')}
-              className="flex items-center gap-1 text-[#0A5C36] font-bold hover:text-[#074327] transition-colors cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-[#0A5C36]" />
-              <span>Kệ sách 3D</span>
-            </button>
-
-            <button
-              onClick={() => setActiveRunwayLook(0)}
-              className="flex items-center gap-1 text-[#141414] font-bold hover:text-[#0A5C36] transition-colors cursor-pointer"
-            >
-              <span>👗 3D Runway</span>
-            </button>
           </div>
         </div>
       </nav>
