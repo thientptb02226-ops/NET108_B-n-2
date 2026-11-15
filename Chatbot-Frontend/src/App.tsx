@@ -12,29 +12,29 @@ import {
   ShoppingBag,
   Search,
   Sparkles,
-  Package,
   HeartHandshake,
   BookOpen,
   Camera,
-  Flame,
-  Zap,
   Gift,
   Truck,
-  Palette,
   ArrowUp,
   MapPin,
   Heart,
   Headphones,
-  CheckCircle,
-  Clock,
-  ChevronRight,
   User,
+  Menu,
+  ChevronDown,
+  PenTool,
+  BookMarked,
+  Wrench,
+  Folder,
+  Tag,
+  Smartphone,
+  ShoppingCart,
 } from 'lucide-react';
 import { KhoaverseLibraryView } from './components/reader/KhoaverseLibraryView';
-import { ReelCarouselHero } from './components/hero/ReelCarouselHero';
+import { MallHeroShowcase } from './components/hero/MallHeroShowcase';
 import { motion } from 'motion/react';
-import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
-import { Shine } from '@animate-ui/react/primitives/effects/shine';
 
 export const App: React.FC = () => {
   // Path-based routing: '/' (Commerce) vs '/read' or '/read/:slug' (Reading Space)
@@ -61,7 +61,6 @@ export const App: React.FC = () => {
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchCategory, setSearchCategory] = useState<'all' | 'books' | 'stationery'>('all');
   const [isImageSearchOpen, setIsImageSearchOpen] = useState(false);
 
   // Products state - prefilled with DEMO_PRODUCTS for instantaneous instant render
@@ -135,27 +134,8 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
-  // Gamification state: coins & daily check-in
-  const [coins, setCoins] = useState(850);
-  const [hasCheckedIn, setHasCheckedIn] = useState(false);
-
   // Orders state
   const [orders, setOrders] = useState<Order[]>([]);
-
-  // Flash Sale countdown timer simulation
-  const [timeLeft, setTimeLeft] = useState({ hours: 2, minutes: 45, seconds: 18 });
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-        if (prev.minutes > 0) return { ...prev, minutes: 59, seconds: 59 };
-        if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        return { hours: 3, minutes: 0, seconds: 0 };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Fetch products (Stale-while-revalidate: keep initial products displayed without flashing skeleton)
   const fetchProducts = async (q = '') => {
@@ -231,8 +211,6 @@ export const App: React.FC = () => {
     return true;
   });
 
-  const flashSaleProducts = products.filter((p) => p.isFlashSale).slice(0, 3);
-
   // Check if current route is /read or /read/:slug
   const isReadingRoute = currentPath.startsWith('/read');
   const readSlug = currentPath.startsWith('/read/')
@@ -256,64 +234,54 @@ export const App: React.FC = () => {
     );
   }
 
-  // Hot Search Keywords (Taobao Trend Tags)
-  const hotSearchKeywords = [
-    'Bút pastel 12 cây',
-    'Tôi Thấy Hoa Vàng',
-    'Balo chống gù',
-    'Mắt Biếc',
-    'Sổ tay còng A5',
-    'Đèn LED chống cận',
-    'Hộp bút canvas',
-  ];
-
   // ROUTE 2: COMMERCE STORE (TAOBAO ARCHITECTURE + SOFT MINT STUDIO PALETTE #F8FAF4)
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAF4] text-[#141414] font-sans selection:bg-[#08482D]/20 selection:text-[#08482D] relative overflow-x-hidden w-full max-w-full">
       {/* Paper Grain Texture Overlay */}
       <div className="grain" aria-hidden="true" />
 
-      {/* 1. TOP UTILITY BAR (Soft Mint Harmonized Palette) */}
-      <div className="bg-[#EFF3EA] border-b border-black/10 text-[11px] text-[#6D6A63] py-1.5 px-4 sm:px-6 lg:px-8 relative z-10">
+      {/* 1. TOP UTILITY BAR (Matching Mockup) */}
+      <div className="bg-[#FAF8F5] border-b border-black/8 text-[11px] text-[#6D6A63] py-1.5 px-4 sm:px-6 lg:px-8 relative z-10 select-none">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1 font-medium text-[#141414]">
-              <MapPin className="w-3.5 h-3.5 text-[#1F3FB0]" /> Giao tới: TP. Hồ Chí Minh
+            <span className="flex items-center gap-1 font-medium text-[#141414] cursor-pointer hover:text-[#0A5C36]">
+              <MapPin className="w-3.5 h-3.5 text-[#0A5C36]" /> Giao tới: <b className="font-bold">TP. Hồ Chí Minh</b> <ChevronDown className="w-3 h-3 text-zinc-400" />
             </span>
             <span className="hidden sm:inline text-black/20">|</span>
             <span className="hidden sm:inline text-[#6D6A63] font-medium">
-              Chào mừng bạn đến với <b className="text-[#141414] font-bold">Net108Khai Book & Stationery Mall</b>
+              Chào mừng bạn đến với <b className="text-[#141414] font-bold">Net108Khai Mall</b> – Nhà sách & Văn phòng phẩm uy tín 🌿
             </span>
           </div>
           <div className="flex items-center gap-3.5 font-medium">
+            <span className="hidden md:flex items-center gap-1 hover:text-[#0A5C36] cursor-pointer">
+              <Headphones className="w-3 h-3 text-[#6D6A63]" /> CSKH 24/7
+            </span>
             <button
               onClick={() => setActiveTab('orders')}
-              className="hover:text-[#1F3FB0] flex items-center gap-1 transition-colors"
+              className="hover:text-[#0A5C36] flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <Package className="w-3 h-3 text-[#6D6A63]" /> Đơn hàng của tôi
+              <Truck className="w-3 h-3 text-[#6D6A63]" /> Theo dõi đơn hàng
             </button>
             <button
-              onClick={() => navigateTo('/read')}
-              className="hover:text-[#18328C] flex items-center gap-1 text-[#1F3FB0] font-bold transition-colors"
+              onClick={() => {
+                setCatalogFilter('flash');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="hover:text-[#EA580C] flex items-center gap-1 text-[#EA580C] font-semibold transition-colors cursor-pointer"
             >
-              <BookOpen className="w-3 h-3" /> Kệ sách 3D
+              <Sparkles className="w-3 h-3 text-[#EA580C]" /> Ưu đãi & Khuyến mãi
             </button>
-            <button
-              onClick={() => setActiveRunwayLook(0)}
-              className="hover:text-black flex items-center gap-1 text-[#16191f] font-bold transition-colors cursor-pointer"
-            >
-              👗 Sàn diễn 3D Runway
-            </button>
-            <span className="hidden md:flex items-center gap-1 hover:text-[#1F3FB0] cursor-pointer">
-              <Headphones className="w-3 h-3 text-[#6D6A63]" /> CSKH 24/7
+            <span className="hidden sm:flex items-center gap-1 hover:text-[#0A5C36] cursor-pointer">
+              <Smartphone className="w-3 h-3 text-[#6D6A63]" /> Tải ứng dụng
             </span>
           </div>
         </div>
       </div>
 
-      {/* 2. MEGA SEARCH BAND */}
-      <header className="bg-[#F8FAF4]/95 backdrop-blur-md sticky top-0 z-40 border-b border-black/10 shadow-[0_4px_20px_-8px_rgba(20,20,20,0.06)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+      {/* 2. MAIN HEADER (Matching Mockup with Book Icon Logo, Pill Search & Orange Button) */}
+      <header className="bg-white sticky top-0 z-40 border-b border-black/8 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Logo & Branding */}
           <div className="flex items-center justify-between w-full md:w-auto">
             <button
@@ -322,25 +290,27 @@ export const App: React.FC = () => {
                 setCatalogFilter('all');
                 navigateTo('/');
               }}
-              className="flex items-center gap-3 group text-left"
+              className="flex items-center gap-2.5 group text-left cursor-pointer select-none"
             >
-              <div className="w-11 h-11 rounded-2xl bg-[#08482D] text-white flex items-center justify-center font-serif shadow-sm group-hover:bg-[#E84E25] transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-[#0A5C36] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
-                <span className="font-serif text-2xl font-bold tracking-tight text-[#141414] group-hover:text-[#08482D] transition-colors leading-none flex items-center gap-1.5">
-                  Net108Khai
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#E5EFE3] text-[#08482D] border border-[#08482D]/20">
+                <div className="flex items-center gap-1.5 leading-none">
+                  <span className="font-sans text-2xl font-black tracking-tight text-[#0A5C36]">
+                    Net108Khai
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0A5C36] text-white">
                     Mall
                   </span>
-                </span>
-                <span className="text-[10px] text-[#6D6A63] tracking-widest block font-medium mt-0.5 uppercase">
-                  VĂN PHÒNG PHẨM · SÁCH CHÍNH HÃNG
+                </div>
+                <span className="text-[9px] text-[#6D6A63] tracking-widest block font-bold mt-1 uppercase">
+                  SÁCH & VĂN PHÒNG PHẨM
                 </span>
               </div>
             </button>
 
-            {/* Mobile Cart Button (Icon only) */}
+            {/* Mobile Cart Button */}
             <div className="md:hidden flex items-center gap-2">
               <motion.button
                 type="button"
@@ -349,9 +319,9 @@ export const App: React.FC = () => {
                 className="relative w-10 h-10 rounded-xl bg-white text-[#141414] flex items-center justify-center border border-black/15 shadow-xs"
                 aria-label="Giỏ hàng"
               >
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingCart className="w-5 h-5 text-[#141414]" />
                 {totalCartItems > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-[#1F3FB0] text-white font-bold text-[10px] flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EA580C] text-white font-bold text-[10px] flex items-center justify-center shadow-xs">
                     {totalCartItems}
                   </span>
                 )}
@@ -359,442 +329,273 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Central Mega Search Bar (Taobao Style with Snap-to-Search Camera) */}
-          <div className="w-full md:max-w-2xl flex flex-col gap-1.5">
-            {/* Search Category Tabs with Animate UI Gliding Indicator */}
-            <div className="relative flex items-center gap-1 px-1 text-xs font-bold text-[#6D6A63]">
-              {[
-                { id: 'all', label: 'Tất cả sản phẩm' },
-                { id: 'books', label: 'Sách & Truyện' },
-                { id: 'stationery', label: 'Văn phòng phẩm' },
-              ].map((cat) => {
-                const isActive = searchCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSearchCategory(cat.id as any)}
-                    className={`relative px-3 py-1 rounded-full transition-colors ${
-                      isActive ? 'text-[#08482D]' : 'hover:text-[#141414]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="active-search-category-pill"
-                        className="absolute inset-0 bg-[#E5EFE3] rounded-full -z-10 border border-[#08482D]/20 shadow-xs"
-                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                      />
-                    )}
-                    <span>{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Big Search Input Box */}
-            <div className="relative flex items-center">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm bút pastel, balo chống gù, truyện Nguyễn Nhật Ánh..."
-                  className="w-full bg-white border-2 border-black/12 focus:border-[#08482D] focus:bg-white rounded-full pl-5 pr-20 py-2.5 text-sm text-[#141414] focus:outline-none transition-all placeholder-[#6D6A63]/60 shadow-xs"
-                />
-                {/* Camera Snap-to-Search (拍立淘 Taobao Feature) */}
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                  onClick={() => setIsImageSearchOpen(true)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6D6A63] hover:text-[#08482D] transition-colors p-1"
-                  title="Tìm kiếm bằng hình ảnh (Snap to search)"
-                >
-                  <Camera className="w-4 h-4" />
-                </motion.button>
-              </div>
-
-              {/* Main Search Button (Exciting Sunset Coral Accent with Animate UI Spring Press) */}
-              <motion.button
+          {/* Central Pill Search Bar with Orange Button */}
+          <div className="w-full md:max-w-2xl flex items-center">
+            <div className="relative flex-1 flex items-center">
+              <Search className="absolute left-4 w-4 h-4 text-zinc-400 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') fetchProducts(searchQuery);
+                }}
+                placeholder="Tìm sách, bút viết, sổ tay, đồ dùng học tập, quà tặng..."
+                className="w-full bg-[#F5F5F5] focus:bg-white border border-transparent focus:border-[#0A5C36] rounded-full pl-10 pr-12 py-2.5 text-xs sm:text-sm text-[#141414] focus:outline-none transition-all placeholder-[#737373] shadow-xs"
+              />
+              {/* Camera Snap-to-Search */}
+              <button
                 type="button"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: 'spring', stiffness: 550, damping: 30 }}
-                onClick={() => fetchProducts(searchQuery)}
-                className="ml-2 px-6 py-2.5 rounded-full bg-[#E84E25] hover:bg-[#D03E17] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-[#E84E25]/25 transition-colors flex items-center gap-1.5 shrink-0"
+                onClick={() => setIsImageSearchOpen(true)}
+                className="absolute right-3.5 text-zinc-400 hover:text-[#0A5C36] transition-colors p-1 cursor-pointer"
+                title="Tìm kiếm bằng hình ảnh (Snap to search)"
               >
-                <Search className="w-4 h-4" />
-                <span className="hidden sm:inline">Tìm kiếm</span>
-              </motion.button>
+                <Camera className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Hot Trend Search Keywords below search bar */}
-            <div className="hidden sm:flex items-center gap-2 overflow-x-auto text-[11px] text-[#6D6A63] pt-0.5">
-              <span className="text-[#E84E25] font-bold flex items-center gap-0.5 shrink-0">
-                <Flame className="w-3 h-3 fill-current" /> Hot:
-              </span>
-              {hotSearchKeywords.map((kw) => (
-                <button
-                  key={kw}
-                  onClick={() => setSearchQuery(kw)}
-                  className="hover:text-[#08482D] hover:underline whitespace-nowrap transition-colors"
-                >
-                  {kw}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Desktop Cart Button */}
-          <div className="hidden md:flex items-center gap-3">
+            {/* Orange Search Button */}
             <motion.button
               type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              onClick={() => setIsCartOpen(true)}
-              className="relative inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white border border-black/12 text-[#141414] hover:border-[#08482D] hover:text-[#08482D] transition-colors shadow-xs select-none"
-              title={`Giỏ hàng (${totalCartItems} món)`}
-              aria-label="Giỏ hàng"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+              onClick={() => fetchProducts(searchQuery)}
+              className="ml-2 px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#D44A00] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-[#EA580C]/25 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
-              <ShoppingBag className="w-5 h-5" />
-              {totalCartItems > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E84E25] text-white font-bold text-[10px] flex items-center justify-center shadow-xs">
-                  {totalCartItems}
-                </span>
-              )}
+              <Search className="w-4 h-4" />
+              <span className="hidden sm:inline">Tìm kiếm</span>
             </motion.button>
+          </div>
+
+          {/* Right Action Icons (Matching Mockup) */}
+          <div className="hidden md:flex items-center gap-5 text-[#141414] select-none">
+            {/* Login / Register */}
+            <button
+              onClick={() => {
+                window.location.href = '/Login/Login';
+              }}
+              className="flex items-center gap-2 hover:text-[#0A5C36] transition-colors cursor-pointer group text-left"
+            >
+              <div className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-600 group-hover:text-[#0A5C36] transition-colors">
+                <User className="w-4 h-4" />
+              </div>
+              <div className="text-left text-[11px] leading-tight">
+                <div className="font-bold">Đăng nhập</div>
+                <div className="text-zinc-500 text-[10px]">Đăng ký</div>
+              </div>
+            </button>
+
+            {/* Wishlist */}
+            <button
+              onClick={() => {
+                setCatalogFilter('bestseller');
+              }}
+              className="relative flex items-center gap-1.5 hover:text-[#0A5C36] transition-colors cursor-pointer text-[11px] font-bold"
+              title="Sản phẩm yêu thích"
+            >
+              <div className="relative">
+                <Heart className="w-5 h-5 text-zinc-600 hover:text-red-500 transition-colors" />
+                <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] rounded-full bg-zinc-200 text-zinc-700 font-bold text-[9px] flex items-center justify-center">
+                  0
+                </span>
+              </div>
+              <span>Yêu thích</span>
+            </button>
+
+            {/* Cart Button */}
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative flex items-center gap-1.5 hover:text-[#0A5C36] transition-colors cursor-pointer text-[11px] font-bold"
+              title="Giỏ hàng của bạn"
+            >
+              <div className="relative">
+                <ShoppingCart className="w-5 h-5 text-zinc-700 hover:text-[#0A5C36] transition-colors" />
+                {totalCartItems > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
+                    {totalCartItems}
+                  </span>
+                )}
+              </div>
+              <span>Giỏ hàng</span>
+            </button>
           </div>
         </div>
       </header>
 
-      {/* 2.5. REEL CAROUSEL HERO SHOWCASE (NẰM DƯỚI MENU HEADER) */}
-      <ReelCarouselHero />
-
-      {/* 3. BENTO GRID (Category Nav + Promotion Banner + Profile Hub) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* CỘT 1: MEGA CATEGORY MENU */}
-          <div className="lg:col-span-3 bg-white rounded-3xl p-4 border border-black/8 shadow-[0_4px_20px_-4px_rgba(8,72,45,0.06)] flex flex-col justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between pb-3 mb-2 border-b border-black/8">
-                <span className="lbl-khoa text-[#08482D] flex items-center gap-1.5 font-bold">
-                  <Palette className="w-4 h-4 text-[#08482D]" /> Danh mục ngành hàng
-                </span>
-              </div>
-              {[
-                { label: 'Bút viết & Mực văn phòng', desc: 'Bút gel, bút dạ quang, bút chì kim', cat: 'stationery' },
-                { label: 'Sách giấy & Truyện kinh điển', desc: 'Nguyễn Nhật Ánh, văn học thiếu nhi', cat: 'books' },
-                { label: 'Balo & Túi chống gù', desc: 'Chống thấm nước, quai đeo trợ lực', cat: 'stationery' },
-                { label: 'Sổ tay, Vở & Giấy note', desc: 'Giấy kẻ ngang chống lóa, bìa cứng', cat: 'stationery' },
-                { label: 'Dụng cụ vẽ & Mỹ thuật', desc: 'Màu nước, cọ vẽ, bảng vẽ học sinh', cat: 'stationery' },
-                { label: 'Đèn học & Dụng cụ bàn học', desc: 'Đèn LED chống cận, máy tính bỏ túi', cat: 'stationery' },
-              ].map((item, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setCatalogFilter(item.cat as 'stationery' | 'books');
-                    const target = document.getElementById('waterfall-feed');
-                    if (target) target.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="w-full text-left p-2.5 rounded-2xl hover:bg-[#F8FAF4] border border-transparent hover:border-[#08482D]/15 transition-all group flex items-center justify-between"
-                >
-                  <div>
-                    <div className="text-xs font-bold text-[#141414] group-hover:text-[#08482D] transition-colors">
-                      {item.label}
-                    </div>
-                    <div className="text-[10px] text-[#6D6A63] line-clamp-1">
-                      {item.desc}
-                    </div>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-black/25 group-hover:text-[#08482D] group-hover:translate-x-0.5 transition-all" />
-                </button>
-              ))}
-            </div>
-
-            {/* Quick Promo Tag */}
-            <div className="mt-3 p-3 rounded-2xl bg-[#F0F5EE] border border-[#08482D]/10 flex items-center gap-2.5">
-              <Truck className="w-5 h-5 text-[#08482D] shrink-0" />
-              <div className="text-[11px] leading-tight">
-                <span className="font-bold text-[#08482D] block">Freeship Extra 0Đ</span>
-                <span className="text-[#6D6A63]">Cho mọi đơn sách & văn phòng phẩm</span>
-              </div>
-            </div>
-          </div>
-
-          {/* CỘT 2: HERO CAROUSEL BANNER & FLASH SALE */}
-          <div className="lg:col-span-6 flex flex-col gap-4">
-            {/* Top Carousel Banner */}
-            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#E8F2E6] via-[#F3F8F2] to-white border border-[#08482D]/15 p-6 sm:p-8 shadow-sm flex flex-col justify-between min-h-[220px]">
-              <div className="relative z-10 max-w-md space-y-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/95 text-[#08482D] shadow-xs border border-[#08482D]/20">
-                  <Sparkles className="w-3.5 h-3.5 text-[#E84E25]" /> KHÔNG GIAN TRI THỨC NET108KHAI
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414] leading-tight">
-                  Sắm đồ học tập chất lượng.<br />
-                  <span className="italic font-normal text-[#E84E25]">Đọc thử sách online 3D miễn phí!</span>
-                </h2>
-                <p className="text-xs text-[#6D6A63] max-w-sm">
-                  Ưu đãi tới 35% bộ bút pastel, sổ tay bìa cứng và tuyển tập trọn bộ tác phẩm của Nguyễn Nhật Ánh.
-                </p>
-              </div>
-
-              <div className="relative z-10 pt-4 flex flex-wrap items-center gap-2.5">
-                <Shine
-                  loop
-                  loopDelay={2500}
-                  duration={1.2}
-                  color="rgba(255,255,255,0.4)"
-                  className="rounded-xl overflow-hidden inline-block"
-                >
-                  <motion.button
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                    onClick={() => {
-                      setCatalogFilter('flash');
-                      const target = document.getElementById('waterfall-feed');
-                      if (target) target.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="px-4 py-2 rounded-xl bg-[#E84E25] hover:bg-[#D03E17] text-white font-bold text-xs shadow-md shadow-[#E84E25]/25 transition-colors flex items-center gap-1.5"
-                  >
-                    <Zap className="w-3.5 h-3.5 fill-current" /> Săn Deal Ngay
-                  </motion.button>
-                </Shine>
-                <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                  onClick={() => navigateTo('/read')}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-[#F0F5EE] text-[#08482D] border border-[#08482D]/20 font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-[#08482D]" /> Vào Kệ Sách 3D
-                </motion.button>
-              </div>
-
-              {/* Decorative floating book illustration */}
-              <div className="absolute right-6 bottom-4 select-none pointer-events-none opacity-20">
-                <BookOpen className="w-24 h-24 text-[#08482D]" />
-              </div>
-            </div>
-
-            {/* Bottom: FLASH SALE */}
-            <div className="bg-white rounded-3xl p-4 sm:p-5 border border-black/8 shadow-[0_4px_20px_-4px_rgba(8,72,45,0.06)]">
-              {/* Flash Sale Header with Live Countdown */}
-              <div className="flex items-center justify-between pb-3 border-b border-black/8">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-xl bg-[#E84E25] text-white flex items-center justify-center font-black shadow-xs">
-                    <Zap className="w-4 h-4 fill-current" />
-                  </div>
-                  <span className="font-serif font-bold text-sm text-[#141414] tracking-tight">
-                    GIỜ VÀNG GIÁ SỐC
-                  </span>
-                  <Shine
-                    loop
-                    loopDelay={3000}
-                    duration={1}
-                    color="rgba(232,78,37,0.3)"
-                    className="rounded-full inline-block"
-                  >
-                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#FFF0EB] text-[#E84E25] border border-[#E84E25]/30 block">
-                      Flash Sale
-                    </span>
-                  </Shine>
-                </div>
-
-                {/* Countdown Timer */}
-                <div className="flex items-center gap-1 text-xs font-bold">
-                  <Clock className="w-3.5 h-3.5 text-[#E84E25]" />
-                  <span className="text-[#6D6A63] font-normal">Kết thúc sau:</span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#08482D] text-white font-mono text-xs">
-                    {String(timeLeft.hours).padStart(2, '0')}
-                  </span>
-                  <span className="text-[#6D6A63]">:</span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#08482D] text-white font-mono text-xs">
-                    {String(timeLeft.minutes).padStart(2, '0')}
-                  </span>
-                  <span className="text-[#6D6A63]">:</span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#E84E25] text-white font-mono text-xs">
-                    {String(timeLeft.seconds).padStart(2, '0')}
-                  </span>
-                </div>
-              </div>
-
-              {/* Flash Sale Product Row */}
-              <div className="grid grid-cols-3 gap-3 pt-3">
-                {flashSaleProducts.map((p) => {
-                  const minP = Math.min(...p.variants.map((v) => v.priceVnd));
-                  return (
-                    <div
-                      key={p.id}
-                      onClick={() => {
-                        const lookIdx = p.runwayLookIndex !== undefined
-                          ? p.runwayLookIndex
-                          : (flashSaleProducts.indexOf(p) % 6);
-                        setActiveRunwayLook(lookIdx >= 0 ? lookIdx : 0);
-                      }}
-                      className="cursor-pointer group flex flex-col justify-between p-2 rounded-2xl bg-white hover:bg-white border border-black/8 hover:border-[#E84E25]/50 transition-all shadow-xs"
-                    >
-                      <div className="relative aspect-square rounded-xl overflow-hidden bg-[#F4F7F2] mb-2">
-                        <img
-                          src={p.imageUrl}
-                          alt={p.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-[#E84E25] text-white text-[9px] font-black">
-                          -30%
-                        </span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="text-[11px] font-bold text-[#141414] line-clamp-1 group-hover:text-[#08482D]">
-                          {p.name}
-                        </div>
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-[10px] font-bold text-[#E84E25]">₫</span>
-                          <span className="text-xs font-black text-[#141414] font-serif">
-                            {minP.toLocaleString()}
-                          </span>
-                        </div>
-                        {/* Progress Bar (Đã bán X%) */}
-                        <div className="w-full bg-[#EBF2EA] rounded-full h-1.5 overflow-hidden">
-                          <div className="bg-[#E84E25] h-full w-[78%]" />
-                        </div>
-                        <div className="text-[9px] text-[#6D6A63] text-right">Đã bán 78%</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* CỘT 3: USER DASHBOARD & GAMIFICATION HUB */}
-          <div className="lg:col-span-3 bg-white rounded-3xl p-5 border border-black/8 shadow-[0_4px_20px_-4px_rgba(8,72,45,0.06)] flex flex-col justify-between gap-4">
-            {/* User Profile Summary */}
-            <div className="text-center space-y-2">
-              <div className="w-16 h-16 mx-auto rounded-full bg-white border-2 border-[#08482D]/15 p-1 shadow-sm flex items-center justify-center">
-                <div className="w-full h-full rounded-full bg-[#F0F5EE] flex items-center justify-center">
-                  <User className="w-7 h-7 text-[#08482D]" />
-                </div>
-              </div>
-              <div>
-                <div className="font-serif font-bold text-base text-[#141414] flex items-center justify-center gap-1">
-                  Độc Giả Net108Khai
-                </div>
-                <div className="text-[10px] text-[#08482D] font-bold bg-[#E5EFE3] px-2 py-0.5 rounded-full inline-block mt-1 border border-[#08482D]/20">
-                  Hội Viên Thân Thiết
-                </div>
-              </div>
-            </div>
-
-            {/* Micro Wallet & Vouchers */}
-            <div className="grid grid-cols-3 gap-1.5 p-2 rounded-2xl bg-[#F8FAF4] border border-black/8 text-center text-xs">
-              <div className="p-1">
-                <div className="font-black text-[#08482D] text-sm">
-                  <CountingNumber number={3} />
-                </div>
-                <div className="text-[10px] text-[#6D6A63]">Voucher</div>
-              </div>
-              <div className="p-1 border-x border-black/8">
-                <div className="font-black text-[#E84E25] text-sm">
-                  <CountingNumber number={coins} thousandSeparator="." />
-                </div>
-                <div className="text-[10px] text-[#6D6A63]">Xu tích lũy</div>
-              </div>
-              <div className="p-1">
-                <div className="font-black text-[#141414] text-sm">
-                  <CountingNumber number={orders.length} />
-                </div>
-                <div className="text-[10px] text-[#6D6A63]">Đơn hàng</div>
-              </div>
-            </div>
-
-            {/* Gamification: Daily Check-in Button */}
-            <motion.button
-              whileHover={!hasCheckedIn ? { scale: 1.02 } : undefined}
-              whileTap={!hasCheckedIn ? { scale: 0.95 } : undefined}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+      {/* 3. SUB-NAVIGATION BAR (Category Dropdowns & 3D Gateways) */}
+      <nav className="bg-white border-b border-black/8 py-2 px-4 sm:px-6 lg:px-8 relative z-30">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 overflow-x-auto text-xs font-semibold text-[#141414] select-none">
+          {/* Left Category Button */}
+          <div className="relative group shrink-0">
+            <button
               onClick={() => {
-                if (!hasCheckedIn) {
-                  setCoins((c) => c + 50);
-                  setHasCheckedIn(true);
-                }
+                setCatalogFilter('all');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
               }}
-              disabled={hasCheckedIn}
-              className={`w-full py-2.5 px-3 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs ${
-                hasCheckedIn
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 cursor-default'
-                  : 'bg-[#08482D] hover:bg-[#E84E25] text-white shadow-md shadow-[#08482D]/15'
-              }`}
+              className="px-4 py-2 rounded-lg bg-[#0A5C36] hover:bg-[#074327] text-white font-bold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
             >
-              {hasCheckedIn ? (
-                <>
-                  <CheckCircle className="w-3.5 h-3.5" /> Đã nhận 50 xu hôm nay!
-                </>
-              ) : (
-                <>
-                  <Gift className="w-3.5 h-3.5" /> Điểm danh nhận 50 xu!
-                </>
-              )}
-            </motion.button>
+              <Menu className="w-4 h-4" />
+              <span>Danh mục sản phẩm</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
-            {/* Quick Navigation Gateways */}
-            <div className="space-y-2 pt-2 border-t border-black/8">
-              <button
-                onClick={() => navigateTo('/read')}
-                className="w-full p-2.5 rounded-2xl bg-[#F8FAF4] hover:bg-[#F0F5EE] border border-black/8 text-left flex items-center justify-between text-xs font-bold text-[#08482D] transition-all group"
-              >
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#08482D]" />
-                  <span>Kệ Sách 3D KhoaVerse</span>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-[#08482D] group-hover:translate-x-0.5 transition-transform" />
-              </button>
+          {/* Center Navigation Links with Dropdown Arrows */}
+          <div className="flex items-center gap-5 sm:gap-6 shrink-0 whitespace-nowrap">
+            <button
+              onClick={() => {
+                setCatalogFilter('books');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Sách</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
 
-              <button
-                onClick={() => setActiveTab('assistant')}
-                className="w-full p-2.5 rounded-2xl bg-[#F8FAF4] hover:bg-[#F0F5EE] border border-black/8 text-left flex items-center justify-between text-xs font-bold text-[#141414] transition-all group"
-              >
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#E84E25]" />
-                  <span>Trợ Lý Mua Sắm AI</span>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-[#6D6A63] group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </div>
+            <button
+              onClick={() => {
+                setCatalogFilter('stationery');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <PenTool className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Bút viết</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
+
+            <button
+              onClick={() => {
+                setCatalogFilter('stationery');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <BookMarked className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Sổ tay & Planner</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
+
+            <button
+              onClick={() => {
+                setCatalogFilter('stationery');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <Wrench className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Dụng cụ học tập</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
+
+            <button
+              onClick={() => {
+                setCatalogFilter('stationery');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <Folder className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Văn phòng phẩm</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
+
+            <button
+              onClick={() => {
+                setCatalogFilter('all');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <Gift className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Quà tặng</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
+
+            <button
+              onClick={() => {
+                setCatalogFilter('flash');
+                const target = document.getElementById('waterfall-feed');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-1 text-[#EA580C] font-bold hover:underline transition-colors cursor-pointer"
+            >
+              <Tag className="w-3.5 h-3.5 text-[#EA580C]" />
+              <span>Khuyến mãi</span>
+            </button>
+
+            <span className="text-zinc-200">|</span>
+
+            {/* 3D Gateways */}
+            <button
+              onClick={() => navigateTo('/read')}
+              className="flex items-center gap-1 text-[#0A5C36] font-bold hover:text-[#074327] transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Kệ sách 3D</span>
+            </button>
+
+            <button
+              onClick={() => setActiveRunwayLook(0)}
+              className="flex items-center gap-1 text-[#141414] font-bold hover:text-[#0A5C36] transition-colors cursor-pointer"
+            >
+              <span>👗 3D Runway</span>
+            </button>
           </div>
         </div>
-      </section>
+      </nav>
 
-      {/* 4. SUB-SERVICES / QUICK CHANNELS ICONS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 w-full">
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-          {[
-            { icon: <Zap className="w-5 h-5 text-[#E84E25]" />, title: 'Siêu Sale', filter: 'flash' },
-            { icon: <BookOpen className="w-5 h-5 text-[#08482D]" />, title: 'Đọc Sách 3D', action: () => navigateTo('/read') },
-            { icon: <Truck className="w-5 h-5 text-[#08482D]" />, title: 'Freeship Extra', filter: 'all' },
-            { icon: <Flame className="w-5 h-5 text-[#E84E25]" />, title: 'Bán Chạy Nhất', filter: 'bestseller' },
-            { icon: <Palette className="w-5 h-5 text-[#141414]" />, title: 'Văn Phòng Phẩm', filter: 'stationery' },
-            { icon: <Sparkles className="w-5 h-5 text-[#E84E25]" />, title: 'Trợ Lý AI', action: () => setActiveTab('assistant') },
-          ].map((ch, idx) => (
-            <motion.button
-              key={idx}
-              whileHover={{ y: -4, scale: 1.02 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              onClick={() => {
-                if (ch.action) ch.action();
-                else if (ch.filter) setCatalogFilter(ch.filter as any);
-              }}
-              className="p-3 rounded-2xl bg-white border border-black/8 hover:border-[#08482D]/40 hover:shadow-md flex flex-col items-center justify-center gap-1.5 transition-colors shadow-xs"
-            >
-              <div className="w-9 h-9 rounded-xl bg-[#F8FAF4] border border-black/5 flex items-center justify-center shadow-xs">
-                {ch.icon}
-              </div>
-              <span className="text-[11px] font-bold text-[#141414]">{ch.title}</span>
-            </motion.button>
-          ))}
-        </div>
+      {/* 4. MAIN HERO SHOWCASE (Full Width Banner, 5 Trust Badges, 6 Categories & Best Sellers) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 w-full">
+        <MallHeroShowcase
+          onAddToCart={(item) => {
+            setCartLines((prev) => {
+              const existing = prev.find((l) => l.sku === item.sku);
+              if (existing) {
+                return prev.map((l) =>
+                  l.sku === item.sku ? { ...l, quantity: l.quantity + 1 } : l
+                );
+              }
+              return [
+                ...prev,
+                {
+                  variantId: `bs-${Date.now()}-${item.sku}`,
+                  sku: item.sku,
+                  name: item.name,
+                  priceVnd: item.priceVnd,
+                  quantity: 1,
+                },
+              ];
+            });
+            setIsCartOpen(true);
+          }}
+          onExploreClick={() => {
+            const target = document.getElementById('waterfall-feed');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }}
+          onCategoryClick={(cat) => {
+            if (cat === 'books') setCatalogFilter('books');
+            else if (cat === 'pens' || cat === 'tools' || cat === 'stationery') setCatalogFilter('stationery');
+            else setCatalogFilter('all');
+            const target = document.getElementById('waterfall-feed');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }}
+          onViewAllBestSellers={() => {
+            setCatalogFilter('bestseller');
+            const target = document.getElementById('waterfall-feed');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
       </section>
 
       {/* 5. WATERFALL FEED — "GỢI Ý CHO BẠN" */}
