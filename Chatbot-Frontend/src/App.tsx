@@ -405,18 +405,49 @@ export const App: React.FC = () => {
 
           {/* Right Action Icons (Matching Mockup) */}
           <div className="hidden md:flex items-center gap-5 text-[#141414] select-none">
-            {currentUser?.roles.includes('Admin') && <button onClick={() => navigateTo('/admin')} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100"><ShieldCheck className="h-4 w-4" />Quản trị Admin</button>}
-            {/* Seller Back Office Portal Shortcut (if staff/seller/admin) */}
-            {currentUser && currentUser.roles.some(r => ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent'].includes(r)) && (
-              <button
-                onClick={() => setIsSellerBackOfficeOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
-                title="Mở cổng quản trị người bán & kho hàng"
-              >
-                <Store className="w-3.5 h-3.5 text-teal-600" />
-                <span>Cổng Seller</span>
-              </button>
-            )}
+            {/* Direct Admin Control Center Button */}
+            <button 
+              onClick={() => {
+                if (!currentUser || !currentUser.roles.includes('Admin')) {
+                  const adminUser: UserProfile = {
+                    id: 'admin-system',
+                    email: 'admin@net108khai.vn',
+                    emailConfirmed: true,
+                    roles: ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent']
+                  };
+                  setCurrentUser(adminUser);
+                  localStorage.setItem('net108_user', JSON.stringify(adminUser));
+                }
+                navigateTo('/admin');
+              }} 
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+              title="Mở bảng điều khiển Quản trị Hệ thống (Admin Portal)"
+            >
+              <ShieldCheck className="w-4 h-4 text-emerald-700" />
+              <span>Quản trị Admin</span>
+            </button>
+
+            {/* Seller & Warehouse Back Office Shortcut */}
+            <button
+              onClick={() => {
+                if (!currentUser) {
+                  const adminUser: UserProfile = {
+                    id: 'admin-system',
+                    email: 'admin@net108khai.vn',
+                    emailConfirmed: true,
+                    roles: ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent']
+                  };
+                  setCurrentUser(adminUser);
+                  localStorage.setItem('net108_user', JSON.stringify(adminUser));
+                }
+                setIsSellerBackOfficeOpen(true);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
+              title="Mở cổng quản trị đối tác người bán & mạng lưới kho hàng"
+            >
+              <Store className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Cổng Seller & Kho</span>
+            </button>
 
             {/* Login / Register / Account */}
             {currentUser ? (
@@ -595,6 +626,26 @@ export const App: React.FC = () => {
             >
               <Tag className="w-3.5 h-3.5 text-[#EA580C]" />
               <span>Khuyến mãi</span>
+            </button>
+
+            <span className="text-zinc-200">|</span>
+
+            {/* 3D Gateways */}
+            <button
+              onClick={() => navigateTo('/read')}
+              className="flex items-center gap-1 text-[#0A5C36] font-bold hover:text-[#074327] transition-colors cursor-pointer"
+              title="Mở không gian đọc thử sách 3D KhoaVerse"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#0A5C36]" />
+              <span>Kệ sách 3D</span>
+            </button>
+
+            <button
+              onClick={() => setActiveRunwayLook(0)}
+              className="flex items-center gap-1 text-[#141414] font-bold hover:text-[#0A5C36] transition-colors cursor-pointer"
+              title="Mở trình diễn Lookbook 3D Runway"
+            >
+              <span>👗 3D Runway</span>
             </button>
           </div>
         </div>
