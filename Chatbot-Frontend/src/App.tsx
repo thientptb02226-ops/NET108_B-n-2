@@ -9,6 +9,7 @@ import { MultiSellerQuoteModal } from './components/checkout/MultiSellerQuoteMod
 import { AuthModal } from './components/auth/AuthModal';
 import { AccountModal } from './components/auth/AccountModal';
 import { SellerBackOfficeModal } from './components/seller/SellerBackOfficeModal';
+import { PlatformAdminPage } from './components/admin/PlatformAdminPage';
 import { OrderHistoryView } from './components/orders/OrderHistoryView';
 import { AssistantChat } from './components/assistant/AssistantChat';
 import { ProductCardSkeleton, ErrorState, EmptyState } from './components/common/FeedbackStates';
@@ -263,6 +264,10 @@ export const App: React.FC = () => {
     );
   }
 
+  if (currentPath === '/admin') {
+    return <PlatformAdminPage currentUser={currentUser} onUserUpdated={setCurrentUser} onBack={() => navigateTo('/')} />;
+  }
+
   // ROUTE 2: COMMERCE STORE (TAOBAO ARCHITECTURE + SOFT MINT STUDIO PALETTE #F8FAF4)
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAF4] text-[#141414] font-sans selection:bg-[#08482D]/20 selection:text-[#08482D] relative overflow-x-hidden w-full max-w-full">
@@ -341,6 +346,7 @@ export const App: React.FC = () => {
 
             {/* Mobile Cart Button */}
             <div className="md:hidden flex items-center gap-2">
+              {currentUser?.roles.includes('Admin') && <button type="button" onClick={() => navigateTo('/admin')} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900" aria-label="Mở quản trị admin"><ShieldCheck className="h-5 w-5" /></button>}
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
@@ -399,6 +405,7 @@ export const App: React.FC = () => {
 
           {/* Right Action Icons (Matching Mockup) */}
           <div className="hidden md:flex items-center gap-5 text-[#141414] select-none">
+            {currentUser?.roles.includes('Admin') && <button onClick={() => navigateTo('/admin')} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100"><ShieldCheck className="h-4 w-4" />Quản trị Admin</button>}
             {/* Seller Back Office Portal Shortcut (if staff/seller/admin) */}
             {currentUser && currentUser.roles.some(r => ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent'].includes(r)) && (
               <button

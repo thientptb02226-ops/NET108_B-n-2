@@ -336,6 +336,35 @@ export const DEMO_PRODUCTS: Product[] = [
 ];
 
 export const api = {
+    // Platform admin: these calls never fall back to demo data.
+    async getAdminPublishedProducts(q = "", page = 1): Promise<{ items: Product[]; total: number }> {
+        const url = `${API_BASE}/products?q=${encodeURIComponent(q)}&page=${page}&pageSize=20`;
+        const res = await fetch(url, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async createAdminProduct(input: { name: string; description: string; variants: { sku: string; name: string; priceVnd: number; stock: number }[] }): Promise<{ id: string; isPublished: boolean }> {
+        const res = await fetch(`${API_BASE}/admin/products/`, { method: "POST", headers: getHeaders(), body: JSON.stringify(input) });
+        return handleResponse(res);
+    },
+
+    async publishAdminProduct(id: string): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/products/${encodeURIComponent(id)}/publish`, { method: "POST", headers: getHeaders() });
+        await handleResponse(res);
+    },
+
+    async unpublishAdminProduct(id: string): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/products/${encodeURIComponent(id)}/unpublish`, { method: "POST", headers: getHeaders() });
+        await handleResponse(res);
+    },
+
+    async adjustAdminStock(variantId: string, delta: number, reason: string): Promise<{ id: string; stock: number }> {
+        const res = await fetch(`${API_BASE}/admin/variants/${encodeURIComponent(variantId)}/stock-adjustments`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ delta, reason }),
+        });
+        return handleResponse(res);
+    },
+
     // Products
     async getProducts(q = "", page = 1, pageSize = 20): Promise<{ items: Product[]; total: number; isFixture?: boolean }> {
         try {
