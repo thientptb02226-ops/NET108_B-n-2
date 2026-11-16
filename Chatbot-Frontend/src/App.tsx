@@ -43,6 +43,7 @@ import {
 import { UserProfile, CheckoutBatchResponse } from "./types";
 import { KhoaverseLibraryView } from "./components/reader/KhoaverseLibraryView";
 import { ReelCarouselHero } from "./components/hero/ReelCarouselHero";
+import { MallHeroShowcase } from "./components/hero/MallHeroShowcase";
 import { motion } from "motion/react";
 
 export const App: React.FC = () => {
@@ -67,7 +68,7 @@ export const App: React.FC = () => {
     // Navigation tabs inside Commerce
     const [activeTab, setActiveTab] = useState<"catalog" | "assistant" | "orders">("catalog");
     const [catalogFilter, setCatalogFilter] = useState<"all" | "stationery" | "books" | "flash" | "bestseller">("all");
-    const [heroMode, setHeroMode] = useState<"reel" | "banner">("reel");
+    const [heroMode, setHeroMode] = useState<"reel" | "banner">("banner");
 
     // Search state
     const [searchQuery, setSearchQuery] = useState("");
@@ -223,6 +224,36 @@ export const App: React.FC = () => {
 
     const handleUpdateQuantity = (variantId: string, delta: number) => {
         setCartLines((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, quantity: l.quantity + delta } : l)).filter((l) => l.quantity > 0));
+    };
+
+    const handleAddShowcaseItemToCart = (item: { name: string; priceVnd: number; imageUrl: string; sku: string }) => {
+        const dummyVariant: Variant = {
+            id: `var-${item.sku}`,
+            sku: item.sku,
+            name: item.name,
+            priceVnd: item.priceVnd,
+            stock: 99,
+        };
+        setCartLines((prev) => {
+            const existing = prev.find((l) => l.sku === item.sku);
+            if (existing) {
+                return prev.map((l) => (l.sku === item.sku ? { ...l, quantity: l.quantity + 1 } : l));
+            }
+            return [
+                ...prev,
+                {
+                    variantId: dummyVariant.id,
+                    sku: item.sku,
+                    name: item.name,
+                    priceVnd: item.priceVnd,
+                    quantity: 1,
+                    sellerId: "seller-tri-thuc",
+                    sellerName: "Nhà sách Tri Thức Trẻ",
+                    warehouseId: "WH-HCM-01",
+                },
+            ];
+        });
+        setIsCartOpen(true);
     };
 
     const handleRemoveItem = (variantId: string) => {
@@ -465,6 +496,25 @@ export const App: React.FC = () => {
                             </button>
                         )}
 
+                        {/* Wishlist Button (Matching Mockup) */}
+                        <button
+                            onClick={() => {
+                                setCatalogFilter("bestseller");
+                                const target = document.getElementById("waterfall-feed");
+                                if (target) target.scrollIntoView({ behavior: "smooth" });
+                            }}
+                            className="relative flex items-center gap-1.5 hover:text-[#0A5C36] transition-colors cursor-pointer text-[11px] font-bold"
+                            title="Danh sách yêu thích"
+                        >
+                            <div className="relative">
+                                <Heart className="w-5 h-5 text-zinc-700 hover:text-red-500 transition-colors" />
+                                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
+                                    0
+                                </span>
+                            </div>
+                            <span>Yêu thích</span>
+                        </button>
+
                         {/* Cart Button */}
                         <button
                             onClick={() => setIsCartOpen(true)}
@@ -599,36 +649,66 @@ export const App: React.FC = () => {
                 </div>
             </nav>
 
-            {/* 4. 3D REEL CAROUSEL HERO (Chạy qua ngang theo yêu cầu: curved reel with auto-motion & drag) */}
-            {heroMode === "reel" ? (
-                <div className="relative">
-                    <ReelCarouselHero />
-                    {/* Subtle switcher button */}
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-end -mt-3 mb-2 relative z-20">
+            {/* 4. HERO SECTION (Default: Stationery Mall Mockup with 3D Parallax Tilt, with Option to Switch to 3D Reel Carousel) */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+                {/* 3D Mode Switcher Header Pill */}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#0A5C36]">
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <span className="hidden sm:inline">Không gian Văn phòng phẩm & Sách Net108Khai Mall (Tương tác 3D Parallax)</span>
+                    </div>
+                    <div className="flex items-center gap-1 p-1 bg-white rounded-full border border-black/8 shadow-2xs text-[11px] font-bold">
                         <button
                             onClick={() => setHeroMode("banner")}
-                            className="text-[11px] font-medium text-zinc-500 hover:text-[#0A5C36] bg-white/90 hover:bg-white px-3 py-1 rounded-full border border-black/8 shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Chuyển sang xem Banner Nhà sách"
+                            className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
+                                heroMode === "banner"
+                                    ? "bg-[#0A5C36] text-white shadow-xs"
+                                    : "text-zinc-600 hover:text-[#0A5C36] hover:bg-zinc-50"
+                            }`}
                         >
-                            <span>Xem Banner Nhà sách</span>
-                            <span>›</span>
+                            <span>🌿 Banner Chuẩn Mẫu (3D Tilt)</span>
                         </button>
-                    </div>
-                </div>
-            ) : (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-                    <div className="flex justify-end mb-2">
                         <button
                             onClick={() => setHeroMode("reel")}
-                            className="text-[11px] font-semibold text-[#0A5C36] hover:text-[#074327] bg-[#EAF4EE] hover:bg-[#DDF0E3] px-3 py-1 rounded-full border border-[#0A5C36]/20 shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Quay lại 3D Reel Carousel"
+                            className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
+                                heroMode === "reel"
+                                    ? "bg-[#0A5C36] text-white shadow-xs"
+                                    : "text-zinc-600 hover:text-[#0A5C36] hover:bg-zinc-50"
+                            }`}
                         >
-                            <span>🎬 Xem 3D Reel Carousel (Chạy qua ngang)</span>
-                            <span>›</span>
+                            <span>🎬 3D Reel Carousel 360°</span>
                         </button>
                     </div>
                 </div>
-            )}
+
+                {heroMode === "reel" && (
+                    <div className="mb-4">
+                        <ReelCarouselHero />
+                    </div>
+                )}
+
+                {/* Main Mall Showcase (Stationery Hero Banner, 5 Trust Badges, 6 Quick Category Cards, 5 Best Seller Cards) */}
+                <MallHeroShowcase
+                    showBanner={heroMode === "banner"}
+                    onAddToCart={handleAddShowcaseItemToCart}
+                    onExploreClick={() => {
+                        const target = document.getElementById("waterfall-feed");
+                        if (target) target.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    onCategoryClick={(cat) => {
+                        if (cat === "books") setCatalogFilter("books");
+                        else if (cat === "stationery" || cat === "pens" || cat === "tools") setCatalogFilter("stationery");
+                        else setCatalogFilter("all");
+                        const target = document.getElementById("waterfall-feed");
+                        if (target) target.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    onViewAllBestSellers={() => {
+                        setCatalogFilter("bestseller");
+                        const target = document.getElementById("waterfall-feed");
+                        if (target) target.scrollIntoView({ behavior: "smooth" });
+                    }}
+                />
+            </div>
 
             {/* 5. WATERFALL FEED — "GỢI Ý CHO BẠN" */}
             <main id="waterfall-feed" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
