@@ -1,245 +1,236 @@
 export interface Variant {
-  id: string;
-  sku: string;
-  name: string;
-  priceVnd: number;
-  stock: number;
+    id: string;
+    sku: string;
+    name: string;
+    priceVnd: number;
+    stock: number;
 }
 
 export interface Seller {
-  id: string;
-  name: string;
-  code: string;
-  rating?: number;
-  isVerified?: boolean;
-  city?: string;
+    id: string;
+    name: string;
+    code: string;
+    rating?: number;
+    isVerified?: boolean;
+    city?: string;
 }
 
 export interface Product {
-  id: string;
-  name: string;
-  description: string;
-  currency: string;
-  variants: Variant[];
-  imageUrl?: string;
-  category?: 'stationery' | 'books' | 'fashion';
-  author?: string;
-  sampleReadSlug?: string;
-  isBook?: boolean;
-  salesCount?: number;
-  rating?: number;
-  tags?: string[];
-  originalPriceVnd?: number;
-  isFlashSale?: boolean;
-  runwayLookIndex?: number;
-  // Multi-seller and Multi-warehouse metadata
-  sellerId?: string;
-  sellerName?: string;
-  warehouseId?: string;
-  warehouseName?: string;
-  isIllustrationOnly?: boolean;
+    id: string;
+    name: string;
+    description: string;
+    currency: string;
+    variants: Variant[];
+    imageUrl?: string;
+    category?: "stationery" | "books" | "fashion";
+    author?: string;
+    sampleReadSlug?: string;
+    isBook?: boolean;
+    salesCount?: number;
+    rating?: number;
+    tags?: string[];
+    originalPriceVnd?: number;
+    isFlashSale?: boolean;
+    runwayLookIndex?: number;
+    // Multi-seller and Multi-warehouse metadata
+    sellerId?: string;
+    sellerName?: string;
+    warehouseId?: string;
+    warehouseName?: string;
+    isIllustrationOnly?: boolean;
 }
 
 export interface SampleChapter {
-  id: number;
-  chapterNumber: number;
-  title: string;
-  summary?: string;
-  pages: string[][]; // array of pages, each page has paragraphs
+    id: number;
+    chapterNumber: number;
+    title: string;
+    summary?: string;
+    pages: string[][]; // array of pages, each page has paragraphs
 }
 
 export interface SampleBook {
-  slug: string;
-  title: string;
-  subtitle?: string;
-  author: string;
-  category: string;
-  publishedYear: number;
-  synopsis: string;
-  coverUrl?: string;
-  themeColor: string;
-  bgColor: string;
-  physicalProductId?: string;
-  physicalProductPriceVnd?: number;
-  licenseNote: string;
-  isApprovedLicense?: boolean;
-  chapters: SampleChapter[];
+    slug: string;
+    title: string;
+    subtitle?: string;
+    author: string;
+    category: string;
+    publishedYear: number;
+    synopsis: string;
+    coverUrl?: string;
+    themeColor: string;
+    bgColor: string;
+    physicalProductId?: string;
+    physicalProductPriceVnd?: number;
+    licenseNote: string;
+    isApprovedLicense?: boolean;
+    chapters: SampleChapter[];
 }
 
 export interface BookmarkData {
-  pageIndex: number;
-  color?: string; // '#ffe46b' | '#a9e8ac' | '#ffc1d9' | '#b7d9ff'
-  note?: string;
-  createdAt: string;
+    pageIndex: number;
+    color?: string; // '#ffe46b' | '#a9e8ac' | '#ffc1d9' | '#b7d9ff'
+    note?: string;
+    createdAt: string;
 }
 
 export interface AudioTrack {
-  id: string;
-  name: string;
-  artist?: string;
-  url: string;
-  isCustom?: boolean;
+    id: string;
+    name: string;
+    artist?: string;
+    url: string;
+    isCustom?: boolean;
 }
 
 export interface CartLine {
-  productId?: string;
-  variantId: string;
-  sku: string;
-  name: string;
-  priceVnd: number;
-  quantity: number;
-  sellerId?: string;
-  sellerName?: string;
-  warehouseId?: string;
+    productId?: string;
+    variantId: string;
+    sku: string;
+    name: string;
+    priceVnd: number;
+    quantity: number;
+    sellerId?: string;
+    sellerName?: string;
+    warehouseId?: string;
 }
 
 export interface Cart {
-  id: string;
-  lines: CartLine[];
-  currency: string;
-  totalVnd: number;
-  provisional: boolean;
+    id: string;
+    lines: CartLine[];
+    currency: string;
+    totalVnd: number;
+    provisional: boolean;
 }
 
 export interface SellerQuoteGroup {
-  sellerId: string;
-  sellerName: string;
-  warehouseId: string;
-  warehouseName: string;
-  lines: CartLine[];
-  subtotalVnd: number;
-  shippingFeeVnd?: number | null; // null when TBD
-  shippingPolicyStatus: 'TBD' | 'calculated' | 'unavailable';
-  taxVnd?: number | null; // null when TBD
-  taxPolicyStatus: 'TBD' | 'included' | 'excluded';
-  estimatedDeliveryDays?: string; // e.g. "Chưa chốt vùng giao (TBD)"
+    sellerId: string;
+    sellerName: string;
+    warehouseId: string;
+    warehouseName: string;
+    lines: CartLine[];
+    subtotalVnd: number;
+    shippingFeeVnd?: number | null; // null when TBD
+    shippingPolicyStatus: "TBD" | "calculated" | "unavailable";
+    taxVnd?: number | null; // null when TBD
+    taxPolicyStatus: "TBD" | "included" | "excluded";
+    estimatedDeliveryDays?: string; // e.g. "Chưa chốt vùng giao (TBD)"
 }
 
 export interface CheckoutQuote {
-  quoteId: string;
-  version: number;
-  expiresAt: string; // ISO 8601 UTC
-  sellerGroups: SellerQuoteGroup[];
-  totalVnd: number;
-  canCheckout: boolean;
-  unavailableReasons: string[];
+    quoteId: string;
+    version: number;
+    expiresAt: string; // ISO 8601 UTC
+    sellerGroups: SellerQuoteGroup[];
+    totalVnd: number;
+    canCheckout: boolean;
+    unavailableReasons: string[];
 }
 
 export interface CheckoutBatchResponse {
-  batchId: string;
-  orders: Order[];
-  replayed: boolean;
+    batchId: string;
+    orders: Order[];
+    replayed: boolean;
 }
 
 export interface OrderItem {
-  productId: string;
-  variantId: string;
-  sku: string;
-  name: string;
-  unitPriceVnd: number;
-  quantity: number;
+    productId: string;
+    variantId: string;
+    sku: string;
+    name: string;
+    unitPriceVnd: number;
+    quantity: number;
 }
 
 export interface Order {
-  id: string;
-  sellerId?: string;
-  sellerName?: string;
-  warehouseId?: string;
-  warehouseName?: string;
-  batchId?: string;
-  currency: string;
-  totalVnd: number;
-  status:
-    | 'pending_payment'
-    | 'paid'
-    | 'fulfilling'
-    | 'shipped'
-    | 'delivered'
-    | 'completed'
-    | 'cancel_requested'
-    | 'cancelled'
-    | 'expired';
-  createdAt: string;
-  expiresAt?: string;
-  replayed?: boolean;
-  items?: OrderItem[];
-  shippingAddress?: string;
-  shipmentStatus?: 'pending' | 'in_transit' | 'delivered';
-  trackingNumber?: string;
-  returnStatus?: 'none' | 'requested' | 'approved' | 'rejected' | 'received' | 'refunded';
-  returnReason?: string;
+    id: string;
+    sellerId?: string;
+    sellerName?: string;
+    warehouseId?: string;
+    warehouseName?: string;
+    batchId?: string;
+    currency: string;
+    totalVnd: number;
+    status: "pending_payment" | "paid" | "fulfilling" | "shipped" | "delivered" | "completed" | "cancel_requested" | "cancelled" | "expired";
+    createdAt: string;
+    expiresAt?: string;
+    replayed?: boolean;
+    items?: OrderItem[];
+    shippingAddress?: string;
+    shipmentStatus?: "pending" | "in_transit" | "delivered";
+    trackingNumber?: string;
+    returnStatus?: "none" | "requested" | "approved" | "rejected" | "received" | "refunded";
+    returnReason?: string;
 }
 
-export type UserRole = 'Buyer' | 'CatalogManager' | 'InventoryManager' | 'SupportAgent' | 'Admin';
+export type UserRole = "Buyer" | "CatalogManager" | "InventoryManager" | "SupportAgent" | "Admin";
 
 export interface UserProfile {
-  id: string;
-  email: string;
-  emailConfirmed: boolean;
-  roles: UserRole[];
+    id: string;
+    email: string;
+    emailConfirmed: boolean;
+    roles: UserRole[];
 }
 
 export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
 }
 
 export interface SellerMembership {
-  sellerId: string;
-  sellerName: string;
-  role: UserRole;
-  warehouses: { id: string; name: string }[];
+    sellerId: string;
+    sellerName: string;
+    role: UserRole;
+    warehouses: { id: string; name: string }[];
 }
 
 export interface AgentActionPreview {
-  actionId: string;
-  confirmationToken: string;
-  expiresAt: string;
-  summary: string;
-  payload: Record<string, unknown>;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'expired';
+    actionId: string;
+    confirmationToken: string;
+    expiresAt: string;
+    summary: string;
+    payload: Record<string, unknown>;
+    status: "pending" | "confirmed" | "cancelled" | "expired";
 }
 
 export interface SupportTicket {
-  id: string;
-  conversationId: string;
-  customerEmail: string;
-  subject: string;
-  status: 'open' | 'in_progress' | 'resolved';
-  createdAt: string;
-  assignedAgent?: string;
-  summary: string;
+    id: string;
+    conversationId: string;
+    customerEmail: string;
+    subject: string;
+    status: "open" | "in_progress" | "resolved";
+    createdAt: string;
+    assignedAgent?: string;
+    summary: string;
 }
 
 export interface RecommendationResponse {
-  answer: string;
-  currency: string;
-  products: Product[];
-  checkedAt: string;
-  sources?: string[];
-  hasSufficientEvidence?: boolean;
-  proposedAction?: AgentActionPreview;
+    answer: string;
+    currency: string;
+    products: Product[];
+    checkedAt: string;
+    sources?: string[];
+    hasSufficientEvidence?: boolean;
+    proposedAction?: AgentActionPreview;
 }
 
 export interface ChatMessage {
-  id: string;
-  sender: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
-  products?: Product[];
-  sources?: string[];
-  checkedAt?: string;
-  hasSufficientEvidence?: boolean;
-  proposedAction?: AgentActionPreview;
-  isLoading?: boolean;
-  error?: string;
+    id: string;
+    sender: "user" | "assistant";
+    content: string;
+    timestamp: string;
+    products?: Product[];
+    sources?: string[];
+    checkedAt?: string;
+    hasSufficientEvidence?: boolean;
+    proposedAction?: AgentActionPreview;
+    isLoading?: boolean;
+    error?: string;
 }
 
 export interface ProblemDetails {
-  title?: string;
-  status?: number;
-  detail?: string;
-  error?: string;
-  traceId?: string;
+    title?: string;
+    status?: number;
+    detail?: string;
+    error?: string;
+    traceId?: string;
 }
