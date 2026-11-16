@@ -100,7 +100,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMessage(null);
     try {
       await api.register(email, password);
-      setSuccessMessage('Mã xác nhận 6 số đã được gửi tới email của bạn (hiệu lực 15 phút).');
+      setSuccessMessage('Mã xác nhận đã được gửi tới email của bạn (hiệu lực 15 phút).');
       setMode('confirm-code');
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'Đăng ký không thành công.');
@@ -437,8 +437,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {mode === 'confirm-code' && (
             <form onSubmit={handleConfirmCode} className="space-y-4">
               <div className="p-3 rounded-xl bg-[#FAF8F5] border border-amber-200/60 text-xs text-[#6D6A63] leading-relaxed">
-                Vui lòng kiểm tra hộp thư <b className="text-zinc-800">{email}</b> và nhập mã xác thực bảo mật gồm 6 số.
+                Vui lòng kiểm tra hộp thư và nhập mã xác nhận được gửi tới email của bạn.
               </div>
+
+              <label className="block text-xs font-semibold text-zinc-700">Email tài khoản
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm font-normal" />
+              </label>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
@@ -452,7 +456,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <input
                     type="text"
                     required
-                    maxLength={32}
+                    maxLength={4096}
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="Nhập mã xác thực trong email"
