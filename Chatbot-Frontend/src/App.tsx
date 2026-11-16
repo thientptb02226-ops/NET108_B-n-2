@@ -695,19 +695,22 @@ export const App: React.FC = () => {
                   return (
                     <button
                       key={t.id}
+                      type="button"
                       onClick={() => setCatalogFilter(t.id as any)}
-                      className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
-                        isActive ? 'text-white' : 'text-[#6D6A63] hover:text-[#08482D]'
+                      className={`relative px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer select-none ${
+                        isActive
+                          ? 'text-white'
+                          : 'text-[#6D6A63] hover:text-[#0A5C36] hover:bg-emerald-50/70'
                       }`}
                     >
                       {isActive && (
                         <motion.div
                           layoutId="active-feed-filter-pill"
-                          className="absolute inset-0 bg-[#08482D] rounded-xl -z-10 shadow-xs"
+                          className="absolute inset-0 bg-[#0A5C36] rounded-xl shadow-xs z-0"
                           transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                         />
                       )}
-                      <span>{t.label}</span>
+                      <span className="relative z-10">{t.label}</span>
                     </button>
                   );
                 })}
