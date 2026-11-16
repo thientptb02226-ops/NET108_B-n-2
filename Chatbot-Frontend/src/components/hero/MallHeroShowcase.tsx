@@ -13,7 +13,6 @@ import {
   ShoppingCart,
   Flame,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 
 interface MallHeroShowcaseProps {
@@ -311,18 +310,6 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
               />
             )}
 
-            {/* Floating 3D Badge: "Trải Nghiệm 3D Net108Khai" */}
-            <div
-              style={{
-                transform: 'translateZ(45px)',
-                transformStyle: 'preserve-3d',
-              }}
-              className="absolute top-4 right-4 z-25 hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-[#0A5C36]/20 shadow-sm text-[11px] font-bold text-[#0A5C36]"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-spin" style={{ animationDuration: '6s' }} />
-              <span>Tương tác 3D Parallax</span>
-            </div>
-
             {/* Horizontal Sliding Track */}
             <div
               className="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
@@ -459,14 +446,12 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
         </div>
       )}
 
-      {/* 2. FIVE VALUE PROPOSITION BADGES (Trust Bar Directly Under Hero Banner) */}
-      <div className="bg-white rounded-2xl border border-[#0A5C36]/10 shadow-[0_2px_14px_-4px_rgba(10,92,54,0.06)] py-3.5 px-4 sm:px-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-100">
+      {/* 2. FIVE VALUE PROPOSITION BADGES (Trust Bar Directly Under Hero Banner - Matching Mockup) */}
+      <div className="bg-white rounded-2xl border border-black/8 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] py-3 px-4 sm:px-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200/70">
           {/* 1. Sản phẩm chính hãng */}
-          <div className="flex items-center gap-3 pt-2 lg:pt-0 lg:first:pl-0 lg:pl-3 group cursor-pointer hover:bg-emerald-50/40 p-1.5 rounded-xl transition-colors">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#0A5C36] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#0A5C36] group-hover:text-white transition-all shadow-2xs">
-              <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
-            </div>
+          <div className="flex items-center gap-2.5 pt-2 lg:pt-0 lg:first:pl-0 lg:pl-3 group cursor-pointer">
+            <ShieldCheck className="w-5 h-5 text-[#0A5C36] stroke-[2.2] shrink-0" />
             <div className="text-left leading-snug">
               <div className="text-xs font-bold text-[#141414] group-hover:text-[#0A5C36] transition-colors">Sản phẩm chính hãng</div>
               <div className="text-[10px] text-[#6D6A63]">Đa dạng, chất lượng, rõ nguồn gốc</div>
@@ -474,10 +459,8 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
           </div>
 
           {/* 2. Giao hàng nhanh */}
-          <div className="flex items-center gap-3 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer hover:bg-emerald-50/40 p-1.5 rounded-xl transition-colors">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#0A5C36] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#0A5C36] group-hover:text-white transition-all shadow-2xs">
-              <Truck className="w-5 h-5 stroke-[2.2]" />
-            </div>
+          <div className="flex items-center gap-2.5 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer">
+            <Truck className="w-5 h-5 text-[#0A5C36] stroke-[2.2] shrink-0" />
             <div className="text-left leading-snug">
               <div className="text-xs font-bold text-[#141414] group-hover:text-[#0A5C36] transition-colors">Giao hàng nhanh</div>
               <div className="text-[10px] text-[#6D6A63]">Toàn quốc, nhiều lựa chọn</div>
@@ -485,10 +468,8 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
           </div>
 
           {/* 3. Đổi trả dễ dàng */}
-          <div className="flex items-center gap-3 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer hover:bg-emerald-50/40 p-1.5 rounded-xl transition-colors">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#0A5C36] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#0A5C36] group-hover:text-white transition-all shadow-2xs">
-              <RotateCcw className="w-5 h-5 stroke-[2.2]" />
-            </div>
+          <div className="flex items-center gap-2.5 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer">
+            <RotateCcw className="w-5 h-5 text-[#0A5C36] stroke-[2.2] shrink-0" />
             <div className="text-left leading-snug">
               <div className="text-xs font-bold text-[#141414] group-hover:text-[#0A5C36] transition-colors">Đổi trả dễ dàng</div>
               <div className="text-[10px] text-[#6D6A63]">Trong 7 ngày</div>
@@ -496,10 +477,8 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
           </div>
 
           {/* 4. Thanh toán an toàn */}
-          <div className="flex items-center gap-3 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer hover:bg-emerald-50/40 p-1.5 rounded-xl transition-colors">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#0A5C36] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#0A5C36] group-hover:text-white transition-all shadow-2xs">
-              <CreditCard className="w-5 h-5 stroke-[2.2]" />
-            </div>
+          <div className="flex items-center gap-2.5 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer">
+            <CreditCard className="w-5 h-5 text-[#0A5C36] stroke-[2.2] shrink-0" />
             <div className="text-left leading-snug">
               <div className="text-xs font-bold text-[#141414] group-hover:text-[#0A5C36] transition-colors">Thanh toán an toàn</div>
               <div className="text-[10px] text-[#6D6A63]">Nhiều phương thức</div>
@@ -507,10 +486,8 @@ export const MallHeroShowcase: React.FC<MallHeroShowcaseProps> = ({
           </div>
 
           {/* 5. Ưu đãi mỗi ngày */}
-          <div className="flex items-center gap-3 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer hover:bg-emerald-50/40 p-1.5 rounded-xl transition-colors">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#0A5C36] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#0A5C36] group-hover:text-white transition-all shadow-2xs">
-              <Gift className="w-5 h-5 stroke-[2.2]" />
-            </div>
+          <div className="flex items-center gap-2.5 pt-2 lg:pt-0 lg:pl-3 group cursor-pointer">
+            <Gift className="w-5 h-5 text-[#0A5C36] stroke-[2.2] shrink-0" />
             <div className="text-left leading-snug">
               <div className="text-xs font-bold text-[#141414] group-hover:text-[#0A5C36] transition-colors">Ưu đãi mỗi ngày</div>
               <div className="text-[10px] text-[#6D6A63]">Giảm giá, combo hấp dẫn</div>

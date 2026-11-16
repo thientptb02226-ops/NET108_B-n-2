@@ -441,7 +441,7 @@ export const App: React.FC = () => {
                             whileTap={{ scale: 0.95 }}
                             transition={{ type: "spring", stiffness: 500, damping: 25 }}
                             onClick={() => fetchProducts(searchQuery)}
-                            className="ml-2 px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#D44A00] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-[#EA580C]/25 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                            className="ml-2 px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#D44A00] text-white font-bold text-xs shadow-md shadow-[#EA580C]/25 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
                         >
                             <Search className="w-4 h-4" />
                             <span className="hidden sm:inline">Tìm kiếm</span>
@@ -496,40 +496,41 @@ export const App: React.FC = () => {
                             </button>
                         )}
 
-                        {/* Wishlist Button (Matching Mockup) */}
+                        {/* Wishlist Button (Matching Mockup: vertical icon + label) */}
                         <button
                             onClick={() => {
                                 setCatalogFilter("bestseller");
                                 const target = document.getElementById("waterfall-feed");
                                 if (target) target.scrollIntoView({ behavior: "smooth" });
                             }}
-                            className="relative flex items-center gap-1.5 hover:text-[#0A5C36] transition-colors cursor-pointer text-[11px] font-bold"
+                            className="relative flex flex-col items-center justify-center gap-0.5 hover:text-[#0A5C36] transition-colors cursor-pointer group px-1"
                             title="Danh sách yêu thích"
                         >
                             <div className="relative">
-                                <Heart className="w-5 h-5 text-zinc-700 hover:text-red-500 transition-colors" />
-                                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
+                                <Heart className="w-5 h-5 text-zinc-700 group-hover:text-red-500 transition-colors" />
+                                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
                                     0
                                 </span>
                             </div>
-                            <span>Yêu thích</span>
+                            <span className="text-[11px] font-medium text-zinc-700 group-hover:text-[#0A5C36] transition-colors leading-none mt-0.5">Yêu thích</span>
                         </button>
 
-                        {/* Cart Button */}
+                        {/* Divider Line matching mockup */}
+                        <div className="h-6 w-px bg-zinc-200 mx-0.5 self-center" />
+
+                        {/* Cart Button (Matching Mockup: vertical icon + label) */}
                         <button
                             onClick={() => setIsCartOpen(true)}
-                            className="relative flex items-center gap-1.5 hover:text-[#0A5C36] transition-colors cursor-pointer text-[11px] font-bold"
+                            className="relative flex flex-col items-center justify-center gap-0.5 hover:text-[#0A5C36] transition-colors cursor-pointer group px-1"
                             title="Giỏ hàng của bạn"
                         >
                             <div className="relative">
-                                <ShoppingCart className="w-5 h-5 text-zinc-700 hover:text-[#0A5C36] transition-colors" />
-                                {totalCartItems > 0 && (
-                                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
-                                        {totalCartItems}
-                                    </span>
-                                )}
+                                <ShoppingCart className="w-5 h-5 text-zinc-700 group-hover:text-[#0A5C36] transition-colors" />
+                                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
+                                    {totalCartItems}
+                                </span>
                             </div>
-                            <span>Giỏ hàng</span>
+                            <span className="text-[11px] font-medium text-zinc-700 group-hover:text-[#0A5C36] transition-colors leading-none mt-0.5">Giỏ hàng</span>
                         </button>
                     </div>
                 </div>
@@ -649,38 +650,8 @@ export const App: React.FC = () => {
                 </div>
             </nav>
 
-            {/* 4. HERO SECTION (Default: Stationery Mall Mockup with 3D Parallax Tilt, with Option to Switch to 3D Reel Carousel) */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
-                {/* 3D Mode Switcher Header Pill */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#0A5C36]">
-                        <Sparkles className="w-4 h-4 text-amber-500" />
-                        <span className="hidden sm:inline">Không gian Văn phòng phẩm & Sách Net108Khai Mall (Tương tác 3D Parallax)</span>
-                    </div>
-                    <div className="flex items-center gap-1 p-1 bg-white rounded-full border border-black/8 shadow-2xs text-[11px] font-bold">
-                        <button
-                            onClick={() => setHeroMode("banner")}
-                            className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-                                heroMode === "banner"
-                                    ? "bg-[#0A5C36] text-white shadow-xs"
-                                    : "text-zinc-600 hover:text-[#0A5C36] hover:bg-zinc-50"
-                            }`}
-                        >
-                            <span>🌿 Banner Chuẩn Mẫu (3D Tilt)</span>
-                        </button>
-                        <button
-                            onClick={() => setHeroMode("reel")}
-                            className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-                                heroMode === "reel"
-                                    ? "bg-[#0A5C36] text-white shadow-xs"
-                                    : "text-zinc-600 hover:text-[#0A5C36] hover:bg-zinc-50"
-                            }`}
-                        >
-                            <span>🎬 3D Reel Carousel 360°</span>
-                        </button>
-                    </div>
-                </div>
-
+            {/* 4. HERO SECTION (Matching Mockup with 3D Parallax Tilt) */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4">
                 {heroMode === "reel" && (
                     <div className="mb-4">
                         <ReelCarouselHero />
@@ -823,6 +794,19 @@ export const App: React.FC = () => {
 
             {/* 6. FLOATING STICKY ACTION BAR */}
             <aside className="fixed right-3 bottom-6 z-30 flex flex-col gap-2 select-none" aria-label="Công cụ nhanh">
+                {/* 3D Mode Switcher (Banner vs Reel) */}
+                <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 28 }}
+                    onClick={() => setHeroMode((prev) => (prev === "banner" ? "reel" : "banner"))}
+                    className="w-11 h-11 rounded-2xl bg-white text-[#0A5C36] border border-[#0A5C36]/30 flex items-center justify-center shadow-lg shadow-black/5 hover:bg-emerald-50 transition-colors cursor-pointer"
+                    title={heroMode === "banner" ? "Chuyển sang 3D Reel Carousel 360°" : "Quay lại Banner Nhà sách chuẩn mẫu"}
+                    aria-label="Chuyển chế độ 3D"
+                >
+                    <Sparkles className="w-5 h-5 text-amber-500 animate-pulse" />
+                </motion.button>
+
                 {/* AI Chat Bubble (Botanical Green + Glow) */}
                 <motion.button
                     whileHover={{ scale: 1.1 }}
