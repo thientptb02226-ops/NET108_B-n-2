@@ -1,0 +1,6 @@
+@model Lab3.Entities.Drink
+@{ ViewData["Title"] = "Xóa sản phẩm"; }
+<h1>Xóa sản phẩm</h1><p>Bạn muốn xóa <strong>@Model.Name</strong>?</p>
+<div asp-validation-summary="All" class="text-danger"></div>
+<form method="post">@Html.AntiForgeryToken()<button class="btn btn-danger" type="submit">Xác nhận xóa</button>
+<a asp-action="Index" class="btn btn-outline-secondary">Hủy</a></form>

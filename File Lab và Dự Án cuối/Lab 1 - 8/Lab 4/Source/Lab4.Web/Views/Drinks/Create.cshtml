@@ -1,0 +1,4 @@
+@model Lab4.Web.Models.DrinkForm
+@{ ViewData["Title"] = "Thêm sản phẩm"; }
+<h1>Thêm sản phẩm</h1>
+<form method="post">@Html.AntiForgeryToken()<partial name="_Form" model="Model" /></form>

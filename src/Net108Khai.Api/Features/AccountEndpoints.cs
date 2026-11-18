@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Net.Mail;
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -95,7 +96,8 @@ public static class AccountEndpoints
             var token = await users.GenerateEmailConfirmationTokenAsync(user);
             var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var link = $"{context.Request.Scheme}://{context.Request.Host}/api/v1/auth/confirmEmail?userId={Uri.EscapeDataString(user.Id)}&code={Uri.EscapeDataString(encoded)}";
-            await sender.SendConfirmationLinkAsync(user, email, link);
+            try { await sender.SendConfirmationLinkAsync(user, email, link); }
+            catch (SmtpException) { return RedirectError(callbackUrl, "email_delivery_failed"); }
             return Results.Redirect(AppendQuery(callbackUrl, "status", "verify_email"));
         }
         if (await users.IsLockedOutAsync(user)) return RedirectError(callbackUrl, "account_locked");

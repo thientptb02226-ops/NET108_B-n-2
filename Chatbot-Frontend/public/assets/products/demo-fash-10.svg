@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Minh họa Túi tote vải canvas">
+<title>Minh họa Túi tote vải canvas</title>
+<rect width="600" height="600" fill="#efe5dc"/>
+<rect x="30" y="30" width="540" height="540" rx="18" fill="none" stroke="#744d52" stroke-opacity=".35" stroke-width="2"/>
+<text x="300" y="72" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="3" fill="#744d52">THỜI TRANG</text>
+<path d="M295 112c-25 0-40 12-40 28 0 15 16 21 30 26l15 10 15-10c14-5 30-11 30-26 0-16-15-28-40-28" fill="none" stroke="#c29b77" stroke-width="10"/><path d="M300 177l-115 54 22 45 44-18v123h98V258l44 18 22-45-115-54z" fill="#744d52"/><path d="M253 209c24 24 70 24 94 0" fill="none" stroke="#c29b77" stroke-width="9"/>
+<text x="300" y="441" text-anchor="middle" font-size="28" font-weight="700" fill="#223329">Túi tote vải canvas</text>
+<text x="300" y="560" text-anchor="middle" font-size="15" letter-spacing="2" fill="#744d52">HÌNH MINH HỌA · DỮ LIỆU MẪU</text>
+</svg>

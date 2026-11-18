@@ -1,0 +1,9 @@
+@model Lab4.Web.Models.SaleForm
+@using Lab3.Entities
+@{ ViewData["Title"] = "Tạo hóa đơn"; var drinks = (List<Drink>)ViewBag.Drinks; }
+<h1>Tạo hóa đơn</h1><p>Giá được lấy từ SQL Server khi lưu; không nhận giá từ trình duyệt.</p>
+<form method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="DrinkId" class="form-label">Sản phẩm</label><select asp-for="DrinkId" class="form-select" required>
+<option value="">Chọn sản phẩm</option>@foreach (var item in drinks) { <option value="@item.Id">@item.Name — @item.Price.ToString("N0") ₫</option> }
+</select></div><div class="mb-3"><label asp-for="Quantity" class="form-label">Số lượng</label><input asp-for="Quantity" type="number" min="1" max="1000" class="form-control" required /></div>
+<button type="submit" class="btn btn-primary">Tạo</button> <a asp-action="Index">Hủy</a></form>

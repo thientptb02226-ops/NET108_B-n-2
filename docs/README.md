@@ -46,6 +46,7 @@ docs/
 
 ### 📁 `03-san-pham/` — Sản Phẩm & Nghiệp Vụ
 - [AI-NATIVE-COMMERCE.md](03-san-pham/AI-NATIVE-COMMERCE.md): Đặc tả yêu cầu phần mềm (SRS) sàn thương mại điện tử AI-Native.
+- [ASSIGNMENT-MVC-SPEC.md](03-san-pham/ASSIGNMENT-MVC-SPEC.md): Phạm vi, quyền, dữ liệu, màn hình và tiêu chí kiểm chứng ứng dụng MVC chấm Assignment.
 
 ### 📁 `04-van-hanh/` — Vận Hành & Hạ Tầng
 - *(Tài liệu Docker Compose, CI/CD pipeline, Runbook phục hồi thảm họa và giám sát hệ thống)*.
@@ -55,6 +56,8 @@ docs/
 
 ### 📁 `06-design/` — Thiết Kế UI/UX & Động Lực Học
 - [PHASE1-W02-FRONTEND-DESIGN.md](06-design/PHASE1-W02-FRONTEND-DESIGN.md): Hồ sơ thiết kế giao diện, bản đồ route, prototype đa người bán, a11y và yêu cầu API bàn giao cho Codex (Cổng W02).
+- [AI-COMMERCE-FULL-UI-MOCKUPS.md](06-design/AI-COMMERCE-FULL-UI-MOCKUPS.md): Sáu ảnh mockup cho 30 màn Commerce, tài khoản, đọc sách và quản trị.
+- [AI-COMMERCE-UI-IMPLEMENTATION-STATUS.md](06-design/AI-COMMERCE-UI-IMPLEMENTATION-STATUS.md): Nguồn tham khảo MotionSites/KhoaVerse, phần UI đã sửa và phần chưa đủ điều kiện nghiệm thu.
 - [sdlc-vs-adlc.html](06-design/sdlc-vs-adlc.html): Trang tương tác trực quan sơ đồ SDLC, ADLC và mô hình phối hợp Người - AI Agent.
 - [FRONTEND_DESIGN_SYSTEM.md](06-design/FRONTEND_DESIGN_SYSTEM.md): Hệ thống Design Tokens, Atomic Components & Feedback States.
 - [ANTIGRAVITY-PHASE1-UI-PROMPT.md](06-design/ANTIGRAVITY-PHASE1-UI-PROMPT.md): Prompt hoàn thiện bản đồ màn hình, prototype và kiểm UI Giai đoạn 1.
@@ -66,6 +69,8 @@ docs/
 - [LAB-REPORT-STANDARD.md](labs/LAB-REPORT-STANDARD.md): Quy chuẩn trình bày báo cáo Lab 1 – Lab 8 theo mẫu FPT Polytechnic.
 - [LAB3-RUN.md](labs/LAB3-RUN.md): Cách chạy bài ADO.NET ba lớp và kiểm chứng CRUD trên SQL Server LocalDB.
 - [LAB4-RUN.md](labs/LAB4-RUN.md): Cách chạy ứng dụng MVC, tạo tài khoản thử và kiểm chứng phân quyền/CRUD danh mục.
+- [ASSIGNMENT-RUN.md](04-van-hanh/ASSIGNMENT-RUN.md): Chuẩn bị SQL Server, chạy solution MVC Assignment và kịch bản trình diễn trên máy chấm.
+- [ADMIN-FRONTEND-STATUS.md](06-design/ADMIN-FRONTEND-STATUS.md): Các màn hình Admin, thao tác dùng API thật và phần còn chờ backend.
 
 ---
 

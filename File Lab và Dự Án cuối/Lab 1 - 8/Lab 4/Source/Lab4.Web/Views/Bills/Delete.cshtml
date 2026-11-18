@@ -1,0 +1,4 @@
+@model Lab3.Entities.Bill
+@{ ViewData["Title"] = "Xóa hóa đơn"; }
+<h1>Xóa hóa đơn @Model.Code</h1><p>Chỉ hóa đơn mới tạo được xóa. Hóa đơn đã xử lý phải được lưu để đối soát.</p>
+<form method="post">@Html.AntiForgeryToken()<button type="submit" class="btn btn-danger">Xác nhận xóa</button> <a asp-action="Index">Hủy</a></form>

@@ -58,12 +58,16 @@ Pods/
 Podfile.lock
 
 # Build outputs
+data/logs/
 dist/
 out/
 .next/
 .turbo/
 coverage/
 .artifacts/
+.tmp/
+*.tmp
+
 
 # IDE / Editor settings
 .vscode/*

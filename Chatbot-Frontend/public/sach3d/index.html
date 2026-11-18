@@ -51,7 +51,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .ar svg{width:18px;height:10px;stroke:currentColor;fill:none;stroke-width:1.2}
 .foot{position:fixed;z-index:30;left:32px;right:32px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;pointer-events:none;opacity:0.65;font-size:11px}.foot span{pointer-events:auto;text-shadow:0 1px 4px rgba(255,255,255,0.8)}
 @media(max-width:767px){.foot{display:none!important}}
-.grain{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.28;transform:translateZ(0);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 .44 0 0 0 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grain{display:none!important}
 .detail{position:fixed;inset:0;z-index:60;visibility:hidden;will-change:clip-path,transform;background:var(--sheet);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:4vw;padding:110px 6vw 56px 7vw;align-items:center}
 .cl{position:absolute;z-index:3;left:32px;top:calc(31px + env(safe-area-inset-top,0px))}
 .dl{position:absolute;top:0;left:0;right:0;height:84px;justify-content:center;pointer-events:none}
@@ -538,20 +538,20 @@ body.theme-dark .add-book-footer { border-top-color: rgba(255,255,255,0.08); }
       <button type="button" class="box lbl" id="addBookBtn" style="display:none;height:24px;padding:0 10px;font-size:10px;font-weight:700;border-radius:12px;background:#059669;color:#ffffff;border:1px solid #047857;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(5,150,105,0.25)" title="Thêm tác phẩm vào kệ Sách của bạn">＋ Thêm sách mới</button>
     </div>
   </div>
-  <div class="logo"><b>Nguyễn Nhật Ánh</b><i>NHÀ VĂN</i></div>
-  <span class="lbl">Sáng tác 1984 — nay</span>
+  <div class="logo"><b>Net108Khai</b><i>THƯ VIỆN ĐỌC TRỰC TUYẾN</i></div>
+  <span class="lbl">Đọc mẫu miễn phí</span>
 </header>
-<nav class="tabs" id="tabs" aria-label="Nhóm sách"><span class="ind"></span><button class="lbl">Tất cả</button><button class="lbl">Nguyễn Nhật Ánh</button><button class="lbl">Văn học Việt Nam</button><button class="lbl">Văn học nước ngoài</button><button class="lbl" id="tabMyBooks" data-group="4">🔒 Sách của bạn</button></nav>
+<nav class="tabs" id="tabs" aria-label="Nhóm sách"><span class="ind"></span><button class="lbl">Tất cả</button><button class="lbl">Sách đọc mẫu</button><button class="lbl">Văn học Việt Nam</button><button class="lbl">Văn học nước ngoài</button><button class="lbl" id="tabMyBooks" data-group="4">🔒 Sách của bạn</button></nav>
 <section class="shelf" id="shelf" aria-label="Filmography shelf"><div class="stage" id="stage"></div></section>
 
 <div class="cap" id="cap" aria-live="polite"><div class="m c1"></div><div class="m lbl c2"></div><div class="m c3"></div></div>
 <button class="ar" id="pv" style="left:20px" aria-label="Previous film"><svg viewBox="0 0 18 10"><path d="M5 1L1 5L5 9M1 5H17"/></svg></button>
 <button class="ar" id="nx" style="right:20px" aria-label="Next film"><svg viewBox="0 0 18 10"><path d="M13 1L17 5L13 9M17 5H1"/></svg></button>
-<footer class="foot lbl"><span></span><span>Tác phẩm của Nguyễn Nhật Ánh</span></footer>
+<footer class="foot lbl"><span></span><span>Net108Khai · Thư viện đọc</span></footer>
 <canvas id="fl" aria-hidden="true"></canvas><div class="grain"></div>
 <div class="detail" id="dt" role="dialog" aria-modal="true" aria-label="Film detail">
 <button class="box lbl cl" id="cl">Đóng</button>
-<div class="logo dl"><b>Nguyễn Nhật Ánh</b><i>NHÀ VĂN</i></div>
+<div class="logo dl"><b>Net108Khai</b><i>THƯ VIỆN ĐỌC</i></div>
 <div class="txt"><div class="mk"><span class="lbl sub"></span></div><div class="mk"><h2></h2></div><div class="mk"><span class="lbl meta"></span></div><div class="mk"><p class="syn"></p></div><div class="mk" id="editSynopsisActionWrap" style="margin-top:4px;margin-bottom:8px;"><button type="button" class="box lbl" id="editSynopsisBtn" style="display:none;height:30px;padding:0 12px;font-size:12px;border:1px solid rgba(5,150,105,0.4);color:#059669;background:rgba(5,150,105,0.08);font-weight:600;cursor:pointer;border-radius:6px;" title="Chỉnh sửa phần giới thiệu ngắn do AI tạo">Chỉnh sửa tóm tắt</button></div><div class="mk"><p class="cr">Tác giả: Nguyễn Nhật Ánh.</p></div><div class="mk">
   <button class="box lbl w">Đọc ngay</button>
   <button type="button" class="box lbl" id="buyPaperBtn" style="height:44px;padding:0 16px;border:1px solid rgba(20,20,20,.35);margin-left:8px;background:rgba(255,255,255,.6);cursor:pointer" onclick="var t=(document.querySelector('#dt h2')||{}).textContent||'';if(window.parent!==window){window.parent.postMessage({type:'BUY_BOOK',title:t},'*')}else{window.location.href='/?search='+encodeURIComponent(t)}">Mua sách giấy</button>

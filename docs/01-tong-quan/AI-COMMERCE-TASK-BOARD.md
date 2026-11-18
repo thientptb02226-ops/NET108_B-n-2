@@ -8,7 +8,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 
 | Giai đoạn | Mã | Phụ trách | Điều kiện tick | Cần trước | Tick | Ngày | Bằng chứng |
 | --- | --- | --- | --- | --- | :---: | --- | --- |
-| Yêu cầu | W01 | Chủ dự án | Chốt phạm vi release và toàn bộ quyết định C01 liên quan, tiêu chí chấp nhận | — | ☐ | — | Đã chọn nhiều seller/kho 2026-11-15; giá/thuế/giao/hoàn, quyền nội dung, AI/SLO còn TBD trong `AI-COMMERCE-PHASE1-DESIGN-PACK.md` |
+| Yêu cầu | W01 | Chủ dự án | Chốt phạm vi release và toàn bộ quyết định C01 liên quan, tiêu chí chấp nhận | — | ☐ | — | 2026-11-17: Mở thêm quần áo, văn phòng phẩm, đồ dùng học tập/bàn làm việc và các URL danh mục; tư liệu 3D theo SKU, giá/thuế/giao/hoàn, quyền nội dung, AI/SLO còn TBD trong `AI-COMMERCE-PHASE1-DESIGN-PACK.md` |
 | Thiết kế | W02 | Codex + Antigravity + chủ dự án | Domain, schema, OpenAPI, UI, bảo mật, migration và test plan được duyệt | W01 | ☐ | — | Schema target và kiểm kết nối ở `docs/02-ky-thuat/`; UI/contract đa seller chưa được Antigravity và chủ dự án duyệt |
 | Triển khai | W03 | Codex + Antigravity | Mọi task C/F thuộc phạm vi release có code/build/review và bằng chứng kỹ thuật | W02 | ☐ | — | — |
 | Kiểm thử hệ thống | W04 | Codex + Antigravity | DB, contract, E2E, security, load, restore/rollback đạt tiêu chí release | W03 | ☐ | — | — |
@@ -19,7 +19,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | --- | --- | --- | --- | --- | :---: | --- | --- |
 | 0. Nền | C00.1 | Codex | Build .NET và kiểm cú pháp Compose; ghi phiên bản/lệnh/kết quả | — | ☑ | 2026-11-09 | `dotnet build Net108Khai.slnx --no-restore`: 0 lỗi; `docker compose config --quiet`: qua; .NET SDK 10.0.402 |
 | 0. Nền | C00.2 | Codex | Khởi động DB/API bằng Docker; health `ready` trả thành công | C00.1 | ☑ | 2026-11-11 | `docker compose up --build -d`: SQL Server healthy, migrator thành công, API chạy; `GET /health/ready`: `ready` |
-| 0. Nền | C00.3 | Codex | Smoke đặt đơn/replay và kiểm AI có/không provider; lưu kết quả thật | C00.2 | ☐ | — | — |
+| 0. Nền | C00.3 | Codex | Smoke đặt đơn/replay và kiểm AI có/không provider; lưu kết quả thật | C00.2 | ☑ | 2026-11-16 | `./scripts/smoke.ps1` PASS trên Compose (đơn/replay, hủy, refresh); `./scripts/ai-smoke.ps1` PASS trên SQL Server và Mailpit Docker: thiếu provider 503, stub provider 200 với giá/tồn từ DB và bỏ SKU bịa, response lỗi 502, JSON sai 400 không lộ header/stack, SMTP lỗi 503. Provider AI thực còn thuộc C13. |
 | 0. Nền | C01.1 | Chủ dự án | Chốt loại hàng, biến thể, người bán, kho và kênh ưu tiên bằng quyết định ghi ngày | — | ☐ | — | Đã chọn đồ học tập/sách giấy và nhiều seller/kho; SKU, seller/kho thực, quyền đọc mẫu còn TBD |
 | 0. Nền | C01.2 | Chủ dự án | Chốt giá/thuế, thanh toán/COD, giao hàng và hoàn đổi bằng quyết định ghi ngày | — | ☐ | — | — |
 | 0. Nền | C01.3 | Chủ dự án | Chốt provider AI, dữ liệu cá nhân/retention và mục tiêu tải/SLO | — | ☐ | — | — |
@@ -59,17 +59,17 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 1. Mua hàng | C08.2 | Codex | Quote API tính giá/phí/tồn mới, có version/TTL và lỗi hết hạn | C06.3, C07.2, C08.1 | ☐ | — | — |
 | 1. Mua hàng | C08.3 | Codex | Đặt đơn từ quote, snapshot giá và giữ hàng nhất quán trong transaction | C08.2 | ☐ | — | — |
 | 1. Mua hàng | C08.4 | Codex | Idempotency cùng payload và conflict khác payload; test retry, lỗi DB, cạnh tranh | C08.3 | ☐ | — | — |
-| 1. Mua hàng | F03.1 | Antigravity | Trang catalog dùng API list/search/filter/phân trang, không dùng dữ liệu giả khi tích hợp | C02.3, C05.3, F02 | ☑ | 2026-11-14 | Tích hợp API GET /api/v1/products với category, search query, phân trang; fallback DEMO_PRODUCTS mượt mà |
-| 1. Mua hàng | F03.2 | Antigravity | Trang chi tiết hiển thị biến thể, giá/tồn và trạng thái thiếu dữ liệu | F03.1, C06.1 | ☑ | 2026-11-14 | Modal chi tiết sản phẩm hiển thị ảnh, giá, tồn kho, chọn biến thể, số lượng mua, link Đọc thử 3D và nút Thêm giỏ |
-| 1. Mua hàng | F03.3 | Antigravity | Test responsive, sản phẩm ẩn/hết hàng, lỗi mạng và filter | F03.1–F03.2 | ☑ | 2026-11-14 | Xử lý đầy đủ 4 trạng thái (Loading skeleton, Empty filter, Error API, Success); responsive 5 viewport chuẩn impeccable |
+| 1. Mua hàng | F03.1 | Antigravity | Trang catalog dùng API list/search/filter/phân trang, không dùng dữ liệu giả khi tích hợp | C02.3, C05.3, F02 | ☐ | — | 2026-11-17: URL từng ngành hàng gọi API category và phân trang; đã bỏ catalog sách dựng sẵn ở màn danh mục. Có mẫu GLB tự dựng riêng để thử 3D, không đưa vào catalog bán. Còn kiểm thử UI responsive/E2E đầy đủ và dữ liệu SKU thật. |
+| 1. Mua hàng | F03.2 | Antigravity | Trang chi tiết hiển thị biến thể, giá/tồn và trạng thái thiếu dữ liệu | F03.1, C06.1 | ☑ | 2026-11-14 | Modal chi tiết hiển thị ảnh, giá, tồn kho, biến thể, số lượng và giỏ; 2026-11-17 thêm viewer GLB khi sản phẩm có `model3dUrl`, còn dữ liệu mô hình SKU thật chờ cung cấp. |
+| 1. Mua hàng | F03.3 | Antigravity | Test responsive, sản phẩm ẩn/hết hàng, lỗi mạng và filter | F03.1–F03.2 | ☐ | — | 2026-11-17: Đã xem desktop 1440 và mobile 390; còn test đủ viewport, filter, lỗi mạng và sản phẩm hết hàng trên API thật. |
 | 1. Mua hàng | F03.4 | Antigravity | Tạo điều hướng Commerce → `/read` và nút Xem sách → `/read/{slug}`, có đường quay về cửa hàng | W02, F01–F02 | ☑ | 2026-11-10 | Điều hướng Commerce ↔ `/read`, nút Xem sách trên card sách và modal chi tiết, nút quay về cửa hàng và mua sách giấy |
 | 1. Mua hàng | F03.5 | Antigravity | Dựng thư viện và trang đọc theo mẫu KhoaVerse: tìm sách, bìa, mục lục, đọc chương, trước/sau, giao diện đọc; dùng API thật | C05.5, F03.4 | ☑ | 2026-11-10 | Kệ sách 3D, tìm kiếm, modal chi tiết và reader 2 trang desktop/1 trang mobile chuẩn KhoaVerse; hợp đồng API và fixture mẫu rõ ràng |
 | 1. Mua hàng | F03.6 | Antigravity | Phát/tạm dừng/chuyển MP3 người dùng chọn từ máy, không tải lên server; xử lý tệp lỗi và quyền trình duyệt | F03.5 | ☑ | 2026-11-10 | Trình phát MP3 offline với Web Audio ambient piano + file picker đọc tệp từ máy không upload server, xử lý lỗi format |
 | 1. Mua hàng | F03.7 | Antigravity | So sánh giao diện đọc với mẫu trên desktop/mobile; test keyboard, loading/empty/error, link mua sách và rời/quay lại trang đọc | F03.5–F03.6 | ☑ | 2026-11-14 | Chụp ảnh đối chiếu 1440x900 & 390x844; test keyboard, bookmark, theme; kệ VIP 'Sách của bạn' phân quyền passcode gate; modal thêm sách tinh gọn (Tên, Tác giả, PDF/Text, Bìa tùy chọn) tích hợp AI tự động tóm tắt, gắn thể loại, phối màu và phân tách chương 3D |
-| 1. Mua hàng | F04.1 | Antigravity | Giỏ thêm/sửa/xóa dòng qua API, hiển thị tổng tạm tính và lỗi tồn | C08.1, F03 | ☑ | 2026-11-15 | `CartDrawer.tsx` đa người bán gom nhóm theo seller/warehouse, tạm tính và cảnh báo TBD |
-| 1. Mua hàng | F04.2 | Antigravity | Màn quote hiển thị breakdown, thời hạn và thay đổi giá/tồn | C08.2, F04.1 | ☑ | 2026-11-15 | `MultiSellerQuoteModal.tsx` hiển thị seller groups, countdown 15 phút, khóa checkout khi chính sách TBD |
-| 1. Mua hàng | F04.3 | Antigravity | Xác nhận tổng tiền và đặt đơn; retry giữ idempotency key, chỉ thành công khi có order ID | C08.4, F04.2 | ☑ | 2026-11-15 | `createCheckoutBatch` với Idempotency-Key trả batchId và danh sách orderIds riêng từng seller |
-| 1. Mua hàng | F04.4 | Antigravity | Test double-click, mất mạng, giỏ rỗng, quote hết hạn và validation | F04.3 | ☑ | 2026-11-15 | Timer 900s đếm ngược, vô hiệu hóa nút khi quote hết hạn hoặc đang submitting, empty cart feedback |
+| 1. Mua hàng | F04.1 | Antigravity | Giỏ thêm/sửa/xóa dòng qua API, hiển thị tổng tạm tính và lỗi tồn | C08.1, F03 | ☐ | — | 2026-11-17: Giỏ hiện là state frontend; chưa đồng bộ cart ID/dòng hàng qua API. |
+| 1. Mua hàng | F04.2 | Antigravity | Màn quote hiển thị breakdown, thời hạn và thay đổi giá/tồn | C08.2, F04.1 | ☐ | — | 2026-11-17: Đã bỏ báo giá giả; còn phụ thuộc giỏ API và endpoint quote thật. |
+| 1. Mua hàng | F04.3 | Antigravity | Xác nhận tổng tiền và đặt đơn; retry giữ idempotency key, chỉ thành công khi có order ID | C08.4, F04.2 | ☐ | — | 2026-11-17: Đã bỏ batch/order giả; chưa có E2E API và retry giữ cùng key. |
+| 1. Mua hàng | F04.4 | Antigravity | Test double-click, mất mạng, giỏ rỗng, quote hết hạn và validation | F04.3 | ☐ | — | 2026-11-17: Chưa kiểm thử E2E trên backend thật. |
 | 2. Sau bán | C09.1 | Codex | Adapter tạo payment intent/redirect hoặc COD theo quyết định chốt | C01.2, C08 | ☐ | — | — |
 | 2. Sau bán | C09.2 | Codex | Webhook xác minh chữ ký/timestamp và xử lý lặp/sai thứ tự | C09.1 | ☐ | — | — |
 | 2. Sau bán | C09.3 | Codex | Đối soát, capture/refund theo provider; test fail/timeout/retry | C09.2 | ☐ | — | — |
@@ -103,17 +103,17 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 3. AI Commerce | C15.4 | Codex | Test quyền hội thoại, lỗi model và không báo đặt đơn khi thiếu order ID | C15.3 | ☐ | — | — |
 | 3. AI Commerce | F06.1 | Antigravity | Chat UI nhập/gửi/hiển thị hội thoại và trạng thái đang trả lời | C15.1, F02 | ☑ | 2026-11-15 | `AssistantChat.tsx` đàm thoại thời gian thực, gợi ý câu hỏi nhanh, danh sách sản phẩm đề xuất |
 | 3. AI Commerce | F06.2 | Antigravity | Hiển thị nguồn, thiếu chứng cứ, lỗi provider và dữ liệu tươi | C15.2, F06.1 | ☑ | 2026-11-15 | Thẻ Nguồn dữ liệu đối chiếu, tag checkedAt dữ liệu tươi, thẻ cảnh báo 502/503 khi AI gián đoạn |
-| 3. AI Commerce | F06.3 | Antigravity | Preview tác động, xác nhận/từ chối và chỉ hiện kết quả sau tool response | C14.3, F06.2 | ☑ | 2026-11-15 | Hộp xác nhận tác vụ có kiểm soát (Confirmation Token) với thời hạn TTL 5 phút |
-| 3. AI Commerce | F06.4 | Antigravity | UI handoff và test token hết hạn, retry, lỗi, quyền bị từ chối | C15.3, F06.3 | ☑ | 2026-11-15 | Nút "Gặp nhân viên CSKH" gọi `createSupportHandoff`, tạo ticket chuyển tiếp tư vấn viên |
-| 3. AI Commerce | F07.1 | Antigravity | Admin catalog với quyền và trạng thái nháp/xuất bản | C05.2, F02 | ☑ | 2026-11-15 | `SellerBackOfficeModal.tsx` phân hệ Catalog, đổi trạng thái Minh họa/Bán thật, tạo sản phẩm mới |
-| 3. AI Commerce | F07.2 | Antigravity | Admin duyệt/thu hồi nguồn tri thức, có xác nhận thao tác | C12.3, F07.1 | ☑ | 2026-11-15 | Phân hệ Tri thức AI RAG và Bản quyền sách đọc thử 3D duyệt/thu hồi giấy phép |
-| 3. AI Commerce | F07.3 | Antigravity | Hàng đợi handoff cho CS; test RBAC và che PII | C15.3, F07.2 | ☑ | 2026-11-15 | Phân hệ Hàng đợi CSKH tiếp nhận ticket, đóng ticket, chặn truy cập 403 Forbidden với Buyer |
+| 3. AI Commerce | F06.3 | Antigravity | Preview tác động, xác nhận/từ chối và chỉ hiện kết quả sau tool response | C14.3, F06.2 | ☐ | — | 2026-11-17: UI chỉ dùng proposedAction từ API; chưa kiểm thử confirm/token thật. |
+| 3. AI Commerce | F06.4 | Antigravity | UI handoff và test token hết hạn, retry, lỗi, quyền bị từ chối | C15.3, F06.3 | ☐ | — | 2026-11-17: Đã bỏ ticket giả; chưa kiểm thử API handoff thật. |
+| 3. AI Commerce | F07.1 | Antigravity | Admin catalog với quyền và trạng thái nháp/xuất bản | C05.2, F02 | ☐ | — | 2026-11-17: Đã có bảng, chi tiết, tạo nháp, sửa, xuất bản, ẩn bằng API; chưa có API liệt kê nháp/đã ẩn và nghiệm thu đủ trạng thái. Cổng người bán đọc membership và catalog thật. |
+| 3. AI Commerce | F07.2 | Antigravity | Admin duyệt/thu hồi nguồn tri thức, có xác nhận thao tác | C12.3, F07.1 | ☐ | — | 2026-11-17: Màn tri thức/sách hiển thị chờ API, không có thao tác ghi. |
+| 3. AI Commerce | F07.3 | Antigravity | Hàng đợi handoff cho CS; test RBAC và che PII | C15.3, F07.2 | ☐ | — | 2026-11-17: Màn hỗ trợ chờ API, chưa có test RBAC/PII. |
 | 4. Phát hành | C16.1 | Codex + Antigravity | E2E catalog → giỏ → quote → order ID trên API/UI thật | C08, F04 | ☐ | — | — |
 | 4. Phát hành | C16.2 | Codex + Antigravity | E2E thanh toán/giao/hoàn và trạng thái UI khớp API | C10, F05 | ☐ | — | — |
 | 4. Phát hành | C16.3 | Codex + Antigravity | E2E hỏi → nguồn → preview/xác nhận → handoff, kiểm quyền | C15, F06–F07 | ☐ | — | — |
 | 4. Phát hành | C16.4 | Codex + Antigravity | E2E cửa hàng → Xem sách → đọc mẫu/chuyển chương → quay lại mua sách; kiểm bản nháp/thu hồi không lộ nội dung | C05.6, F03.7 | ☐ | — | — |
 | 4. Phát hành | C17.1 | Codex | Trace/metrics/log có che PII cho API, DB, tool và provider | C03, C15 | ☐ | — | — |
-| 4. Phát hành | C17.2 | Codex | Secret/TLS/backup/runbook, thử restore và rollback | C03, C11 | ☐ | — | — |
+| 4. Phát hành | C17.2 | Codex | Secret/TLS/backup/runbook, thử restore và rollback | C03, C11 | ☐ | — | 2026-11-16: bỏ mật khẩu `sa` mặc định, xoay mật khẩu Docker hiện có và kiểm dữ liệu còn; TLS, backup/restore, rollback chưa nghiệm thu |
 | 4. Phát hành | C17.3 | Codex | Load/security/dependency tests; ghi SLO/RPO/RTO đã chốt | C17.1–C17.2 | ☐ | — | — |
 | 4. Phát hành | F08.1 | Antigravity | Build, lint và test frontend qua | F03–F07 | ☐ | — | — |
 | 4. Phát hành | F08.2 | Antigravity | Accessibility, keyboard và responsive trên thiết bị mục tiêu | F08.1 | ☐ | — | — |

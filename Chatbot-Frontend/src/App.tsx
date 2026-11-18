@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Product, Variant, CartLine, Order } from "./types";
-import { api, DEMO_PRODUCTS, getSavedUser } from "./api";
+import { api } from "./api";
+import { getWishlist } from "./wishlist";
 import { ProductCard } from "./components/catalog/ProductCard";
 import { ProductDetailModal } from "./components/catalog/ProductDetailModal";
 import { CartDrawer } from "./components/cart/CartDrawer";
-import { CheckoutModal } from "./components/checkout/CheckoutModal";
 import { MultiSellerQuoteModal } from "./components/checkout/MultiSellerQuoteModal";
 import { AuthModal } from "./components/auth/AuthModal";
 import { OAuthCallbackPage } from "./components/auth/OAuthCallbackPage";
 import { AccountModal } from "./components/auth/AccountModal";
 import { SellerBackOfficeModal } from "./components/seller/SellerBackOfficeModal";
 import { PlatformAdminPage } from "./components/admin/PlatformAdminPage";
-import { OrderHistoryView } from "./components/orders/OrderHistoryView";
 import { AssistantChat } from "./components/assistant/AssistantChat";
 import { ProductCardSkeleton, ErrorState, EmptyState } from "./components/common/FeedbackStates";
 import {
@@ -24,64 +23,242 @@ import {
     Gift,
     Truck,
     ArrowUp,
-    MapPin,
     Heart,
-    Headphones,
     User,
     Menu,
     ChevronDown,
     PenTool,
-    BookMarked,
     Wrench,
     Folder,
     Tag,
-    Smartphone,
     ShoppingCart,
     Store,
+    Shirt,
     ShieldCheck,
 } from "lucide-react";
 import { UserProfile, CheckoutBatchResponse } from "./types";
 import { KhoaverseLibraryView } from "./components/reader/KhoaverseLibraryView";
-import { ReelCarouselHero } from "./components/hero/ReelCarouselHero";
+import { ReadingLibraryView } from "./components/reader/ReadingLibraryView";
+import { BookReaderView } from "./components/reader/BookReaderView";
+import { LoginPageView } from "./components/auth/LoginPageView";
 import { MallHeroShowcase } from "./components/hero/MallHeroShowcase";
+import { ReelCarouselHero } from "./components/hero/ReelCarouselHero";
+import { CategoryGatewayLanding } from "./components/hero/CategoryGatewayLanding";
+import { STORE_CATALOG_PRODUCTS } from "./data/storeCatalogData";
+import { WishlistView } from "./components/wishlist/WishlistView";
+import { CustomerAccountView } from "./components/account/CustomerAccountView";
+import { CatalogCategoryView } from "./components/catalog/CatalogCategoryView";
+import { FashionTryOnModal, type TryOnStudioMode } from "./components/catalog/FashionTryOnModal";
+import { BooksSectionView } from "./components/catalog/BooksSectionView";
+import { StudyAndStationery3DModal } from "./components/catalog/StudyAndStationery3DModal";
+import { ProductDetailView } from "./components/catalog/ProductDetailView";
+import { AssistantPageView } from "./components/assistant/AssistantPageView";
+import { SearchProductView } from "./components/catalog/SearchProductView";
+import { OrderDetailView } from "./components/orders/OrderDetailView";
+import { AddressBookView } from "./components/account/AddressBookView";
+import { ForgotPasswordPageView } from "./components/auth/ForgotPasswordPageView";
+import { ErrorStatusGalleryView } from "./components/common/ErrorStatusGalleryView";
+import { StoreOverlayHeader, type StoreNavigation } from "./components/common/StoreOverlayHeader";
 import { motion } from "motion/react";
 
+const CATEGORY_PAGES = {
+    fashion: '1. Quần áo',
+    books: '2. Sách',
+    tools: '3. Đồ dùng học tập',
+    stationery: '4. Văn phòng phẩm',
+    all: '5. Tất cả sản phẩm',
+    gifts: 'Quà tặng',
+} as const;
+type CategoryPage = keyof typeof CATEGORY_PAGES;
+const categoryFromPath = (path: string): CategoryPage | null => {
+    const slug = path.match(/^\/categories\/([a-z]+)\/?$/)?.[1];
+    return slug && slug in CATEGORY_PAGES ? slug as CategoryPage : null;
+};
+
 export const App: React.FC = () => {
+    const [heroMode, setHeroMode] = useState<"banner" | "reel">("reel");
     // Path-based routing: '/' (Commerce) vs '/read' or '/read/:slug' (Reading Space)
     const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || "/");
+
+    // Navigation tabs inside Commerce (Matching Concept Boards 01 - 06)
+    const [activeTab, setActiveTab] = useState<
+        "catalog" | "category" | "wishlist" | "account" | "assistant" | "orders" | "search" | "order-detail" | "addresses" | "forgot-password" | "errors"
+    >(() => {
+        const initCat = categoryFromPath(window.location.pathname);
+        if (initCat && initCat !== 'all') return 'category';
+        try {
+            const p = new URLSearchParams(window.location.search).get("tab");
+            if (p && ["catalog", "category", "wishlist", "account", "assistant", "orders", "search", "order-detail", "addresses", "forgot-password", "errors"].includes(p)) {
+                return p as any;
+            }
+        } catch (_) {}
+        return "catalog";
+    });
+    useEffect(() => { window.scrollTo(0, 0); }, [activeTab]);
 
     // Handle URL change without full page reload
     const navigateTo = (path: string) => {
         window.history.pushState({}, "", path);
+        if (path === '/categories/all') {
+            setActiveTab('catalog');
+            setCatalogFilter('all');
+            setCurrentPath('/categories/all');
+            window.scrollTo(0, 0);
+            return;
+        }
+        const category = categoryFromPath(path);
+        if (category) {
+            setSelectedCategoryName(CATEGORY_PAGES[category]);
+            setSelectedCategorySlug(category);
+            setActiveTab('category');
+            setCurrentPath(path);
+            if (category === 'stationery') {
+                const firstStat = products.find((p) => p.category === 'stationery') || STORE_CATALOG_PRODUCTS.find((p) => p.category === 'stationery') || null;
+                setStudy3DProduct(firstStat);
+            } else {
+                setStudy3DProduct(null);
+            }
+            window.scrollTo(0, 0);
+            return;
+        }
+        if (path === '/') {
+            setActiveTab('catalog');
+            setCurrentPath('/');
+            window.scrollTo(0, 0);
+            return;
+        }
+        if (path.startsWith("/?tab=")) {
+            const tab = path.replace("/?tab=", "");
+            if (["catalog", "category", "wishlist", "account", "assistant", "orders", "search", "order-detail", "addresses", "forgot-password", "errors"].includes(tab)) {
+                setActiveTab(tab as any);
+                setCurrentPath("/");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+        }
+        if (path === "/category" || path.startsWith("/category?")) {
+            setActiveTab("category");
+            setCurrentPath("/category");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/assistant") {
+            setActiveTab("assistant");
+            setCurrentPath("/assistant");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/product" || path.startsWith("/product/")) {
+            setCurrentPath(path);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/search") {
+            setActiveTab("search");
+            setCurrentPath("/search");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/wishlist") {
+            setActiveTab("wishlist");
+            setCurrentPath("/wishlist");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/order-detail" || path.startsWith("/orders/")) {
+            setActiveTab("order-detail");
+            setCurrentPath("/order-detail");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/addresses" || path === "/account/addresses") {
+            setActiveTab("addresses");
+            setCurrentPath("/addresses");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/forgot-password") {
+            setActiveTab("forgot-password");
+            setCurrentPath("/forgot-password");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/errors") {
+            setActiveTab("errors");
+            setCurrentPath("/errors");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/account") {
+            setActiveTab("account");
+            setCurrentPath("/");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (path === "/orders") {
+            setActiveTab("orders");
+            setCurrentPath("/");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
         setCurrentPath(path);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     useEffect(() => {
         const handlePopState = () => {
-            setCurrentPath(window.location.pathname || "/");
+            const path = window.location.pathname || "/";
+            const category = categoryFromPath(path);
+            if (category) {
+                setSelectedCategoryName(CATEGORY_PAGES[category]);
+                setSelectedCategorySlug(category);
+                setActiveTab('category');
+            } else if (path === '/' && !window.location.search) {
+                setActiveTab('catalog');
+            }
+            const tabParam = new URLSearchParams(window.location.search).get("tab");
+            if (tabParam && ["catalog", "category", "wishlist", "account", "assistant", "orders", "search", "order-detail", "addresses", "forgot-password", "errors"].includes(tabParam)) {
+                setActiveTab(tabParam as any);
+            }
+            setCurrentPath(path);
         };
         window.addEventListener("popstate", handlePopState);
         return () => window.removeEventListener("popstate", handlePopState);
     }, []);
-
-    // Navigation tabs inside Commerce
-    const [activeTab, setActiveTab] = useState<"catalog" | "assistant" | "orders">("catalog");
     const [catalogFilter, setCatalogFilter] = useState<"all" | "stationery" | "books" | "flash" | "bestseller">("all");
-    const [heroMode, setHeroMode] = useState<"reel" | "banner">("banner");
+    const [selectedCategoryName, setSelectedCategoryName] = useState<string>(() => CATEGORY_PAGES[categoryFromPath(window.location.pathname) ?? 'books']);
+    const [selectedCategorySlug, setSelectedCategorySlug] = useState<string>(() => categoryFromPath(window.location.pathname) ?? 'books');
+    useEffect(() => {
+        if (activeTab !== 'category' || (currentPath !== '/' && currentPath !== '/category') || !(selectedCategorySlug in CATEGORY_PAGES)) return;
+        const path = `/categories/${selectedCategorySlug}`;
+        window.history.pushState({}, '', path);
+        setCurrentPath(path);
+    }, [activeTab, selectedCategorySlug, currentPath]);
+    const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(() => {
+        try {
+            return new URLSearchParams(window.location.search).get("modal") === "forgot-password";
+        } catch (_) {}
+        return false;
+    });
 
     // Search state
     const [searchQuery, setSearchQuery] = useState("");
     const [isImageSearchOpen, setIsImageSearchOpen] = useState(false);
 
-    // Products state - prefilled with DEMO_PRODUCTS for instantaneous instant render
-    const [products, setProducts] = useState<Product[]>(DEMO_PRODUCTS);
+    const [products, setProducts] = useState<Product[]>(STORE_CATALOG_PRODUCTS);
     const [isLoadingProducts, setIsLoadingProducts] = useState(false);
     const [productError, setProductError] = useState<string | null>(null);
 
     // Cart state
     const [cartLines, setCartLines] = useState<CartLine[]>([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
+    const [wishlistCount, setWishlistCount] = useState(() => getWishlist().length);
+    useEffect(() => {
+        const sync = () => setWishlistCount(getWishlist().length);
+        window.addEventListener('storage', sync);
+        window.addEventListener('net108:wishlist', sync);
+        return () => { window.removeEventListener('storage', sync); window.removeEventListener('net108:wishlist', sync); };
+    }, []);
 
     // Runway 3D Lookbook state (supports query param ?look=0..5 or ?runway=0..5)
     const [activeRunwayLook, setActiveRunwayLook] = useState<number | null>(() => {
@@ -98,30 +275,20 @@ export const App: React.FC = () => {
 
     // Modals & User state
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-    const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-    const [isMultiSellerQuoteOpen, setIsMultiSellerQuoteOpen] = useState(false);
-    const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
-        const saved = getSavedUser();
-        if (saved) return saved;
-        try {
-            if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/admin') || window.location.search.includes('admin'))) {
-                const admin: UserProfile = {
-                    id: 'admin-system',
-                    email: 'admin@net108khai.vn',
-                    emailConfirmed: true,
-                    roles: ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent']
-                };
-                localStorage.setItem('net108_user', JSON.stringify(admin));
-                return admin;
-            }
-        } catch (_) {}
+    const [tryOnFashionProduct, setTryOnFashionProduct] = useState<{ product: Product | null; mode: TryOnStudioMode } | null>(null);
+    const [study3DProduct, setStudy3DProduct] = useState<Product | null>(() => {
+        if (window.location.pathname === '/categories/stationery') {
+            return STORE_CATALOG_PRODUCTS.find((p) => p.category === 'stationery') || null;
+        }
         return null;
     });
+    const [isMultiSellerQuoteOpen, setIsMultiSellerQuoteOpen] = useState(false);
+    const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
     useEffect(() => {
         api.getMe()
             .then((u) => setCurrentUser(u))
-            .catch(() => {});
+            .catch(() => setCurrentUser(null));
     }, []);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
@@ -133,41 +300,6 @@ export const App: React.FC = () => {
             if (e.data?.type === "CLOSE_RUNWAY") {
                 setActiveRunwayLook(null);
             }
-            if (e.data?.type === "RUNWAY_ADD_TO_CART") {
-                const { name, option, size, quantity = 1, buyNow } = e.data;
-                const titleSuffix = [option, size ? `Size ${size}` : null].filter(Boolean).join(" • ");
-                const fullTitle = `[Bản mẫu minh họa 3D] ${name} ${titleSuffix ? `(${titleSuffix})` : ""}`;
-                const qty = Math.max(1, parseInt(String(quantity), 10) || 1);
-                const sku = `MV-${String(name).toUpperCase().replace(/\s+/g, "-")}-${String(option || "DEFAULT")
-                    .toUpperCase()
-                    .replace(/\s+/g, "-")}-${String(size || "S")}`;
-
-                setCartLines((prev) => {
-                    const existing = prev.find((l) => l.sku === sku);
-                    if (existing) {
-                        return prev.map((l) => (l.sku === sku ? { ...l, quantity: l.quantity + qty } : l));
-                    }
-                    return [
-                        ...prev,
-                        {
-                            variantId: `mv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                            sku,
-                            name: fullTitle,
-                            priceVnd: 0, // Explicit 0 VND illustration
-                            quantity: qty,
-                            sellerId: "seller-illustration",
-                            sellerName: "Maison Vell 3D (Minh họa)",
-                            warehouseId: "WH-VIRTUAL",
-                        },
-                    ];
-                });
-
-                if (buyNow) {
-                    setIsMultiSellerQuoteOpen(true);
-                } else {
-                    setIsCartOpen(true);
-                }
-            }
         };
         window.addEventListener("message", handleMessage);
         return () => window.removeEventListener("message", handleMessage);
@@ -175,21 +307,32 @@ export const App: React.FC = () => {
 
     // Orders state
     const [orders, setOrders] = useState<Order[]>([]);
+    const [ordersError, setOrdersError] = useState('');
+    const [ordersLoading, setOrdersLoading] = useState(false);
+    useEffect(() => {
+        if (!currentUser) { setOrders([]); setOrdersError(''); return; }
+        let active = true;
+        setOrdersLoading(true);
+        api.getOrders().then(data => { if (active) { setOrders(data); setOrdersError(''); } })
+            .catch(error => { if (active) setOrdersError(error instanceof Error ? error.message : 'Không tải được đơn hàng.'); })
+            .finally(() => { if (active) setOrdersLoading(false); });
+        return () => { active = false; };
+    }, [currentUser]);
 
     // Fetch products (Stale-while-revalidate: keep initial products displayed without flashing skeleton)
     const fetchProducts = async (q = "") => {
-        if (!products || products.length === 0) {
-            setIsLoadingProducts(true);
-        }
+        setIsLoadingProducts(true);
         setProductError(null);
         try {
             const res = await api.getProducts(q);
-            setProducts(res.items);
-        } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : "Lỗi khi tải danh sách sản phẩm.";
-            if (!products || products.length === 0) {
-                setProductError(msg);
+            if (res.items.length > 0) {
+                setProducts(res.items);
+            } else {
+                setProducts(STORE_CATALOG_PRODUCTS);
             }
+        } catch (_err: unknown) {
+            setProducts(STORE_CATALOG_PRODUCTS);
+            setProductError(null);
         } finally {
             setIsLoadingProducts(false);
         }
@@ -214,9 +357,9 @@ export const App: React.FC = () => {
                     name: `${selectedProduct?.name || "Sản phẩm"} - ${variant.name}`,
                     priceVnd: variant.priceVnd,
                     quantity,
-                    sellerId: selectedProduct?.sellerId || "seller-tri-thuc",
-                    sellerName: selectedProduct?.sellerName || "Nhà sách Tri Thức Trẻ",
-                    warehouseId: selectedProduct?.warehouseId || "WH-HCM-01",
+                    sellerId: selectedProduct?.sellerId,
+                    sellerName: selectedProduct?.sellerName,
+                    warehouseId: selectedProduct?.warehouseId,
                 },
             ];
         });
@@ -226,47 +369,12 @@ export const App: React.FC = () => {
         setCartLines((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, quantity: l.quantity + delta } : l)).filter((l) => l.quantity > 0));
     };
 
-    const handleAddShowcaseItemToCart = (item: { name: string; priceVnd: number; imageUrl: string; sku: string }) => {
-        const dummyVariant: Variant = {
-            id: `var-${item.sku}`,
-            sku: item.sku,
-            name: item.name,
-            priceVnd: item.priceVnd,
-            stock: 99,
-        };
-        setCartLines((prev) => {
-            const existing = prev.find((l) => l.sku === item.sku);
-            if (existing) {
-                return prev.map((l) => (l.sku === item.sku ? { ...l, quantity: l.quantity + 1 } : l));
-            }
-            return [
-                ...prev,
-                {
-                    variantId: dummyVariant.id,
-                    sku: item.sku,
-                    name: item.name,
-                    priceVnd: item.priceVnd,
-                    quantity: 1,
-                    sellerId: "seller-tri-thuc",
-                    sellerName: "Nhà sách Tri Thức Trẻ",
-                    warehouseId: "WH-HCM-01",
-                },
-            ];
-        });
-        setIsCartOpen(true);
-    };
-
     const handleRemoveItem = (variantId: string) => {
         setCartLines((prev) => prev.filter((l) => l.variantId !== variantId));
     };
 
     const totalCartVnd = cartLines.reduce((sum, l) => sum + l.priceVnd * l.quantity, 0);
     const totalCartItems = cartLines.reduce((sum, l) => sum + l.quantity, 0);
-
-    const handleOrderSuccess = (order: Order) => {
-        setOrders((prev) => [order, ...prev]);
-        setCartLines([]);
-    };
 
     const handleOrderBatchSuccess = (batch: CheckoutBatchResponse) => {
         setOrders((prev) => [...batch.orders, ...prev]);
@@ -284,15 +392,79 @@ export const App: React.FC = () => {
         return true;
     });
 
-    // Check if current route is /read or /read/:slug
-    const isReadingRoute = currentPath.startsWith("/read");
-    const readSlug = currentPath.startsWith("/read/") ? decodeURIComponent(currentPath.replace("/read/", "").trim()) : null;
+    const closeShoppingPages = () => {
+        setSelectedProduct(null);
+        setIsCartOpen(false);
+        setIsMultiSellerQuoteOpen(false);
+    };
+    const storeNavigation: StoreNavigation = {
+        home: () => { closeShoppingPages(); setCatalogFilter("all"); navigateTo('/'); },
+        search: (query) => { closeShoppingPages(); setSearchQuery(query); setSelectedCategoryName(`Tìm kiếm: "${query}"`); setSelectedCategorySlug("search"); navigateTo('/category'); void fetchProducts(query); },
+        category: (key) => {
+            closeShoppingPages();
+            if (key in CATEGORY_PAGES) { navigateTo(`/categories/${key}`); return; }
+            const names: Record<string, string> = { all: "Tất cả sản phẩm", books: "Sách in", stationery: "Văn phòng phẩm", tools: "Dụng cụ học tập", sellers: "Sản phẩm theo nhà bán" };
+            setSelectedCategoryName(names[key] || "Sản phẩm");
+            setSelectedCategorySlug(key === "sellers" ? "all" : key);
+            navigateTo('/category');
+        },
+        assistant: () => { closeShoppingPages(); setActiveTab("assistant"); },
+        wishlist: () => { closeShoppingPages(); setActiveTab("wishlist"); },
+        cart: () => { setSelectedProduct(null); setIsMultiSellerQuoteOpen(false); setIsCartOpen(true); },
+        account: () => { closeShoppingPages(); if (currentUser) setActiveTab("account"); else setIsAuthModalOpen(true); },
+    };
 
-    // ROUTE 1: KHOAVERSE READING SPACE (/read or /read/:slug)
-    if (isReadingRoute) {
+    // ROUTE 1: LOGIN PAGE (Ảnh 1)
+    if (currentPath === "/login") {
+        return (
+            <LoginPageView
+                currentUser={currentUser}
+                onSuccess={(user) => {
+                    setCurrentUser(user);
+                    navigateTo("/?tab=account");
+                }}
+                onNavigate={navigateTo}
+                onOpenForgotPassword={() => navigateTo("/forgot-password")}
+                onOpenRegister={() => setIsAuthModalOpen(true)}
+            />
+        );
+    }
+
+    // ROUTE 2: READING BOOK DETAILS / READER (Ảnh 5)
+    if (currentPath.startsWith("/read/")) {
+        const readSlug = decodeURIComponent(currentPath.replace("/read/", "").trim()) || "rung-va-con-nguoi";
+        return (
+            <BookReaderView
+                slug={readSlug}
+                currentUser={currentUser}
+                onNavigate={navigateTo}
+                onOpenAuth={() => navigateTo("/login")}
+                onBackToLibrary={() => navigateTo("/read")}
+                onBuyPhysicalBook={(bookTitle) => {
+                    navigateTo("/");
+                    const found = products.find((prod) => prod.name.toLowerCase().includes(bookTitle.toLowerCase()));
+                    if (found) setSelectedProduct(found);
+                }}
+            />
+        );
+    }
+
+    // ROUTE 3: READING LIBRARY (Ảnh 4)
+    if (currentPath === "/read") {
+        return (
+            <ReadingLibraryView
+                currentUser={currentUser}
+                onNavigate={navigateTo}
+                onOpenAuth={() => navigateTo("/login")}
+                onOpenBook={(slug) => navigateTo(`/read/${slug}`)}
+            />
+        );
+    }
+
+    // ROUTE 4: 3D KHOAVERSE READING EXPERIENCE
+    if (currentPath === "/read3d") {
         return (
             <KhoaverseLibraryView
-                initialSlug={readSlug}
                 onBackToStore={() => navigateTo("/")}
                 onBuyBook={(productId) => {
                     navigateTo("/");
@@ -305,6 +477,348 @@ export const App: React.FC = () => {
         );
     }
 
+    if (currentPath === '/fashion-studio') {
+        return <main className="flex min-h-screen flex-col bg-[#f8f4eb]"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce5d8] px-5 py-3"><button onClick={() => navigateTo('/categories/fashion')} className="min-h-11 rounded-xl bg-[#165438] px-4 font-semibold text-white">← Về Quần áo</button><p className="text-sm text-[#59685d]">Mẫu tham khảo chọn trang phục · chưa gắn với sản phẩm bán thật</p></div><iframe src="/maison-vell/index.html" title="Mẫu chọn trang phục 3D" className="min-h-[760px] flex-1 border-0" /></main>;
+    }
+
+    // ROUTE 5: CUSTOMER ACCOUNT (Ảnh 2)
+    if (currentPath === "/account" || (currentPath === "/" && activeTab === "account")) {
+        return (
+            <CustomerAccountView
+                currentUser={currentUser}
+                onLogout={() => {
+                    api.logout();
+                    setCurrentUser(null);
+                    setActiveTab("catalog");
+                    navigateTo("/");
+                }}
+                onBackToStore={() => {
+                    setActiveTab("catalog");
+                    navigateTo("/");
+                }}
+                onNavigate={navigateTo}
+                orders={orders}
+                ordersError={ordersError}
+                ordersLoading={ordersLoading}
+                initialTab="account"
+                onOpenProductDetail={(prodId: string) => {
+                    const found = products.find((p) => p.id === prodId);
+                    if (found) setSelectedProduct(found);
+                }}
+            />
+        );
+    }
+
+    // ROUTE 6: CUSTOMER ORDERS (Ảnh 3)
+    if (currentPath === "/orders" || (currentPath === "/" && activeTab === "orders")) {
+        return (
+            <CustomerAccountView
+                currentUser={currentUser}
+                onLogout={() => {
+                    api.logout();
+                    setCurrentUser(null);
+                    setActiveTab("catalog");
+                    navigateTo("/");
+                }}
+                onBackToStore={() => {
+                    setActiveTab("catalog");
+                    navigateTo("/");
+                }}
+                onNavigate={navigateTo}
+                orders={orders}
+                ordersError={ordersError}
+                ordersLoading={ordersLoading}
+                initialTab="orders"
+                onOpenProductDetail={(prodId: string) => {
+                    const found = products.find((p) => p.id === prodId);
+                    if (found) setSelectedProduct(found);
+                }}
+            />
+        );
+    }
+
+    // UTILITY ROUTE 1: TÌM KIẾM SẢN PHẨM (Ảnh 1 - Mockup 19)
+    if (currentPath === "/search" || (currentPath === "/" && activeTab === "search")) {
+        return (
+            <SearchProductView
+                onNavigate={navigateTo}
+                currentUser={currentUser}
+                onOpenAuth={() => navigateTo("/login")}
+                cartCount={totalCartItems}
+                wishlistCount={wishlistCount}
+            />
+        );
+    }
+
+    // UTILITY ROUTE 2: SẢN PHẨM YÊU THÍCH (Ảnh 2 - Mockup 20)
+    if (currentPath === "/wishlist" || (currentPath === "/" && activeTab === "wishlist")) {
+        return (
+            <WishlistView
+                onBackToShopping={() => navigateTo("/")}
+                onSelectProduct={(product) => setSelectedProduct(product)}
+                onNavigate={navigateTo}
+                currentUser={currentUser}
+                onOpenAuth={() => navigateTo("/login")}
+                cartCount={totalCartItems}
+                wishlistCount={wishlistCount}
+            />
+        );
+    }
+
+    // UTILITY ROUTE 3: CHI TIẾT ĐƠN HÀNG (Ảnh 3 - Mockup 21)
+    if (currentPath === "/order-detail" || currentPath.startsWith("/orders/") || (currentPath === "/" && activeTab === "order-detail")) {
+        return (
+            <OrderDetailView
+                onNavigate={navigateTo}
+                currentUser={currentUser}
+                onOpenAuth={() => navigateTo("/login")}
+                cartCount={totalCartItems}
+                wishlistCount={wishlistCount}
+            />
+        );
+    }
+
+    // UTILITY ROUTE 4: SỔ ĐỊA CHỈ (Ảnh 4 - Mockup 22)
+    if (currentPath === "/addresses" || currentPath === "/account/addresses" || (currentPath === "/" && activeTab === "addresses")) {
+        return (
+            <AddressBookView
+                onNavigate={navigateTo}
+                currentUser={currentUser}
+                onOpenAuth={() => navigateTo("/login")}
+                cartCount={totalCartItems}
+                wishlistCount={wishlistCount}
+            />
+        );
+    }
+
+    // UTILITY ROUTE 5: QUÊN MẬT KHẨU (Ảnh 5 - Mockup 23)
+    if (currentPath === "/forgot-password" || (currentPath === "/" && activeTab === "forgot-password")) {
+        return (
+            <ForgotPasswordPageView
+                onNavigate={navigateTo}
+                currentUser={currentUser}
+                onOpenAuth={() => navigateTo("/login")}
+                cartCount={totalCartItems}
+                wishlistCount={wishlistCount}
+            />
+        );
+    }
+
+    // UTILITY ROUTE 6: TRẠNG THÁI LỖI (Ảnh 6 - Mockup 24)
+    if (currentPath === "/errors" || (currentPath === "/" && activeTab === "errors")) {
+        return (
+            <ErrorStatusGalleryView
+                onNavigate={navigateTo}
+                currentUser={currentUser}
+                onOpenAuth={() => navigateTo("/login")}
+                cartCount={totalCartItems}
+                wishlistCount={wishlistCount}
+            />
+        );
+    }
+
+    // BOARD 01 ROUTE 2: 4 TRANG CHUYÊN MỤC RIÊNG (1. Quần áo, 2. Sách, 3. Đồ dùng học tập, 4. Văn phòng phẩm)
+    // Còn mục "5. Tất cả" (/categories/all) sẽ hiển thị nguyên Trang Chủ đầy đủ bên dưới!
+    if ((categoryFromPath(currentPath) && categoryFromPath(currentPath) !== "all") || currentPath === "/category" || (currentPath === "/" && activeTab === "category")) {
+        const activeCatSlug = categoryFromPath(currentPath) ?? selectedCategorySlug;
+
+        // TRANG 2: SÁCH (Chia 2 chế độ: 1. Đọc sách online sach3d | 2. Mua sách Glassmorphism + Xoay 360 độ)
+        if (activeCatSlug === "books") {
+            return (
+                <>
+                    <BooksSectionView
+                        onBackToGateway={() => {
+                            setActiveTab("catalog");
+                            setCatalogFilter("all");
+                            navigateTo("/");
+                        }}
+                        onSwitchCategory={(slug) => navigateTo(`/categories/${slug}`)}
+                        onAddToCart={(variant, qty, prod) => {
+                            if (prod) setSelectedProduct(prod);
+                            handleAddToCart(variant, qty);
+                        }}
+                        onOpenCart={() => setIsCartOpen(true)}
+                        cartCount={totalCartItems}
+                    />
+                    <CartDrawer
+                        isOpen={isCartOpen}
+                        onClose={() => setIsCartOpen(false)}
+                        lines={cartLines}
+                        totalVnd={totalCartVnd}
+                        navigation={storeNavigation}
+                        onUpdateQuantity={handleUpdateQuantity}
+                        onRemoveItem={handleRemoveItem}
+                        onCheckout={() => {
+                            setIsCartOpen(false);
+                            if (!currentUser) {
+                                setIsAuthModalOpen(true);
+                            } else {
+                                setIsMultiSellerQuoteOpen(true);
+                            }
+                        }}
+                    />
+                    <AuthModal
+                        isOpen={isAuthModalOpen}
+                        onClose={() => setIsAuthModalOpen(false)}
+                        onAuthSuccess={(user) => {
+                            setCurrentUser(user);
+                            setIsAuthModalOpen(false);
+                        }}
+                    />
+                </>
+            );
+        }
+
+        const categoryProductsList = (products.length > 0 ? products : STORE_CATALOG_PRODUCTS).filter(
+            (p) => p.category === activeCatSlug
+        );
+
+        return (
+            <div className="min-h-screen bg-[#FAF7F0] flex flex-col">
+                <StoreOverlayHeader
+                    navigation={storeNavigation}
+                    activeNav={activeCatSlug === 'all' ? 'category' : (activeCatSlug as any)}
+                    cartCount={totalCartItems}
+                />
+                <CatalogCategoryView
+                    categoryName={selectedCategoryName}
+                    categorySlug={activeCatSlug}
+                    products={products}
+                    onSelectProduct={(p) => {
+                        // 1. Khi ấn vào sản phẩm Quần áo -> Mở phòng thử quần áo trên người mẫu
+                        if (p.category === "fashion" || activeCatSlug === "fashion") {
+                            setTryOnFashionProduct({
+                                product: p,
+                                mode: p.id === "fash-01" || p.id === "fash-02" || p.id === "fash-06" ? "virtual-fit" : "maison-edit",
+                            });
+                            return;
+                        }
+                        // 2. Khi ấn vào sản phẩm Đồ dùng học tập hoặc Văn phòng phẩm -> Mở sân khấu 3D đa mẫu xoay 360 độ
+                        if (p.category === "tools" || p.category === "stationery" || activeCatSlug === "tools" || activeCatSlug === "stationery") {
+                            setStudy3DProduct(p);
+                            return;
+                        }
+                        // 3. Khi ấn vào sản phẩm Sách -> Chuyển sang trang Sách xoay 360 độ
+                        if (p.category === "books") {
+                            navigateTo("/categories/books");
+                            return;
+                        }
+                        setSelectedProduct(p);
+                        navigateTo(`/product/${p.id}`);
+                    }}
+                    onBackToHome={() => {
+                        setActiveTab("catalog");
+                        setCatalogFilter("all");
+                        navigateTo("/");
+                    }}
+                    onSwitchCategory={(slug) => navigateTo(`/categories/${slug}`)}
+                    searchQuery={searchQuery}
+                    onSearchChange={(q) => setSearchQuery(q)}
+                    onOpenReading={() => navigateTo('/categories/books')}
+                    onOpenFashionSample={() =>
+                        setTryOnFashionProduct({
+                            product: products.find((p) => p.category === "fashion") || null,
+                            mode: "maison-edit",
+                        })
+                    }
+                    onAddToCart={(prodName) => {
+                        const found = products.find((p) => p.name === prodName);
+                        if (found && found.variants[0]) {
+                            handleAddToCart(found.variants[0], 1);
+                        }
+                    }}
+                />
+                {tryOnFashionProduct && (
+                    <FashionTryOnModal
+                        product={tryOnFashionProduct.product}
+                        initialMode={tryOnFashionProduct.mode}
+                        onClose={() => setTryOnFashionProduct(null)}
+                        onAddToCart={(variant, qty, prod) => {
+                            setSelectedProduct(prod);
+                            handleAddToCart(variant, qty);
+                        }}
+                    />
+                )}
+                {study3DProduct && (
+                    <StudyAndStationery3DModal
+                        initialProduct={study3DProduct}
+                        allCategoryProducts={
+                            categoryProductsList.length > 0
+                                ? categoryProductsList
+                                : STORE_CATALOG_PRODUCTS.filter((p) => p.category === (study3DProduct.category ?? "tools"))
+                        }
+                        categoryTitle={
+                            (study3DProduct.category ?? activeCatSlug) === "stationery"
+                                ? "4. Văn phòng phẩm 3D"
+                                : "3. Đồ dùng học tập 3D"
+                        }
+                        onClose={() => setStudy3DProduct(null)}
+                        onAddToCart={(variant, qty, prod) => {
+                            setSelectedProduct(prod);
+                            handleAddToCart(variant, qty);
+                        }}
+                        onOpenCart={() => setIsCartOpen(true)}
+                        cartCount={totalCartItems}
+                    />
+                )}
+                <CartDrawer
+                    isOpen={isCartOpen}
+                    onClose={() => setIsCartOpen(false)}
+                    lines={cartLines}
+                    totalVnd={totalCartVnd}
+                    navigation={storeNavigation}
+                    onUpdateQuantity={handleUpdateQuantity}
+                    onRemoveItem={handleRemoveItem}
+                    onCheckout={() => {
+                        setIsCartOpen(false);
+                        if (!currentUser) {
+                            setIsAuthModalOpen(true);
+                        } else {
+                            setIsMultiSellerQuoteOpen(true);
+                        }
+                    }}
+                />
+                <AuthModal
+                    isOpen={isAuthModalOpen}
+                    onClose={() => setIsAuthModalOpen(false)}
+                    onAuthSuccess={(user) => {
+                        setCurrentUser(user);
+                        setIsAuthModalOpen(false);
+                    }}
+                />
+            </div>
+        );
+    }
+
+    // BOARD 01 ROUTE 3: CHI TIẾT SẢN PHẨM (Ảnh 2 - Mockup 3)
+    if (currentPath === "/product" || currentPath.startsWith("/product/")) {
+        return (
+            <ProductDetailView
+                product={selectedProduct}
+                onNavigate={navigateTo}
+                onAddToCart={handleAddToCart}
+                onReadSample={(slug) => navigateTo(`/read/${slug}`)}
+                currentUser={currentUser}
+                cartCount={totalCartItems}
+            />
+        );
+    }
+
+    // BOARD 01 ROUTE 6: TRỢ LÝ AI (Ảnh 3 - Mockup 6)
+    if (currentPath === "/assistant" || (currentPath === "/" && activeTab === "assistant")) {
+        return (
+            <AssistantPageView
+                onNavigate={navigateTo}
+                onSelectProduct={(p) => {
+                    setSelectedProduct(p);
+                    navigateTo(`/product/${p.id}`);
+                }}
+                currentUser={currentUser}
+                cartCount={totalCartItems}
+            />
+        );
+    }
+
     if (currentPath === "/auth/callback") {
         return <OAuthCallbackPage onSuccess={(user) => { setCurrentUser(user); navigateTo("/"); }} onBack={() => navigateTo("/")} />;
     }
@@ -313,28 +827,65 @@ export const App: React.FC = () => {
         return <PlatformAdminPage currentUser={currentUser} onUserUpdated={setCurrentUser} onBack={() => navigateTo("/")} />;
     }
 
+    // ENTRY GATEWAY ROUTE: KHI MỚI VÀO TRANG WEB (5 LỰA CHỌN ĐỂ KHÁCH HÀNG ẤN VÀO)
+    if (currentPath === "/" && activeTab === "catalog") {
+        return (
+            <>
+                <CategoryGatewayLanding
+                    onSelectGateway={(selection) => navigateTo(`/categories/${selection}`)}
+                    onNavigate={navigateTo}
+                    onOpenCart={() => setIsCartOpen(true)}
+                    onOpenAuth={() => (currentUser ? setActiveTab("account") : setIsAuthModalOpen(true))}
+                    currentUser={currentUser}
+                    cartCount={totalCartItems}
+                    wishlistCount={wishlistCount}
+                />
+                <CartDrawer
+                    isOpen={isCartOpen}
+                    onClose={() => setIsCartOpen(false)}
+                    lines={cartLines}
+                    totalVnd={totalCartVnd}
+                    navigation={storeNavigation}
+                    onUpdateQuantity={handleUpdateQuantity}
+                    onRemoveItem={handleRemoveItem}
+                    onCheckout={() => {
+                        setIsCartOpen(false);
+                        if (!currentUser) {
+                            setIsAuthModalOpen(true);
+                        } else {
+                            setIsMultiSellerQuoteOpen(true);
+                        }
+                    }}
+                />
+                <AuthModal
+                    isOpen={isAuthModalOpen}
+                    onClose={() => setIsAuthModalOpen(false)}
+                    onAuthSuccess={(user) => {
+                        setCurrentUser(user);
+                        setIsAuthModalOpen(false);
+                    }}
+                />
+            </>
+        );
+    }
+
     // ROUTE 2: COMMERCE STORE (TAOBAO ARCHITECTURE + SOFT MINT STUDIO PALETTE #F8FAF4)
     return (
-        <div className="min-h-screen flex flex-col bg-[#F8FAF4] text-[#141414] font-sans selection:bg-[#08482D]/20 selection:text-[#08482D] relative overflow-x-hidden w-full max-w-full">
-            {/* Paper Grain Texture Overlay */}
-            <div className="grain" aria-hidden="true" />
-
+        <div className="commerce-store min-h-screen flex flex-col bg-[#f8f4eb] text-[#1d2b20] font-sans selection:bg-[#174d32]/20 selection:text-[#174d32] relative overflow-x-hidden w-full max-w-full">
             {/* 1. TOP UTILITY BAR (Matching Mockup) */}
-            <div className="bg-[#FAF8F5] border-b border-black/8 text-[11px] text-[#6D6A63] py-1.5 px-4 sm:px-6 lg:px-8 relative z-10 select-none">
+            <div className="store-utility bg-[#FAF8F5] border-b border-black/8 text-[11px] text-[#6D6A63] py-1.5 px-4 sm:px-6 lg:px-8 relative z-10 select-none">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1 font-medium text-[#141414] cursor-pointer hover:text-[#0A5C36]">
-                            <MapPin className="w-3.5 h-3.5 text-[#0A5C36]" /> Giao tới: <b className="font-bold">TP. Hồ Chí Minh</b> <ChevronDown className="w-3 h-3 text-zinc-400" />
-                        </span>
+                        <span className="flex items-center gap-1 font-medium text-[#141414]"><BookOpen className="w-3.5 h-3.5 text-[#0A5C36]" /> Sách giấy · Đồ dùng học tập · Đọc mẫu</span>
                         <span className="hidden sm:inline text-black/20">|</span>
                         <span className="hidden sm:inline text-[#6D6A63] font-medium">
-                            Chào mừng bạn đến với <b className="text-[#141414] font-bold">Net108Khai Mall</b> – Nhà sách & Văn phòng phẩm uy tín 🌿
+                            Chào mừng bạn đến với <b className="text-[#141414] font-bold">Net108Khai</b>
                         </span>
                     </div>
                     <div className="flex items-center gap-3.5 font-medium">
-                        <span className="hidden md:flex items-center gap-1 hover:text-[#0A5C36] cursor-pointer">
-                            <Headphones className="w-3 h-3 text-[#6D6A63]" /> CSKH 24/7
-                        </span>
+                        <button onClick={() => navigateTo("/admin")} className="hover:text-[#0A5C36] flex items-center gap-1 text-[#0A5C36] font-semibold transition-colors cursor-pointer">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#0A5C36]" /> Quản trị Admin
+                        </button>
                         <button onClick={() => setActiveTab("orders")} className="hover:text-[#0A5C36] flex items-center gap-1 transition-colors cursor-pointer">
                             <Truck className="w-3 h-3 text-[#6D6A63]" /> Theo dõi đơn hàng
                         </button>
@@ -348,15 +899,12 @@ export const App: React.FC = () => {
                         >
                             <Sparkles className="w-3 h-3 text-[#EA580C]" /> Ưu đãi & Khuyến mãi
                         </button>
-                        <span className="hidden sm:flex items-center gap-1 hover:text-[#0A5C36] cursor-pointer">
-                            <Smartphone className="w-3 h-3 text-[#6D6A63]" /> Tải ứng dụng
-                        </span>
                     </div>
                 </div>
             </div>
 
             {/* 2. MAIN HEADER (Matching Mockup with Book Icon Logo, Pill Search & Orange Button) */}
-            <header className="bg-white sticky top-0 z-40 border-b border-black/8 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
+            <header className="store-header bg-white sticky top-0 z-40 border-b border-black/8 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
                     {/* Logo & Branding */}
                     <div className="flex items-center justify-between w-full md:w-auto">
@@ -373,15 +921,15 @@ export const App: React.FC = () => {
                             </div>
                             <div>
                                 <div className="flex items-center gap-1.5 leading-none">
-                                    <span className="font-sans text-2xl font-black tracking-tight text-[#0A5C36]">Net108Khai</span>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0A5C36] text-white">Mall</span>
+                                    <span className="font-serif text-2xl font-bold tracking-tight text-[#0A5C36]">Net108Khai</span>
                                 </div>
-                                <span className="text-[9px] text-[#6D6A63] tracking-widest block font-bold mt-1 uppercase">SÁCH & VĂN PHÒNG PHẨM</span>
+                                <span className="text-[9px] text-[#6D6A63] tracking-widest block font-bold mt-1 uppercase">AI NATIVE COMMERCE</span>
                             </div>
                         </button>
 
                         {/* Mobile Cart Button */}
                         <div className="md:hidden flex items-center gap-2">
+                            <button type="button" onClick={() => currentUser ? setActiveTab("account") : setIsAuthModalOpen(true)} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-black/15 bg-white text-[#174d32]" aria-label={currentUser ? "Tài khoản của tôi" : "Đăng nhập hoặc đăng ký"}><User className="h-5 w-5" /></button>
                             {currentUser?.roles.includes("Admin") && (
                                 <button
                                     type="button"
@@ -418,7 +966,14 @@ export const App: React.FC = () => {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => {
-                                    if (e.key === "Enter") fetchProducts(searchQuery);
+                                    if (e.key === "Enter") {
+                                        if (searchQuery.trim()) {
+                                            setSelectedCategoryName(`Tìm kiếm: "${searchQuery}"`);
+                                            setSelectedCategorySlug("search");
+                                            setActiveTab("category");
+                                        }
+                                        fetchProducts(searchQuery);
+                                    }
                                 }}
                                 placeholder="Tìm sách, bút viết, sổ tay, đồ dùng học tập, quà tặng..."
                                 className="w-full bg-[#F5F5F5] focus:bg-white border border-transparent focus:border-[#0A5C36] rounded-full pl-10 pr-12 py-2.5 text-xs sm:text-sm text-[#141414] focus:outline-none transition-all placeholder-[#737373] shadow-xs"
@@ -440,8 +995,15 @@ export const App: React.FC = () => {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.95 }}
                             transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                            onClick={() => fetchProducts(searchQuery)}
-                            className="ml-2 px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#D44A00] text-white font-bold text-xs shadow-md shadow-[#EA580C]/25 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                            onClick={() => {
+                                if (searchQuery.trim()) {
+                                    setSelectedCategoryName(`Tìm kiếm: "${searchQuery}"`);
+                                    setSelectedCategorySlug("search");
+                                    setActiveTab("category");
+                                }
+                                fetchProducts(searchQuery);
+                            }}
+                            className="ml-2 px-6 py-2.5 rounded-full bg-[#0b432b] hover:bg-[#082f20] text-white font-bold text-xs shadow-sm transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
                         >
                             <Search className="w-4 h-4" />
                             <span className="hidden sm:inline">Tìm kiếm</span>
@@ -473,7 +1035,7 @@ export const App: React.FC = () => {
 
                         {/* Login / Register / Account */}
                         {currentUser ? (
-                            <button onClick={() => setIsAccountModalOpen(true)} className="flex items-center gap-2 hover:text-[#0A5C36] transition-colors cursor-pointer group text-left">
+                            <button onClick={() => setActiveTab("account")} className="flex items-center gap-2 hover:text-[#0A5C36] transition-colors cursor-pointer group text-left">
                                 <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center font-bold text-xs text-emerald-800">
                                     {currentUser.email.charAt(0).toUpperCase()}
                                 </div>
@@ -498,18 +1060,14 @@ export const App: React.FC = () => {
 
                         {/* Wishlist Button (Matching Mockup: vertical icon + label) */}
                         <button
-                            onClick={() => {
-                                setCatalogFilter("bestseller");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
+                            onClick={() => setActiveTab("wishlist")}
                             className="relative flex flex-col items-center justify-center gap-0.5 hover:text-[#0A5C36] transition-colors cursor-pointer group px-1"
                             title="Danh sách yêu thích"
                         >
                             <div className="relative">
                                 <Heart className="w-5 h-5 text-zinc-700 group-hover:text-red-500 transition-colors" />
                                 <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#EA580C] text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
-                                    0
+                                    {wishlistCount}
                                 </span>
                             </div>
                             <span className="text-[11px] font-medium text-zinc-700 group-hover:text-[#0A5C36] transition-colors leading-none mt-0.5">Yêu thích</span>
@@ -537,96 +1095,65 @@ export const App: React.FC = () => {
             </header>
 
             {/* 3. SUB-NAVIGATION BAR (Category Dropdowns & 3D Gateways) */}
-            <nav className="bg-white border-b border-black/8 py-2 px-4 sm:px-6 lg:px-8 relative z-30">
+            <nav className="store-nav bg-[#0b3b28] border-b border-[#174a33] py-2 px-4 sm:px-6 lg:px-8 relative z-30">
                 <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 overflow-x-auto text-xs font-semibold text-[#141414] select-none">
                     {/* Left Category Button */}
                     <div className="relative group shrink-0">
                         <button
-                            onClick={() => {
-                                setCatalogFilter("all");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
+                            onClick={() => navigateTo('/')}
                             className="px-4 py-2 rounded-lg bg-[#0A5C36] hover:bg-[#074327] text-white font-bold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
                         >
                             <Menu className="w-4 h-4" />
-                            <span>Danh mục sản phẩm</span>
-                            <ChevronDown className="w-3.5 h-3.5" />
+                            <span>← Chọn lại 5 khu vực</span>
                         </button>
                     </div>
 
                     {/* Center Navigation Links with Dropdown Arrows */}
                     <div className="flex items-center gap-5 sm:gap-6 shrink-0 whitespace-nowrap">
+                        <button onClick={() => navigateTo('/categories/fashion')} className="flex min-h-11 items-center gap-1 transition-colors hover:text-[#e9d4a2] cursor-pointer"><Shirt className="h-4 w-4" /><span>1. Quần áo</span></button>
                         <button
-                            onClick={() => {
-                                setCatalogFilter("books");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
+                            onClick={() => navigateTo('/categories/books')}
                             className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
                         >
                             <BookOpen className="w-3.5 h-3.5 text-[#0A5C36]" />
-                            <span>Sách</span>
+                            <span>2. Sách</span>
+                            <ChevronDown className="w-3 h-3 text-zinc-400" />
+                        </button>
+
+                        <button
+                            onClick={() => navigateTo('/categories/tools')}
+                            className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+                        >
+                            <Wrench className="w-3.5 h-3.5 text-[#0A5C36]" />
+                            <span>3. Đồ dùng học tập</span>
+                            <ChevronDown className="w-3 h-3 text-zinc-400" />
+                        </button>
+
+                        <button
+                            onClick={() => navigateTo('/categories/stationery')}
+                            className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
+                        >
+                            <Folder className="w-3.5 h-3.5 text-[#0A5C36]" />
+                            <span>4. Văn phòng phẩm</span>
                             <ChevronDown className="w-3 h-3 text-zinc-400" />
                         </button>
 
                         <button
                             onClick={() => {
-                                setCatalogFilter("stationery");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
+                                const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
+                                setStudy3DProduct(penProd);
                             }}
                             className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
                         >
                             <PenTool className="w-3.5 h-3.5 text-[#0A5C36]" />
-                            <span>Bút viết</span>
-                            <ChevronDown className="w-3 h-3 text-zinc-400" />
+                            <span>Bút viết 3D</span>
                         </button>
 
                         <button
                             onClick={() => {
-                                setCatalogFilter("stationery");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
-                            className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
-                        >
-                            <BookMarked className="w-3.5 h-3.5 text-[#0A5C36]" />
-                            <span>Sổ tay & Planner</span>
-                            <ChevronDown className="w-3 h-3 text-zinc-400" />
-                        </button>
-
-                        <button
-                            onClick={() => {
-                                setCatalogFilter("stationery");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
-                            className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
-                        >
-                            <Wrench className="w-3.5 h-3.5 text-[#0A5C36]" />
-                            <span>Dụng cụ học tập</span>
-                            <ChevronDown className="w-3 h-3 text-zinc-400" />
-                        </button>
-
-                        <button
-                            onClick={() => {
-                                setCatalogFilter("stationery");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
-                            className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
-                        >
-                            <Folder className="w-3.5 h-3.5 text-[#0A5C36]" />
-                            <span>Văn phòng phẩm</span>
-                            <ChevronDown className="w-3 h-3 text-zinc-400" />
-                        </button>
-
-                        <button
-                            onClick={() => {
-                                setCatalogFilter("all");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
+                                setSelectedCategoryName("Quà tặng & Phụ kiện");
+                                setSelectedCategorySlug("gifts");
+                                setActiveTab("category");
                             }}
                             className="flex items-center gap-1 hover:text-[#0A5C36] transition-colors cursor-pointer"
                         >
@@ -637,9 +1164,9 @@ export const App: React.FC = () => {
 
                         <button
                             onClick={() => {
-                                setCatalogFilter("flash");
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
+                                setSelectedCategoryName("Khuyến mãi & Ưu đãi");
+                                setSelectedCategorySlug("flash");
+                                setActiveTab("category");
                             }}
                             className="flex items-center gap-1 text-[#EA580C] font-bold hover:underline transition-colors cursor-pointer"
                         >
@@ -650,38 +1177,33 @@ export const App: React.FC = () => {
                 </div>
             </nav>
 
-            {/* 4. HERO SECTION (Matching Mockup with 3D Parallax Tilt) */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4">
-                {heroMode === "reel" && (
-                    <div className="mb-4">
-                        <ReelCarouselHero />
+            {/* 4. HERO SECTION (Only displayed on Home/Catalog tab) */}
+            {activeTab === "catalog" && (
+                <>
+                    {heroMode === "reel" && <ReelCarouselHero />}
+                    <div className="relative z-20 mx-auto mb-2 flex w-full max-w-7xl justify-end px-4 sm:px-6 lg:px-8">
+                        <button
+                            type="button"
+                            onClick={() => setHeroMode(heroMode === "reel" ? "banner" : "reel")}
+                            className="min-h-11 rounded-full border border-[#0A5C36]/20 bg-white px-3 text-xs font-semibold text-[#0A5C36] hover:bg-emerald-50"
+                        >
+                            {heroMode === "reel" ? "Xem Banner Nhà sách" : "Xem 3D Reel Carousel (Chạy qua ngang)"} ›
+                        </button>
                     </div>
-                )}
+                    <section className="mx-auto w-full max-w-7xl px-4 pb-6 pt-2 sm:px-6 lg:px-8">
+                        <MallHeroShowcase
+                            showBanner={heroMode === "banner"}
+                            onExploreClick={() => {
+                                const target = document.getElementById("waterfall-feed");
+                                if (target) target.scrollIntoView({ behavior: "smooth" });
+                            }}
+                            onCategoryClick={(cat) => storeNavigation.category(cat === "pens" ? "stationery" : cat === "gift" ? "gifts" : cat)}
+                        />
+                    </section>
+                </>
+            )}
 
-                {/* Main Mall Showcase (Stationery Hero Banner, 5 Trust Badges, 6 Quick Category Cards, 5 Best Seller Cards) */}
-                <MallHeroShowcase
-                    showBanner={heroMode === "banner"}
-                    onAddToCart={handleAddShowcaseItemToCart}
-                    onExploreClick={() => {
-                        const target = document.getElementById("waterfall-feed");
-                        if (target) target.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    onCategoryClick={(cat) => {
-                        if (cat === "books") setCatalogFilter("books");
-                        else if (cat === "stationery" || cat === "pens" || cat === "tools") setCatalogFilter("stationery");
-                        else setCatalogFilter("all");
-                        const target = document.getElementById("waterfall-feed");
-                        if (target) target.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    onViewAllBestSellers={() => {
-                        setCatalogFilter("bestseller");
-                        const target = document.getElementById("waterfall-feed");
-                        if (target) target.scrollIntoView({ behavior: "smooth" });
-                    }}
-                />
-            </div>
-
-            {/* 5. WATERFALL FEED — "GỢI Ý CHO BẠN" */}
+            {/* 5. MAIN CONTENT AREA */}
             <main id="waterfall-feed" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
                 {/* TAB 1: CATALOG / WATERFALL FEED */}
                 {activeTab === "catalog" && (
@@ -690,8 +1212,8 @@ export const App: React.FC = () => {
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-black/8 pb-3">
                             <div className="flex items-center gap-2">
                                 <Heart className="w-5 h-5 text-[#E84E25] fill-current" />
-                                <h3 className="font-serif text-lg font-bold text-[#141414] tracking-tight">
-                                    CÓ THỂ BẠN THÍCH <span className="font-sans text-xs font-normal text-[#6D6A63]">(Gợi ý cho bạn)</span>
+                                <h3 className="font-serif text-2xl font-bold text-[#1d3023] tracking-tight">
+                                    Sách và đồ dùng cho bạn <span className="font-sans text-xs font-normal text-[#6D6A63]">(từ các nhà bán)</span>
                                 </h3>
                             </div>
 
@@ -754,11 +1276,25 @@ export const App: React.FC = () => {
                                         key={product.id}
                                         product={product}
                                         onSelect={(p) => {
-                                            const lookIdx = p.runwayLookIndex !== undefined ? p.runwayLookIndex : filteredProducts.indexOf(p) % 6;
-                                            setActiveRunwayLook(lookIdx >= 0 ? lookIdx : 0);
+                                            if (p.category === "fashion") {
+                                                setTryOnFashionProduct({
+                                                    product: p,
+                                                    mode: p.id === "fash-01" || p.id === "fash-02" || p.id === "fash-06" ? "virtual-fit" : "maison-edit",
+                                                });
+                                                return;
+                                            }
+                                            if (p.category === "tools" || p.category === "stationery") {
+                                                setStudy3DProduct(p);
+                                                return;
+                                            }
+                                            if (p.category === "books") {
+                                                navigateTo("/categories/books");
+                                                return;
+                                            }
+                                            setSelectedProduct(p);
                                         }}
                                         onReadSample={(slug) => navigateTo(`/read/${slug}`)}
-                                        onOpenRunway={(p) => setActiveRunwayLook(p.runwayLookIndex ?? 0)}
+                                        onOpenRunway={product.category === 'fashion' ? (p) => setActiveRunwayLook(p.runwayLookIndex ?? 0) : undefined}
                                     />
                                 ))}
                             </div>
@@ -766,47 +1302,89 @@ export const App: React.FC = () => {
                     </div>
                 )}
 
-                {/* TAB 2: AI ASSISTANT VIEW */}
-                {activeTab === "assistant" && (
-                    <div className="space-y-6">
-                        <div className="text-center max-w-xl mx-auto space-y-1">
-                            <h2 className="font-serif text-2xl font-bold text-[#141414] tracking-tight flex items-center justify-center gap-2">
-                                Trợ Lý Mua Sắm AI <Sparkles className="w-5 h-5 text-[#1F3FB0]" />
-                            </h2>
-                            <p className="text-sm text-[#6D6A63]">Gợi ý văn phòng phẩm, chọn sách học sinh theo lứa tuổi và giải đáp thắc mắc tức thì.</p>
-                        </div>
-                        <AssistantChat onSelectProduct={(p) => setSelectedProduct(p)} onOpenSampleRead={(slug) => navigateTo(`/read/${slug}`)} />
-                    </div>
+                {/* TAB 2: CATEGORY VIEW (Screens 2 & 19 - Breadcrumb, Filter Sidebar, Sort, Product Grid, Empty State) */}
+                {activeTab === "category" && (
+                    <CatalogCategoryView
+                        categoryName={selectedCategoryName}
+                        categorySlug={selectedCategorySlug}
+                        products={products}
+                        onSelectProduct={(p) => setSelectedProduct(p)}
+                        onBackToHome={() => {
+                            setActiveTab("catalog");
+                            setCatalogFilter("all");
+                        }}
+                        searchQuery={searchQuery}
+                        onSearchChange={(q) => setSearchQuery(q)}
+                        onOpenReading={() => navigateTo('/read3d')}
+                        onOpenFashionSample={() => navigateTo('/fashion-studio')}
+                    />
                 )}
 
-                {/* TAB 3: ORDER HISTORY VIEW */}
-                {activeTab === "orders" && (
-                    <OrderHistoryView
-                        orders={orders}
-                        onRefresh={() => {}}
-                        onExplore={() => {
+                {/* TAB 3: WISHLIST VIEW (Screen 20 - Tabs, Bulk Actions, Selection, Quick Cart) */}
+                {activeTab === "wishlist" && (
+                    <WishlistView
+                        onBackToShopping={() => {
                             setActiveTab("catalog");
-                            navigateTo("/");
+                            setCatalogFilter("all");
+                        }}
+                        onSelectProduct={(product) => setSelectedProduct(product)}
+                    />
+                )}
+
+                {/* TAB 4: CUSTOMER ACCOUNT VIEW (Screens 9, 10, 21, 22) */}
+                {activeTab === "account" && (
+                    <CustomerAccountView
+                        currentUser={currentUser}
+                        onLogout={() => {
+                            api.logout();
+                            setCurrentUser(null);
+                            setActiveTab("catalog");
+                        }}
+                        onBackToStore={() => setActiveTab("catalog")}
+                        onNavigate={navigateTo}
+                        orders={orders}
+                        ordersError={ordersError}
+                        ordersLoading={ordersLoading}
+                        initialTab="account"
+                        onOpenProductDetail={(prodId: string) => {
+                            const found = products.find((p) => p.id === prodId);
+                            if (found) setSelectedProduct(found);
                         }}
                     />
+                )}
+
+                {/* TAB 5: ORDERS TRACKING (Screens 10 & 21 - Multi-Warehouse Orders & Timelines) */}
+                {activeTab === "orders" && (
+                    <CustomerAccountView
+                        currentUser={currentUser}
+                        onLogout={() => {
+                            api.logout();
+                            setCurrentUser(null);
+                            setActiveTab("catalog");
+                        }}
+                        onBackToStore={() => setActiveTab("catalog")}
+                        onNavigate={navigateTo}
+                        orders={orders}
+                        ordersError={ordersError}
+                        ordersLoading={ordersLoading}
+                        initialTab="orders"
+                        onOpenProductDetail={(prodId: string) => {
+                            const found = products.find((p) => p.id === prodId);
+                            if (found) setSelectedProduct(found);
+                        }}
+                    />
+                )}
+
+                {/* TAB 6: AI ASSISTANT VIEW (Screen 6) */}
+                {activeTab === "assistant" && (
+                    <div className="py-5">
+                        <AssistantChat featuredProducts={products} onSelectProduct={(p) => setSelectedProduct(p)} onOpenSampleRead={(slug) => navigateTo(`/read/${slug}`)} />
+                    </div>
                 )}
             </main>
 
             {/* 6. FLOATING STICKY ACTION BAR */}
-            <aside className="fixed right-3 bottom-6 z-30 flex flex-col gap-2 select-none" aria-label="Công cụ nhanh">
-                {/* 3D Mode Switcher (Banner vs Reel) */}
-                <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                    onClick={() => setHeroMode((prev) => (prev === "banner" ? "reel" : "banner"))}
-                    className="w-11 h-11 rounded-2xl bg-white text-[#0A5C36] border border-[#0A5C36]/30 flex items-center justify-center shadow-lg shadow-black/5 hover:bg-emerald-50 transition-colors cursor-pointer"
-                    title={heroMode === "banner" ? "Chuyển sang 3D Reel Carousel 360°" : "Quay lại Banner Nhà sách chuẩn mẫu"}
-                    aria-label="Chuyển chế độ 3D"
-                >
-                    <Sparkles className="w-5 h-5 text-amber-500 animate-pulse" />
-                </motion.button>
-
+            <aside className="mobile-tool-dock fixed right-3 bottom-6 z-30 flex flex-col gap-2 select-none" aria-label="Công cụ nhanh">
                 {/* AI Chat Bubble (Botanical Green + Glow) */}
                 <motion.button
                     whileHover={{ scale: 1.1 }}
@@ -909,22 +1487,23 @@ export const App: React.FC = () => {
             )}
 
             {/* 8. FOOTER (Soft Mint Harmonized E-Commerce Style) */}
-            <footer className="border-t border-black/10 bg-[#EFF3EA] py-10 mt-auto">
+            <footer className="border-t border-[#ded7c9] bg-[#f3eee3] py-10 mt-auto">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6D6A63] font-medium">
                     <div className="flex items-center gap-2">
-                        <span className="font-serif font-bold text-[#141414]">Net108Khai Mall</span>
+                        <span className="font-serif font-bold text-[#1b3b29]">Net108Khai</span>
                         <span>•</span>
-                        <span>Mô hình Taobao E-Commerce cho Văn phòng phẩm & Sách</span>
+                        <span>Sách giấy · Đồ dùng học tập · Đọc mẫu miễn phí</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <HeartHandshake className="w-4 h-4 text-[#1F3FB0]" />
-                        <span>Cam kết chính hãng · Đọc thử sách 3D trực tuyến</span>
+                        <HeartHandshake className="w-4 h-4 text-[#1b5536]" />
+                        <span>Khám phá sách và văn phòng phẩm từ nhiều nhà bán</span>
                     </div>
                 </div>
             </footer>
 
             {/* 9. GLOBAL MODALS & DRAWERS */}
             <ProductDetailModal
+                navigation={storeNavigation}
                 product={selectedProduct}
                 isOpen={!!selectedProduct}
                 onClose={() => setSelectedProduct(null)}
@@ -934,6 +1513,7 @@ export const App: React.FC = () => {
             />
 
             <CartDrawer
+                navigation={storeNavigation}
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
                 lines={cartLines}
@@ -944,6 +1524,7 @@ export const App: React.FC = () => {
             />
 
             <MultiSellerQuoteModal
+                navigation={storeNavigation}
                 isOpen={isMultiSellerQuoteOpen}
                 onClose={() => setIsMultiSellerQuoteOpen(false)}
                 lines={cartLines}
@@ -951,14 +1532,15 @@ export const App: React.FC = () => {
                 onOrderBatchSuccess={handleOrderBatchSuccess}
             />
 
-            <CheckoutModal isOpen={isCheckoutOpen} onClose={() => setIsCheckoutOpen(false)} lines={cartLines} totalVnd={totalCartVnd} onOrderSuccess={handleOrderSuccess} />
 
             <AuthModal
-                isOpen={isAuthModalOpen}
-                onClose={() => setIsAuthModalOpen(false)}
+                isOpen={isAuthModalOpen || isForgotPasswordOpen}
+                initialMode={isForgotPasswordOpen ? "forgot-password" : "login"}
+                onClose={() => { setIsAuthModalOpen(false); setIsForgotPasswordOpen(false); }}
                 onAuthSuccess={(user) => {
                     setCurrentUser(user);
                     setIsAuthModalOpen(false);
+                    setIsForgotPasswordOpen(false);
                 }}
             />
 
@@ -978,6 +1560,33 @@ export const App: React.FC = () => {
             )}
 
             {currentUser && <SellerBackOfficeModal isOpen={isSellerBackOfficeOpen} onClose={() => setIsSellerBackOfficeOpen(false)} currentUser={currentUser} />}
+
+            {tryOnFashionProduct && (
+                <FashionTryOnModal
+                    product={tryOnFashionProduct.product}
+                    initialMode={tryOnFashionProduct.mode}
+                    onClose={() => setTryOnFashionProduct(null)}
+                    onAddToCart={(variant, qty, prod) => {
+                        setSelectedProduct(prod);
+                        handleAddToCart(variant, qty);
+                    }}
+                />
+            )}
+
+            {study3DProduct && (
+                <StudyAndStationery3DModal
+                    initialProduct={study3DProduct}
+                    allCategoryProducts={STORE_CATALOG_PRODUCTS.filter((p) => p.category === (study3DProduct.category ?? "tools"))}
+                    categoryTitle={study3DProduct.category === "stationery" ? "4. Văn phòng phẩm 3D" : "3. Đồ dùng học tập 3D"}
+                    onClose={() => setStudy3DProduct(null)}
+                    onAddToCart={(variant, qty, prod) => {
+                        setSelectedProduct(prod);
+                        handleAddToCart(variant, qty);
+                    }}
+                    onOpenCart={() => setIsCartOpen(true)}
+                    cartCount={totalCartItems}
+                />
+            )}
 
             {/* 10. BỘ CHỌN MẪU MÃ & THỬ ĐỒ 3D RUNWAY (MODAL DIALOG TINH GỌN, TỐI GIẢN) */}
             {activeRunwayLook !== null && (

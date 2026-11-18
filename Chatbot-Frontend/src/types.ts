@@ -22,7 +22,8 @@ export interface Product {
     currency: string;
     variants: Variant[];
     imageUrl?: string;
-    category?: "stationery" | "books" | "fashion";
+    model3dUrl?: string | null;
+    category?: "stationery" | "books" | "fashion" | "tools" | "gifts";
     author?: string;
     sampleReadSlug?: string;
     isBook?: boolean;
@@ -38,6 +39,7 @@ export interface Product {
     warehouseId?: string;
     warehouseName?: string;
     isIllustrationOnly?: boolean;
+    isDemo?: boolean;
 }
 
 export interface SampleChapter {

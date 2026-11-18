@@ -7,7 +7,7 @@
     @Html.AntiForgeryToken()
     <div asp-validation-summary="All" class="error"></div>
     <label asp-for="Name">Tên danh mục</label>
-    <input asp-for="Name" />
+    <input asp-for="Name" class="form-control" required maxlength="250" />
     <label><input asp-for="Active" /> Hoạt động</label>
-    <p><button type="submit">Lưu</button> <a asp-action="Index">Hủy</a></p>
+    <p><button type="submit" class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a></p>
 </form>

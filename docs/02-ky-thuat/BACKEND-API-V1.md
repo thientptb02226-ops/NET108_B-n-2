@@ -1,6 +1,8 @@
 # Hợp đồng backend v1 cho Antigravity
 
-**Trạng thái:** các route dưới đây là contract **baseline một seller/kho tổng** đã có code và build; SQL Server LocalDB đã kiểm kết nối ngày 15/11 bằng `--verify-db` và `/health/ready`. Docker Engine không chạy trong lượt này. OpenAPI động ở `/openapi/v1.json` khi chạy Development. Base URL Compose: `http://localhost:8080`. Contract mục tiêu nhiều seller/kho còn thiết kế tại [bộ Giai đoạn 1](../01-tong-quan/AI-COMMERCE-PHASE1-DESIGN-PACK.md); không giả sử route baseline đã hỗ trợ marketplace.
+**Trạng thái:** các route dưới đây là contract **baseline một seller/kho tổng** đã có code và build; SQL Server LocalDB đã kiểm kết nối ngày 15/11 bằng `--verify-db` và `/health/ready`. Ngày 16/11, Compose API/SQL Server/Mailpit đã chạy và các bài `scripts/smoke.ps1`, `scripts/ai-smoke.ps1` đạt trên môi trường phát triển. OpenAPI động ở `/openapi/v1.json` khi chạy Development. Base URL Compose: `http://localhost:8080`. Contract mục tiêu nhiều seller/kho còn thiết kế tại [bộ Giai đoạn 1](../01-tong-quan/AI-COMMERCE-PHASE1-DESIGN-PACK.md); không giả sử route baseline đã hỗ trợ marketplace.
+
+JSON sai định dạng trả Problem Details HTTP `400` mà không kèm stack trace hoặc header request; lỗi gửi SMTP trả `503`. Response `5xx` không công bố exception nội bộ trong cả Development và Production.
 
 ## Xác thực
 
@@ -8,12 +10,12 @@
 
 ## Catalog
 
-`GET /api/v1/products?q=&page=1&pageSize=20` trả:
+`GET /api/v1/products?q=&category=books&page=1&pageSize=20` trả:
 
 ```json
 {
   "items": [{
-    "id": "product-guid", "name": "Sổ tay học tập", "description": "...", "currency": "VND",
+    "id": "product-guid", "name": "Sổ tay học tập", "description": "...", "currency": "VND", "category": "stationery",
     "variants": [{ "id": "variant-guid", "sku": "SKU-001", "name": "Mặc định", "priceVnd": 199000, "stock": 20 }]
   }],
   "page": 1, "pageSize": 20, "total": 1
@@ -21,6 +23,10 @@
 ```
 
 `GET /api/v1/products/{id}` trả một product cùng cấu trúc. Chỉ sản phẩm đã xuất bản và biến thể active xuất hiện. Giá/tồn có thể đổi giữa lúc xem và đặt hàng.
+
+`model3dUrl` là trường tùy chọn của product, ví dụ `/assets/models/sku-001.glb`. `null` nghĩa là chưa có mô hình 3D theo sản phẩm. Frontend chỉ mở trình xem GLB khi trường này có giá trị; mô hình minh họa của danh mục không được đưa vào giỏ hàng.
+
+`category` là tùy chọn; giá trị hợp lệ: `books`, `fashion`, `stationery`, `tools` (đồ dùng học tập/bàn làm việc), `gifts`. API lọc bằng cột `Products.Category` trong SQL Server trước khi phân trang; giá trị lạ trả `400 invalid_category`. Sản phẩm chưa phân loại vẫn hiện khi không truyền `category`.
 
 ## Giỏ và đơn
 
@@ -38,13 +44,15 @@ Route quản trị sản phẩm cần `Admin` hoặc `CatalogManager`; route đi
 
 | Route | Request | Kết quả |
 | --- | --- | --- |
-| `POST /api/v1/admin/products/` | `{ "name": "...", "description": "...", "variants": [{ "sku": "SKU-001", "name": "Mặc định", "priceVnd": 199000, "stock": 20 }] }` | `201`, sản phẩm ở trạng thái nháp |
-| `PUT /api/v1/admin/products/{id}` | `{ "name": "...", "description": "..." }` | `204` |
+| `POST /api/v1/admin/products/` | `{ "name": "...", "description": "...", "category": "stationery", "model3dUrl": "/assets/models/sku-001.glb", "variants": [{ "sku": "SKU-001", "name": "Mặc định", "priceVnd": 199000, "stock": 20 }] }` | `201`, sản phẩm ở trạng thái nháp |
+| `PUT /api/v1/admin/products/{id}` | `{ "name": "...", "description": "...", "category": "stationery", "model3dUrl": "" }` | `204`; chuỗi rỗng xóa liên kết, bỏ trường giữ nguyên |
 | `POST /api/v1/admin/products/{id}/publish` | không body | `204`; cần biến thể active có giá dương |
 | `POST /api/v1/admin/products/{id}/unpublish` | không body | `204` |
 | `POST /api/v1/admin/variants/{id}/stock-adjustments` | `{ "delta": 5, "reason": "kiểm kho" }` | `200`, tồn mới; ghi lịch sử biến động |
 
 Chưa có upload ảnh, sửa giá/biến thể, khuyến mại hoặc quản lý nhiều kho. UI quản trị đánh dấu phần chưa có API thay vì giả lập lưu thành công.
+
+`model3dUrl` chỉ chấp nhận đường dẫn nội bộ `/assets/models/<tên>.glb` với tên gồm chữ ASCII, số, `_` hoặc `-`; URL ngoài, đường dẫn traversal và tên bắt đầu `demo-` bị từ chối `400`. File GLB phải được đưa vào `Chatbot-Frontend/public/assets/models/` trước khi gắn với sản phẩm; hiện chưa có API upload file. Một URL ở cấp sản phẩm áp dụng cho mọi biến thể, vì vậy chỉ gắn khi các biến thể dùng chung hình dáng 3D; nếu khác hình, để trống đến khi có mô hình theo biến thể.
 
 ## AI đề xuất sản phẩm
 

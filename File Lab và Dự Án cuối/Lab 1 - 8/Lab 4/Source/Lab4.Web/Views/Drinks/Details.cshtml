@@ -1,0 +1,10 @@
+@model Lab3.Entities.Drink
+@{ ViewData["Title"] = "Chi tiết sản phẩm"; }
+<h1>@Model.Name</h1>
+<dl class="row"><dt class="col-sm-3">ID</dt><dd class="col-sm-9">@Model.Id</dd>
+<dt class="col-sm-3">Danh mục</dt><dd class="col-sm-9">@Model.CategoryId</dd>
+<dt class="col-sm-3">Giá</dt><dd class="col-sm-9">@Model.Price.ToString("N0") ₫</dd>
+<dt class="col-sm-3">Mô tả</dt><dd class="col-sm-9">@Model.Description</dd>
+<dt class="col-sm-3">Trạng thái</dt><dd class="col-sm-9">@(Model.Active ? "Đang bán" : "Ẩn")</dd></dl>
+<a asp-action="Index">Quay lại</a>
+@if (User.IsInRole("Manager")) { <a asp-action="Edit" asp-route-id="@Model.Id">Sửa</a> }

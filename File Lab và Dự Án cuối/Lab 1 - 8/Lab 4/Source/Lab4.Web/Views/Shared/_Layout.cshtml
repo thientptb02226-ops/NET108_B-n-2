@@ -1,37 +1,32 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - Net108Khai Lab 4</title>
-    <style>
-        body { font: 16px/1.5 system-ui, sans-serif; color: #172733; max-width: 850px; margin: 2rem auto; padding: 0 1rem; }
-        header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #c9d8e0; margin-bottom: 2rem; }
-        h1, h2 { color: #1f4e79; }
-        a { color: #14517f; }
-        input[type=email], input[type=password], input[type=text] { display: block; width: 100%; max-width: 420px; padding: .6rem; margin: .2rem 0 1rem; }
-        button, .button { display: inline-block; border: 0; background: #1f4e79; color: white; padding: .65rem 1rem; cursor: pointer; text-decoration: none; }
-        table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-        th, td { border: 1px solid #c9d8e0; padding: .5rem; text-align: left; }
-        th { background: #e5f0f7; }
-        .error, .validation-summary-errors { color: #a11919; }
-        .links a { margin-right: .8rem; }
-    </style>
+    <title>@ViewData["Title"] - Net108Khai</title>
+    <link rel="stylesheet" href="~/vendor/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <style>body{background:#f6f8fb;color:#172733}main{max-width:1100px}.navbar-brand{font-weight:700}.table{background:white}a{margin-right:.5rem}.validation-summary-errors{color:#b42318}</style>
 </head>
 <body>
-    <header>
-        <p><strong>Net108Khai · Lab 4</strong></p>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" asp-controller="Home" asp-action="Index">Net108Khai · MVC</a>
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <div>
-                @User.Identity.Name (@(User.IsInRole("Manager") ? "Manager" : "Employee"))
-                <form asp-controller="Login" asp-action="Logout" method="post" style="display:inline;margin-left:1rem">
-                    @Html.AntiForgeryToken()
-                    <button type="submit">Đăng xuất</button>
+            <div class="d-flex flex-wrap align-items-center gap-2 text-white">
+                <a class="nav-link text-white" asp-controller="Categories" asp-action="Index">Danh mục</a>
+                <a class="nav-link text-white" asp-controller="Drinks" asp-action="Index">Sản phẩm</a>
+                <a class="nav-link text-white" asp-controller="Bills" asp-action="Index">Hóa đơn</a>
+                @if (User.IsInRole("Manager")) { <a class="nav-link text-white" asp-controller="Bills" asp-action="Statistics">Thống kê</a> }
+                <span class="small">@User.Identity.Name (@(User.IsInRole("Manager") ? "Manager" : "Employee"))</span>
+                <form asp-controller="Login" asp-action="Logout" method="post" class="m-0">
+                    @Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-light">Đăng xuất</button>
                 </form>
             </div>
         }
-    </header>
-    <main>@RenderBody()</main>
+    </div>
+</nav>
+<main class="container pb-5">@RenderBody()</main>
+<script src="~/vendor/bootstrap/bootstrap.bundle.min.js" asp-append-version="true"></script>
 </body>
 </html>

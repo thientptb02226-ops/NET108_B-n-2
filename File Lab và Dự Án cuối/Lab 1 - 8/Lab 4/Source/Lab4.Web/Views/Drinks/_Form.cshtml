@@ -1,0 +1,16 @@
+@model Lab4.Web.Models.DrinkForm
+@using Lab3.Entities
+@{
+    var categories = (List<Category>)ViewBag.Categories;
+}
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="CategoryId" class="form-label">Danh mục</label>
+    <select asp-for="CategoryId" class="form-select" required><option value="">Chọn danh mục</option>
+        @foreach (var item in categories) { <option value="@item.Id">@item.Name</option> }
+    </select></div>
+<div class="mb-3"><label asp-for="Name" class="form-label">Tên sản phẩm</label><input asp-for="Name" class="form-control" required maxlength="250" /></div>
+<div class="mb-3"><label asp-for="Price" class="form-label">Giá (₫)</label><input asp-for="Price" type="number" class="form-control" min="0" required /></div>
+<div class="mb-3"><label asp-for="Image" class="form-label">Đường dẫn ảnh</label><input asp-for="Image" class="form-control" maxlength="250" /></div>
+<div class="mb-3"><label asp-for="Description" class="form-label">Mô tả</label><textarea asp-for="Description" class="form-control"></textarea></div>
+<div class="form-check mb-3"><input asp-for="Active" class="form-check-input" /><label asp-for="Active" class="form-check-label">Đang bán</label></div>
+<button type="submit" class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>

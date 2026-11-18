@@ -82,6 +82,8 @@ try {
     $manager = New-Client
     $loginPage = Send $manager 'GET' '/Login/Login'
     Require ($loginPage.Status -eq 200) 'Login page failed.'
+    $bootstrap = Send $manager 'GET' '/vendor/bootstrap/bootstrap.min.css'
+    Require ($bootstrap.Status -eq 200 -and $bootstrap.Body.Contains('Bootstrap')) 'Local Bootstrap asset is missing.'
     SaveEvidence '01-login.html' $loginPage.Body
     $badLogin = Send $manager 'POST' '/Login/Login' @{
         Email = $env:LAB4_MANAGER_EMAIL; Password = 'wrong-password'
@@ -138,6 +140,59 @@ try {
     $csrfPost = Send $manager 'POST' '/Categories/Create' @{ Name = 'No token' }
     Require ($csrfPost.Status -eq 400) 'Missing antiforgery token was accepted.'
 
+    $drinkPage = Send $manager 'GET' '/Drinks/Create'
+    Require ($drinkPage.Status -eq 200) 'Manager cannot open product form.'
+    $invalidDrink = Send $manager 'POST' '/Drinks/Create' @{
+        CategoryId = "$id"; Name = 'Invalid'; Price = '-1'
+        __RequestVerificationToken = (Token $drinkPage.Body)
+    }
+    Require ($invalidDrink.Status -eq 200 -and $invalidDrink.Body.Contains('validation-summary-errors')) 'Negative product price was accepted.'
+    $drinkCreate = Send $manager 'POST' '/Drinks/Create' @{
+        CategoryId = "$id"; Name = "Smoke product $tag"; Price = '35000'; Active = 'true'
+        __RequestVerificationToken = (Token $drinkPage.Body)
+    }
+    Require ($drinkCreate.Status -eq 302 -and $drinkCreate.Location -match '/Drinks/Details/(\d+)') 'Product create failed.'
+    $drinkId = [int]$Matches[1]
+    Require ((Send $manager 'GET' "/Drinks/Details/$drinkId").Status -eq 200) 'Product details failed.'
+    $drinkEditPage = Send $manager 'GET' "/Drinks/Edit/$drinkId"
+    $drinkEdited = Send $manager 'POST' "/Drinks/Edit/$drinkId" @{
+        CategoryId = "$id"; Name = "Smoke product $tag edited"; Price = '35000'; Active = 'true'
+        __RequestVerificationToken = (Token $drinkEditPage.Body)
+    }
+    Require ($drinkEdited.Status -eq 302) 'Product edit failed.'
+    Require ((Send $manager 'GET' "/Drinks/Details/$drinkId").Body.Contains('edited')) 'Product edit was not persisted.'
+    Require ((Send $employee 'GET' '/Drinks').Status -eq 200) 'Employee cannot list products.'
+    $employeeDrinkEdit = Send $employee 'GET' "/Drinks/Edit/$drinkId"
+    Require ($employeeDrinkEdit.Status -eq 302 -and $employeeDrinkEdit.Location.Contains('AccessDenied')) 'Employee could edit product.'
+
+    $salePage = Send $employee 'GET' '/Bills/Create'
+    Require ($salePage.Status -eq 200) 'Employee cannot create sale.'
+    $invalidSale = Send $employee 'POST' '/Bills/Create' @{
+        DrinkId = "$drinkId"; Quantity = '0'; __RequestVerificationToken = (Token $salePage.Body)
+    }
+    Require ($invalidSale.Status -eq 200 -and $invalidSale.Body.Contains('validation-summary-errors')) 'Zero sale quantity was accepted.'
+    $saleCreate = Send $employee 'POST' '/Bills/Create' @{
+        DrinkId = "$drinkId"; Quantity = '2'; __RequestVerificationToken = (Token $salePage.Body)
+    }
+    Require ($saleCreate.Status -eq 302 -and $saleCreate.Location -match '/Bills/Details/(\d+)') 'Sale create failed.'
+    $billId = [int]$Matches[1]
+    $saleDetails = Send $manager 'GET' "/Bills/Details/$billId"
+    Require ($saleDetails.Status -eq 200 -and $saleDetails.Body.Contains('70,000')) 'Sale total or details failed.'
+    Require ((Send $manager 'GET' '/Bills/Statistics').Status -eq 200) 'Statistics failed.'
+    $employeeStatistics = Send $employee 'GET' '/Bills/Statistics'
+    Require ($employeeStatistics.Status -eq 302 -and $employeeStatistics.Location.Contains('AccessDenied')) 'Employee could open statistics.'
+    $billDeletePage = Send $manager 'GET' "/Bills/Delete/$billId"
+    $billDeleted = Send $manager 'POST' "/Bills/Delete/$billId" @{
+        __RequestVerificationToken = (Token $billDeletePage.Body)
+    }
+    Require ($billDeleted.Status -eq 302) 'New bill delete failed.'
+    Require ((Send $manager 'GET' "/Bills/Details/$billId").Status -eq 404) 'Bill still exists.'
+    $drinkDeletePage = Send $manager 'GET' "/Drinks/Delete/$drinkId"
+    $drinkDeleted = Send $manager 'POST' "/Drinks/Delete/$drinkId" @{
+        __RequestVerificationToken = (Token $drinkDeletePage.Body)
+    }
+    Require ($drinkDeleted.Status -eq 302) 'Product delete failed.'
+
     $deletePage = Send $manager 'GET' "/Categories/Delete/$id"
     $deleted = Send $manager 'POST' "/Categories/Delete/$id" @{
         __RequestVerificationToken = (Token $deletePage.Body)
@@ -151,7 +206,7 @@ try {
     }
     Require ($logout.Status -eq 302) 'Logout failed.'
     Require ((Send $manager 'GET' '/Categories').Status -eq 302) 'Cookie still authorizes after logout.'
-    'PASS: login/logout, anonymous redirect, roles, CSRF, bad password and category CRUD over HTTP.'
+    'PASS: login/logout, roles, CSRF, category/product CRUD, transactional sale and statistics over HTTP.'
 }
 finally {
     if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force }

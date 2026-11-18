@@ -31,13 +31,15 @@ public static class CommerceEndpoints
         privateApi.MapPost("/orders/{id:guid}/cancel", CancelOrder);
     }
 
-    private static async Task<IResult> GetProducts(string? q, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetProducts(string? q, string? category, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
     {
         if (q?.Length > 100) return Error(400, "invalid_query", "Search text is too long.");
+        if (category is not null && !ValidCategory(category)) return Error(400, "invalid_category", "Unknown product category.");
         if (page is < 1 or > 10000) return Error(400, "invalid_page", "Page must be between 1 and 10000.");
         var p = page ?? 1;
         var size = Math.Clamp(pageSize ?? 20, 1, 50);
         var query = db.Products.AsNoTracking().Where(x => x.IsPublished);
+        if (category is not null) query = query.Where(x => x.Category == category);
         if (!string.IsNullOrWhiteSpace(q))
         {
             var term = q.Trim();
@@ -61,16 +63,18 @@ public static class CommerceEndpoints
     private static object ToProductView(Product product) => new
     {
         product.Id, product.Name, product.Description, currency = "VND",
+        product.Category, product.ImageUrl, product.Model3dUrl, product.SellerName, product.WarehouseName, product.IsDemo,
+        isBook = product.Category == "books",
         variants = product.Variants.Where(v => v.IsActive).OrderBy(v => v.Sku)
             .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, v.Stock })
     };
 
     private static async Task<IResult> CreateProduct(CreateProductRequest request, CommerceDbContext db, CancellationToken ct)
     {
-        if (!ValidProduct(request.Name, request.Description) || request.Variants is null || request.Variants.Count is < 1 or > 100 ||
+        if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl) || request.Variants is null || request.Variants.Count is < 1 or > 100 ||
             request.Variants.Any(v => string.IsNullOrWhiteSpace(v.Sku) || v.Sku.Length > 80 || string.IsNullOrWhiteSpace(v.Name) || v.Name.Length > 150 || v.PriceVnd is < 0 or > 1_000_000_000_000 || v.Stock < 0))
             return Error(400, "invalid_product", "Product or variant data is invalid.");
-        var product = new Product { Name = request.Name.Trim(), Description = request.Description.Trim() };
+        var product = new Product { Name = request.Name.Trim(), Description = request.Description.Trim(), Category = request.Category, Model3dUrl = request.Model3dUrl };
         product.Variants = request.Variants.Select(v => new ProductVariant
         {
             Sku = v.Sku.Trim().ToUpperInvariant(), Name = v.Name.Trim(), PriceVnd = v.PriceVnd, Stock = v.Stock
@@ -86,11 +90,14 @@ public static class CommerceEndpoints
 
     private static async Task<IResult> UpdateProduct(Guid id, UpdateProductRequest request, CommerceDbContext db, CancellationToken ct)
     {
-        if (!ValidProduct(request.Name, request.Description)) return Error(400, "invalid_product", "Product data is invalid.");
+        if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl)) return Error(400, "invalid_product", "Product data is invalid.");
         var product = await db.Products.FindAsync([id], ct);
         if (product is null) return Results.NotFound();
         product.Name = request.Name.Trim();
         product.Description = request.Description.Trim();
+        if (request.Category is not null) product.Category = request.Category;
+        if (request.Model3dUrl is not null)
+            product.Model3dUrl = request.Model3dUrl.Length == 0 ? null : request.Model3dUrl;
         await db.SaveChangesAsync(ct);
         return Results.NoContent();
     }
@@ -134,6 +141,14 @@ public static class CommerceEndpoints
     private static bool ValidProduct(string? name, string? description) =>
         !string.IsNullOrWhiteSpace(name) && name.Length <= 200 &&
         !string.IsNullOrWhiteSpace(description) && description.Length <= 4000;
+
+    private static bool ValidCategory(string category) =>
+        category is "books" or "fashion" or "stationery" or "tools" or "gifts";
+
+    private static bool ValidModelUrl(string? url) =>
+        string.IsNullOrEmpty(url) || (!url.StartsWith("/assets/models/demo-", StringComparison.OrdinalIgnoreCase) &&
+            System.Text.RegularExpressions.Regex.IsMatch(
+                url, @"\A/assets/models/[A-Za-z0-9_-]+\.glb\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
     private static async Task<IResult> CreateCart(ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
     {
@@ -307,7 +322,7 @@ public static class CommerceEndpoints
 }
 
 public sealed record CreateVariantRequest(string Sku, string Name, long PriceVnd, int Stock);
-public sealed record CreateProductRequest(string Name, string Description, List<CreateVariantRequest> Variants);
-public sealed record UpdateProductRequest(string Name, string Description);
+public sealed record CreateProductRequest(string Name, string Description, List<CreateVariantRequest> Variants, string? Category = null, string? Model3dUrl = null);
+public sealed record UpdateProductRequest(string Name, string Description, string? Category = null, string? Model3dUrl = null);
 public sealed record SetCartItemRequest(int Quantity);
 public sealed record StockAdjustmentRequest(int Delta, string Reason);

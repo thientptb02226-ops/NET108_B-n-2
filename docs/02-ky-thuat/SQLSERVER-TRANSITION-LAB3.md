@@ -21,18 +21,19 @@
 
 Identity user/role ID và khóa ghép login/token giới hạn 128 ký tự trong EF model để các primary key/index không vượt giới hạn khóa của SQL Server; ID hiện tại do Identity tạo dưới dạng chuỗi GUID ngắn hơn giới hạn này.
 
-EF migration PostgreSQL cũ bị thay khỏi assembly hiện tại; Git history vẫn giữ mã nguồn cũ. Migration `SqlServerInitial` mới tạo schema `commerce` và bảng trên **SQL Server trống**. EF migrator chạy riêng bằng `--migrate` trước API. Script T-SQL idempotent tạo bằng `dotnet ef migrations script --idempotent --project src/Net108Khai.Api --startup-project src/Net108Khai.Api`; kiểm nội dung trước khi áp dụng ngoài Development.
+EF migration PostgreSQL cũ bị thay khỏi assembly hiện tại; Git history vẫn giữ mã nguồn cũ. Migration `SqlServerInitial` mới tạo schema `commerce` và bảng trên **SQL Server trống**. EF migrator chạy riêng bằng `--migrate` trước API. Trước khi dùng `dotnet ef`, đặt `ConnectionStrings__Commerce` trong môi trường. Script T-SQL idempotent tạo bằng `dotnet ef migrations script --idempotent --project src/Net108Khai.Api --startup-project src/Net108Khai.Api`; kiểm nội dung trước khi áp dụng ngoài Development.
 
 **Dữ liệu cũ:** chuyển provider không chuyển dữ liệu. Volume PostgreSQL cũ không bị xóa bởi Compose mới; không dùng `docker compose down -v` để dọn môi trường khi chưa sao lưu. Nếu đã có đơn/tài khoản thật trên PostgreSQL, TV1 phải lập kế hoạch export → ánh xạ kiểu/trường → nhập SQL Server → đối soát số dòng/tổng tiền/quyền → rollback, rồi kiểm thử trên bản sao. Chưa có bằng chứng chạy kế hoạch này; không đổi connection string của hệ thống đang giữ dữ liệu thật trước khi hoàn tất.
 
 ## Cấu hình và kiểm chứng
 
-`.env.example` chỉ có mật khẩu **mẫu phát triển**; `.env` được ignore. Compose dùng `MSSQL_SA_PASSWORD` và `ACCEPT_EULA=Y` cho image Developer. Connection string Development bật `Encrypt=True;TrustServerCertificate=True` vì chứng chỉ container tự ký. Môi trường thật cần tài khoản quyền tối thiểu, chứng chỉ TLS được tin cậy và secret ngoài repo; không dùng cấu hình Development để phát hành.
+`.env.example` để trống mật khẩu; `.env` được ignore. Compose yêu cầu `MSSQL_SA_PASSWORD` và `ACCEPT_EULA=Y` cho image Developer. Với volume SQL Server đã tồn tại, phải đổi mật khẩu tài khoản `sa` trong SQL Server trước khi đổi giá trị `.env`; chỉ sửa `.env` không đổi mật khẩu trong database. Connection string Development bật `Encrypt=True;TrustServerCertificate=True` vì chứng chỉ container tự ký. Môi trường thật cần tài khoản quyền tối thiểu, chứng chỉ TLS được tin cậy và secret ngoài repo; không dùng cấu hình Development để phát hành.
 
 Trên máy có Docker Engine, TV1 chạy:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Điền MSSQL_SA_PASSWORD mạnh, riêng cho máy này trong .env trước khi chạy.
 docker compose config --quiet
 docker compose up --build -d
 Invoke-RestMethod http://localhost:8080/health/ready

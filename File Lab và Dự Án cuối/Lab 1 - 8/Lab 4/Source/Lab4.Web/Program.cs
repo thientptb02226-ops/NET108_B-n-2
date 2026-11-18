@@ -18,6 +18,9 @@ var connection = Environment.GetEnvironmentVariable("LAB3_SQL_CONNECTION")
 
 builder.Services.AddSingleton(new DBUtil(connection));
 builder.Services.AddScoped<CategoryDal>();
+builder.Services.AddScoped<DrinkDal>();
+builder.Services.AddScoped<BillDal>();
+builder.Services.AddScoped<BillDetailDal>();
 builder.Services.AddScoped<UserDal>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -4,6 +4,8 @@
 
 ## 1. Quyết định đã nhận và quyết định còn mở
 
+**Yêu cầu thay đổi 17/11/2026:** mở thêm trang danh mục quần áo và đồ dùng học tập/bàn làm việc bên cạnh sách, văn phòng phẩm; giữ thư viện đọc 3D. `maison-vell` là mẫu chọn quần áo. Trình xem 3D tại trang chi tiết phải gắn với tư liệu của đúng SKU. Chưa có mô hình 3D sản phẩm thật trong repo, nên hiệu ứng chiều sâu từ một ảnh chỉ được gọi là minh họa. Cần danh sách sản phẩm thật và quyền dùng tư liệu trước khi nghiệm thu W01/W02 cho phạm vi mới.
+
 | Nội dung | Trạng thái/ngày | Tác động thiết kế |
 | --- | --- | --- |
 | Đồ dùng học tập, sách giấy; đọc mẫu miễn phí; nhạc MP3 chọn tại máy người dùng | Đã chốt 2026-11-10 | Catalog vật lý, bản đọc mẫu có quyền; không bán ebook/phát nhạc server ở bản đầu. |

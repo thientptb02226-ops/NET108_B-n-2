@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography.X509Certificates;
 using System.Net;
+using System.Net.Mail;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Net108Khai.Api.Data;
@@ -161,7 +163,15 @@ if (string.IsNullOrWhiteSpace(app.Configuration["Smtp:Host"]) ||
      (string.IsNullOrWhiteSpace(app.Configuration["Smtp:User"]) || string.IsNullOrWhiteSpace(app.Configuration["Smtp:Password"]))))
     throw new InvalidOperationException("SMTP Host and From are required; production also requires User and Password.");
 
-if (!app.Environment.IsDevelopment()) app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = exception => exception switch
+    {
+        BadHttpRequestException => StatusCodes.Status400BadRequest,
+        SmtpException => StatusCodes.Status503ServiceUnavailable,
+        _ => StatusCodes.Status500InternalServerError
+    }
+});
 
 if (trustedProxies.Length > 0) app.UseForwardedHeaders();
 if (origins.Length > 0) app.UseCors("frontend");

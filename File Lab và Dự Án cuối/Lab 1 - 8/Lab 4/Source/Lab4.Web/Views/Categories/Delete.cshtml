@@ -7,6 +7,6 @@
 <div asp-validation-summary="All" class="error"></div>
 <form method="post">
     @Html.AntiForgeryToken()
-    <button type="submit">Xác nhận xóa</button>
-    <a asp-action="Index">Hủy</a>
+    <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
 </form>

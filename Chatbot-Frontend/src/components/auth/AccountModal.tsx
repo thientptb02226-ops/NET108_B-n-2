@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   X, 
   ShieldCheck, 
@@ -8,16 +8,14 @@ import {
   CheckCircle2, 
   AlertCircle, 
   ExternalLink,
-  RefreshCw,
   Key
 } from 'lucide-react';
-import { UserProfile, UserRole } from '../../types';
+import { UserProfile } from '../../types';
 
 interface AccountModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: UserProfile;
-  onUserUpdated: (user: UserProfile) => void;
   onLogout: () => void;
   onOpenOrders: () => void;
   onOpenSellerBackOffice?: () => void;
@@ -27,22 +25,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   isOpen,
   onClose,
   currentUser,
-  onUserUpdated,
   onLogout,
   onOpenOrders,
   onOpenSellerBackOffice
 }) => {
-  const [isSimulatingRole, setIsSimulatingRole] = useState(false);
-
   if (!isOpen) return null;
-
-  const handleRoleSimulation = (role: UserRole) => {
-    const updated: UserProfile = {
-      ...currentUser,
-      roles: [role]
-    };
-    onUserUpdated(updated);
-  };
 
   const isStaffOrSeller = currentUser.roles.some(r => 
     ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent'].includes(r)
@@ -106,16 +93,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
           {/* Role Badges */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Vai trò hiện tại</span>
-              <button 
-                onClick={() => setIsSimulatingRole(!isSimulatingRole)}
-                className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1"
-              >
-                <RefreshCw className="w-3 h-3" />
-                {isSimulatingRole ? 'Đóng chuyển vai trò' : 'Thử nghiệm vai trò (Prototype)'}
-              </button>
-            </div>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Vai trò hiện tại</span>
             
             <div className="flex flex-wrap gap-2">
               {currentUser.roles.map((role) => (
@@ -133,29 +111,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               ))}
             </div>
 
-            {/* Prototype Role Switcher */}
-            {isSimulatingRole && (
-              <div className="mt-3 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">
-                <p className="text-xs text-amber-900 font-medium">
-                  <strong>Giả lập phân quyền Prototype W02:</strong> Chọn vai trò để kiểm tra giao diện & quyền truy cập tương ứng:
-                </p>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  {(['Buyer', 'CatalogManager', 'InventoryManager', 'SupportAgent', 'Admin'] as UserRole[]).map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => handleRoleSimulation(r)}
-                      className={`text-xs py-2 px-3 rounded-xl font-medium text-left transition-all border ${
-                        currentUser.roles.includes(r)
-                          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                          : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-100/50'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Quick Actions */}

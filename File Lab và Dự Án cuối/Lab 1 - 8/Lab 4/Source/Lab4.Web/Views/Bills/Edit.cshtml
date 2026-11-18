@@ -1,0 +1,6 @@
+@model Lab3.Entities.Bill
+@{ ViewData["Title"] = "Đổi trạng thái hóa đơn"; }
+<h1>Đổi trạng thái @Model.Code</h1><p>Trạng thái hiện tại: @Model.Status</p>
+<form method="post">@Html.AntiForgeryToken()<label for="status" class="form-label">Trạng thái mới</label>
+<select id="status" name="status" class="form-select mb-3" required><option value="paid">Đã thanh toán</option><option value="cancelled">Đã hủy</option></select>
+<button type="submit" class="btn btn-primary">Lưu</button> <a asp-action="Details" asp-route-id="@Model.Id">Hủy</a></form>

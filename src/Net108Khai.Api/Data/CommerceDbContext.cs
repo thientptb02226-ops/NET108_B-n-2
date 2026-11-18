@@ -45,6 +45,11 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.HasKey(x => x.Id);
             b.Property(x => x.Name).HasMaxLength(200).IsRequired();
             b.Property(x => x.Description).HasMaxLength(4000).IsRequired();
+            b.Property(x => x.Category).HasMaxLength(30);
+            b.Property(x => x.ImageUrl).HasMaxLength(500);
+            b.Property(x => x.Model3dUrl).HasMaxLength(500);
+            b.Property(x => x.SellerName).HasMaxLength(150);
+            b.Property(x => x.WarehouseName).HasMaxLength(150);
             b.HasMany(x => x.Variants).WithOne(x => x.Product).HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => x.IsPublished);
         });

@@ -8,6 +8,35 @@
 
 Ứng dụng **không tự chạy migration lúc nhận HTTP**. Lệnh `--migrate` áp dụng migration rồi seed sản phẩm mẫu chỉ khi Development và `Demo:SeedProducts=true`; Compose chạy service `migrate` trước API. Lệnh `--verify-db` mới chỉ đọc CSDL, không tạo/xóa/cập nhật bảng hoặc dữ liệu.
 
+## Dữ liệu mẫu cho trang cửa hàng
+
+Migration `CatalogDemoMetadata` bổ sung loại hàng, đường dẫn ảnh, tên người bán/kho để API trả đủ dữ liệu hiển thị. Seed Development tạo 8 sản phẩm mẫu (2 sách giấy, 6 đồ dùng học tập), SKU `DEMO-BOOK-*` và `DEMO-STAT-*`; chạy lại không nhân đôi SKU hay bút toán tồn đầu. Ảnh HD lưu trong `Chatbot-Frontend/public/assets/products`. API trả `isDemo: true` để giao diện ghi rõ “Dữ liệu mẫu”. Tên người bán/kho hiện chỉ là thông tin hiển thị; chưa có bảng và quy trình nhiều người bán/nhiều kho hoàn chỉnh. Giá và tồn mẫu không phải giá niêm yết hay cam kết bán hàng thật. Ảnh minh họa loại sản phẩm, chưa phải ảnh của SKU thật.
+
+Nguồn ảnh mẫu tải ngày 2026-11-17 theo [Unsplash License](https://unsplash.com/license). Giấy phép cho phép sử dụng trên website thương mại; ghi nguồn để nhóm thay ảnh sản phẩm thật khi có hàng và quyền sử dụng:
+
+| Ảnh trong dự án | Trang nguồn |
+| --- | --- |
+| `demo-book-study.jpg` | [Martin de Arriba](https://unsplash.com/photos/stack-of-books-on-white-table-EuCpEo1BKZQ) |
+| `demo-book-stories.jpg` | [Ryan Graybill](https://unsplash.com/photos/opened-book-on-table-MPkstF4BmCQ) |
+| `demo-planner.jpg` | [Walls.io](https://unsplash.com/photos/a-planner-with-a-pen-on-top-of-it-SVSv55PttQk) |
+| `demo-pens.jpg` | [Urja Bhatt](https://unsplash.com/photos/a-bunch-of-different-colored-pens-and-markers-P2KEsAsvszo) |
+| `demo-markers.jpg` | [Mel Poole](https://unsplash.com/photos/multi-colored-pen-lot-on-white-background-6Hn-OWmhZUw) |
+| `demo-organizer.jpg` | [Sou Jest](https://unsplash.com/photos/white-office-organizer-with-files-on-desk-V-OCHNjTLAU) |
+| `demo-notebook.jpg` | [Fiona Murray-deGraaff](https://unsplash.com/photos/a-notepad-pen-and-paper-clips-on-a-white-surface-wFJYe_LC1vM) |
+| `demo-files.jpg` | [Future Canvas](https://unsplash.com/photos/translucent-file-folder-with-stacked-papers-83edEXnYaH8) |
+
+Với SQL Server LocalDB trên Windows, chạy lệnh sau trong thư mục gốc dự án rồi mở `http://localhost:3000` (frontend chuyển `/api` tới API tại cổng 5274):
+
+```powershell
+$env:Demo__SeedProducts = 'true'
+dotnet run --project src/Net108Khai.Api -- --migrate
+dotnet run --project src/Net108Khai.Api
+```
+
+Trong Docker, service `migrate` của `compose.yaml` đã bật cờ seed tương ứng. Không bật cờ này trên production; không đưa database Development có sản phẩm mẫu vào production.
+
+**Kiểm tra 2026-11-17:** LocalDB có 2 migration; `--verify-db` PASS. Chạy seed hai lần, `GET /api/v1/products?pageSize=50` vẫn trả đúng 8 sản phẩm mẫu; tìm `q=bút` trả 3 kết quả; cả 8 đường dẫn ảnh đều có file. Frontend gọi API qua proxy cổng 3000 nhận đủ 8 sản phẩm. Docker Engine trên máy hiện không chạy nên chưa kiểm thử đường Compose.
+
 ```powershell
 sqllocaldb start MSSQLLocalDB
 dotnet build Net108Khai.slnx
@@ -23,7 +52,7 @@ Nếu dùng SQL Server khác, đặt `ConnectionStrings__Commerce` trong môi tr
 | Thành phần hiện có | Trách nhiệm đã kiểm/giới hạn |
 | --- | --- |
 | `CommerceDbContext` + migration | Ánh xạ Code First baseline, check/unique/index cho sản phẩm, tồn tổng, giỏ và đơn. Chưa phải schema nhiều seller/kho. |
-| `CommerceDbContextFactory` | Tạo context design-time cho `dotnet ef`; connection mặc định chỉ phục vụ dev. |
+| `CommerceDbContextFactory` | Tạo context design-time cho `dotnet ef`; yêu cầu `ConnectionStrings__Commerce` từ môi trường, không dùng mật khẩu mặc định. |
 | `DatabaseDiagnostics` | Kiểm read-only provider, kết nối, migration và bảng đại diện qua `--verify-db`; chạy LocalDB thành công. |
 | `/health/ready` | Truy vấn bảng Products để phát hiện DB chưa sẵn; đã trả `ready` qua HTTP localhost. |
 | `AdminBootstrap` | Bootstrap Admin và cấp role từ cấu hình CLI; role seller scoped chưa có. |

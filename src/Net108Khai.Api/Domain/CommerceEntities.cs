@@ -18,6 +18,12 @@ public sealed class Product
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Name { get; set; }
     public required string Description { get; set; }
+    public string? Category { get; set; }
+    public string? ImageUrl { get; set; }
+    public string? Model3dUrl { get; set; }
+    public string? SellerName { get; set; }
+    public string? WarehouseName { get; set; }
+    public bool IsDemo { get; set; }
     public bool IsPublished { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<ProductVariant> Variants { get; set; } = [];

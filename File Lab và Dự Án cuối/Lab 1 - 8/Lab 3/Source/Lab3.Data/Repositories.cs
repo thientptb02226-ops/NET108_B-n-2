@@ -66,6 +66,63 @@ public sealed class BillDal(DBUtil db)
         "UPDATE bills SET user_id = @1, code = @2, created_at = @3, total = @4, status = @5 WHERE id = @6",
         [item.UserId, item.Code, item.CreatedAt.ToDateTime(TimeOnly.MinValue), item.Total, item.Status, item.Id]) == 1;
     public bool Delete(int id) => db.ExecuteNonQuery("DELETE FROM bills WHERE id = @1", [id]) == 1;
+
+    public int CreateSale(int userId, int drinkId, int quantity)
+    {
+        if (quantity is < 1 or > 1000) throw new ArgumentOutOfRangeException(nameof(quantity));
+        var code = Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
+        return Convert.ToInt32(db.ExecuteScalar("""
+            SET XACT_ABORT ON;
+            BEGIN TRY
+                BEGIN TRANSACTION;
+                DECLARE @price int = (SELECT price FROM drinks WITH (UPDLOCK, HOLDLOCK) WHERE id = @2 AND active = 1);
+                IF @price IS NULL THROW 50001, 'Product is unavailable.', 1;
+                IF @price > 2147483647 / @3 THROW 50002, 'Total exceeds supported amount.', 1;
+                INSERT INTO bills(user_id, code, created_at, total, status)
+                    VALUES (@1, @4, CONVERT(date, GETDATE()), @price * @3, 'new');
+                DECLARE @billId int = CAST(SCOPE_IDENTITY() AS int);
+                INSERT INTO bill_details(bill_id, drink_id, quantity, price)
+                    VALUES (@billId, @2, @3, @price);
+                COMMIT TRANSACTION;
+                SELECT @billId;
+            END TRY
+            BEGIN CATCH
+                IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                THROW;
+            END CATCH
+            """, [userId, drinkId, quantity, code]));
+    }
+
+    public bool UpdateStatus(int id, string status) => db.ExecuteNonQuery(
+        "UPDATE bills SET status = @1 WHERE id = @2 AND status = 'new'", [status, id]) == 1;
+
+    public bool DeleteNew(int id) => Convert.ToInt32(db.ExecuteScalar("""
+        SET XACT_ABORT ON;
+        BEGIN TRY
+            BEGIN TRANSACTION;
+            IF NOT EXISTS (SELECT 1 FROM bills WITH (UPDLOCK, HOLDLOCK) WHERE id = @1 AND status = 'new')
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT 0;
+            END
+            ELSE
+            BEGIN
+                DELETE FROM bill_details WHERE bill_id = @1;
+                DELETE FROM bills WHERE id = @1;
+                COMMIT TRANSACTION;
+                SELECT 1;
+            END
+        END TRY
+        BEGIN CATCH
+            IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH
+        """, [id])) == 1;
+
+    public DataTable GetSalesSummary() => db.QueryDataTable("""
+        SELECT status, COUNT(*) AS bill_count, COALESCE(SUM(CAST(total AS bigint)), 0) AS total
+        FROM bills GROUP BY status ORDER BY status
+        """, []);
 }
 
 public sealed class BillDetailDal(DBUtil db)

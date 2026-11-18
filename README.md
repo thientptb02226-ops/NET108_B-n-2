@@ -15,20 +15,48 @@ ASP.NET Core 10, EF Core Code First và SQL Server từ Lab 3. CSDL giao dịch 
 ## Chạy phát triển bằng Docker
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Điền MSSQL_SA_PASSWORD mạnh, riêng cho máy này trong .env trước khi chạy.
 docker compose up --build -d
 Invoke-RestMethod http://localhost:8080/health/ready
 ./scripts/smoke.ps1
 ```
 
-Compose khởi động SQL Server 2022 Developer và Mailpit, chạy **migrator một lần**, rồi khởi động API. Migrator chỉ thêm sản phẩm mẫu khi ở `Development`. Dữ liệu mới lưu trong volume `sqlserver_data`; volume PostgreSQL cũ được giữ nguyên. Khóa xác thực lưu ở `protection_keys`. `docker compose down` không xóa các volume. Email thử xem tại `http://localhost:8025`. Trang OpenAPI phát triển: `http://localhost:8080/openapi/v1.json`. Docker Engine phải chạy trước khi dùng Compose. Đổi `MSSQL_SA_PASSWORD` trong `.env` trước khi dùng ngoài máy cá nhân; `TrustServerCertificate=True` chỉ dành cho môi trường phát triển.
+Compose khởi động SQL Server 2022 Developer và Mailpit, chạy **migrator một lần**, rồi khởi động API. Migrator chỉ thêm sản phẩm mẫu khi ở `Development`. Dữ liệu mới lưu trong volume `sqlserver_data`; volume PostgreSQL cũ được giữ nguyên. Khóa xác thực lưu ở `protection_keys`. `docker compose down` không xóa các volume. Email thử xem tại `http://localhost:8025`. Trang OpenAPI phát triển: `http://localhost:8080/openapi/v1.json`. Docker Engine phải chạy trước khi dùng Compose. `MSSQL_SA_PASSWORD` bắt buộc có trong `.env`; `TrustServerCertificate=True` chỉ dành cho môi trường phát triển.
 
 ## Chạy .NET trực tiếp
+
+Trên Windows đã cài .NET SDK, Node.js và SQL Server LocalDB, có thể chạy cả API lẫn frontend bằng **một lệnh** từ bất kỳ thư mục nào:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Net108Khai\scripts\start-commerce.ps1
+```
+
+Script chạy migration Code First và seed **50 sản phẩm mẫu** (10 sản phẩm cho mỗi nhóm sách, quần áo, văn phòng phẩm, đồ dùng học tập và quà tặng), mở API trên cổng 5274 và Vite trên cổng 3000; nhấn `Ctrl+C` để dừng phiên chạy. Dữ liệu này có nhãn mẫu, chỉ được seed trong Development và có SKU cố định để chạy lại không tạo trùng. Ảnh SVG minh họa được tạo bởi `python scripts/generate_demo_product_art.py`; chúng không phải ảnh hàng bán thật. Log API ở `data/logs/`.
+
+Nếu máy Windows dùng SQL Server LocalDB và không chạy Docker, mở hai cửa sổ PowerShell tại thư mục dự án:
+
+```powershell
+# Cửa sổ 1: khởi động LocalDB rồi chạy API
+sqllocaldb start MSSQLLocalDB
+dotnet run --project src/Net108Khai.Api --launch-profile http -- --verify-db
+dotnet run --project src/Net108Khai.Api --launch-profile http
+```
+
+```powershell
+# Cửa sổ 2: chạy web
+cd Chatbot-Frontend
+npm run dev
+```
+
+Mở `http://localhost:3000`. Vite chuyển `/api` sang API tại `http://localhost:5274`. Nếu `/health/ready` không trả 200, kiểm tra LocalDB trước khi thử tải lại sản phẩm. Cấu hình LocalDB chỉ dùng cho máy phát triển; môi trường Docker dùng quy trình dưới đây.
 
 ```powershell
 docker compose up -d db
 docker compose up -d mailpit
-$env:ConnectionStrings__Commerce='Server=localhost,1433;Database=net108khai;User Id=sa;Password=Net108Khai!2026Dev;Encrypt=True;TrustServerCertificate=True'
+$dbPassword = (Get-Content .env | Where-Object { $_ -match '^MSSQL_SA_PASSWORD=' } | Select-Object -Last 1) -replace '^MSSQL_SA_PASSWORD=', ''
+if (-not $dbPassword) { throw 'Set MSSQL_SA_PASSWORD in .env first.' }
+$env:ConnectionStrings__Commerce = "Server=127.0.0.1,1433;Database=net108khai;User Id=sa;Password=$dbPassword;Encrypt=True;TrustServerCertificate=True"
 dotnet run --project src/Net108Khai.Api -- --migrate
 dotnet run --project src/Net108Khai.Api --urls http://localhost:8080
 ```

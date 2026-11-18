@@ -1,6 +1,6 @@
 # Hợp đồng xác thực Commerce v1
 
-Backend dùng ASP.NET Core Identity, SQL Server schema `commerce`, bearer token. Frontend do Antigravity thực hiện; tài liệu này là hợp đồng tích hợp. Các endpoint đã có code và build, nhưng chưa được kiểm thử end to end với SQL Server, SMTP và OAuth provider vì Docker Engine trên máy hiện chưa chạy.
+Backend dùng ASP.NET Core Identity, SQL Server schema `commerce`, bearer token. Frontend do Antigravity thực hiện; tài liệu này là hợp đồng tích hợp. Ngày 2026-11-16 đã cấu hình Google client cục bộ ngoài Git và kiểm tra route bắt đầu trả `302` tới Google với `redirect_uri=http://localhost:8080/signin-google`. Chưa kiểm thử end to end với tài khoản Google và email xác nhận; Docker Engine trên máy hiện chưa chạy.
 
 ## Vai trò và quyền
 
@@ -32,11 +32,13 @@ Backend chuyển về `Frontend:AuthCallbackUrl` cố định:
 - `?code=...`: mã trao đổi một lần, hết hạn sau 2 phút. Frontend gửi `POST /api/v1/auth/external/exchange` với `{ "code": "..." }` để nhận token JSON. Mã được lưu dạng SHA-256 trong CSDL, khóa hàng khi đổi và đánh dấu đã dùng. Không đưa access token hay refresh token vào URL.
 - `?error=account_exists_use_password`: email đã có tài khoản nhưng chưa liên kết provider. Người dùng đăng nhập bằng mật khẩu; backend không tự ghép theo email để tránh chiếm tài khoản. Tính năng liên kết tài khoản có xác nhận sẽ được thiết kế riêng.
 
+Frontend có route `/auth/callback`: xóa tham số `code` khỏi URL ngay khi nhận, đổi mã một lần và gọi `/auth/me`; lỗi hoặc yêu cầu xác nhận email hiển thị hướng dẫn thử lại. Đăng ký Google mới phải xác nhận email theo email gửi từ backend rồi khởi động đăng nhập Google thêm lần nữa. Với môi trường local, thêm chính xác `http://localhost:8080/signin-google` vào **Authorized redirect URIs** của OAuth client loại Web application trong Google Cloud Console. Chỉ thêm `http://localhost:3000` vào **Authorized JavaScript origins** nếu ứng dụng Google yêu cầu; frontend này bắt đầu luồng OAuth qua backend, không dùng client secret trong browser.
+
 Facebook có thể không cung cấp email; backend trả `provider_email_required`, người dùng dùng phương thức khác hoặc cấp quyền email. Lỗi cấu hình trả `provider_not_configured`. Frontend hiển thị lỗi, không coi OAuth thành công khi chưa đổi được token. Callback Production và ứng dụng phải dùng HTTPS.
 
 ## Cấu hình và bảo mật vận hành
 
-Compose Development: SQL Server, Mailpit SMTP `mailpit:1025`, API. `.env` có `MSSQL_SA_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `AUTH_CALLBACK_URL`; secret không commit. Google/Facebook thực tế chỉ kiểm được sau khi chủ dự án tạo ứng dụng, cấp credential và đăng ký URI callback.
+Compose Development: SQL Server, Mailpit SMTP `mailpit:1025`, API. `.env` có `MSSQL_SA_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `AUTH_CALLBACK_URL`; secret không commit. Khi chạy `dotnet run` trực tiếp ở Development, Google client ID và secret được đọc từ .NET User Secrets của project API. Nếu thay client, cập nhật cả User Secrets và `.env`. Google/Facebook thực tế chỉ kiểm được sau khi chủ dự án tạo ứng dụng, cấp credential và đăng ký URI callback.
 
 Production yêu cầu SMTP Host/Port/From/User/Password, `Smtp__EnableSsl=true`, HTTPS, `Frontend__AuthCallbackUrl` HTTPS, đường dẫn khóa Data Protection bền vững (`DataProtection__KeyPath`) và chứng chỉ PKCS#12 (`DataProtection__CertificatePath`, `DataProtection__CertificatePassword`) để mã hóa khóa khi lưu. Cần mount key volume riêng, giới hạn quyền file, quản lý chứng chỉ và backup. Không dùng Mailpit hay cấu hình Development khi triển khai công khai.
 

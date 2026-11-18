@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Minh họa Hành trình của một ý tưởng">
+<title>Minh họa Hành trình của một ý tưởng</title>
+<rect width="600" height="600" fill="#e9e3d3"/>
+<rect x="30" y="30" width="540" height="540" rx="18" fill="none" stroke="#2c5948" stroke-opacity=".35" stroke-width="2"/>
+<text x="300" y="72" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="3" fill="#2c5948">SÁCH</text>
+<rect x="205" y="110" width="205" height="275" rx="9" fill="#2c5948"/><path d="M228 110v275" stroke="#b68d54" stroke-width="12"/><path d="M260 180h115M260 210h90M260 306h115" stroke="#f7f2e7" stroke-width="7" stroke-linecap="round"/><path d="M205 385h205" stroke="#b68d54" stroke-width="14"/>
+<text x="300" y="441" text-anchor="middle" font-size="28" font-weight="700" fill="#223329">Hành trình của một ý</text><text x="300" y="478" text-anchor="middle" font-size="28" font-weight="700" fill="#223329">tưởng</text>
+<text x="300" y="560" text-anchor="middle" font-size="15" letter-spacing="2" fill="#2c5948">HÌNH MINH HỌA · DỮ LIỆU MẪU</text>
+</svg>

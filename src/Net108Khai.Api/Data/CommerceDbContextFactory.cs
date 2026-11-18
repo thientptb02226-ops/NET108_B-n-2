@@ -7,8 +7,9 @@ public sealed class CommerceDbContextFactory : IDesignTimeDbContextFactory<Comme
 {
     public CommerceDbContext CreateDbContext(string[] args)
     {
-        var connection = Environment.GetEnvironmentVariable("ConnectionStrings__Commerce")
-            ?? "Server=localhost,1433;Database=net108khai;User Id=sa;Password=Net108Khai!2026Dev;Encrypt=True;TrustServerCertificate=True";
+        var connection = Environment.GetEnvironmentVariable("ConnectionStrings__Commerce");
+        if (string.IsNullOrWhiteSpace(connection))
+            throw new InvalidOperationException("Set ConnectionStrings__Commerce before using EF design-time tools.");
         return new CommerceDbContext(new DbContextOptionsBuilder<CommerceDbContext>().UseSqlServer(connection).Options);
     }
 }

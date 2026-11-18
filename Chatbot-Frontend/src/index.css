@@ -10,12 +10,12 @@
   }
 
   body {
-    background-color: #F8FAF4;
+    background-color: #f4f5ef;
   }
 
   /* Taste-skill: Custom Focus Ring */
   :focus-visible {
-    @apply outline-none ring-2 ring-[#1F3FB0] ring-offset-2;
+    @apply outline-none ring-2 ring-[#165438] ring-offset-2;
   }
 }
 
@@ -59,7 +59,7 @@
   }
 }
 
-/* KhoaVerse Design System Tokens (100% Harmonized) */
+/* Net108Khai storefront and reader tokens */
 :root {
   --paper: #EDEBE6;
   --sheet: #F4F2ED;
@@ -77,6 +77,90 @@
   /* Reader Dimensions */
   --ph: min(72vh, calc(44vw * 1.4));
   --pw: calc(var(--ph) * 0.72);
+}
+
+.product-detail-stage { perspective: 1200px; }
+.product-detail-image { filter: drop-shadow(18px 28px 18px rgba(19, 37, 24, .22)); transition: transform .45s var(--ease), filter .45s var(--ease); }
+.product-detail-stage:hover .product-detail-image { transform: translateY(-3px) scale(1.025); filter: drop-shadow(24px 34px 22px rgba(19, 37, 24, .26)); }
+.product-detail-book { box-shadow: -7px 0 0 #d8c8a7, -12px 0 0 #5b4636; transform: rotateY(-9deg); }
+.product-detail-stage:hover .product-detail-book { transform: rotateY(-4deg) translateY(-3px) scale(1.025); }
+.auth-story { position: relative; isolation: isolate; background: #102c20 url('/assets/hero/net108-reading-nook-v2.png') center/cover no-repeat; }
+.auth-story::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(4,21,14,.56), transparent 42%, rgba(4,21,14,.79)); }
+.auth-story-book { flex: 1; min-height: 160px; }
+.auth-story-book span { display: none; }
+.auth-story .font-serif { font-size: clamp(2rem, 3vw, 2.8rem); font-style: italic; line-height: 1.08; }
+.auth-experience { box-shadow: 0 28px 90px rgba(2,25,15,.33); }
+.auth-form-panel { background: #fffdf8; }
+.auth-form-panel h2 { font-family: var(--serif); font-size: 1.6rem; }
+.auth-form-panel input { min-height: 44px; font-size: 14px; }
+.auth-form-panel label { font-size: 13px; }
+.auth-flow-guide { background: #f2f4e9; border-right: 1px solid #dce5d7; color: #173b29; }
+.auth-flow-eyebrow { display: inline-block; color: #4b755a; font-size: 11px; font-weight: 800; letter-spacing: .2em; }
+.auth-flow-step { display: flex; align-items: center; gap: 14px; border: 1px solid #dce5d7; border-radius: 14px; background: rgba(255,255,255,.58); padding: 14px; }
+.auth-flow-step.is-active { border-color: #5e916b; background: #fffdf8; box-shadow: 0 9px 28px rgba(30,77,42,.08); }
+.auth-flow-step > span { display: grid; flex: 0 0 32px; height: 32px; place-items: center; border-radius: 50%; background: #dae8d8; color: #17452d; font-size: 13px; font-weight: 800; }
+.auth-flow-step.is-active > span { background: #145237; color: white; }
+.auth-flow-step strong, .auth-flow-step small { display: block; }
+.auth-flow-step strong { font-size: 13px; }
+.auth-flow-step small { margin-top: 3px; color: #647669; font-size: 11px; }
+.auth-flow-tabs { display: flex; gap: 5px; overflow-x: auto; padding: 14px 24px 0; border-bottom: 1px solid #e4e6dd; background: #fffdf8; }
+.auth-flow-tabs button { flex: 1; min-width: max-content; min-height: 44px; padding: 0 8px; border-bottom: 2px solid transparent; color: #667469; font-size: 12px; font-weight: 700; }
+.auth-flow-tabs button.is-active { border-bottom-color: #145237; color: #145237; }
+.auth-flow-tabs button:disabled { color: #a4ada3; cursor: not-allowed; }
+.auth-flow-tabs button:focus-visible { outline: 2px solid #145237; outline-offset: -2px; }
+.admin-gate { background: #edf2e9; }
+.admin-sidebar { background: #0c3827; }
+.admin-experience > header { background: #0c3827; border-color: #285640; color: #fff; }
+.admin-experience > header button, .admin-experience > header div, .admin-experience > header span { color: #fff; }
+.admin-experience > header span.rounded-md { background: #2a6244; }
+.admin-experience main h1, .admin-experience main h2 { color: #1c3223; }
+.admin-experience main h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.admin-experience { background: #f8f5ee; }
+.admin-experience main > div.rounded-2xl, .admin-experience main > section.rounded-2xl { box-shadow: 0 7px 30px rgba(33, 58, 35, .045); }
+.commerce-store .grain { display: none !important; }
+.store-utility { background: #f7f2e9; }
+.store-header { background: #fffdf8; }
+.store-nav > div { color: #f4f4eb; }
+.store-nav button { color: #f4f4eb; }
+.store-nav button:hover { color: #e9d4a2; }
+.store-nav button svg { color: #d8e8dc; }
+.store-nav .relative.group > button { background: #255c40; }
+.store-nav .relative.group > button:hover { background: #36704f; color: white; }
+.commerce-store nav.bg-\[\#0A5C36\] { background: #0b3b28; }
+.editorial-hero-wash { background: linear-gradient(90deg, rgba(248,244,235,.95) 0%, rgba(248,244,235,.88) 29%, rgba(248,244,235,.12) 62%, transparent 100%); }
+.product-page .product-detail-stage { background: #e8dfcf; border-radius: 12px; min-height: 500px; }
+.product-page .product-detail-image { max-height: 490px; }
+@media (max-width: 767px) {
+  .editorial-hero { min-height: 630px; }
+  .editorial-hero > img { height: 42%; top: auto; object-position: 65% 50%; }
+  .editorial-hero-wash { background: linear-gradient(180deg, #f8f4eb 0%, #f8f4eb 57%, rgba(248,244,235,0) 83%); }
+  .editorial-hero > div:last-child { min-height: 630px; justify-content: flex-start; }
+  .product-page .product-detail-stage { min-height: 320px; }
+}
+@media (max-width: 639px) {
+  .mall-hero-slide { min-height: 470px; align-items: flex-start; }
+  .mall-hero-content { min-height: 250px; justify-content: flex-start; padding: 28px 24px 12px; background: #f6f2e9; }
+  .mall-hero-content h1, .mall-hero-content h1 + div span { font-size: 30px; }
+  .mall-hero-content p { max-width: 280px; }
+  .mall-hero-photo { top: 250px; height: 220px; }
+  .mall-hero-photo img { -webkit-mask-image: none !important; mask-image: none !important; object-position: center 55%; }
+  .mall-hero-prev, .mall-hero-next { top: auto; bottom: 10px; transform: none; }
+  .mobile-tool-dock { left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-around; gap: 0; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #dce4d9; box-shadow: 0 -7px 22px rgba(21, 51, 29, .08); }
+  .mobile-tool-dock > button { width: 44px; height: 44px; border: 0; box-shadow: none; }
+  .account-experience aside { padding: 16px; }
+  .account-experience .account-profile { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; }
+  .account-experience .account-profile > div:nth-child(2) p:first-child { margin-top: 0; }
+  .account-experience aside nav { display: flex; overflow-x: auto; margin-top: 12px; }
+  .account-experience aside nav button { flex: 0 0 auto; white-space: nowrap; padding: 0 12px; }
+  .account-experience aside > button { margin-top: 6px; }
+  body { padding-bottom: 62px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .product-detail-image, .hover-lift, .khoa-card, .button-press { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .product-detail-stage:hover .product-detail-image, .product-detail-stage:hover .product-detail-book { transform: none; }
+  .animate-float, .animate-shimmer::after { animation: none !important; }
 }
 
 /* Cute Taobao Floating Animation */
@@ -127,14 +211,9 @@
   border-color: rgba(20, 20, 20, 0.3);
 }
 
-/* Subtle vintage noise / paper grain */
+/* Subtle vintage noise / paper grain - disabled per user request */
 .grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  display: none !important;
 }
 
 /* KhoaVerse Reader Core Styles */

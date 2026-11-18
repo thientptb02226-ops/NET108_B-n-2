@@ -1,0 +1,6 @@
+@model System.Data.DataTable
+@{ ViewData["Title"] = "Thống kê"; }
+<h1>Thống kê hóa đơn</h1><p>Doanh thu theo trạng thái, đọc trực tiếp từ SQL Server.</p>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Trạng thái</th><th>Số hóa đơn</th><th>Tổng tiền</th></tr></thead><tbody>
+@foreach (System.Data.DataRow row in Model.Rows) { <tr><td>@row["status"]</td><td>@row["bill_count"]</td><td>@Convert.ToInt64(row["total"]).ToString("N0") ₫</td></tr> }
+</tbody></table></div>

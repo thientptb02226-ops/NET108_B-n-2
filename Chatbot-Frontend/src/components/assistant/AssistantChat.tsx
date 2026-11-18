@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChatMessage, Product, AgentActionPreview } from '../../types';
+import { ChatMessage, Product } from '../../types';
 import { api, formatVnd } from '../../api';
 import { Button } from '../common/Button';
 import { 
@@ -20,28 +20,25 @@ import {
 interface AssistantChatProps {
   onSelectProduct: (product: Product) => void;
   onOpenSampleRead?: (slug: string) => void;
+  featuredProducts?: Product[];
 }
 
-export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, onOpenSampleRead }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      sender: 'assistant',
-      content:
-        'Chào bạn! Mình là Trợ lý AI mua sắm của Net108Khai. Mình có thể giúp bạn tìm sách, dụng cụ học tập, tra cứu tồn kho theo kho vật lý hoặc hướng dẫn đọc thử sách 3D.\n\n*Lưu ý: Các chính sách thuế VAT và phí ship hiện đang ở trạng thái TBD (đang chờ phê duyệt).*',
-      timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-      sources: ['Chính sách sàn Net108Khai v1.0', 'Kho Tri Thức & Ánh Dương'],
-      checkedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
+export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, onOpenSampleRead, featuredProducts = [] }) => {
+  const [messages, setMessages] = useState<ChatMessage[]>([{
+    id: 'welcome',
+    sender: 'assistant',
+    content: 'Mình có thể giúp bạn tìm sách và đồ dùng học tập từ dữ liệu cửa hàng. Nếu chưa có đủ thông tin, mình sẽ nói rõ.',
+    timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+  }]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [handoffNotice, setHandoffNotice] = useState<string | null>(null);
   const [isCreatingHandoff, setIsCreatingHandoff] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const list = messagesRef.current;
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -67,29 +64,16 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
     try {
       const response = await api.askAssistant(query);
       
-      // Determine if there are actions previewed
-      let proposedAction: AgentActionPreview | undefined = undefined;
-      const lower = query.toLowerCase();
-      if (lower.includes('đặt') || lower.includes('thêm') || lower.includes('mua')) {
-        proposedAction = {
-          actionId: 'act-' + Date.now(),
-          summary: 'Thêm 01 cuốn Sách Hoàng Tử Bé vào giỏ hàng',
-          confirmationToken: 'tok_confirm_' + Math.random().toString(36).substring(2, 9),
-          expiresAt: new Date(Date.now() + 1000 * 60 * 5).toISOString(),
-          status: 'pending',
-          payload: { productId: 'prod-sach-01', quantity: 1 }
-        };
-      }
-
       const botMsg: ChatMessage = {
         id: 'bot-' + Date.now(),
         sender: 'assistant',
         content: response.answer,
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         products: response.products,
-        sources: ['Catalog Kho TP.HCM', 'Kho Hà Nội', 'Cơ sở tri thức sản phẩm'],
-        checkedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-        proposedAction
+        sources: response.sources,
+        checkedAt: response.checkedAt,
+        hasSufficientEvidence: response.hasSufficientEvidence,
+        proposedAction: response.proposedAction,
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err: unknown) {
@@ -97,7 +81,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
       const botMsg: ChatMessage = {
         id: 'bot-err-' + Date.now(),
         sender: 'assistant',
-        content: 'Rất tiếc, đã có sự cố kết nối tới dịch vụ AI (Lỗi 502/503 hoặc Provider chưa cấu hình). Bạn có thể thử lại hoặc bấm "Chuyển tiếp CSKH" để gặp nhân viên hỗ trợ.',
+        content: 'Chưa thể kết nối trợ lý lúc này. Bạn có thể thử lại sau.',
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         error: errorMsg,
       };
@@ -109,7 +93,8 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
 
   const handleConfirmAction = async (msgId: string, actionId: string, token: string) => {
     try {
-      await api.confirmAgentAction(actionId, token);
+      const result = await api.confirmAgentAction(actionId, token);
+      if (!result.success) throw new Error(result.resultSummary || 'Hành động chưa được xác nhận.');
       setMessages(prev => prev.map(m => {
         if (m.id === msgId && m.proposedAction) {
           return {
@@ -123,7 +108,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
         return m;
       }));
     } catch (err) {
-      console.error(err);
+      setHandoffNotice(err instanceof Error ? err.message : 'Không xác nhận được hành động.');
     }
   };
 
@@ -142,35 +127,32 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
       };
       setMessages(prev => [...prev, botMsg]);
     } catch (err) {
-      console.error(err);
+      setHandoffNotice(err instanceof Error ? err.message : 'Chưa tạo được yêu cầu hỗ trợ.');
     } finally {
       setIsCreatingHandoff(false);
     }
   };
 
   const quickQuestions = [
-    'Tìm bút gel 0.5mm viết êm',
-    'Hoàng Tử Bé có đọc thử 3D không?',
-    'Sổ tay Daily Planner còn bao nhiêu cuốn?',
-    'Chính sách phí giao hàng hiện tại thế nào?',
+    'Gợi ý một cuốn tiểu thuyết văn học Việt Nam',
+    'Tìm sổ tay để ghi chép hằng ngày',
+    'So sánh bút viết cho người mới bắt đầu',
+    'Có sách nào đọc thử miễn phí?',
   ];
 
   return (
-    <div className="flex flex-col h-[650px] max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+    <div className="assistant-page mx-auto flex h-[min(760px,calc(100dvh-190px))] min-h-[550px] max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#ded7c9] bg-[#fffdf8]">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/90 flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4ded1] bg-[#fffdf8] px-5 py-6 sm:px-8">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-xs">
-            <Bot className="w-6 h-6" />
+          <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#fff1d4] text-[#b77d27]">
+            <Sparkles className="h-6 w-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900">Trợ Lý Mua Sắm AI (RAG Grounded)</h3>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                <Sparkles className="w-3 h-3 text-emerald-600" /> Trực tuyến
-              </span>
+              <h1 className="font-serif text-3xl font-semibold text-[#1b3023]">Trợ lý AI Net108Khai</h1>
             </div>
-            <p className="text-xs text-slate-500">Tra cứu tồn kho thực tế, trích dẫn chứng cứ & an toàn tác vụ</p>
+            <p className="mt-1 max-w-lg text-sm text-[#657267]">Hỏi gì cũng được: tìm sách, gợi ý đồ dùng học tập, so sánh lựa chọn hoặc nhờ gợi ý theo nhu cầu của bạn.</p>
           </div>
         </div>
 
@@ -194,7 +176,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
       </div>
 
       {/* Message List */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      <div ref={messagesRef} className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-[#fbf8f1] p-5 sm:p-8">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -207,10 +189,10 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
             )}
 
             <div
-              className={`max-w-[88%] sm:max-w-md rounded-2xl p-4 text-xs sm:text-sm leading-relaxed space-y-3 ${
+              className={`${msg.products?.length ? 'w-full max-w-4xl' : 'max-w-[88%] sm:max-w-xl'} rounded-2xl p-4 text-xs sm:text-sm leading-relaxed space-y-3 ${
                 msg.sender === 'user'
-                  ? 'bg-emerald-600 text-white rounded-tr-xs shadow-xs'
-                  : 'bg-slate-100/90 text-slate-800 rounded-tl-xs border border-slate-200/80'
+                  ? 'bg-[#dce8d0] text-[#1d3023] rounded-tr-xs'
+                  : 'bg-white text-[#253729] rounded-tl-xs border border-[#e8e3d9]'
               }`}
             >
               <p className="whitespace-pre-line leading-relaxed">{msg.content}</p>
@@ -277,27 +259,27 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
               {msg.products && msg.products.length > 0 && (
                 <div className="pt-2 space-y-2 border-t border-slate-200/80">
                   <span className="text-xs font-bold text-slate-700 block">Sản phẩm gợi ý:</span>
-                  <div className="space-y-2">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {msg.products.map((p) => {
-                      const minPrice = Math.min(...p.variants.map((v) => v.priceVnd));
+                      const minPrice = p.variants.length ? Math.min(...p.variants.map((v) => v.priceVnd)) : null;
                       return (
                         <div
                           key={p.id}
-                          className="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs flex items-center justify-between gap-3 text-slate-900"
+                          className="flex min-w-0 flex-col gap-3 rounded-xl border border-[#e2ded3] bg-white p-3 text-[#1d3023]"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-10 h-10 rounded-lg bg-slate-100 shrink-0 overflow-hidden border border-slate-200">
+                          <div className="min-w-0">
+                            <div className="h-28 overflow-hidden rounded-lg bg-[#eee8dc]">
                               {p.imageUrl ? (
-                                <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                                <img src={p.imageUrl} alt={p.name} className="h-full w-full object-contain" />
                               ) : (
-                                <ShoppingBag className="w-5 h-5 text-slate-400 m-2.5" />
+                                <ShoppingBag className="mx-auto mt-10 h-8 w-8 text-[#9ba89b]" />
                               )}
                             </div>
-                            <div className="min-w-0">
-                              <h5 className="text-xs font-bold truncate text-slate-900">{p.name}</h5>
+                            <div className="mt-2 min-w-0">
+                              <h5 className="line-clamp-2 font-serif text-sm font-semibold text-[#1d3023]">{p.name}</h5>
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-extrabold text-emerald-700">
-                                  {formatVnd(minPrice)}
+                                  {minPrice === null ? 'Liên hệ nhà bán' : formatVnd(minPrice)}
                                 </span>
                                 {p.sellerName && (
                                   <span className="text-[10px] text-slate-400 truncate">
@@ -308,7 +290,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="mt-auto flex items-center gap-1.5">
                             {p.sampleReadSlug && onOpenSampleRead && (
                               <button
                                 type="button"
@@ -337,7 +319,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
 
               <span
                 className={`text-[10px] block text-right ${
-                  msg.sender === 'user' ? 'text-emerald-100' : 'text-slate-400'
+                  msg.sender === 'user' ? 'text-[#5d755f]' : 'text-slate-400'
                 }`}
               >
                 {msg.timestamp}
@@ -351,6 +333,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
             )}
           </div>
         ))}
+        {messages.length === 1 && featuredProducts.length > 0 && <div className="ml-11 max-w-3xl"><p className="mb-3 text-xs font-semibold uppercase tracking-[.13em] text-[#68806b]">Sách và sản phẩm tại cửa hàng</p><div className="grid gap-3 sm:grid-cols-3">{featuredProducts.slice(0, 3).map(product => <button type="button" key={product.id} onClick={() => onSelectProduct(product)} className="overflow-hidden rounded-xl border border-[#e2ded3] bg-white text-left transition hover:-translate-y-0.5 hover:shadow-sm"><div className="h-32 bg-[#f0eadf]">{product.imageUrl ? <img src={product.imageUrl} alt="" className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-[#9aab98]"><ShoppingBag size={30} /></div>}</div><div className="p-3"><p className="line-clamp-2 font-serif text-sm font-semibold text-[#1d3023]">{product.name}</p><p className="mt-1 text-xs text-[#637b66]">{product.sellerName || 'Xem thông tin sản phẩm'}</p></div></button>)}</div></div>}
 
         {isLoading && (
           <div className="flex gap-3 items-center text-xs text-slate-500">
@@ -365,16 +348,15 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
             </div>
           </div>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Suggested Quick Prompts */}
-      <div className="px-6 py-2 border-t border-slate-100 flex gap-2 overflow-x-auto bg-slate-50/60">
+      <div className="flex gap-2 overflow-x-auto border-t border-[#e4ded1] bg-[#fffdf8] px-5 py-3 sm:px-8">
         {quickQuestions.map((q, idx) => (
           <button
             key={idx}
             onClick={() => setInput(q)}
-            className="text-xs whitespace-nowrap bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 transition-colors shrink-0 shadow-2xs"
+            className="min-h-9 shrink-0 whitespace-nowrap rounded-full border border-[#d5dfd0] bg-[#f5f8f1] px-3 text-xs text-[#29503a] transition-colors hover:bg-[#e7f0e2]"
           >
             {q}
           </button>
@@ -382,13 +364,13 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
       </div>
 
       {/* Input Form */}
-      <form onSubmit={handleSend} className="p-4 border-t border-slate-200 flex gap-2 bg-white">
+      <form onSubmit={handleSend} className="flex gap-2 border-t border-[#e4ded1] bg-[#fffdf8] p-4 sm:px-8">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Nhập câu hỏi (ví dụ: Tìm sách Hoàng Tử Bé, bút gel 0.5mm...)..."
-          className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all"
+          placeholder="Nhập câu hỏi hoặc nhu cầu của bạn..."
+          className="min-h-12 flex-1 rounded-xl border border-[#d5dfd0] bg-[#fbf9f3] px-4 text-sm text-[#1d3023] transition-all focus:bg-white"
           disabled={isLoading}
         />
         <Button
