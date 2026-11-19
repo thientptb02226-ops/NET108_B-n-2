@@ -13,6 +13,20 @@ public sealed class ExternalLoginTicket
     public DateTimeOffset? RedeemedAt { get; set; }
 }
 
+public sealed class CustomerAddress
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string UserId { get; set; }
+    public required string RecipientName { get; set; }
+    public required string Phone { get; set; }
+    public required string AddressLine { get; set; }
+    public string? Ward { get; set; }
+    public required string District { get; set; }
+    public required string City { get; set; }
+    public bool IsDefault { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class Product
 {
     public Guid Id { get; set; } = Guid.NewGuid();

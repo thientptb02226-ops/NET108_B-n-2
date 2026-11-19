@@ -43,6 +43,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 1. Mua hàng | C04.6 | Codex | Google/Facebook OAuth: callback, mã đổi token một lần, email trùng và thử provider thật | C04.4 | ☐ | — | — |
 | 1. Mua hàng | C04.7 | Codex | Ma trận role Admin/CatalogManager/InventoryManager/SupportAgent, cấp role bằng CLI, test 401/403 | C04.3 | ☐ | — | — |
 | 1. Mua hàng | C04.8 | Codex | Lưu/mã hóa khóa Data Protection, thời hạn token, thử restart, rate limit và rà bảo mật auth | C04.4–C04.7 | ☐ | — | — |
+| 1. Mua hàng | C04.9 | Codex | Sổ địa chỉ Code First SQL Server; CRUD theo owner, một địa chỉ mặc định và dữ liệu còn sau restart | C04.1 | ☑ | 2026-11-19 | Migration `20261119150513_CustomerAddresses`; `dotnet build -c Release --no-restore` 0 lỗi; `scripts/address-integration-smoke.ps1` PASS trên LocalDB tạm: CRUD, 400, 401, cross-user 404, default và restart. Checkout chọn địa chỉ/snapshot theo C08.5 còn mở. |
 | 1. Mua hàng | C05.1 | Codex | Schema Product/Variant/SKU/thuộc tính và ràng buộc duy nhất | C01.1, C03 | ☐ | — | — |
 | 1. Mua hàng | C05.2 | Codex | API quản trị tạo/sửa/xuất bản/ẩn sản phẩm với quyền phù hợp | C04.3, C05.1 | ☐ | — | 2026-11-19: Thêm GET danh sách/chi tiết sản phẩm quản trị, gồm nháp/ẩn, phân trang/lọc và role; build 0 lỗi, LocalDB ready. Chưa smoke với token Admin/CatalogManager, chưa nghiệm thu toàn bộ thao tác ghi. |
 | 1. Mua hàng | C05.3 | Codex | API tìm kiếm/lọc/phân trang; test SKU trùng, ẩn và hết hàng | C05.1–C05.2 | ☐ | — | — |
@@ -59,6 +60,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 1. Mua hàng | C08.2 | Codex | Quote API tính giá/phí/tồn mới, có version/TTL và lỗi hết hạn | C06.3, C07.2, C08.1 | ☐ | — | — |
 | 1. Mua hàng | C08.3 | Codex | Đặt đơn từ quote, snapshot giá và giữ hàng nhất quán trong transaction | C08.2 | ☐ | — | — |
 | 1. Mua hàng | C08.4 | Codex | Idempotency cùng payload và conflict khác payload; test retry, lỗi DB, cạnh tranh | C08.3 | ☐ | — | — |
+| 1. Mua hàng | C08.5 | Codex | Checkout chọn địa chỉ đã lưu hoặc nhập ngay; kiểm owner và lưu snapshot địa chỉ trên đơn | C04.9, C08.2–C08.4 | ☐ | — | 2026-11-19: API địa chỉ đã có; checkout baseline chưa nhận địa chỉ hoặc lưu snapshot. |
 | 1. Mua hàng | F03.1 | Antigravity | Trang catalog dùng API list/search/filter/phân trang, không dùng dữ liệu giả khi tích hợp | C02.3, C05.3, F02 | ☐ | — | 2026-11-17: URL từng ngành hàng gọi API category và phân trang; đã bỏ catalog sách dựng sẵn ở màn danh mục. Có mẫu GLB tự dựng riêng để thử 3D, không đưa vào catalog bán. Còn kiểm thử UI responsive/E2E đầy đủ và dữ liệu SKU thật. |
 | 1. Mua hàng | F03.2 | Antigravity | Trang chi tiết hiển thị biến thể, giá/tồn và trạng thái thiếu dữ liệu | F03.1, C06.1 | ☑ | 2026-11-14 | Modal chi tiết hiển thị ảnh, giá, tồn kho, biến thể, số lượng và giỏ; 2026-11-17 thêm viewer GLB khi sản phẩm có `model3dUrl`, còn dữ liệu mô hình SKU thật chờ cung cấp. |
 | 1. Mua hàng | F03.3 | Antigravity | Test responsive, sản phẩm ẩn/hết hàng, lỗi mạng và filter | F03.1–F03.2 | ☐ | — | 2026-11-17: Đã xem desktop 1440 và mobile 390; còn test đủ viewport, filter, lỗi mạng và sản phẩm hết hàng trên API thật. |

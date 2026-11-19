@@ -1,5 +1,7 @@
 # Thiết kế CSDL Commerce cho nhiều người bán và nhiều kho
 
+**Baseline đã triển khai 19/11/2026:** migration `20261119150513_CustomerAddresses` tạo `commerce.CustomerAddresses` với `AddressLine`, `City`, `Ward` tùy chọn, ngoài các cột `Id`, `UserId`, `RecipientName`, `Phone`, `District`, `IsDefault`, `CreatedAt`. Bảng có FK tới Identity user, index `(UserId, CreatedAt)` và unique filtered index cho địa chỉ mặc định. Các tên `Line1`/`Province` trong bảng thiết kế W02 cũ được thay bằng `AddressLine`/`City`. Đơn baseline vẫn chưa chứa snapshot địa chỉ; không suy ra vị trí giao hàng từ địa chỉ đã lưu.
+
 **Trạng thái:** thiết kế mục tiêu W02, cập nhật quyết định 2026-11-19. Chủ dự án đã xác nhận bản đầu có **nhiều người bán và nhiều kho**, mỗi kho thuộc đúng một seller; seller tự đăng ký và Admin duyệt; giá niêm yết đã gồm thuế, giao toàn quốc có COD, phí giao từng kiện do hãng tính cho release thật; yêu cầu đổi trả trong 7 ngày từ lúc đơn xác nhận giao thành công cần nhân viên duyệt. Bản đang làm là **demo không thu tiền thật**: chọn chuyển khoản/COD/thẻ mô phỏng, giao hàng và vị trí mô phỏng; chưa có Google Maps key. Hãng giao, chi tiết thuế/hóa đơn, điều kiện duyệt hoàn, hoàn tiền, nhà cung cấp AI và mục tiêu vận hành thật chưa chốt. Chưa có nội dung sách mẫu hoặc quyền công bố; schema đang chạy chỉ là baseline từ migration `20261111100131_SqlServerInitial` và các migration sau đó.
 
 ## Nguyên tắc và ranh giới

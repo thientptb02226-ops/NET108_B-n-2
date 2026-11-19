@@ -28,6 +28,22 @@ JSON sai định dạng trả Problem Details HTTP `400` mà không kèm stack t
 
 `category` là tùy chọn; giá trị hợp lệ: `books`, `fashion`, `stationery`, `tools` (đồ dùng học tập/bàn làm việc), `gifts`. API lọc bằng cột `Products.Category` trong SQL Server trước khi phân trang; giá trị lạ trả `400 invalid_category`. Sản phẩm chưa phân loại vẫn hiện khi không truyền `category`.
 
+## Sổ địa chỉ khách hàng (đã triển khai 19/11/2026)
+
+Các route `/api/v1/me/addresses` cần bearer token và chỉ truy cập địa chỉ của tài khoản hiện tại:
+
+| Route | Kết quả |
+| --- | --- |
+| `GET /api/v1/me/addresses` | `200 { "items": [...] }`, địa chỉ mặc định đứng đầu |
+| `GET /api/v1/me/addresses/{id}` | `200` một địa chỉ; ID không thuộc chủ tài khoản trả `404` |
+| `POST /api/v1/me/addresses` | `201`, header `Location`, địa chỉ đầu tiên tự làm mặc định |
+| `PUT /api/v1/me/addresses/{id}` | `200` địa chỉ đã cập nhật; ID không thuộc chủ tài khoản trả `404` |
+| `DELETE /api/v1/me/addresses/{id}` | `204`; ID không thuộc chủ tài khoản trả `404` |
+
+Body tạo/sửa: `{ "recipientName": "Nguyễn An", "phone": "0912345678", "addressLine": "12 Nguyễn Huệ", "ward": "Bến Nghé", "district": "Quận 1", "city": "TP. Hồ Chí Minh", "isDefault": true }`. `ward` có thể bỏ trống; các trường còn lại bắt buộc. Số điện thoại sau chuẩn hóa gồm 9–15 chữ số, tùy chọn dấu `+` đầu. Response thêm `id`, `createdAt`; không trả `userId`. Có tối đa một địa chỉ mặc định mỗi người dùng, được bảo vệ bằng unique filtered index và transaction. Xóa địa chỉ mặc định có thể khiến sổ địa chỉ không có mặc định cho đến khi chọn lại. Input sai trả `400 invalid_address`, tranh chấp đồng thời trả `409 address_conflict`, thiếu token `401`; rate limit `60` request/phút theo tài khoản hoặc IP. Địa chỉ được lưu bằng migration `20261119150513_CustomerAddresses` trên SQL Server; bài kiểm thử `scripts/address-integration-smoke.ps1` đã kiểm CRUD, cô lập hai tài khoản và dữ liệu sau khi khởi động lại API.
+
+Checkout baseline bên dưới **chưa nhận địa chỉ** và chưa lưu snapshot địa chỉ lên đơn. Antigravity chưa nối form địa chỉ ở checkout với route đặt hàng hiện tại.
+
 ## Giỏ và đơn
 
 Tất cả route sau yêu cầu bearer token. `POST /api/v1/carts` trả `{ "id": "cart-guid" }`. `PUT /api/v1/carts/{id}/items/{variantId}` nhận `{ "quantity": 1 }`; `0` xóa dòng, `1..99` cập nhật. `GET /api/v1/carts/{id}` trả `lines`, `currency`, `totalVnd` và `provisional: true`. Tổng giỏ chỉ là tạm tính.

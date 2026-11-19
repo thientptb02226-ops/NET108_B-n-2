@@ -273,6 +273,62 @@ namespace Net108Khai.Api.Data.Migrations
                     b.ToTable("AspNetUsers", "commerce");
                 });
 
+            modelBuilder.Entity("Net108Khai.Api.Domain.CustomerAddress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AddressLine")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("RecipientName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Ward")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[IsDefault] = 1");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("CustomerAddresses", "commerce");
+                });
+
             modelBuilder.Entity("Net108Khai.Api.Domain.ExternalLoginTicket", b =>
                 {
                     b.Property<Guid>("Id")
@@ -603,6 +659,15 @@ namespace Net108Khai.Api.Data.Migrations
                     b.Navigation("Cart");
 
                     b.Navigation("Variant");
+                });
+
+            modelBuilder.Entity("Net108Khai.Api.Domain.CustomerAddress", b =>
+                {
+                    b.HasOne("Net108Khai.Api.Domain.CommerceUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Net108Khai.Api.Domain.ExternalLoginTicket", b =>

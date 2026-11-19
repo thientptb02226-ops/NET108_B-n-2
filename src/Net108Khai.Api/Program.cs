@@ -118,6 +118,9 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("assistant", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("account", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
 if (origins.Length > 0)
@@ -201,6 +204,7 @@ identityRoutes.AddEndpointFilter(async (invocation, next) =>
 });
 identityRoutes.MapIdentityApi<CommerceUser>();
 app.MapAccountEndpoints();
+app.MapAddressEndpoints();
 app.MapCommerceEndpoints();
 app.MapAssistantEndpoints();
 

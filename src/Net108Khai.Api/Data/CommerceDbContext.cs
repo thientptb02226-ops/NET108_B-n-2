@@ -9,6 +9,7 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
 {
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ExternalLoginTicket> ExternalLoginTickets => Set<ExternalLoginTicket>();
+    public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
     public DbSet<ProductVariant> Variants => Set<ProductVariant>();
     public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
     public DbSet<Cart> Carts => Set<Cart>();
@@ -37,6 +38,22 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.HasOne<CommerceUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             b.HasIndex(x => x.CodeHash).IsUnique();
             b.HasIndex(x => x.ExpiresAt);
+        });
+
+        model.Entity<CustomerAddress>(b =>
+        {
+            b.ToTable("CustomerAddresses");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.UserId).IsRequired();
+            b.HasOne<CommerceUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            b.Property(x => x.RecipientName).HasMaxLength(100).IsRequired();
+            b.Property(x => x.Phone).HasMaxLength(16).IsRequired();
+            b.Property(x => x.AddressLine).HasMaxLength(250).IsRequired();
+            b.Property(x => x.Ward).HasMaxLength(100);
+            b.Property(x => x.District).HasMaxLength(100).IsRequired();
+            b.Property(x => x.City).HasMaxLength(100).IsRequired();
+            b.HasIndex(x => x.UserId).IsUnique().HasFilter("[IsDefault] = 1");
+            b.HasIndex(x => new { x.UserId, x.CreatedAt });
         });
 
         model.Entity<Product>(b =>
