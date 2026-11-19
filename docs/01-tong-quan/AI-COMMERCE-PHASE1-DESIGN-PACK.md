@@ -11,13 +11,13 @@
 | Đồ dùng học tập, sách giấy; đọc mẫu miễn phí; nhạc MP3 chọn tại máy người dùng | Đã chốt 2026-11-10 | Catalog vật lý, bản đọc mẫu có quyền; không bán ebook/phát nhạc server ở bản đầu. |
 | Nhiều người bán **và** nhiều kho | Đã chốt 2026-11-15 | Seller scoped catalog/role, warehouse scoped tồn; một checkout có thể sinh nhiều đơn seller. |
 | Cổng thanh toán tích hợp cuối | Đã chốt trước đó | Thiết kế trạng thái/adapter từ W02, chọn provider và triển khai sau core. |
-| Giá gồm/chưa gồm thuế, thuế suất, hóa đơn; COD | `TBD` chủ dự án | Không chốt công thức quote/total hoặc gắn cờ “đã thanh toán”. |
-| Vùng giao, hãng vận chuyển, phí giao, giao nhiều seller/kho | `TBD` chủ dự án | Quote/shipment cần contract chờ quyết định. |
-| Hủy, đổi trả, hoàn tiền, thời hạn giữ hàng | `TBD` chủ dự án | Chỉ xác định state và bất biến; chưa chốt transition được phép theo thời gian. |
+| Giá niêm yết đã gồm thuế; có COD | Đã chốt 2026-11-19 | Giá sản phẩm hiển thị là giá gồm thuế; COD là phương thức thanh toán bản đầu. Thuế suất, chứng từ/hóa đơn và quy tắc chia tiền theo seller vẫn TBD. COD không đồng nghĩa đơn đã thanh toán. |
+| Giao toàn quốc; phí giao theo đơn vị vận chuyển | Đã chốt nguyên tắc 2026-11-19 | Quote cần phí từ hãng vận chuyển; hãng/API cụ thể, địa chỉ/kho lấy hàng, phí khi nhiều seller/kho và xử lý khi hãng lỗi vẫn TBD. |
+| Khách gửi yêu cầu đổi trả trong 7 ngày, nhân viên xét duyệt | Đã chốt nguyên tắc 2026-11-19 | Tạo hồ sơ yêu cầu riêng; mốc bắt đầu 7 ngày, điều kiện chấp thuận, phí vận chuyển hoàn, hoàn tiền, hủy đơn và TTL giữ hàng vẫn TBD. |
 | Danh sách seller/kho thực, SKU và quyền công bố bản đọc mẫu | `TBD` chủ dự án | Không seed seller/kho/giá/nội dung thật bằng dữ liệu bịa. |
 | Provider AI, consent, retention, ngân sách, SLO/RPO/RTO | `TBD` chủ dự án | Chưa duyệt vận hành AI và release gate. |
 
-**Phạm vi được phép thiết kế trước:** marketplace nhiều seller/kho, hàng vật lý và đọc mẫu đã duyệt, đăng nhập, giỏ, quote, đơn tách seller, AI chỉ đề xuất dựa trên dữ liệu được cấp quyền. Các bảng và API có trường cho giá/thuế/giao/hoàn nhưng không áp dụng công thức hay chính sách mặc định khi `TBD`.
+**Phạm vi được phép thiết kế trước:** marketplace nhiều seller/kho, hàng vật lý và đọc mẫu đã duyệt, đăng nhập, giỏ, quote, đơn tách seller, AI chỉ đề xuất dựa trên dữ liệu được cấp quyền. Giá sản phẩm niêm yết đã gồm thuế; có COD, giao toàn quốc và yêu cầu đổi trả 7 ngày cần xét duyệt. Các bảng/API vẫn phải giữ các phần thuế suất, phí giao theo hãng, hóa đơn và hoàn tiền ở trạng thái chờ quyết định; không tự áp dụng công thức hay chính sách mặc định cho phần `TBD`.
 
 ## 2. Actors, use case và điều kiện chấp nhận
 
