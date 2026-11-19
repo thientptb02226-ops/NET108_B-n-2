@@ -39,6 +39,10 @@ Thiết kế route đọc mẫu không truyền tệp MP3 lên server; nhạc ng
 Bản đồ Google Maps và Routes là tích hợp frontend/Maps Platform sau khi có API key và cấu hình thanh toán/quota. Backend chỉ lưu địa chỉ và sự kiện giao có nguồn; tính tuyến đường giữa hai tọa độ không tự tạo vị trí hiện tại của người giao. Khi chưa có key, UI vẫn hiển thị địa chỉ và timeline demo dạng văn bản.
 | `POST /orders/{id}/cancel` | Chủ đơn, khi policy cho phép | Trả transition và lý do; `409/422` khi không thể hủy. Policy thời hạn còn `TBD`. |
 
+**Hợp đồng địa chỉ để Antigravity đối chiếu (đề xuất W02):** `POST /me/addresses` và `PUT /me/addresses/{id}` nhận `recipientName`, `phone`, `line1`, `ward`, `district`, `province`, `isDefault`; các trường văn bản được trim/giới hạn độ dài, số điện thoại được kiểm định dạng và không đưa vào log. `GET /me/addresses` trả `items` chỉ của chủ tài khoản. Đặt `isDefault=true` phải bỏ mặc định cũ trong cùng transaction; một người tối đa một địa chỉ mặc định. `PUT/DELETE` ID của người khác trả `404`. Đăng ký tài khoản vẫn xác thực email trước; địa chỉ có thể được thêm ở bước hồ sơ sau khi đăng ký, không bắt buộc đưa PII vào request auth.
+
+Checkout nhận đúng **một** trong `addressId` (đã lưu, thuộc user) hoặc `deliveryAddress` (nhập/sửa ngay lúc đặt). `deliveryAddress` không tự lưu vào sổ địa chỉ nếu người mua không chọn lưu; cả hai đường đều tạo snapshot người nhận/địa chỉ riêng trên đơn. ID ngoài quyền trả `404`, thiếu/không hợp lệ trả `400`; đổi/xóa địa chỉ lưu sau đó không sửa đơn cũ. Bản demo phải ghi rõ `demo=true` trong response checkout và order.
+
 **Bất biến UI/API:** trước POST checkout, UI hiển thị tổng và phân nhóm seller từ quote server; response thành công chỉ khi có batch/order ID. Cổng thanh toán được tích hợp cuối, nhưng `pending_payment` không phải “đã trả tiền”. Kho nào cấp hàng do backend quyết định; UI chỉ hiển thị khả dụng và giao dự kiến khi đã có quy tắc.
 
 ## Seller back office, giao/hoàn và AI
