@@ -1,6 +1,6 @@
 # Thiết kế CSDL Commerce cho nhiều người bán và nhiều kho
 
-**Trạng thái:** thiết kế mục tiêu W02, cập nhật quyết định 2026-11-19. Chủ dự án đã xác nhận bản đầu có **nhiều người bán và nhiều kho**, mỗi kho thuộc đúng một seller; seller tự đăng ký và Admin duyệt; giá niêm yết đã gồm thuế, giao toàn quốc có COD, phí giao từng kiện do hãng tính; yêu cầu đổi trả trong 7 ngày từ lúc đơn xác nhận giao thành công cần nhân viên duyệt. Hãng giao, chi tiết thuế/hóa đơn, điều kiện duyệt hoàn, hoàn tiền, nhà cung cấp AI và mục tiêu vận hành chưa chốt; các cột lưu kết quả giao dịch được thiết kế, nhưng không tự tạo quy tắc tính. Chưa có nội dung sách mẫu hoặc quyền công bố; schema đang chạy chỉ là baseline từ migration `20261111100131_SqlServerInitial` và các migration sau đó.
+**Trạng thái:** thiết kế mục tiêu W02, cập nhật quyết định 2026-11-19. Chủ dự án đã xác nhận bản đầu có **nhiều người bán và nhiều kho**, mỗi kho thuộc đúng một seller; seller tự đăng ký và Admin duyệt; giá niêm yết đã gồm thuế, giao toàn quốc có COD, phí giao từng kiện do hãng tính cho release thật; yêu cầu đổi trả trong 7 ngày từ lúc đơn xác nhận giao thành công cần nhân viên duyệt. Bản đang làm là **demo không thu tiền thật**: chọn chuyển khoản/COD/thẻ mô phỏng, giao hàng và vị trí mô phỏng; chưa có Google Maps key. Hãng giao, chi tiết thuế/hóa đơn, điều kiện duyệt hoàn, hoàn tiền, nhà cung cấp AI và mục tiêu vận hành thật chưa chốt. Chưa có nội dung sách mẫu hoặc quyền công bố; schema đang chạy chỉ là baseline từ migration `20261111100131_SqlServerInitial` và các migration sau đó.
 
 ## Nguyên tắc và ranh giới
 
@@ -47,6 +47,7 @@ erDiagram
 | Bảng mục tiêu | Khóa/cột bắt buộc | Ràng buộc và chủ dữ liệu |
 | --- | --- | --- |
 | `AspNetUsers`, `AspNetRoles`, bảng Identity liên quan | Identity string ID, email chuẩn hóa, security stamp | Identity hiện có; email chuẩn hóa unique; PII chỉ truy cập theo quyền. |
+| `CustomerAddresses` | `Id`, `UserId`, `RecipientName`, `Phone`, `Line1`, `Ward`, `District`, `Province`, `IsDefault`, `CreatedAt` | Chỉ chủ sở hữu đọc/sửa; giới hạn độ dài và kiểm dữ liệu nhập; mỗi người tối đa một địa chỉ mặc định. Tọa độ/Place ID chỉ là metadata tùy chọn khi có tích hợp bản đồ và consent phù hợp. |
 | `SellerApplications` | `Id`, `ApplicantUserId`, `DisplayName`, `LegalName`, `Status`, `SubmittedAt`, `ReviewedBy?`, `ReviewedAt?`, `ReviewReason?`, `SellerId?` | Người nộp chỉ xem hồ sơ của mình; Admin duyệt/từ chối và ghi audit. Chỉ hồ sơ được duyệt mới tạo `Seller` và membership chủ sở hữu, lưu `SellerId` để chống duyệt lặp; chống nộp trùng hồ sơ đang chờ. |
 | `Sellers` | `Id`, `DisplayName`, `LegalName`, `Status`, `CreatedAt` | `Status` nháp/hoạt động/khóa; thông tin pháp lý bắt buộc trước khi bán thật, chi tiết thuế `TBD`. |
 | `SellerMemberships` | `(SellerId, UserId)`, `Role`, `Status` | FK seller/user; role seller scoped như CatalogManager, InventoryManager, SupportAgent; unique cặp. |
@@ -69,7 +70,7 @@ erDiagram
 | `Carts`, `CartItems` | Cart `Id`, `UserId/SessionId`, `UpdatedAt`; item `(CartId, VariantId)`, `Quantity` | Cart là ý định, không giữ hàng; quantity 1–99; khách vãng lai/session cần quyết định bảo mật trước khi bật. |
 | `CheckoutBatches` | `Id`, `UserId`, `CartId`, `IdempotencyKey`, `RequestHash`, `State`, `CreatedAt` | Unique `(UserId, IdempotencyKey)`; key cũ + payload khác trả conflict; kết quả có thể nhiều `OrderId`. |
 | `Quotes`, `QuoteLines`, `QuoteParcels` | Quote `Id`, `CheckoutBatchId?`, `UserId`, `ExpiresAt`, `Version`; line seller/variant/qty/giá; parcel seller/kho/đơn vị giao/`ShippingVnd`/hạn phí | Quote tính server; liệt kê phí từng kiện và tổng trước xác nhận; chưa trả quote cuối khi thiếu phí hãng hoặc chính sách phù hợp. Bảo lưu breakdown để khách xác nhận. |
-| `Orders` | `Id`, `CheckoutBatchId`, `SellerId`, `UserId`, `Status`, `SubtotalVnd`, `TaxVnd`, `ShippingVnd`, `DiscountVnd`, `TotalVnd`, `CreatedAt`, `DeliveredAt?`, `RowVersion` | Tổng tính từ snapshot, không âm; một order một seller; `DeliveredAt` chỉ đặt khi toàn bộ kiện của đơn được xác nhận đã giao, làm mốc 7 ngày đổi trả; địa chỉ giao lưu snapshot có bảo vệ PII. |
+| `Orders` | `Id`, `CheckoutBatchId`, `SellerId`, `UserId`, `Status`, `PaymentMethod`, `SubtotalVnd`, `TaxVnd`, `ShippingVnd`, `DiscountVnd`, `TotalVnd`, `CreatedAt`, `DeliveredAt?`, `IsDemo`, `RowVersion` | Tổng tính từ snapshot, không âm; một order một seller; `DeliveredAt` chỉ đặt khi toàn bộ kiện của đơn được xác nhận đã giao, làm mốc 7 ngày đổi trả; địa chỉ giao lưu snapshot có bảo vệ PII, không chỉ FK tới địa chỉ có thể sửa/xóa. `IsDemo` tách đơn mô phỏng khỏi đơn thật; `PaymentMethod` chỉ là lựa chọn, không chứng minh đã thu tiền. |
 | `OrderLines` | `(OrderId, LineNo)`, `VariantId`, `SkuSnapshot`, `NameSnapshot`, `Quantity`, `UnitPriceVnd`, `TaxVnd`, `DiscountVnd` | `Quantity > 0`; snapshot bất biến sau khi đặt. |
 | `OrderTransitions` | `Id`, `OrderId`, `FromState`, `ToState`, `ActorUserId?`, `Reason`, `OccurredAt` | Append only; transition hợp lệ theo state machine, kể cả hủy/hết hạn. |
 
@@ -78,9 +79,11 @@ erDiagram
 | Bảng mục tiêu | Khóa/cột bắt buộc | Ràng buộc và chủ dữ liệu |
 | --- | --- | --- |
 | `PaymentAttempts` | `Id`, `OrderId`, `Provider`, `ProviderReference?`, `AmountVnd`, `State`, `CreatedAt` | Provider chưa chọn; unique `(Provider, ProviderReference)` khi có; không lưu dữ liệu thẻ. |
+| `DemoCheckoutEvents` | `Id`, `OrderId`, `SelectedMethod`, `DemoState`, `OccurredAt` | Chỉ ghi lựa chọn/diễn tiến mô phỏng; không lưu số thẻ, tài khoản ngân hàng, mã OTP hoặc đánh dấu `paid` thật; không tạo `PaymentAttempt` thật. |
 | `PaymentWebhookInbox` | `Id`, `Provider`, `EventId`, `PayloadHash`, `ReceivedAt`, `ProcessedAt?`, `Result` | Unique `(Provider, EventId)`; chỉ xử lý sau xác minh chữ ký/timestamp; raw payload bảo vệ/retention `TBD`. |
 | `Refunds` | `Id`, `PaymentAttemptId`, `OrderId`, `AmountVnd`, `State`, `ProviderReference?` | Tổng refund thành công không vượt capture thực; idempotency key riêng. |
 | `Shipments`, `ShipmentLines` | Shipment `Id`, `OrderId`, `WarehouseId`, `Carrier?`, `TrackingCode?`, `State`; line `(ShipmentId, OrderLineNo)`, `Quantity` | Kho cùng seller với order; tổng lượng giao mỗi dòng không vượt lượng đặt. |
+| `ShipmentEvents` | `Id`, `ShipmentId`, `State`, `OccurredAt`, `Source`, `LocationLabel?`, `Latitude?`, `Longitude?` | Timeline append only; `Source=demo` phải hiện rõ là mô phỏng, không coi tuyến đường Google Maps là GPS của người giao. Sự kiện thật chỉ đến từ tích hợp hãng hoặc nhân viên được cấp quyền. |
 | `ReturnRequests`, `ReturnLines` | Return `Id`, `OrderId`, `State`, `Reason`, `RequestedAt`; line `(ReturnId, OrderLineNo)`, `Quantity` | Chỉ nhận khi `DeliveredAt` có giá trị và `RequestedAt <= DeliveredAt + 7 ngày`; tổng lượng hoàn mỗi dòng không vượt đã giao; nhân viên duyệt/từ chối có audit, hoàn tiền theo chính sách `TBD`. |
 | `OutboxMessages`, `InboxReceipts` | `EventId`, `Type`, `Version`, `AggregateId`, `OccurredAt`, `Payload`, `ProcessedAt?` | Outbox ghi cùng transaction; consumer dedup `EventId`, retry/dead-letter có giới hạn. |
 | `AuditEvents` | `Id`, `ActorUserId?`, `SellerId?`, `Action`, `ObjectType`, `ObjectId`, `Result`, `OccurredAt`, `TraceId` | Append only; tránh lưu PII/secret trong payload; retention `TBD`. |

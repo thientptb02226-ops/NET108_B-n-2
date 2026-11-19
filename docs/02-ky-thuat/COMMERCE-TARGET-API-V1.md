@@ -1,6 +1,6 @@
 # Hợp đồng API mục tiêu nhiều seller và nhiều kho
 
-**Trạng thái:** bản thiết kế W02 cập nhật 2026-11-19, **chưa phải endpoint đang chạy**. Đã chốt giá niêm yết gồm thuế, có COD, giao toàn quốc với phí từng kiện từ hãng, yêu cầu đổi trả 7 ngày từ lúc đơn xác nhận giao thành công do nhân viên duyệt; mỗi kho thuộc một seller, seller tự đăng ký và Admin duyệt. Chưa chọn hãng; thuế suất/hóa đơn, điều kiện duyệt hoàn và hoàn tiền còn `TBD`. Chưa có nội dung sách mẫu/quyền công bố, nên API công khai không được trả sách mẫu giả. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
+**Trạng thái:** bản thiết kế W02 cập nhật 2026-11-19, **chưa phải endpoint đang chạy**. Đã chốt giá niêm yết gồm thuế, có COD, giao toàn quốc với phí từng kiện từ hãng cho release thật, yêu cầu đổi trả 7 ngày từ lúc đơn xác nhận giao thành công do nhân viên duyệt; mỗi kho thuộc một seller, seller tự đăng ký và Admin duyệt. Bản hiện tại chỉ demo giao và thanh toán, không thu tiền thật; chưa có Google Maps key. Hãng giao, thuế suất/hóa đơn, điều kiện duyệt hoàn và hoàn tiền thật còn `TBD`. Chưa có nội dung sách mẫu/quyền công bố, nên API công khai không được trả sách mẫu giả. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
 
 ## Quy ước chung
 
@@ -27,11 +27,16 @@ Thiết kế route đọc mẫu không truyền tệp MP3 lên server; nhạc ng
 | Route mục tiêu | Quyền | Contract cốt lõi / lỗi |
 | --- | --- | --- |
 | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/forgotPassword`, `/auth/resetPassword`, `/auth/confirm-email-code`, `/auth/external/*`, `/auth/me` | Theo [BACKEND-AUTH](BACKEND-AUTH.md) | Luồng baseline; frontend cần email code, OAuth callback đổi mã một lần, tránh token URL. Seller membership của nhân viên là bổ sung target. |
+| `GET /me/addresses`, `POST /me/addresses`, `PUT /me/addresses/{id}`, `DELETE /me/addresses/{id}` | Chủ tài khoản | Lưu người nhận, số điện thoại và địa chỉ; chỉ chủ sở hữu truy cập. Có địa chỉ mặc định; đổi/xóa địa chỉ không đổi snapshot của đơn cũ. |
 | `POST /carts`, `GET /carts/{id}` | Người mua/chủ giỏ | Cart lines có seller, variant, qty và giá chỉ là ước tính; không coi tổng giỏ là số tiền phải trả. |
 | `PUT /carts/{id}/items/{variantId}` | Chủ giỏ | `quantity` hợp lệ; `404` nếu cart khác chủ, `409` SKU ẩn/hết hàng. |
-| `POST /checkout-quotes` | Chủ giỏ | Input `cartId`, địa chỉ/điểm nhận, lựa chọn giao; output `quoteId`, `expiresAt`, `version`, `sellerGroups[]`, `parcels[]` (seller/kho, phí từng kiện, hạn phí), `totalVnd`, `canCheckout`, `unavailableReasons[]`. Không phát hành quote cuối khi adapter hãng chưa cung cấp phí hoặc chính sách còn `TBD`. |
+| `POST /checkout-quotes` | Chủ giỏ | Input `cartId`, `addressId` của chủ hoặc địa chỉ nhập trực tiếp, lựa chọn giao; output `quoteId`, `expiresAt`, `version`, `sellerGroups[]`, `parcels[]` (seller/kho, phí từng kiện, hạn phí), `totalVnd`, `canCheckout`, `unavailableReasons[]`. Checkout lưu snapshot địa chỉ đã chọn/sửa; phí demo và phí hãng thật phải tách chế độ rõ ràng. |
 | `POST /checkout-batches` | Chủ quote + xác nhận | Input `quoteId`, `version`; header `Idempotency-Key`; output `batchId`, `orders[]` gồm `id/sellerId/status/totalVnd`, `replayed`. Replay khác payload `409`; quote hết hạn/giá đổi `409` kèm dữ liệu làm mới, không tự đặt lại. |
-| `GET /checkout-batches/{id}`, `GET /orders`, `GET /orders/{id}` | Chủ tài nguyên | Batch liên kết đơn seller; order có snapshot dòng/tiền và timeline. Object khác chủ `404`. |
+| `POST /demo/checkout-batches` | Chủ giỏ | Input địa chỉ giao hoặc `addressId`, `paymentMethod=bank_transfer|cash_on_delivery|card`; chỉ tạo đơn `isDemo=true`, không thu tiền, không giữ/trừ tồn thật, không yêu cầu số thẻ/OTP; header `Idempotency-Key`; response ghi rõ `demo=true`, `paymentStatus=simulated` và order IDs. Không dùng route này cho đơn thật. |
+| `GET /checkout-batches/{id}`, `GET /orders`, `GET /orders/{id}` | Chủ tài nguyên | Batch liên kết đơn seller; order có snapshot địa chỉ, dòng/tiền và timeline. Object khác chủ `404`. |
+| `GET /orders/{id}/shipments` | Chủ đơn | Kiện và sự kiện giao có `source=demo|carrier|staff`; vị trí/khoảng cách chỉ trả khi có tọa độ nguồn phù hợp. Demo ghi nhãn rõ, không báo là vị trí người giao thật. |
+
+Bản đồ Google Maps và Routes là tích hợp frontend/Maps Platform sau khi có API key và cấu hình thanh toán/quota. Backend chỉ lưu địa chỉ và sự kiện giao có nguồn; tính tuyến đường giữa hai tọa độ không tự tạo vị trí hiện tại của người giao. Khi chưa có key, UI vẫn hiển thị địa chỉ và timeline demo dạng văn bản.
 | `POST /orders/{id}/cancel` | Chủ đơn, khi policy cho phép | Trả transition và lý do; `409/422` khi không thể hủy. Policy thời hạn còn `TBD`. |
 
 **Bất biến UI/API:** trước POST checkout, UI hiển thị tổng và phân nhóm seller từ quote server; response thành công chỉ khi có batch/order ID. Cổng thanh toán được tích hợp cuối, nhưng `pending_payment` không phải “đã trả tiền”. Kho nào cấp hàng do backend quyết định; UI chỉ hiển thị khả dụng và giao dự kiến khi đã có quy tắc.

@@ -12,17 +12,29 @@
 | Nhiều người bán **và** nhiều kho | Đã chốt 2026-11-15 | Seller scoped catalog/role, warehouse scoped tồn; một checkout có thể sinh nhiều đơn seller. |
 | Mỗi kho thuộc đúng một người bán | Đã chốt 2026-11-19 | FK `Warehouse.SellerId` bắt buộc trong schema mục tiêu; một seller có thể sở hữu nhiều kho. Không chia sẻ tồn giữa các seller. |
 | Người bán tự đăng ký, Admin duyệt | Đã chốt 2026-11-19 | Hồ sơ đăng ký chỉ người nộp/Admin xem; chưa duyệt không có quyền đăng hàng hoặc xử lý đơn. Quyết định duyệt/từ chối lưu người thực hiện và thời điểm. |
-| Cổng thanh toán tích hợp cuối | Đã chốt trước đó | Thiết kế trạng thái/adapter từ W02, chọn provider và triển khai sau core. |
+| Cổng thanh toán thật tích hợp sau bản demo | Đã chốt 2026-11-19 | Bản demo cho chọn chuyển khoản, tiền mặt khi nhận hoặc thẻ nhưng không chuyển tiền thật, không có giao dịch `paid` thật. Provider và đối soát thuộc release sau. |
 | Giá niêm yết đã gồm thuế; có COD | Đã chốt 2026-11-19 | Giá sản phẩm hiển thị là giá gồm thuế; COD là phương thức thanh toán bản đầu. Thuế suất, chứng từ/hóa đơn và quy tắc chia tiền theo seller vẫn TBD. COD không đồng nghĩa đơn đã thanh toán. |
 | Giao toàn quốc; phí giao theo đơn vị vận chuyển | Đã chốt nguyên tắc 2026-11-19 | Quote cần phí từ hãng vận chuyển; hãng/API cụ thể, địa chỉ/kho lấy hàng, phí khi nhiều seller/kho và xử lý khi hãng lỗi vẫn TBD. |
 | Phí giao tính riêng từng kiện | Đã chốt 2026-11-19 | Quote liệt kê từng kiện, nơi gửi, phí và tổng trước khi xác nhận; backend phân kiện theo seller/kho và kết quả của adapter vận chuyển. Không gộp thành một phí không giải thích được. |
-| Chưa chọn hãng giao hàng | Đã xác nhận 2026-11-19 | Chỉ thiết kế interface/adapter lấy phí; không gọi giả một hãng, không xuất quote giao hàng có phí tự bịa. |
+| Chưa chọn hãng giao hàng | Đã xác nhận 2026-11-19 | Bản demo không có phí hãng thật; phí/ETA nếu mô phỏng phải gắn nhãn demo. Adapter lấy phí thật thiết kế cho release sau, không gọi giả một hãng. |
+| Giao hàng ở mức demo có bản đồ | Yêu cầu mới 2026-11-19 | Tài khoản lưu nhiều địa chỉ; checkout chọn địa chỉ đã lưu hoặc nhập/sửa địa chỉ giao cho đơn hiện tại; đơn giữ snapshot địa chỉ. Timeline giao hàng và điểm di chuyển mô phỏng phải ghi rõ `demo`; Google Maps có thể hiển thị địa chỉ/tuyến đường/khoảng cách theo tọa độ, không tự cung cấp vị trí bưu tá thật. |
+| Thanh toán qua chuyển khoản ngân hàng, tiền mặt khi nhận, hoặc thẻ | Đã chốt chế độ demo 2026-11-19 | Chỉ mô phỏng lựa chọn và trạng thái thanh toán, không thu tiền thật, không yêu cầu số thẻ/OTP ngân hàng. Chưa gắn trạng thái `paid` thật; provider/đối soát cho release thật còn TBD. |
+| Google Maps key | Chưa có 2026-11-19 | Làm backend địa chỉ/sự kiện đơn trước; bản đồ và tính tuyến đường là tích hợp sau khi có key, billing/quota và cấu hình giới hạn key. Không hiện khoảng cách bưu tá thật nếu không có vị trí thực. |
 | Khách gửi yêu cầu đổi trả trong 7 ngày sau khi đơn xác nhận giao thành công, nhân viên xét duyệt | Đã chốt 2026-11-19 | Lưu thời điểm giao thành công do backend xác nhận; chỉ nhận yêu cầu đến hết 7 ngày sau thời điểm đó. Điều kiện chấp thuận, phí vận chuyển hoàn, hoàn tiền, hủy đơn và TTL giữ hàng vẫn TBD. |
 | Nội dung sách đọc mẫu và quyền công bố | Chưa có 2026-11-19 | Dựng hệ thống quản lý bản nháp, chương, nguồn/quyền và duyệt; chưa xuất bản bản đọc mẫu công khai. |
 | Danh sách seller/kho thực và SKU | `TBD` chủ dự án | Không seed seller/kho/giá thật bằng dữ liệu bịa. |
 | Provider AI, consent, retention, ngân sách, SLO/RPO/RTO | `TBD` chủ dự án | Chưa duyệt vận hành AI và release gate. |
 
 **Phạm vi được phép thiết kế trước:** marketplace nhiều seller/kho, hàng vật lý và đọc mẫu đã duyệt, đăng nhập, giỏ, quote, đơn tách seller, AI chỉ đề xuất dựa trên dữ liệu được cấp quyền. Giá sản phẩm niêm yết đã gồm thuế; có COD, giao toàn quốc và yêu cầu đổi trả 7 ngày cần xét duyệt. Các bảng/API vẫn phải giữ các phần thuế suất, phí giao theo hãng, hóa đơn và hoàn tiền ở trạng thái chờ quyết định; không tự áp dụng công thức hay chính sách mặc định cho phần `TBD`.
+
+### Phạm vi đề xuất để duyệt W01 cho bản demo hiện tại
+
+- **Có trong bản demo:** tài khoản/xác thực; sổ địa chỉ riêng của người mua; chọn hoặc sửa địa chỉ tại checkout và lưu snapshot trên đơn; người bán cá nhân/doanh nghiệp tự nộp hồ sơ để Admin duyệt; seller/kho tách quyền; giỏ và đơn demo có nhiều seller; chọn chuyển khoản/COD/thẻ bằng nhãn mô phỏng; timeline giao hàng mô phỏng; sách đọc mẫu chỉ có màn quản trị nháp khi chưa có nội dung/quyền.
+- **Giới hạn hiển thị:** mọi đơn, thanh toán, phí giao, vị trí giao hàng và tiến trình mô phỏng phải có nhãn `DEMO`; không thu tiền, không yêu cầu thông tin thẻ/OTP ngân hàng, không trừ tồn kho hàng thật. Khi thiếu Google Maps key, hiển thị địa chỉ và timeline dạng văn bản; không hứa khoảng cách bưu tá.
+- **Tiêu chí nhận:** người A không xem/sửa địa chỉ, hồ sơ seller hoặc đơn của người B; địa chỉ đã đổi sau đặt hàng không sửa snapshot đơn; Admin duyệt hồ sơ đúng một lần; mỗi kho chỉ thuộc một seller; retry đặt đơn demo cùng idempotency key không tạo đơn trùng; timeline demo không bị trình bày là dữ liệu hãng thật. Migration Code First trên SQL Server sạch, build và test các nhánh lỗi/403/404/409 đạt.
+- **Ngoài bản demo:** thu tiền và hoàn tiền thật, báo phí hãng thật, vị trí tài xế thật, Google Maps khi chưa có key, hóa đơn/thuế suất chi tiết, xuất bản nội dung sách chưa có quyền, AI provider/tri thức thật. Các phần này giữ W01/W02 mở cho release thương mại thật.
+
+Phạm vi trên là **đề xuất để chủ dự án duyệt**, chưa tự tick `W01`. Các API/schema trong tài liệu W02 là thiết kế, không phải bằng chứng triển khai.
 
 ## 2. Actors, use case và điều kiện chấp nhận
 
