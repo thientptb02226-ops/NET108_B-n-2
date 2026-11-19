@@ -96,6 +96,29 @@ try {
     $orderUrl = "$baseUrl/api/v1/orders/$($placed.id)"
     $placedOrder = Invoke-RestMethod $orderUrl -Headers $first
     if ($placedOrder.deliveryAddress.addressLine -ne 'So 12A duong Khai') { throw 'Saved address snapshot missing' }
+
+    $pipeName = (sqllocaldb info MSSQLLocalDB | Select-String 'Instance pipe name:' | ForEach-Object { $_.ToString().Split(':', 2)[1].Trim() })
+    if (-not $pipeName -or $database -notmatch '^net108khai_addrtest_[a-f0-9]{12}$') { throw 'Temporary LocalDB was not verified' }
+    $dropSecondAdmin = "DELETE ur FROM [commerce].[AspNetUserRoles] ur JOIN [commerce].[AspNetUsers] u ON u.Id=ur.UserId JOIN [commerce].[AspNetRoles] r ON r.Id=ur.RoleId WHERE u.Email=N'$($emails[1])' AND r.Name=N'Admin'"
+    & sqlcmd -S $pipeName -d $database -E -b -Q $dropSecondAdmin | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create customer-only test role' }
+    $customerLogin = Invoke-RestMethod -Method Post "$baseUrl/api/v1/auth/login" -ContentType 'application/json' -Body (@{ email = $emails[1]; password = $password } | ConvertTo-Json)
+    $customer = @{ Authorization = "Bearer $($customerLogin.accessToken)" }
+    $statusUrl = "$baseUrl/api/v1/admin/orders/$($placed.id)/status"
+    Assert-HttpStatus $statusUrl 'POST' @{} 401 '{"toStatus":"preparing"}'
+    Assert-HttpStatus $statusUrl 'POST' $customer 403 '{"toStatus":"preparing"}'
+    Assert-HttpStatus $statusUrl 'POST' $first 400 '{"toStatus":"unknown"}'
+    Assert-HttpStatus $statusUrl 'POST' $first 409 '{"toStatus":"shipping"}'
+    foreach ($milestone in @('preparing', 'shipping', 'delivered')) {
+        $changed = Invoke-RestMethod -Method Post $statusUrl -Headers $first -ContentType 'application/json' -Body (@{ toStatus = $milestone } | ConvertTo-Json)
+        if ($changed.status -ne $milestone -or $changed.paymentStatus -ne 'unconfirmed') { throw "Order milestone $milestone failed" }
+    }
+    Assert-HttpStatus $statusUrl 'POST' $first 409 '{"toStatus":"delivered"}'
+    Assert-HttpStatus "$baseUrl/api/v1/orders/$($placed.id)/cancel" 'POST' $first 409
+    $deliveredOrder = Invoke-RestMethod $orderUrl -Headers $first
+    if ($deliveredOrder.timeline.Count -ne 4 -or -not $deliveredOrder.deliveredAt -or $deliveredOrder.paymentStatus -ne 'unconfirmed') { throw 'Order timeline or delivery timestamp invalid' }
+    $adminOrder = Invoke-RestMethod "$baseUrl/api/v1/admin/orders/$($placed.id)" -Headers $first
+    if ($adminOrder.timeline.Count -ne 4) { throw 'Admin order timeline missing' }
     Invoke-RestMethod -Method Put "$url/$($created.id)" -Headers $first -ContentType 'application/json' -Body $other | Out-Null
     $unchangedOrder = Invoke-RestMethod $orderUrl -Headers $first
     if ($unchangedOrder.deliveryAddress.addressLine -ne 'So 12A duong Khai') { throw 'Order address changed with address book' }
@@ -111,6 +134,9 @@ try {
     Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($legacyCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
     $legacy = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($legacyCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "legacy-$database" }
     if (-not $legacy.id) { throw 'Legacy checkout without a body failed' }
+    $legacyStatusUrl = "$baseUrl/api/v1/admin/orders/$($legacy.id)/status"
+    Invoke-RestMethod -Method Post $legacyStatusUrl -Headers $first -ContentType 'application/json' -Body '{"toStatus":"preparing"}' | Out-Null
+    Assert-HttpStatus $legacyStatusUrl 'POST' $first 409 '{"toStatus":"shipping"}'
 
     Stop-Process -Id $apiProcess.Id -Force
     Wait-Process -Id $apiProcess.Id -ErrorAction SilentlyContinue
@@ -124,7 +150,7 @@ try {
     $login = Invoke-RestMethod -Method Post "$baseUrl/api/v1/auth/login" -ContentType 'application/json' -Body (@{ email = $emails[0]; password = $password } | ConvertTo-Json)
     $persisted = Invoke-RestMethod $url -Headers @{ Authorization = "Bearer $($login.accessToken)" }
     if (@($persisted.items).Count -ne 1 -or $persisted.items[0].id -ne $created.id) { throw 'Address was lost after API restart' }
-    "PASS: address CRUD, owner isolation, checkout snapshots, idempotency and restart persistence on SQL Server LocalDB"
+    "PASS: address CRUD, checkout snapshots, protected order milestones, idempotency and restart persistence on SQL Server LocalDB"
 }
 finally {
     if ($apiProcess -and -not $apiProcess.HasExited) { Stop-Process -Id $apiProcess.Id -Force }

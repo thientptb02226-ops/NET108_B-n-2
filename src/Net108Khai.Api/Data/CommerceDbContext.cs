@@ -15,6 +15,7 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderStatusEvent> OrderStatusEvents => Set<OrderStatusEvent>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -126,6 +127,16 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.HasIndex(x => new { x.UserId, x.CreatedAt });
             b.HasIndex(x => new { x.Status, x.ExpiresAt });
             b.HasMany(x => x.Items).WithOne(x => x.Order).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+            b.HasMany(x => x.StatusEvents).WithOne(x => x.Order).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+        });
+        model.Entity<OrderStatusEvent>(b =>
+        {
+            b.ToTable("OrderStatusEvents");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.FromStatus).HasMaxLength(32);
+            b.Property(x => x.ToStatus).HasMaxLength(32).IsRequired();
+            b.HasOne<CommerceUser>().WithMany().HasForeignKey(x => x.ActorUserId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.OrderId, x.OccurredAt });
         });
         model.Entity<OrderItem>(b =>
         {

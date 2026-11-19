@@ -31,6 +31,7 @@ public static class CommerceEndpoints
         var orderAdmin = api.MapGroup("/admin/orders").RequireAuthorization(policy => policy.RequireRole("Admin"));
         orderAdmin.MapGet("/", ListAdminOrders);
         orderAdmin.MapGet("/{id:guid}", GetAdminOrder);
+        orderAdmin.MapPost("/{id:guid}/status", UpdateOrderStatus);
 
         var privateApi = api.MapGroup("").RequireAuthorization();
         privateApi.MapPost("/carts", CreateCart);
@@ -120,7 +121,9 @@ public static class CommerceEndpoints
 
     private static async Task<IResult> ListAdminOrders(string? status, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
     {
-        if (status is not null && status != OrderStatuses.PendingPayment && status != OrderStatuses.Cancelled && status != OrderStatuses.Expired)
+        if (status is not null && status != OrderStatuses.PendingPayment && status != OrderStatuses.Preparing &&
+            status != OrderStatuses.Shipping && status != OrderStatuses.Delivered &&
+            status != OrderStatuses.Cancelled && status != OrderStatuses.Expired)
             return Error(400, "invalid_status", "Unknown order status.");
         if (page is < 1 or > 10000 || pageSize is < 1 or > 50) return Error(400, "invalid_pagination", "Page must be 1..10000 and pageSize 1..50.");
         var p = page ?? 1;
@@ -137,12 +140,51 @@ public static class CommerceEndpoints
 
     private static async Task<IResult> GetAdminOrder(Guid id, CommerceDbContext db, CancellationToken ct)
     {
-        var order = await db.Orders.AsNoTracking().Include(x => x.Items).SingleOrDefaultAsync(x => x.Id == id, ct);
+        var order = await db.Orders.AsNoTracking().Include(x => x.Items).Include(x => x.StatusEvents)
+            .SingleOrDefaultAsync(x => x.Id == id, ct);
         return order is null ? Results.NotFound() : Results.Ok(new
         {
-            order.Id, order.Status, order.TotalVnd, order.CreatedAt, order.ExpiresAt, currency = "VND",
+            order.Id, order.Status, paymentStatus = "unconfirmed", order.TotalVnd, order.CreatedAt,
+            order.ExpiresAt, order.DeliveredAt, currency = "VND",
+            deliveryAddress = order.DeliveryRecipientName is null ? null : new
+            {
+                recipientName = order.DeliveryRecipientName, phone = order.DeliveryPhone,
+                addressLine = order.DeliveryAddressLine, ward = order.DeliveryWard,
+                district = order.DeliveryDistrict, city = order.DeliveryCity
+            },
+            timeline = OrderTimeline(order),
             lines = order.Items.Select(x => new { x.VariantId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
         });
+    }
+
+    private static async Task<IResult> UpdateOrderStatus(Guid id, OrderStatusRequest request,
+        ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
+    {
+        var expected = request.ToStatus switch
+        {
+            OrderStatuses.Preparing => OrderStatuses.PendingPayment,
+            OrderStatuses.Shipping => OrderStatuses.Preparing,
+            OrderStatuses.Delivered => OrderStatuses.Shipping,
+            _ => null
+        };
+        if (expected is null) return Error(400, "invalid_status", "Choose preparing, shipping or delivered.");
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var locked = await db.Orders.FromSqlInterpolated(
+            $"SELECT * FROM [commerce].[Orders] WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE [Id] = {id}").ToListAsync(ct);
+        var order = locked.SingleOrDefault();
+        if (order is null) return Results.NotFound();
+        if (order.Status != expected || (expected == OrderStatuses.PendingPayment && order.ExpiresAt <= DateTimeOffset.UtcNow))
+            return Error(409, "invalid_order_state", "Order cannot move to that milestone from its current state.");
+        if (request.ToStatus == OrderStatuses.Shipping && order.DeliveryAddressLine is null)
+            return Error(409, "missing_delivery_address", "This order has no delivery address.");
+        var now = DateTimeOffset.UtcNow;
+        order.Status = request.ToStatus;
+        if (request.ToStatus == OrderStatuses.Delivered) order.DeliveredAt = now;
+        db.OrderStatusEvents.Add(new OrderStatusEvent { OrderId = id, FromStatus = expected,
+            ToStatus = request.ToStatus, ActorUserId = UserId(user), OccurredAt = now });
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return Results.Ok(new { order.Id, order.Status, paymentStatus = "unconfirmed", order.DeliveredAt });
     }
 
     private static async Task<IResult> ListAdminInventory(string? q, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
@@ -427,11 +469,13 @@ public static class CommerceEndpoints
     {
         var userId = UserId(user);
         if (userId is null) return Results.Unauthorized();
-        var order = await db.Orders.AsNoTracking().Include(x => x.Items)
+        var order = await db.Orders.AsNoTracking().Include(x => x.Items).Include(x => x.StatusEvents)
             .SingleOrDefaultAsync(x => x.Id == id && x.UserId == userId, ct);
         return order is null ? Results.NotFound() : Results.Ok(new
         {
-            order.Id, order.Status, order.TotalVnd, order.CreatedAt, order.ExpiresAt, currency = "VND",
+            order.Id, order.Status, paymentStatus = "unconfirmed", order.TotalVnd,
+            order.CreatedAt, order.ExpiresAt, order.DeliveredAt, currency = "VND",
+            timeline = OrderTimeline(order),
             deliveryAddress = order.DeliveryRecipientName is null ? null : new
             {
                 recipientName = order.DeliveryRecipientName, phone = order.DeliveryPhone,
@@ -455,6 +499,8 @@ public static class CommerceEndpoints
             return Error(409, "invalid_order_state", "Only pending orders can be cancelled.");
         await RestoreStock(db, order, ct, userId);
         order.Status = OrderStatuses.Cancelled;
+        db.OrderStatusEvents.Add(new OrderStatusEvent { OrderId = id, FromStatus = OrderStatuses.PendingPayment,
+            ToStatus = OrderStatuses.Cancelled, ActorUserId = userId });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return Results.NoContent();
@@ -480,6 +526,11 @@ public static class CommerceEndpoints
     }
 
     private static string? UserId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier);
+    private static object[] OrderTimeline(Order order) =>
+        (new[] { new { status = OrderStatuses.PendingPayment, occurredAt = order.CreatedAt } }
+            .Concat(order.StatusEvents.OrderBy(x => x.OccurredAt).ThenBy(x => x.Id)
+                .Select(x => new { status = x.ToStatus, occurredAt = x.OccurredAt })))
+            .Cast<object>().ToArray();
     private static IResult Error(int status, string code, string detail) =>
         Results.Problem(statusCode: status, title: code, detail: detail);
 }
@@ -490,3 +541,4 @@ public sealed record UpdateProductRequest(string Name, string Description, strin
 public sealed record SetCartItemRequest(int Quantity);
 public sealed record StockAdjustmentRequest(int Delta, string Reason);
 public sealed record CheckoutAddressRequest(Guid? AddressId, AddressRequest? DeliveryAddress);
+public sealed record OrderStatusRequest(string ToStatus);

@@ -75,7 +75,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 2. Sau bán | C09.1 | Codex | Adapter tạo payment intent/redirect hoặc COD theo quyết định chốt | C01.2, C08 | ☐ | — | — |
 | 2. Sau bán | C09.2 | Codex | Webhook xác minh chữ ký/timestamp và xử lý lặp/sai thứ tự | C09.1 | ☐ | — | — |
 | 2. Sau bán | C09.3 | Codex | Đối soát, capture/refund theo provider; test fail/timeout/retry | C09.2 | ☐ | — | — |
-| 2. Sau bán | C10.1 | Codex | Shipment state/API, giới hạn số lượng giao và cập nhật tracking | C09, C07 | ☐ | — | — |
+| 2. Sau bán | C10.1 | Codex | Shipment state/API, giới hạn số lượng giao và cập nhật tracking | C09, C07 | ☐ | — | 2026-11-19: Baseline có mốc đơn `preparing → shipping → delivered` do Admin cập nhật, timeline SQL Server kèm actor/thời điểm, test 401/403/409 và không hiện vị trí giả. Chưa có Shipment/kiện theo seller-kho, gán nhân viên/shipper hoặc hãng vận chuyển; chưa tick chức năng mục tiêu. |
 | 2. Sau bán | C10.2 | Codex | Hủy đơn theo state, giải phóng reservation hoặc hoàn tiền đúng nhánh | C10.1 | ☐ | — | — |
 | 2. Sau bán | C10.3 | Codex | Return case và refund một phần; chặn hoàn vượt số đã thu | C10.2 | ☐ | — | — |
 | 2. Sau bán | C10.4 | Codex | Test giao/hoàn một phần, webhook lặp và đối soát sau bán | C10.1–C10.3 | ☐ | — | — |

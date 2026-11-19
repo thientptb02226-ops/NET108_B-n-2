@@ -87,6 +87,9 @@ public sealed class CartItem
 public static class OrderStatuses
 {
     public const string PendingPayment = "pending_payment";
+    public const string Preparing = "preparing";
+    public const string Shipping = "shipping";
+    public const string Delivered = "delivered";
     public const string Cancelled = "cancelled";
     public const string Expired = "expired";
 }
@@ -108,7 +111,20 @@ public sealed class Order
     public string Status { get; set; } = OrderStatuses.PendingPayment;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? DeliveredAt { get; set; }
     public List<OrderItem> Items { get; set; } = [];
+    public List<OrderStatusEvent> StatusEvents { get; set; } = [];
+}
+
+public sealed class OrderStatusEvent
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OrderId { get; set; }
+    public Order Order { get; set; } = null!;
+    public string? FromStatus { get; set; }
+    public required string ToStatus { get; set; }
+    public string? ActorUserId { get; set; }
+    public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
 public sealed class OrderItem

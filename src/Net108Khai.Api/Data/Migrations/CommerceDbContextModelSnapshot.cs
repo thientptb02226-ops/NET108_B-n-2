@@ -415,6 +415,9 @@ namespace Net108Khai.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("DeliveryAddressLine")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
@@ -513,6 +516,39 @@ namespace Net108Khai.Api.Data.Migrations
 
                             t.HasCheckConstraint("CK_OrderItems_Quantity", "[Quantity] > 0");
                         });
+                });
+
+            modelBuilder.Entity("Net108Khai.Api.Domain.OrderStatusEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorUserId")
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("OrderId", "OccurredAt");
+
+                    b.ToTable("OrderStatusEvents", "commerce");
                 });
 
             modelBuilder.Entity("Net108Khai.Api.Domain.Product", b =>
@@ -742,6 +778,22 @@ namespace Net108Khai.Api.Data.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("Net108Khai.Api.Domain.OrderStatusEvent", b =>
+                {
+                    b.HasOne("Net108Khai.Api.Domain.CommerceUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Net108Khai.Api.Domain.Order", "Order")
+                        .WithMany("StatusEvents")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Net108Khai.Api.Domain.ProductVariant", b =>
                 {
                     b.HasOne("Net108Khai.Api.Domain.Product", "Product")
@@ -761,6 +813,8 @@ namespace Net108Khai.Api.Data.Migrations
             modelBuilder.Entity("Net108Khai.Api.Domain.Order", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("StatusEvents");
                 });
 
             modelBuilder.Entity("Net108Khai.Api.Domain.Product", b =>

@@ -37,6 +37,8 @@ public sealed class OrderExpiryWorker(IServiceScopeFactory scopes, ILogger<Order
         {
             await CommerceEndpoints.RestoreStock(db, order, ct);
             order.Status = OrderStatuses.Expired;
+            db.OrderStatusEvents.Add(new OrderStatusEvent { OrderId = order.Id,
+                FromStatus = OrderStatuses.PendingPayment, ToStatus = OrderStatuses.Expired });
         }
         var cutoff = DateTimeOffset.UtcNow.AddDays(-1);
         var removedTickets = await db.ExternalLoginTickets
