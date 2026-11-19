@@ -11,11 +11,13 @@
 | Đồ dùng học tập, sách giấy; đọc mẫu miễn phí; nhạc MP3 chọn tại máy người dùng | Đã chốt 2026-11-10 | Catalog vật lý, bản đọc mẫu có quyền; không bán ebook/phát nhạc server ở bản đầu. |
 | Nhiều người bán **và** nhiều kho | Đã chốt 2026-11-15 | Seller scoped catalog/role, warehouse scoped tồn; một checkout có thể sinh nhiều đơn seller. |
 | Mỗi kho thuộc đúng một người bán | Đã chốt 2026-11-19 | FK `Warehouse.SellerId` bắt buộc trong schema mục tiêu; một seller có thể sở hữu nhiều kho. Không chia sẻ tồn giữa các seller. |
+| Người bán tự đăng ký, Admin duyệt | Đã chốt 2026-11-19 | Hồ sơ đăng ký chỉ người nộp/Admin xem; chưa duyệt không có quyền đăng hàng hoặc xử lý đơn. Quyết định duyệt/từ chối lưu người thực hiện và thời điểm. |
 | Cổng thanh toán tích hợp cuối | Đã chốt trước đó | Thiết kế trạng thái/adapter từ W02, chọn provider và triển khai sau core. |
 | Giá niêm yết đã gồm thuế; có COD | Đã chốt 2026-11-19 | Giá sản phẩm hiển thị là giá gồm thuế; COD là phương thức thanh toán bản đầu. Thuế suất, chứng từ/hóa đơn và quy tắc chia tiền theo seller vẫn TBD. COD không đồng nghĩa đơn đã thanh toán. |
 | Giao toàn quốc; phí giao theo đơn vị vận chuyển | Đã chốt nguyên tắc 2026-11-19 | Quote cần phí từ hãng vận chuyển; hãng/API cụ thể, địa chỉ/kho lấy hàng, phí khi nhiều seller/kho và xử lý khi hãng lỗi vẫn TBD. |
+| Phí giao tính riêng từng kiện | Đã chốt 2026-11-19 | Quote liệt kê từng kiện, nơi gửi, phí và tổng trước khi xác nhận; backend phân kiện theo seller/kho và kết quả của adapter vận chuyển. Không gộp thành một phí không giải thích được. |
 | Chưa chọn hãng giao hàng | Đã xác nhận 2026-11-19 | Chỉ thiết kế interface/adapter lấy phí; không gọi giả một hãng, không xuất quote giao hàng có phí tự bịa. |
-| Khách gửi yêu cầu đổi trả trong 7 ngày, nhân viên xét duyệt | Đã chốt nguyên tắc 2026-11-19 | Tạo hồ sơ yêu cầu riêng; mốc bắt đầu 7 ngày, điều kiện chấp thuận, phí vận chuyển hoàn, hoàn tiền, hủy đơn và TTL giữ hàng vẫn TBD. |
+| Khách gửi yêu cầu đổi trả trong 7 ngày sau khi đơn xác nhận giao thành công, nhân viên xét duyệt | Đã chốt 2026-11-19 | Lưu thời điểm giao thành công do backend xác nhận; chỉ nhận yêu cầu đến hết 7 ngày sau thời điểm đó. Điều kiện chấp thuận, phí vận chuyển hoàn, hoàn tiền, hủy đơn và TTL giữ hàng vẫn TBD. |
 | Nội dung sách đọc mẫu và quyền công bố | Chưa có 2026-11-19 | Dựng hệ thống quản lý bản nháp, chương, nguồn/quyền và duyệt; chưa xuất bản bản đọc mẫu công khai. |
 | Danh sách seller/kho thực và SKU | `TBD` chủ dự án | Không seed seller/kho/giá thật bằng dữ liệu bịa. |
 | Provider AI, consent, retention, ngân sách, SLO/RPO/RTO | `TBD` chủ dự án | Chưa duyệt vận hành AI và release gate. |

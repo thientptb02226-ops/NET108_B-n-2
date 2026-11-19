@@ -1,6 +1,6 @@
 # Hợp đồng API mục tiêu nhiều seller và nhiều kho
 
-**Trạng thái:** bản thiết kế W02 cập nhật 2026-11-19, **chưa phải endpoint đang chạy**. Đã chốt giá niêm yết gồm thuế, có COD, giao toàn quốc với phí từ hãng, yêu cầu đổi trả 7 ngày do nhân viên duyệt và mỗi kho thuộc một seller. Chưa chọn hãng; thuế suất/hóa đơn, phí tách seller/kho, mốc 7 ngày và hoàn tiền còn `TBD`. Chưa có nội dung sách mẫu/quyền công bố, nên API công khai không được trả sách mẫu giả. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
+**Trạng thái:** bản thiết kế W02 cập nhật 2026-11-19, **chưa phải endpoint đang chạy**. Đã chốt giá niêm yết gồm thuế, có COD, giao toàn quốc với phí từng kiện từ hãng, yêu cầu đổi trả 7 ngày từ lúc đơn xác nhận giao thành công do nhân viên duyệt; mỗi kho thuộc một seller, seller tự đăng ký và Admin duyệt. Chưa chọn hãng; thuế suất/hóa đơn, điều kiện duyệt hoàn và hoàn tiền còn `TBD`. Chưa có nội dung sách mẫu/quyền công bố, nên API công khai không được trả sách mẫu giả. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
 
 ## Quy ước chung
 
@@ -29,7 +29,7 @@ Thiết kế route đọc mẫu không truyền tệp MP3 lên server; nhạc ng
 | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/forgotPassword`, `/auth/resetPassword`, `/auth/confirm-email-code`, `/auth/external/*`, `/auth/me` | Theo [BACKEND-AUTH](BACKEND-AUTH.md) | Luồng baseline; frontend cần email code, OAuth callback đổi mã một lần, tránh token URL. Seller membership của nhân viên là bổ sung target. |
 | `POST /carts`, `GET /carts/{id}` | Người mua/chủ giỏ | Cart lines có seller, variant, qty và giá chỉ là ước tính; không coi tổng giỏ là số tiền phải trả. |
 | `PUT /carts/{id}/items/{variantId}` | Chủ giỏ | `quantity` hợp lệ; `404` nếu cart khác chủ, `409` SKU ẩn/hết hàng. |
-| `POST /checkout-quotes` | Chủ giỏ | Input `cartId`, địa chỉ/điểm nhận, lựa chọn giao; output `quoteId`, `expiresAt`, `version`, `sellerGroups[]` với breakdown, `totalVnd`, `canCheckout`, `unavailableReasons[]`. Không phát hành quote cuối khi chính sách tiền/giao còn `TBD`. |
+| `POST /checkout-quotes` | Chủ giỏ | Input `cartId`, địa chỉ/điểm nhận, lựa chọn giao; output `quoteId`, `expiresAt`, `version`, `sellerGroups[]`, `parcels[]` (seller/kho, phí từng kiện, hạn phí), `totalVnd`, `canCheckout`, `unavailableReasons[]`. Không phát hành quote cuối khi adapter hãng chưa cung cấp phí hoặc chính sách còn `TBD`. |
 | `POST /checkout-batches` | Chủ quote + xác nhận | Input `quoteId`, `version`; header `Idempotency-Key`; output `batchId`, `orders[]` gồm `id/sellerId/status/totalVnd`, `replayed`. Replay khác payload `409`; quote hết hạn/giá đổi `409` kèm dữ liệu làm mới, không tự đặt lại. |
 | `GET /checkout-batches/{id}`, `GET /orders`, `GET /orders/{id}` | Chủ tài nguyên | Batch liên kết đơn seller; order có snapshot dòng/tiền và timeline. Object khác chủ `404`. |
 | `POST /orders/{id}/cancel` | Chủ đơn, khi policy cho phép | Trả transition và lý do; `409/422` khi không thể hủy. Policy thời hạn còn `TBD`. |
@@ -38,12 +38,15 @@ Thiết kế route đọc mẫu không truyền tệp MP3 lên server; nhạc ng
 
 ## Seller back office, giao/hoàn và AI
 
+Người bán có thể tự nộp hồ sơ. `POST /seller-applications` yêu cầu tài khoản đã xác thực, nhận thông tin gian hàng/pháp lý; `GET /seller-applications/me` chỉ trả hồ sơ của người nộp. `GET /admin/seller-applications`, `POST /admin/seller-applications/{id}/approve` và `POST /admin/seller-applications/{id}/reject` chỉ dành cho Admin. Trạng thái `pending → approved/rejected`; khi duyệt, backend tạo seller và membership chủ sở hữu trong một transaction, ghi người duyệt/thời điểm và chống duyệt lặp. Người chờ duyệt chưa có quyền đăng sản phẩm. Chi tiết trường hồ sơ, chứng từ và kiểm tra pháp lý cần được chốt trước W02.
+
 | Route mục tiêu | Quyền | Contract cốt lõi / lỗi |
 | --- | --- | --- |
 | `GET /seller-memberships/me` | Đã xác thực | Seller ID, tên, role và warehouse scope; không trả membership người khác. |
 | `/sellers/{sellerId}/products`, `/variants`, `/book-previews` | Seller CatalogManager | CRUD nháp, media, quyền/duyệt preview và xuất bản; kiểm seller owner và `version`. |
 | `/sellers/{sellerId}/warehouses`, `/stock-balances`, `/stock-adjustments` | Seller InventoryManager | Kho thuộc seller, movement có actor/lý do; stock không âm. |
 | `/sellers/{sellerId}/orders`, `/shipments`, `/returns` | Role được cấp | Giao/hoàn từng order và dòng; trạng thái/điều kiện còn chờ chính sách giao và đổi trả. |
+| `POST /orders/{id}/return-requests` | Chủ đơn | Chỉ nhận khi đơn đã xác nhận giao và chưa quá 7 ngày tính từ `deliveredAt`; trả hồ sơ `requested`, không tự phê duyệt/hoàn tiền. |
 | `POST /payments/webhooks/{provider}` | Provider đã xác thực | Chữ ký/timestamp/event ID, inbox dedup; provider `TBD`, không công bố route cho client. |
 | `/conversations`, `/conversations/{id}/turns`, `/agent-actions/{id}/confirm` | User/chủ hội thoại hoặc CS được cấp | Nguồn, checkedAt, preview/confirmation token gắn payload/TTL, audit; model không tự có quyền ghi. |
 | `/sellers/{sellerId}/knowledge-sources`, `/handoffs` | Seller role được cấp | Chỉ version tri thức đã duyệt được phục vụ khách; ticket chỉ lộ PII cần thiết. |
