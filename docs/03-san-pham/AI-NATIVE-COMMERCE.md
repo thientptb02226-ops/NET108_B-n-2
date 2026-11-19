@@ -10,6 +10,8 @@ Net108Khai được giả định là nền tảng bán hàng tại Việt Nam, 
 
 **Yêu cầu bổ sung 19/11/2026:** người mua lưu địa chỉ trong tài khoản, chọn hoặc sửa địa chỉ ở checkout và theo dõi tiến trình giao hàng trên bản đồ Google ở mức demo. Vị trí kiện hàng mô phỏng phải được ghi là demo; tuyến đường/khoảng cách giữa hai địa chỉ không chứng minh vị trí thực của người giao. Người mua chọn chuyển khoản ngân hàng, tiền mặt khi nhận hoặc thẻ **chỉ trong bản demo, không thu tiền thật**; không nhập số thẻ hoặc OTP ngân hàng, không đánh dấu giao dịch thật đã thanh toán. Chưa có Google Maps API key, nên backend địa chỉ và sự kiện đơn được làm trước; bản đồ/tuyến đường chỉ bật khi có key và cấu hình phù hợp.
 
+Bản demo chạy trên máy nhóm khi trình bày. Địa chỉ khách hàng được lưu trong SQL Server và giữ sau khi đóng/mở lại web; không tự xóa sau buổi trình bày. Quyền xem/sửa/xóa địa chỉ thuộc chủ tài khoản; địa chỉ giao của đơn là snapshot độc lập với sổ địa chỉ.
+
 Mục tiêu kinh doanh cần đo: tăng tỷ lệ tìm được sản phẩm phù hợp, tỷ lệ thêm giỏ, tỷ lệ hoàn tất đơn, giá trị đơn và chất lượng hỗ trợ; đồng thời kiểm soát hoàn trả, chi phí AI và sai lệch thông tin. Các chỉ số có baseline trước khi đặt chỉ tiêu tuyệt đối.
 
 **Baseline ban đầu ngày 09/11:** catalog mẫu, giỏ hàng, tạo đơn `pending_payment` và hỏi đáp catalog qua provider AI cấu hình ngoài. Từ đó đã có thêm Identity và API quản trị cơ bản; xem mục 12 để phân biệt tính năng đang chạy với mục tiêu. Chưa có thanh toán, vận chuyển, RAG hay agent ghi dữ liệu. Không dùng bản này cho giao dịch thật.
