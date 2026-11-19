@@ -10,11 +10,14 @@
 | --- | --- | --- |
 | Đồ dùng học tập, sách giấy; đọc mẫu miễn phí; nhạc MP3 chọn tại máy người dùng | Đã chốt 2026-11-10 | Catalog vật lý, bản đọc mẫu có quyền; không bán ebook/phát nhạc server ở bản đầu. |
 | Nhiều người bán **và** nhiều kho | Đã chốt 2026-11-15 | Seller scoped catalog/role, warehouse scoped tồn; một checkout có thể sinh nhiều đơn seller. |
+| Mỗi kho thuộc đúng một người bán | Đã chốt 2026-11-19 | FK `Warehouse.SellerId` bắt buộc trong schema mục tiêu; một seller có thể sở hữu nhiều kho. Không chia sẻ tồn giữa các seller. |
 | Cổng thanh toán tích hợp cuối | Đã chốt trước đó | Thiết kế trạng thái/adapter từ W02, chọn provider và triển khai sau core. |
 | Giá niêm yết đã gồm thuế; có COD | Đã chốt 2026-11-19 | Giá sản phẩm hiển thị là giá gồm thuế; COD là phương thức thanh toán bản đầu. Thuế suất, chứng từ/hóa đơn và quy tắc chia tiền theo seller vẫn TBD. COD không đồng nghĩa đơn đã thanh toán. |
 | Giao toàn quốc; phí giao theo đơn vị vận chuyển | Đã chốt nguyên tắc 2026-11-19 | Quote cần phí từ hãng vận chuyển; hãng/API cụ thể, địa chỉ/kho lấy hàng, phí khi nhiều seller/kho và xử lý khi hãng lỗi vẫn TBD. |
+| Chưa chọn hãng giao hàng | Đã xác nhận 2026-11-19 | Chỉ thiết kế interface/adapter lấy phí; không gọi giả một hãng, không xuất quote giao hàng có phí tự bịa. |
 | Khách gửi yêu cầu đổi trả trong 7 ngày, nhân viên xét duyệt | Đã chốt nguyên tắc 2026-11-19 | Tạo hồ sơ yêu cầu riêng; mốc bắt đầu 7 ngày, điều kiện chấp thuận, phí vận chuyển hoàn, hoàn tiền, hủy đơn và TTL giữ hàng vẫn TBD. |
-| Danh sách seller/kho thực, SKU và quyền công bố bản đọc mẫu | `TBD` chủ dự án | Không seed seller/kho/giá/nội dung thật bằng dữ liệu bịa. |
+| Nội dung sách đọc mẫu và quyền công bố | Chưa có 2026-11-19 | Dựng hệ thống quản lý bản nháp, chương, nguồn/quyền và duyệt; chưa xuất bản bản đọc mẫu công khai. |
+| Danh sách seller/kho thực và SKU | `TBD` chủ dự án | Không seed seller/kho/giá thật bằng dữ liệu bịa. |
 | Provider AI, consent, retention, ngân sách, SLO/RPO/RTO | `TBD` chủ dự án | Chưa duyệt vận hành AI và release gate. |
 
 **Phạm vi được phép thiết kế trước:** marketplace nhiều seller/kho, hàng vật lý và đọc mẫu đã duyệt, đăng nhập, giỏ, quote, đơn tách seller, AI chỉ đề xuất dựa trên dữ liệu được cấp quyền. Giá sản phẩm niêm yết đã gồm thuế; có COD, giao toàn quốc và yêu cầu đổi trả 7 ngày cần xét duyệt. Các bảng/API vẫn phải giữ các phần thuế suất, phí giao theo hãng, hóa đơn và hoàn tiền ở trạng thái chờ quyết định; không tự áp dụng công thức hay chính sách mặc định cho phần `TBD`.

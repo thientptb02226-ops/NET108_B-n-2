@@ -1,6 +1,6 @@
 # Hợp đồng API mục tiêu nhiều seller và nhiều kho
 
-**Trạng thái:** bản thiết kế W02 ngày 2026-11-15, **chưa phải endpoint đang chạy**. Quy tắc thuế, COD, phí giao, hủy/đổi trả, quyền nội dung và provider còn `TBD`; các route/payload tương ứng chưa được chốt để triển khai. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
+**Trạng thái:** bản thiết kế W02 cập nhật 2026-11-19, **chưa phải endpoint đang chạy**. Đã chốt giá niêm yết gồm thuế, có COD, giao toàn quốc với phí từ hãng, yêu cầu đổi trả 7 ngày do nhân viên duyệt và mỗi kho thuộc một seller. Chưa chọn hãng; thuế suất/hóa đơn, phí tách seller/kho, mốc 7 ngày và hoàn tiền còn `TBD`. Chưa có nội dung sách mẫu/quyền công bố, nên API công khai không được trả sách mẫu giả. [Hợp đồng baseline đang có code](BACKEND-API-V1.md) là nguồn cho frontend tích hợp hiện tại. Antigravity rà mọi trường hiển thị trước khi chủ dự án duyệt W02.
 
 ## Quy ước chung
 

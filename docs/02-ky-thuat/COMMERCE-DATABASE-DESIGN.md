@@ -1,6 +1,6 @@
 # Thiết kế CSDL Commerce cho nhiều người bán và nhiều kho
 
-**Trạng thái:** thiết kế mục tiêu W02, bản 2026-11-15. Chủ dự án đã xác nhận bản đầu có **nhiều người bán và nhiều kho**. Giá/thuế, COD, giao hàng, đổi trả, nhà cung cấp AI và mục tiêu vận hành chưa chốt; các cột lưu kết quả giao dịch được thiết kế, nhưng không tự tạo quy tắc tính. Schema đang chạy chỉ là baseline 15 bảng từ migration `20261111100131_SqlServerInitial`.
+**Trạng thái:** thiết kế mục tiêu W02, cập nhật quyết định 2026-11-19. Chủ dự án đã xác nhận bản đầu có **nhiều người bán và nhiều kho**, mỗi kho thuộc đúng một seller; giá niêm yết đã gồm thuế, giao toàn quốc có COD, phí giao do hãng tính và yêu cầu đổi trả trong 7 ngày cần nhân viên duyệt. Hãng giao, chi tiết thuế/hóa đơn, mốc tính 7 ngày, hoàn tiền, nhà cung cấp AI và mục tiêu vận hành chưa chốt; các cột lưu kết quả giao dịch được thiết kế, nhưng không tự tạo quy tắc tính. Chưa có nội dung sách mẫu hoặc quyền công bố; schema đang chạy chỉ là baseline từ migration `20261111100131_SqlServerInitial` và các migration sau đó.
 
 ## Nguyên tắc và ranh giới
 
