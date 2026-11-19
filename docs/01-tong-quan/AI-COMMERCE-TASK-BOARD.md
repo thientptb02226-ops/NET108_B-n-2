@@ -44,7 +44,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 1. Mua hàng | C04.7 | Codex | Ma trận role Admin/CatalogManager/InventoryManager/SupportAgent, cấp role bằng CLI, test 401/403 | C04.3 | ☐ | — | — |
 | 1. Mua hàng | C04.8 | Codex | Lưu/mã hóa khóa Data Protection, thời hạn token, thử restart, rate limit và rà bảo mật auth | C04.4–C04.7 | ☐ | — | — |
 | 1. Mua hàng | C05.1 | Codex | Schema Product/Variant/SKU/thuộc tính và ràng buộc duy nhất | C01.1, C03 | ☐ | — | — |
-| 1. Mua hàng | C05.2 | Codex | API quản trị tạo/sửa/xuất bản/ẩn sản phẩm với quyền phù hợp | C04.3, C05.1 | ☐ | — | — |
+| 1. Mua hàng | C05.2 | Codex | API quản trị tạo/sửa/xuất bản/ẩn sản phẩm với quyền phù hợp | C04.3, C05.1 | ☐ | — | 2026-11-19: Thêm GET danh sách/chi tiết sản phẩm quản trị, gồm nháp/ẩn, phân trang/lọc và role; build 0 lỗi, LocalDB ready. Chưa smoke với token Admin/CatalogManager, chưa nghiệm thu toàn bộ thao tác ghi. |
 | 1. Mua hàng | C05.3 | Codex | API tìm kiếm/lọc/phân trang; test SKU trùng, ẩn và hết hàng | C05.1–C05.2 | ☐ | — | — |
 | 1. Mua hàng | C05.4 | Codex | Chốt schema Code First sách giấy ↔ bản đọc mẫu, chương, nguồn/quyền công bố và trạng thái duyệt | C01.1, C03, C05.1 | ☐ | — | — |
 | 1. Mua hàng | C05.5 | Codex | API quản trị duyệt/thu hồi đọc mẫu và API công khai thư viện/chi tiết/chương; ẩn bản nháp | C04.3, C05.4 | ☐ | — | — |
@@ -52,7 +52,7 @@ Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 th�
 | 1. Mua hàng | C06.1 | Codex | Offer theo kênh/thời gian và cách chọn giá hiệu lực; test ranh giới thời gian | C01.2, C05 | ☐ | — | — |
 | 1. Mua hàng | C06.2 | Codex | Coupon/promotion theo quy tắc chốt, có lỗi hợp lệ và hết hạn | C06.1 | ☐ | — | — |
 | 1. Mua hàng | C06.3 | Codex | Dịch vụ tính breakdown tiền VND và test làm tròn/giá đổi | C06.1–C06.2 | ☐ | — | — |
-| 1. Mua hàng | C07.1 | Codex | Stock ledger ghi mọi thay đổi với nguyên nhân và ngăn tồn âm | C01.1, C05 | ☐ | — | — |
+| 1. Mua hàng | C07.1 | Codex | Stock ledger ghi mọi thay đổi với nguyên nhân và ngăn tồn âm | C01.1, C05 | ☐ | — | 2026-11-19: Thêm GET tồn và lịch sử movement từ SQL Server cho Admin/InventoryManager. Chưa kiểm chứng đầy đủ mọi đường ghi và tồn nhiều kho, chưa nghiệm thu. |
 | 1. Mua hàng | C07.2 | Codex | Reservation có TTL, consume/release/expire rõ trạng thái | C07.1 | ☐ | — | — |
 | 1. Mua hàng | C07.3 | Codex | Test checkout đồng thời, hết hạn và đối soát tồn | C07.2 | ☐ | — | — |
 | 1. Mua hàng | C08.1 | Codex | Cart API kiểm owner, SKU và số lượng; test giỏ rỗng/hàng ẩn | C04.2, C05.3 | ☐ | — | — |

@@ -14,12 +14,20 @@ public static class CommerceEndpoints
         api.MapGet("/products", GetProducts);
         api.MapGet("/products/{id:guid}", GetProduct);
         var catalogAdmin = api.MapGroup("/admin/products").RequireAuthorization(policy => policy.RequireRole("Admin", "CatalogManager"));
+        catalogAdmin.MapGet("/", ListAdminProducts);
+        catalogAdmin.MapGet("/{id:guid}", GetAdminProduct);
         catalogAdmin.MapPost("/", CreateProduct);
         catalogAdmin.MapPut("/{id:guid}", UpdateProduct);
         catalogAdmin.MapPost("/{id:guid}/publish", PublishProduct);
         catalogAdmin.MapPost("/{id:guid}/unpublish", UnpublishProduct);
         api.MapPost("/admin/variants/{id:guid}/stock-adjustments", AdjustStock)
             .RequireAuthorization(policy => policy.RequireRole("Admin", "InventoryManager"));
+        var inventoryAdmin = api.MapGroup("/admin/inventory").RequireAuthorization(policy => policy.RequireRole("Admin", "InventoryManager"));
+        inventoryAdmin.MapGet("/", ListAdminInventory);
+        inventoryAdmin.MapGet("/{id:guid}/movements", ListAdminInventoryMovements);
+        var orderAdmin = api.MapGroup("/admin/orders").RequireAuthorization(policy => policy.RequireRole("Admin"));
+        orderAdmin.MapGet("/", ListAdminOrders);
+        orderAdmin.MapGet("/{id:guid}", GetAdminOrder);
 
         var privateApi = api.MapGroup("").RequireAuthorization();
         privateApi.MapPost("/carts", CreateCart);
@@ -69,6 +77,108 @@ public static class CommerceEndpoints
             .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, v.Stock })
     };
 
+    private static async Task<IResult> ListAdminProducts(string? q, string? category, bool? published, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
+    {
+        if (q?.Length > 100) return Error(400, "invalid_query", "Search text is too long.");
+        if (category is not null && !ValidCategory(category)) return Error(400, "invalid_category", "Unknown product category.");
+        if (page is < 1 or > 10000 || pageSize is < 1 or > 50) return Error(400, "invalid_pagination", "Page must be 1..10000 and pageSize 1..50.");
+        var p = page ?? 1;
+        var size = pageSize ?? 20;
+        var query = db.Products.AsNoTracking().AsQueryable();
+        if (category is not null) query = query.Where(x => x.Category == category);
+        if (published.HasValue) query = query.Where(x => x.IsPublished == published.Value);
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            query = query.Where(x => EF.Functions.Like(x.Name, $"%{term}%") ||
+                x.Variants.Any(v => EF.Functions.Like(v.Sku, $"%{term}%")));
+        }
+        var total = await query.CountAsync(ct);
+        var products = await query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Skip((p - 1) * size).Take(size).Include(x => x.Variants).AsSplitQuery().ToListAsync(ct);
+        return Results.Ok(new { items = products.Select(ToAdminProductView), page = p, pageSize = size, total });
+    }
+
+    private static async Task<IResult> GetAdminProduct(Guid id, CommerceDbContext db, CancellationToken ct)
+    {
+        var product = await db.Products.AsNoTracking().Include(x => x.Variants)
+            .SingleOrDefaultAsync(x => x.Id == id, ct);
+        return product is null ? Results.NotFound() : Results.Ok(ToAdminProductView(product));
+    }
+
+    private static object ToAdminProductView(Product product) => new
+    {
+        product.Id, product.Name, product.Description, product.Category, product.ImageUrl, product.Model3dUrl,
+        product.SellerName, product.WarehouseName, product.IsDemo, product.IsPublished, product.CreatedAt,
+        currency = "VND",
+        variants = product.Variants.OrderBy(v => v.Sku)
+            .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, v.Stock, v.IsActive })
+    };
+
+    private static async Task<IResult> ListAdminOrders(string? status, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
+    {
+        if (status is not null && status != OrderStatuses.PendingPayment && status != OrderStatuses.Cancelled && status != OrderStatuses.Expired)
+            return Error(400, "invalid_status", "Unknown order status.");
+        if (page is < 1 or > 10000 || pageSize is < 1 or > 50) return Error(400, "invalid_pagination", "Page must be 1..10000 and pageSize 1..50.");
+        var p = page ?? 1;
+        var size = pageSize ?? 20;
+        var query = db.Orders.AsNoTracking().AsQueryable();
+        if (status is not null) query = query.Where(x => x.Status == status);
+        var total = await query.CountAsync(ct);
+        var orders = await query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Skip((p - 1) * size).Take(size)
+            .Select(x => new { x.Id, x.Status, x.TotalVnd, x.CreatedAt, x.ExpiresAt, itemCount = x.Items.Count })
+            .ToListAsync(ct);
+        return Results.Ok(new { items = orders, page = p, pageSize = size, total, currency = "VND" });
+    }
+
+    private static async Task<IResult> GetAdminOrder(Guid id, CommerceDbContext db, CancellationToken ct)
+    {
+        var order = await db.Orders.AsNoTracking().Include(x => x.Items).SingleOrDefaultAsync(x => x.Id == id, ct);
+        return order is null ? Results.NotFound() : Results.Ok(new
+        {
+            order.Id, order.Status, order.TotalVnd, order.CreatedAt, order.ExpiresAt, currency = "VND",
+            lines = order.Items.Select(x => new { x.VariantId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
+        });
+    }
+
+    private static async Task<IResult> ListAdminInventory(string? q, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
+    {
+        if (q?.Length > 100) return Error(400, "invalid_query", "Search text is too long.");
+        if (page is < 1 or > 10000 || pageSize is < 1 or > 50) return Error(400, "invalid_pagination", "Page must be 1..10000 and pageSize 1..50.");
+        var p = page ?? 1;
+        var size = pageSize ?? 20;
+        var query = db.Variants.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            query = query.Where(x => EF.Functions.Like(x.Sku, $"%{term}%") || EF.Functions.Like(x.Product.Name, $"%{term}%"));
+        }
+        var total = await query.CountAsync(ct);
+        var items = await query.OrderBy(x => x.Sku).ThenBy(x => x.Id)
+            .Skip((p - 1) * size).Take(size)
+            .Select(x => new { x.Id, x.Sku, variantName = x.Name, x.Stock, x.IsActive, x.ProductId,
+                productName = x.Product.Name, x.Product.Category, x.Product.WarehouseName, x.Product.SellerName,
+                x.Product.IsPublished })
+            .ToListAsync(ct);
+        return Results.Ok(new { items, page = p, pageSize = size, total });
+    }
+
+    private static async Task<IResult> ListAdminInventoryMovements(Guid id, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
+    {
+        if (page is < 1 or > 10000 || pageSize is < 1 or > 50) return Error(400, "invalid_pagination", "Page must be 1..10000 and pageSize 1..50.");
+        if (!await db.Variants.AnyAsync(x => x.Id == id, ct)) return Results.NotFound();
+        var p = page ?? 1;
+        var size = pageSize ?? 20;
+        var query = db.InventoryMovements.AsNoTracking().Where(x => x.VariantId == id);
+        var total = await query.CountAsync(ct);
+        var items = await query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Skip((p - 1) * size).Take(size)
+            .Select(x => new { x.Id, x.VariantId, x.Delta, x.Reason, x.OrderId, x.CreatedAt })
+            .ToListAsync(ct);
+        return Results.Ok(new { items, page = p, pageSize = size, total });
+    }
+
     private static async Task<IResult> CreateProduct(CreateProductRequest request, CommerceDbContext db, CancellationToken ct)
     {
         if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl) || request.Variants is null || request.Variants.Count is < 1 or > 100 ||
@@ -85,7 +195,7 @@ public static class CommerceEndpoints
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         { return Error(409, "duplicate_sku", "A SKU already exists."); }
-        return Results.Created($"/api/v1/products/{product.Id}", new { product.Id, product.IsPublished });
+        return Results.Created($"/api/v1/admin/products/{product.Id}", new { product.Id, product.IsPublished });
     }
 
     private static async Task<IResult> UpdateProduct(Guid id, UpdateProductRequest request, CommerceDbContext db, CancellationToken ct)

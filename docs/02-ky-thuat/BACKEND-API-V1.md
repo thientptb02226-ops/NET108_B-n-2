@@ -44,11 +44,21 @@ Route quản trị sản phẩm cần `Admin` hoặc `CatalogManager`; route đi
 
 | Route | Request | Kết quả |
 | --- | --- | --- |
-| `POST /api/v1/admin/products/` | `{ "name": "...", "description": "...", "category": "stationery", "model3dUrl": "/assets/models/sku-001.glb", "variants": [{ "sku": "SKU-001", "name": "Mặc định", "priceVnd": 199000, "stock": 20 }] }` | `201`, sản phẩm ở trạng thái nháp |
+| `POST /api/v1/admin/products/` | `{ "name": "...", "description": "...", "category": "stationery", "model3dUrl": "/assets/models/sku-001.glb", "variants": [{ "sku": "SKU-001", "name": "Mặc định", "priceVnd": 199000, "stock": 20 }] }` | `201`, sản phẩm ở trạng thái nháp; `Location` trỏ tới API chi tiết quản trị |
 | `PUT /api/v1/admin/products/{id}` | `{ "name": "...", "description": "...", "category": "stationery", "model3dUrl": "" }` | `204`; chuỗi rỗng xóa liên kết, bỏ trường giữ nguyên |
 | `POST /api/v1/admin/products/{id}/publish` | không body | `204`; cần biến thể active có giá dương |
 | `POST /api/v1/admin/products/{id}/unpublish` | không body | `204` |
 | `POST /api/v1/admin/variants/{id}/stock-adjustments` | `{ "delta": 5, "reason": "kiểm kho" }` | `200`, tồn mới; ghi lịch sử biến động |
+
+### Đọc dữ liệu quản trị (bổ sung 19/11/2026)
+
+Các route sau chỉ đọc SQL Server, không lấy dữ liệu mẫu từ frontend. `GET /api/v1/admin/products?page=1&pageSize=20&q=&category=books&published=false` cần role `Admin` hoặc `CatalogManager`; trả `{ items, page, pageSize, total }`. Mỗi sản phẩm có `id`, `name`, `description`, `category`, `imageUrl`, `model3dUrl`, `sellerName`, `warehouseName`, `isDemo`, `isPublished`, `createdAt`, `currency: "VND"` và toàn bộ `variants` kể cả biến thể inactive (`id`, `sku`, `name`, `priceVnd`, `stock`, `isActive`). `GET /api/v1/admin/products/{id}` trả cùng cấu trúc, kể cả sản phẩm nháp/ẩn. `q` tìm tên hoặc SKU; `published` lọc trạng thái xuất bản.
+
+`GET /api/v1/admin/orders?page=1&pageSize=20&status=pending_payment` cần role `Admin`; trả `{ items, page, pageSize, total, currency: "VND" }`. Mỗi đơn có `id`, `status`, `totalVnd`, `createdAt`, `expiresAt`, `itemCount`. `GET /api/v1/admin/orders/{id}` trả các trường đơn cùng `lines` (`variantId`, `sku`, `productName`, `variantName`, `unitPriceVnd`, `quantity`). Không trả email, địa chỉ hoặc người mua qua các route này; chưa có luồng xử lý/giao đơn cho nhân viên.
+
+`GET /api/v1/admin/inventory?page=1&pageSize=20&q=SKU` cần role `Admin` hoặc `InventoryManager`; trả `{ items, page, pageSize, total }`. Mỗi dòng có `id` (variant ID), `sku`, `variantName`, `stock`, `isActive`, `productId`, `productName`, `category`, `warehouseName`, `sellerName`, `isPublished`. `GET /api/v1/admin/inventory/{id}/movements?page=1&pageSize=20` trả biến động tồn đã lưu (`id`, `variantId`, `delta`, `reason`, `orderId`, `createdAt`); variant không có trả `404`. Đây là tồn tổng theo biến thể; `warehouseName` chỉ là metadata sản phẩm baseline, chưa phải số tồn theo kho.
+
+`page` hợp lệ từ 1 đến 10000, `pageSize` từ 1 đến 50 (mặc định 1/20). Query sai trả Problem Details `400` với `title` là `invalid_query`, `invalid_category`, `invalid_status` hoặc `invalid_pagination`; thiếu token trả `401`, thiếu role trả `403`, ID không có trả `404`. Bộ lọc `status` hiện nhận `pending_payment`, `cancelled`, `expired`. Các route này là baseline một seller/kho; chưa thể lọc theo seller/kho cho marketplace. Frontend phải bỏ bảng đơn/sản phẩm hardcode và xử lý trạng thái tải/rỗng/lỗi trước khi gọi là đã tích hợp.
 
 Chưa có upload ảnh, sửa giá/biến thể, khuyến mại hoặc quản lý nhiều kho. UI quản trị đánh dấu phần chưa có API thay vì giả lập lưu thành công.
 
