@@ -72,6 +72,46 @@ try {
     $remaining = Invoke-RestMethod $url -Headers $first
     if (@($remaining.items).Count -ne 1 -or $remaining.items[0].id -ne $created.id) { throw 'Address delete failed' }
 
+    $secondAddress = Invoke-RestMethod -Method Post $url -Headers $second -ContentType 'application/json' -Body $body
+    $product = Invoke-RestMethod -Method Post "$baseUrl/api/v1/admin/products" -Headers $first -ContentType 'application/json' -Body (@{
+        name = 'Notebook'; description = 'Address checkout integration item'; category = 'stationery'
+        variants = @(@{ sku = "ADDR-$database"; name = 'Standard'; priceVnd = 25000; stock = 5 })
+    } | ConvertTo-Json -Depth 5)
+    Invoke-RestMethod -Method Post "$baseUrl/api/v1/admin/products/$($product.id)/publish" -Headers $first | Out-Null
+    $catalog = Invoke-RestMethod "$baseUrl/api/v1/products/$($product.id)"
+    $variantId = $catalog.variants[0].id
+    $cart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
+    Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($cart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
+    $checkoutUrl = "$baseUrl/api/v1/carts/$($cart.id)/checkout"
+    $checkoutHeaders = @{ Authorization = $first.Authorization; 'Idempotency-Key' = "addr-$database" }
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 '{}'
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 404 (@{ addressId = $secondAddress.id } | ConvertTo-Json)
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 (@{ addressId = $created.id; deliveryAddress = (ConvertFrom-Json $body) } | ConvertTo-Json -Depth 5)
+    $checkoutBody = @{ addressId = $created.id } | ConvertTo-Json
+    $placed = Invoke-RestMethod -Method Post $checkoutUrl -Headers $checkoutHeaders -ContentType 'application/json' -Body $checkoutBody
+    if (-not $placed.id -or $placed.status -ne 'pending_payment') { throw 'Checkout with saved address failed' }
+    $replayed = Invoke-RestMethod -Method Post $checkoutUrl -Headers $checkoutHeaders -ContentType 'application/json' -Body $checkoutBody
+    if (-not $replayed.replayed -or $replayed.id -ne $placed.id) { throw 'Address checkout replay failed' }
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 409 (@{ addressId = $secondAddress.id } | ConvertTo-Json)
+    $orderUrl = "$baseUrl/api/v1/orders/$($placed.id)"
+    $placedOrder = Invoke-RestMethod $orderUrl -Headers $first
+    if ($placedOrder.deliveryAddress.addressLine -ne 'So 12A duong Khai') { throw 'Saved address snapshot missing' }
+    Invoke-RestMethod -Method Put "$url/$($created.id)" -Headers $first -ContentType 'application/json' -Body $other | Out-Null
+    $unchangedOrder = Invoke-RestMethod $orderUrl -Headers $first
+    if ($unchangedOrder.deliveryAddress.addressLine -ne 'So 12A duong Khai') { throw 'Order address changed with address book' }
+    Assert-HttpStatus $orderUrl 'GET' $second 404
+
+    $secondCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
+    Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($secondCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
+    $inline = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($secondCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "inline-$database" } -ContentType 'application/json' -Body (@{ deliveryAddress = (ConvertFrom-Json $body) } | ConvertTo-Json -Depth 5)
+    $inlineOrder = Invoke-RestMethod "$baseUrl/api/v1/orders/$($inline.id)" -Headers $first
+    if ($inlineOrder.deliveryAddress.addressLine -ne 'So 12 duong Khai') { throw 'Inline address snapshot missing' }
+
+    $legacyCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
+    Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($legacyCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
+    $legacy = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($legacyCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "legacy-$database" }
+    if (-not $legacy.id) { throw 'Legacy checkout without a body failed' }
+
     Stop-Process -Id $apiProcess.Id -Force
     Wait-Process -Id $apiProcess.Id -ErrorAction SilentlyContinue
     $apiProcess = Start-Process -FilePath dotnet -ArgumentList @($dll, '--urls', $baseUrl) -WorkingDirectory $project -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
@@ -84,7 +124,7 @@ try {
     $login = Invoke-RestMethod -Method Post "$baseUrl/api/v1/auth/login" -ContentType 'application/json' -Body (@{ email = $emails[0]; password = $password } | ConvertTo-Json)
     $persisted = Invoke-RestMethod $url -Headers @{ Authorization = "Bearer $($login.accessToken)" }
     if (@($persisted.items).Count -ne 1 -or $persisted.items[0].id -ne $created.id) { throw 'Address was lost after API restart' }
-    "PASS: address CRUD, validation, owner isolation, unique default and restart persistence on SQL Server LocalDB"
+    "PASS: address CRUD, owner isolation, checkout snapshots, idempotency and restart persistence on SQL Server LocalDB"
 }
 finally {
     if ($apiProcess -and -not $apiProcess.HasExited) { Stop-Process -Id $apiProcess.Id -Force }

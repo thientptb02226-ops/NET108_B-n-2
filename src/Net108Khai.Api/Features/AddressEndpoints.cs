@@ -105,7 +105,7 @@ public static class AddressEndpoints
         return deleted == 0 ? Results.NotFound() : Results.NoContent();
     }
 
-    private static string? Validate(AddressRequest request)
+    internal static string? Validate(AddressRequest request)
     {
         if (!ValidText(request.RecipientName, 100) || !ValidText(request.AddressLine, 250) ||
             !ValidText(request.District, 100) || !ValidText(request.City, 100) ||
@@ -117,7 +117,7 @@ public static class AddressEndpoints
 
     private static bool ValidText(string? value, int maxLength) =>
         !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= maxLength && !value.Any(char.IsControl);
-    private static string NormalizePhone(string phone) => Regex.Replace(phone.Trim(), @"[\s.\-]", "");
+    internal static string NormalizePhone(string phone) => Regex.Replace(phone.Trim(), @"[\s.\-]", "");
     private static IResult Invalid(string detail) => Results.Problem(statusCode: 400, title: "invalid_address", detail: detail);
     private static object ToView(CustomerAddress address) => new
     {

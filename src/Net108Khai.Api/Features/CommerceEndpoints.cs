@@ -1,4 +1,7 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Net108Khai.Api.Data;
@@ -328,17 +331,61 @@ public static class CommerceEndpoints
         var key = http.Headers["Idempotency-Key"].ToString();
         if (string.IsNullOrWhiteSpace(key) || key.Length > 100)
             return Error(400, "invalid_idempotency_key", "Idempotency-Key is required (1-100 characters).");
+        CheckoutAddressRequest? request = null;
+        if (http.ContentLength is > 0 || http.HasJsonContentType())
+        {
+            if (!http.HasJsonContentType()) return Error(415, "invalid_content_type", "Checkout body must be JSON.");
+            try { request = await JsonSerializer.DeserializeAsync<CheckoutAddressRequest>(http.Body, new JsonSerializerOptions(JsonSerializerDefaults.Web), ct); }
+            catch (JsonException) { return Error(400, "invalid_address", "Checkout body is invalid JSON."); }
+            if (request is null) return Error(400, "invalid_address", "Checkout body is required.");
+        }
+        if (request?.AddressId is not null && request.DeliveryAddress is not null)
+            return Error(400, "invalid_address", "Choose a saved address or enter a new one, not both.");
+        if (request is not null && request.AddressId is null && request.DeliveryAddress is null)
+            return Error(400, "invalid_address", "Choose a saved address or enter a new one.");
+        if (request?.AddressId == Guid.Empty)
+            return Error(400, "invalid_address", "Address ID is invalid.");
+        if (request?.DeliveryAddress is { } entered && AddressEndpoints.Validate(entered) is { } error)
+            return Error(400, "invalid_address", error);
+        var selectionKey = request?.AddressId is { } addressId ? $"saved:{addressId:D}"
+            : request?.DeliveryAddress is { } delivery
+                ? "inline:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+                {
+                    recipientName = delivery.RecipientName!.Trim(), phone = AddressEndpoints.NormalizePhone(delivery.Phone!),
+                    addressLine = delivery.AddressLine!.Trim(), ward = delivery.Ward?.Trim() ?? "",
+                    district = delivery.District!.Trim(), city = delivery.City!.Trim()
+                }))))
+                : null;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var cart = await LockCart(db, id, ct);
         if (cart is null || cart.UserId != userId) return Results.NotFound();
         var prior = await db.Orders.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId && x.IdempotencyKey == key, ct);
         if (prior is not null)
-            return prior.CartId == id ? Results.Ok(new { prior.Id, prior.Status, prior.TotalVnd, prior.ExpiresAt, currency = "VND", replayed = true })
-                : Error(409, "idempotency_conflict", "Idempotency-Key belongs to another cart.");
+            return prior.CartId == id && prior.AddressSelectionKey == selectionKey
+                ? Results.Ok(new { prior.Id, prior.Status, prior.TotalVnd, prior.ExpiresAt, currency = "VND", replayed = true })
+                : Error(409, "idempotency_conflict", "Idempotency-Key was used with different checkout details.");
+        AddressRequest? addressSnapshot = request?.DeliveryAddress;
+        if (request?.AddressId is { } selectedId)
+        {
+            var saved = await db.CustomerAddresses.AsNoTracking()
+                .SingleOrDefaultAsync(x => x.Id == selectedId && x.UserId == userId, ct);
+            if (saved is null) return Results.NotFound();
+            addressSnapshot = new AddressRequest(saved.RecipientName, saved.Phone, saved.AddressLine,
+                saved.Ward, saved.District, saved.City, saved.IsDefault);
+        }
         var items = await db.CartItems.AsNoTracking().Where(x => x.CartId == id).OrderBy(x => x.VariantId).ToListAsync(ct);
         if (items.Count == 0) return Error(400, "empty_cart", "Cart is empty.");
         var order = new Order { UserId = userId, CartId = id, IdempotencyKey = key,
-            ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(30) };
+            ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(30), AddressSelectionKey = selectionKey };
+        if (addressSnapshot is not null)
+        {
+            order.DeliveryRecipientName = addressSnapshot.RecipientName!.Trim();
+            order.DeliveryPhone = AddressEndpoints.NormalizePhone(addressSnapshot.Phone!);
+            order.DeliveryAddressLine = addressSnapshot.AddressLine!.Trim();
+            order.DeliveryWard = string.IsNullOrWhiteSpace(addressSnapshot.Ward) ? null : addressSnapshot.Ward.Trim();
+            order.DeliveryDistrict = addressSnapshot.District!.Trim();
+            order.DeliveryCity = addressSnapshot.City!.Trim();
+        }
         foreach (var item in items)
         {
             var locked = await db.Variants.FromSqlInterpolated(
@@ -385,6 +432,12 @@ public static class CommerceEndpoints
         return order is null ? Results.NotFound() : Results.Ok(new
         {
             order.Id, order.Status, order.TotalVnd, order.CreatedAt, order.ExpiresAt, currency = "VND",
+            deliveryAddress = order.DeliveryRecipientName is null ? null : new
+            {
+                recipientName = order.DeliveryRecipientName, phone = order.DeliveryPhone,
+                addressLine = order.DeliveryAddressLine, ward = order.DeliveryWard,
+                district = order.DeliveryDistrict, city = order.DeliveryCity
+            },
             lines = order.Items.Select(x => new { x.VariantId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
         });
     }
@@ -436,3 +489,4 @@ public sealed record CreateProductRequest(string Name, string Description, List<
 public sealed record UpdateProductRequest(string Name, string Description, string? Category = null, string? Model3dUrl = null);
 public sealed record SetCartItemRequest(int Quantity);
 public sealed record StockAdjustmentRequest(int Delta, string Reason);
+public sealed record CheckoutAddressRequest(Guid? AddressId, AddressRequest? DeliveryAddress);

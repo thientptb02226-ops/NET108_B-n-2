@@ -114,6 +114,13 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.Property(x => x.UserId).IsRequired();
             b.HasOne<CommerceUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             b.Property(x => x.IdempotencyKey).HasMaxLength(100).IsRequired();
+            b.Property(x => x.AddressSelectionKey).HasMaxLength(80);
+            b.Property(x => x.DeliveryRecipientName).HasMaxLength(100);
+            b.Property(x => x.DeliveryPhone).HasMaxLength(16);
+            b.Property(x => x.DeliveryAddressLine).HasMaxLength(250);
+            b.Property(x => x.DeliveryWard).HasMaxLength(100);
+            b.Property(x => x.DeliveryDistrict).HasMaxLength(100);
+            b.Property(x => x.DeliveryCity).HasMaxLength(100);
             b.Property(x => x.Status).HasMaxLength(32).IsRequired();
             b.HasIndex(x => new { x.UserId, x.IdempotencyKey }).IsUnique();
             b.HasIndex(x => new { x.UserId, x.CreatedAt });

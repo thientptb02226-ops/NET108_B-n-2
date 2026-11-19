@@ -97,6 +97,13 @@ public sealed class Order
     public required string UserId { get; set; }
     public Guid CartId { get; set; }
     public required string IdempotencyKey { get; set; }
+    public string? AddressSelectionKey { get; set; }
+    public string? DeliveryRecipientName { get; set; }
+    public string? DeliveryPhone { get; set; }
+    public string? DeliveryAddressLine { get; set; }
+    public string? DeliveryWard { get; set; }
+    public string? DeliveryDistrict { get; set; }
+    public string? DeliveryCity { get; set; }
     public long TotalVnd { get; set; }
     public string Status { get; set; } = OrderStatuses.PendingPayment;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
