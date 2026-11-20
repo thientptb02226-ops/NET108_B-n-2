@@ -118,7 +118,7 @@ public sealed class Order
     public long TotalVnd { get; set; }
     public string Status { get; set; } = OrderStatuses.PendingPayment;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
-    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? ExpiresAt { get; set; }
     public DateTimeOffset? DeliveredAt { get; set; }
     public List<OrderItem> Items { get; set; } = [];
     public List<OrderStatusEvent> StatusEvents { get; set; } = [];

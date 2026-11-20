@@ -174,7 +174,7 @@ public static class CommerceEndpoints
             $"SELECT * FROM [commerce].[Orders] WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE [Id] = {id}").ToListAsync(ct);
         var order = locked.SingleOrDefault();
         if (order is null) return Results.NotFound();
-        if (order.Status != expected || (expected == OrderStatuses.PendingPayment && order.ExpiresAt <= DateTimeOffset.UtcNow))
+        if (order.Status != expected || (expected == OrderStatuses.PendingPayment && order.ExpiresAt is { } expiresAt && expiresAt <= DateTimeOffset.UtcNow))
             return Error(409, "invalid_order_state", "Order cannot move to that milestone from its current state.");
         if (request.ToStatus == OrderStatuses.Shipping && order.DeliveryAddressLine is null)
             return Error(409, "missing_delivery_address", "This order has no delivery address.");
@@ -424,7 +424,8 @@ public static class CommerceEndpoints
         var items = await db.CartItems.AsNoTracking().Where(x => x.CartId == id).OrderBy(x => x.VariantId).ToListAsync(ct);
         if (items.Count == 0) return Error(400, "empty_cart", "Cart is empty.");
         var order = new Order { UserId = userId, CartId = id, IdempotencyKey = key,
-            ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(30), AddressSelectionKey = selectionKey,
+            ExpiresAt = request?.PaymentMethod is null ? DateTimeOffset.UtcNow.AddMinutes(30) : null,
+            AddressSelectionKey = selectionKey,
             PaymentMethod = request?.PaymentMethod };
         if (addressSnapshot is not null)
         {

@@ -91,7 +91,7 @@ try {
     Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 (@{ addressId = $created.id; deliveryAddress = (ConvertFrom-Json $body) } | ConvertTo-Json -Depth 5)
     $checkoutBody = @{ addressId = $created.id; paymentMethod = 'cash_on_delivery' } | ConvertTo-Json
     $placed = Invoke-RestMethod -Method Post $checkoutUrl -Headers $checkoutHeaders -ContentType 'application/json' -Body $checkoutBody
-    if (-not $placed.id -or $placed.status -ne 'pending_payment' -or $placed.paymentMethod -ne 'cash_on_delivery' -or $placed.paymentStatus -ne 'unconfirmed') { throw 'Checkout with saved address and COD failed' }
+    if (-not $placed.id -or $placed.status -ne 'pending_payment' -or $placed.paymentMethod -ne 'cash_on_delivery' -or $placed.paymentStatus -ne 'unconfirmed' -or $placed.expiresAt) { throw 'Checkout with saved address and COD failed' }
     $replayed = Invoke-RestMethod -Method Post $checkoutUrl -Headers $checkoutHeaders -ContentType 'application/json' -Body $checkoutBody
     if (-not $replayed.replayed -or $replayed.id -ne $placed.id) { throw 'Address checkout replay failed' }
     Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 409 (@{ addressId = $secondAddress.id } | ConvertTo-Json)
@@ -131,7 +131,7 @@ try {
     Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($secondCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
     $inline = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($secondCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "inline-$database" } -ContentType 'application/json' -Body (@{ deliveryAddress = (ConvertFrom-Json $body); paymentMethod = 'bank_transfer' } | ConvertTo-Json -Depth 5)
     $inlineOrder = Invoke-RestMethod "$baseUrl/api/v1/orders/$($inline.id)" -Headers $first
-    if ($inlineOrder.deliveryAddress.addressLine -ne 'So 12 duong Khai' -or $inlineOrder.paymentMethod -ne 'bank_transfer' -or $inlineOrder.paymentStatus -ne 'unconfirmed') { throw 'Inline address or bank choice missing' }
+    if ($inlineOrder.deliveryAddress.addressLine -ne 'So 12 duong Khai' -or $inlineOrder.paymentMethod -ne 'bank_transfer' -or $inlineOrder.paymentStatus -ne 'unconfirmed' -or $inlineOrder.expiresAt) { throw 'Inline address or bank choice missing' }
 
     $cardCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
     Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($cardCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
@@ -141,7 +141,7 @@ try {
     $legacyCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
     Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($legacyCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
     $legacy = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($legacyCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "legacy-$database" }
-    if (-not $legacy.id) { throw 'Legacy checkout without a body failed' }
+    if (-not $legacy.id -or -not $legacy.expiresAt) { throw 'Legacy checkout without a body failed' }
     $legacyStatusUrl = "$baseUrl/api/v1/admin/orders/$($legacy.id)/status"
     Invoke-RestMethod -Method Post $legacyStatusUrl -Headers $first -ContentType 'application/json' -Body '{"toStatus":"preparing"}' | Out-Null
     Assert-HttpStatus $legacyStatusUrl 'POST' $first 409 '{"toStatus":"shipping"}'
