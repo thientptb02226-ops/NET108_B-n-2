@@ -85,17 +85,20 @@ try {
     $checkoutUrl = "$baseUrl/api/v1/carts/$($cart.id)/checkout"
     $checkoutHeaders = @{ Authorization = $first.Authorization; 'Idempotency-Key' = "addr-$database" }
     Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 '{}'
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 (@{ addressId = $created.id; paymentMethod = 'wire' } | ConvertTo-Json)
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 (@{ addressId = $created.id; paymentMethod = 'card'; cardNumber = '4111111111111111' } | ConvertTo-Json)
     Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 404 (@{ addressId = $secondAddress.id } | ConvertTo-Json)
     Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 400 (@{ addressId = $created.id; deliveryAddress = (ConvertFrom-Json $body) } | ConvertTo-Json -Depth 5)
-    $checkoutBody = @{ addressId = $created.id } | ConvertTo-Json
+    $checkoutBody = @{ addressId = $created.id; paymentMethod = 'cash_on_delivery' } | ConvertTo-Json
     $placed = Invoke-RestMethod -Method Post $checkoutUrl -Headers $checkoutHeaders -ContentType 'application/json' -Body $checkoutBody
-    if (-not $placed.id -or $placed.status -ne 'pending_payment') { throw 'Checkout with saved address failed' }
+    if (-not $placed.id -or $placed.status -ne 'pending_payment' -or $placed.paymentMethod -ne 'cash_on_delivery' -or $placed.paymentStatus -ne 'unconfirmed') { throw 'Checkout with saved address and COD failed' }
     $replayed = Invoke-RestMethod -Method Post $checkoutUrl -Headers $checkoutHeaders -ContentType 'application/json' -Body $checkoutBody
     if (-not $replayed.replayed -or $replayed.id -ne $placed.id) { throw 'Address checkout replay failed' }
     Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 409 (@{ addressId = $secondAddress.id } | ConvertTo-Json)
+    Assert-HttpStatus $checkoutUrl 'POST' $checkoutHeaders 409 (@{ addressId = $created.id; paymentMethod = 'card' } | ConvertTo-Json)
     $orderUrl = "$baseUrl/api/v1/orders/$($placed.id)"
     $placedOrder = Invoke-RestMethod $orderUrl -Headers $first
-    if ($placedOrder.deliveryAddress.addressLine -ne 'So 12A duong Khai') { throw 'Saved address snapshot missing' }
+    if ($placedOrder.deliveryAddress.addressLine -ne 'So 12A duong Khai' -or $placedOrder.paymentMethod -ne 'cash_on_delivery') { throw 'Saved address or payment snapshot missing' }
 
     $pipeName = (sqllocaldb info MSSQLLocalDB | Select-String 'Instance pipe name:' | ForEach-Object { $_.ToString().Split(':', 2)[1].Trim() })
     if (-not $pipeName -or $database -notmatch '^net108khai_addrtest_[a-f0-9]{12}$') { throw 'Temporary LocalDB was not verified' }
@@ -126,9 +129,14 @@ try {
 
     $secondCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
     Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($secondCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
-    $inline = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($secondCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "inline-$database" } -ContentType 'application/json' -Body (@{ deliveryAddress = (ConvertFrom-Json $body) } | ConvertTo-Json -Depth 5)
+    $inline = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($secondCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "inline-$database" } -ContentType 'application/json' -Body (@{ deliveryAddress = (ConvertFrom-Json $body); paymentMethod = 'bank_transfer' } | ConvertTo-Json -Depth 5)
     $inlineOrder = Invoke-RestMethod "$baseUrl/api/v1/orders/$($inline.id)" -Headers $first
-    if ($inlineOrder.deliveryAddress.addressLine -ne 'So 12 duong Khai') { throw 'Inline address snapshot missing' }
+    if ($inlineOrder.deliveryAddress.addressLine -ne 'So 12 duong Khai' -or $inlineOrder.paymentMethod -ne 'bank_transfer' -or $inlineOrder.paymentStatus -ne 'unconfirmed') { throw 'Inline address or bank choice missing' }
+
+    $cardCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
+    Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($cardCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
+    $card = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts/$($cardCart.id)/checkout" -Headers @{ Authorization = $first.Authorization; 'Idempotency-Key' = "card-$database" } -ContentType 'application/json' -Body (@{ addressId = $created.id; paymentMethod = 'card' } | ConvertTo-Json)
+    if ($card.paymentMethod -ne 'card' -or $card.paymentStatus -ne 'unconfirmed') { throw 'Card choice incorrectly confirmed payment' }
 
     $legacyCart = Invoke-RestMethod -Method Post "$baseUrl/api/v1/carts" -Headers $first
     Invoke-RestMethod -Method Put "$baseUrl/api/v1/carts/$($legacyCart.id)/items/$variantId" -Headers $first -ContentType 'application/json' -Body '{"quantity":1}' | Out-Null
@@ -150,7 +158,9 @@ try {
     $login = Invoke-RestMethod -Method Post "$baseUrl/api/v1/auth/login" -ContentType 'application/json' -Body (@{ email = $emails[0]; password = $password } | ConvertTo-Json)
     $persisted = Invoke-RestMethod $url -Headers @{ Authorization = "Bearer $($login.accessToken)" }
     if (@($persisted.items).Count -ne 1 -or $persisted.items[0].id -ne $created.id) { throw 'Address was lost after API restart' }
-    "PASS: address CRUD, checkout snapshots, protected order milestones, idempotency and restart persistence on SQL Server LocalDB"
+    $persistedOrder = Invoke-RestMethod $orderUrl -Headers @{ Authorization = "Bearer $($login.accessToken)" }
+    if ($persistedOrder.paymentMethod -ne 'cash_on_delivery' -or $persistedOrder.paymentStatus -ne 'unconfirmed') { throw 'Payment choice changed after restart' }
+    "PASS: address CRUD, checkout/payment choices, protected order milestones, idempotency and restart persistence on SQL Server LocalDB"
 }
 finally {
     if ($apiProcess -and -not $apiProcess.HasExited) { Stop-Process -Id $apiProcess.Id -Force }

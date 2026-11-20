@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Net108Khai.Api.Data;
@@ -133,7 +134,7 @@ public static class CommerceEndpoints
         var total = await query.CountAsync(ct);
         var orders = await query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
             .Skip((p - 1) * size).Take(size)
-            .Select(x => new { x.Id, x.Status, x.TotalVnd, x.CreatedAt, x.ExpiresAt, itemCount = x.Items.Count })
+            .Select(x => new { x.Id, x.Status, x.PaymentMethod, x.TotalVnd, x.CreatedAt, x.ExpiresAt, itemCount = x.Items.Count })
             .ToListAsync(ct);
         return Results.Ok(new { items = orders, page = p, pageSize = size, total, currency = "VND" });
     }
@@ -144,7 +145,7 @@ public static class CommerceEndpoints
             .SingleOrDefaultAsync(x => x.Id == id, ct);
         return order is null ? Results.NotFound() : Results.Ok(new
         {
-            order.Id, order.Status, paymentStatus = "unconfirmed", order.TotalVnd, order.CreatedAt,
+            order.Id, order.Status, order.PaymentMethod, paymentStatus = "unconfirmed", order.TotalVnd, order.CreatedAt,
             order.ExpiresAt, order.DeliveredAt, currency = "VND",
             deliveryAddress = order.DeliveryRecipientName is null ? null : new
             {
@@ -377,7 +378,8 @@ public static class CommerceEndpoints
         if (http.ContentLength is > 0 || http.HasJsonContentType())
         {
             if (!http.HasJsonContentType()) return Error(415, "invalid_content_type", "Checkout body must be JSON.");
-            try { request = await JsonSerializer.DeserializeAsync<CheckoutAddressRequest>(http.Body, new JsonSerializerOptions(JsonSerializerDefaults.Web), ct); }
+            try { request = await JsonSerializer.DeserializeAsync<CheckoutAddressRequest>(http.Body,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow }, ct); }
             catch (JsonException) { return Error(400, "invalid_address", "Checkout body is invalid JSON."); }
             if (request is null) return Error(400, "invalid_address", "Checkout body is required.");
         }
@@ -389,6 +391,9 @@ public static class CommerceEndpoints
             return Error(400, "invalid_address", "Address ID is invalid.");
         if (request?.DeliveryAddress is { } entered && AddressEndpoints.Validate(entered) is { } error)
             return Error(400, "invalid_address", error);
+        if (request?.PaymentMethod is { } method && method is not
+            (PaymentMethods.BankTransfer or PaymentMethods.CashOnDelivery or PaymentMethods.Card))
+            return Error(400, "invalid_payment_method", "Choose bank_transfer, cash_on_delivery or card.");
         var selectionKey = request?.AddressId is { } addressId ? $"saved:{addressId:D}"
             : request?.DeliveryAddress is { } delivery
                 ? "inline:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
@@ -403,8 +408,9 @@ public static class CommerceEndpoints
         if (cart is null || cart.UserId != userId) return Results.NotFound();
         var prior = await db.Orders.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId && x.IdempotencyKey == key, ct);
         if (prior is not null)
-            return prior.CartId == id && prior.AddressSelectionKey == selectionKey
-                ? Results.Ok(new { prior.Id, prior.Status, prior.TotalVnd, prior.ExpiresAt, currency = "VND", replayed = true })
+            return prior.CartId == id && prior.AddressSelectionKey == selectionKey && prior.PaymentMethod == request?.PaymentMethod
+                ? Results.Ok(new { prior.Id, prior.Status, prior.PaymentMethod, paymentStatus = "unconfirmed",
+                    prior.TotalVnd, prior.ExpiresAt, currency = "VND", replayed = true })
                 : Error(409, "idempotency_conflict", "Idempotency-Key was used with different checkout details.");
         AddressRequest? addressSnapshot = request?.DeliveryAddress;
         if (request?.AddressId is { } selectedId)
@@ -418,7 +424,8 @@ public static class CommerceEndpoints
         var items = await db.CartItems.AsNoTracking().Where(x => x.CartId == id).OrderBy(x => x.VariantId).ToListAsync(ct);
         if (items.Count == 0) return Error(400, "empty_cart", "Cart is empty.");
         var order = new Order { UserId = userId, CartId = id, IdempotencyKey = key,
-            ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(30), AddressSelectionKey = selectionKey };
+            ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(30), AddressSelectionKey = selectionKey,
+            PaymentMethod = request?.PaymentMethod };
         if (addressSnapshot is not null)
         {
             order.DeliveryRecipientName = addressSnapshot.RecipientName!.Trim();
@@ -452,6 +459,7 @@ public static class CommerceEndpoints
         { return Error(409, "checkout_conflict", "Checkout conflicted with another request. Retry with the same key."); }
         await tx.CommitAsync(ct);
         return Results.Created($"/api/v1/orders/{order.Id}", new { order.Id, order.Status,
+            order.PaymentMethod, paymentStatus = "unconfirmed",
             order.TotalVnd, order.ExpiresAt, currency = "VND", replayed = false });
     }
 
@@ -461,7 +469,7 @@ public static class CommerceEndpoints
         if (userId is null) return Results.Unauthorized();
         var orders = await db.Orders.AsNoTracking().Where(x => x.UserId == userId)
             .OrderByDescending(x => x.CreatedAt).Take(50)
-            .Select(x => new { x.Id, x.Status, x.TotalVnd, x.CreatedAt, x.ExpiresAt }).ToListAsync(ct);
+            .Select(x => new { x.Id, x.Status, x.PaymentMethod, x.TotalVnd, x.CreatedAt, x.ExpiresAt }).ToListAsync(ct);
         return Results.Ok(new { items = orders, currency = "VND" });
     }
 
@@ -473,7 +481,7 @@ public static class CommerceEndpoints
             .SingleOrDefaultAsync(x => x.Id == id && x.UserId == userId, ct);
         return order is null ? Results.NotFound() : Results.Ok(new
         {
-            order.Id, order.Status, paymentStatus = "unconfirmed", order.TotalVnd,
+            order.Id, order.Status, order.PaymentMethod, paymentStatus = "unconfirmed", order.TotalVnd,
             order.CreatedAt, order.ExpiresAt, order.DeliveredAt, currency = "VND",
             timeline = OrderTimeline(order),
             deliveryAddress = order.DeliveryRecipientName is null ? null : new
@@ -540,5 +548,5 @@ public sealed record CreateProductRequest(string Name, string Description, List<
 public sealed record UpdateProductRequest(string Name, string Description, string? Category = null, string? Model3dUrl = null);
 public sealed record SetCartItemRequest(int Quantity);
 public sealed record StockAdjustmentRequest(int Delta, string Reason);
-public sealed record CheckoutAddressRequest(Guid? AddressId, AddressRequest? DeliveryAddress);
+public sealed record CheckoutAddressRequest(Guid? AddressId, AddressRequest? DeliveryAddress, string? PaymentMethod);
 public sealed record OrderStatusRequest(string ToStatus);

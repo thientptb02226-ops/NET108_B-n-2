@@ -94,12 +94,20 @@ public static class OrderStatuses
     public const string Expired = "expired";
 }
 
+public static class PaymentMethods
+{
+    public const string BankTransfer = "bank_transfer";
+    public const string CashOnDelivery = "cash_on_delivery";
+    public const string Card = "card";
+}
+
 public sealed class Order
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string UserId { get; set; }
     public Guid CartId { get; set; }
     public required string IdempotencyKey { get; set; }
+    public string? PaymentMethod { get; set; }
     public string? AddressSelectionKey { get; set; }
     public string? DeliveryRecipientName { get; set; }
     public string? DeliveryPhone { get; set; }

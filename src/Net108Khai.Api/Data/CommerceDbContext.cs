@@ -115,6 +115,7 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.Property(x => x.UserId).IsRequired();
             b.HasOne<CommerceUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             b.Property(x => x.IdempotencyKey).HasMaxLength(100).IsRequired();
+            b.Property(x => x.PaymentMethod).HasMaxLength(32);
             b.Property(x => x.AddressSelectionKey).HasMaxLength(80);
             b.Property(x => x.DeliveryRecipientName).HasMaxLength(100);
             b.Property(x => x.DeliveryPhone).HasMaxLength(16);
