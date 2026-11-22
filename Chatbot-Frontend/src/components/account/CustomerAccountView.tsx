@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { User, MapPin, Lock, Crown, Package, Bell, Sliders, LogOut, Edit2, Check, Search, Camera, ChevronRight, ShieldCheck } from "lucide-react";
 import { DarkGreenHeader } from "../common/DarkGreenHeader";
 import { UserProfile, Order } from "../../types";
+import { OrderHistoryPanel } from "../orders/OrderHistoryPanel";
 
 export type AccountMenuTab = "account" | "profile" | "addresses" | "security" | "roles" | "orders" | "notifications" | "settings";
 
@@ -256,7 +257,7 @@ export const CustomerAccountView: React.FC<CustomerAccountViewProps> = ({
                             <div className="space-y-6">
                                 <div>
                                     <h1 className="font-serif text-3xl font-bold text-[#141414] tracking-tight">Đơn hàng của tôi</h1>
-                                    <p className="text-xs text-zinc-500 mt-1">Theo dõi và quản lý các đơn mua sách trên Net108Khai.</p>
+                                    <p className="text-xs text-zinc-500 mt-1">Theo dõi các đơn hàng đã ghi nhận trên Net108Khai.</p>
                                 </div>
 
                                 {/* Filter Tabs & Search Bar Row */}
@@ -292,203 +293,14 @@ export const CustomerAccountView: React.FC<CustomerAccountViewProps> = ({
                                             type="text"
                                             value={orderSearchQuery}
                                             onChange={(e) => setOrderSearchQuery(e.target.value)}
-                                            placeholder="Tìm theo mã đơn, tên sách, nhà bán..."
+                                            placeholder="Tìm theo mã đơn..."
                                             className="w-full sm:w-64 bg-white pl-3.5 pr-8 py-2 rounded-xl border border-zinc-200 text-xs text-[#141414] placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#0A5C36]"
                                         />
                                         <Search className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     </div>
                                 </div>
 
-                                {/* Order Card 1: #NK2S1208A01 (Đang giao - Matching Ảnh 3) */}
-                                <div className="bg-white rounded-3xl border border-black/8 p-6 shadow-xs space-y-5">
-                                    {/* Header Row */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
-                                        <div className="space-y-0.5 text-xs">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold text-[#141414]">Đơn hàng #NK2S1208A01</span>
-                                            </div>
-                                            <div className="text-zinc-500">
-                                                <span>Đặt ngày: 08/12/2026</span>
-                                                <span className="mx-2">•</span>
-                                                <span>
-                                                    Nhà bán: <b className="text-zinc-700">Nhà sách Phương Nam</b>
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <span className="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#D97706] font-bold text-[11px] self-start sm:self-auto">Đang giao</span>
-                                    </div>
-
-                                    {/* 4-Stage Stepper Timeline */}
-                                    <div className="py-2">
-                                        <div className="relative flex items-center justify-between max-w-lg mx-auto">
-                                            {/* Connecting line */}
-                                            <div className="absolute left-6 right-6 top-3 h-0.5 bg-zinc-200 z-0" />
-                                            <div className="absolute left-6 w-[66%] top-3 h-0.5 bg-[#0A5C36] z-0" />
-
-                                            {/* Step 1 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#141414] mt-1.5">Đã đặt hàng</span>
-                                                <span className="text-[9px] text-zinc-400">06/12</span>
-                                            </div>
-
-                                            {/* Step 2 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#141414] mt-1.5">Đã xác nhận</span>
-                                                <span className="text-[9px] text-zinc-400">06/12</span>
-                                            </div>
-
-                                            {/* Step 3 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#0A5C36] mt-1.5">Đang giao</span>
-                                                <span className="text-[9px] text-zinc-400">08/12</span>
-                                            </div>
-
-                                            {/* Step 4 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-white border-2 border-zinc-300 text-zinc-300 flex items-center justify-center text-[10px] font-bold">4</div>
-                                                <span className="text-[10px] text-zinc-400 mt-1.5">Đã giao</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Book Item Row */}
-                                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                        <div className="flex items-center gap-3.5">
-                                            <img
-                                                src="/assets/reading/cover_rung_con_nguoi_hires.jpg"
-                                                alt="Rừng và Con Người"
-                                                className="w-14 h-18 object-cover rounded-lg border border-black/8 shadow-2xs"
-                                            />
-                                            <div className="space-y-0.5">
-                                                <h4 className="font-bold text-xs sm:text-sm text-[#141414]">Rừng và Con Người</h4>
-                                                <p className="text-[11px] text-zinc-500">Bìa cứng • Số lượng: 1</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => onNavigate("/read/rung-va-con-nguoi")}
-                                                className="px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-700 transition-colors cursor-pointer"
-                                            >
-                                                Xem chi tiết
-                                            </button>
-                                            <button type="button" className="px-4 py-2 rounded-xl bg-[#0A5C36] hover:bg-[#08482D] text-white text-xs font-semibold transition-colors cursor-pointer">
-                                                Theo dõi đơn hàng
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Order Card 2: #NK251205B77 (Đã giao - Matching Ảnh 3) */}
-                                <div className="bg-white rounded-3xl border border-black/8 p-6 shadow-xs space-y-5">
-                                    {/* Header Row */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
-                                        <div className="space-y-0.5 text-xs">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold text-[#141414]">Đơn hàng #NK251205B77</span>
-                                            </div>
-                                            <div className="text-zinc-500">
-                                                <span>Đặt ngày: 05/12/2026</span>
-                                                <span className="mx-2">•</span>
-                                                <span>
-                                                    Nhà bán: <b className="text-zinc-700">Nhã Nam</b>
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <span className="px-3 py-1 rounded-full bg-[#DEF7EC] text-[#03543F] font-bold text-[11px] self-start sm:self-auto flex items-center gap-1">
-                                            <Check className="w-3 h-3 stroke-[2.5]" />
-                                            <span>Đã giao</span>
-                                        </span>
-                                    </div>
-
-                                    {/* 4-Stage Stepper Timeline (All 4 Completed) */}
-                                    <div className="py-2">
-                                        <div className="relative flex items-center justify-between max-w-lg mx-auto">
-                                            {/* Connecting line */}
-                                            <div className="absolute left-6 right-6 top-3 h-0.5 bg-[#0A5C36] z-0" />
-
-                                            {/* Step 1 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#141414] mt-1.5">Đã đặt hàng</span>
-                                                <span className="text-[9px] text-zinc-400">05/12</span>
-                                            </div>
-
-                                            {/* Step 2 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#141414] mt-1.5">Đã xác nhận</span>
-                                                <span className="text-[9px] text-zinc-400">05/12</span>
-                                            </div>
-
-                                            {/* Step 3 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#141414] mt-1.5">Đang giao</span>
-                                                <span className="text-[9px] text-zinc-400">06/12</span>
-                                            </div>
-
-                                            {/* Step 4 */}
-                                            <div className="relative z-10 flex flex-col items-center">
-                                                <div className="w-6 h-6 rounded-full bg-[#0A5C36] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                                                    <Check className="w-3.5 h-3.5" />
-                                                </div>
-                                                <span className="text-[10px] font-bold text-[#0A5C36] mt-1.5">Đã giao</span>
-                                                <span className="text-[9px] text-zinc-400">08/12</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Book Item Row */}
-                                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                        <div className="flex items-center gap-3.5">
-                                            <img
-                                                src="/assets/reading/cover_nhung_dem_trong_rung_hires.jpg"
-                                                alt="Những Đêm Trong Rừng"
-                                                className="w-14 h-18 object-cover rounded-lg border border-black/8 shadow-2xs"
-                                            />
-                                            <div className="space-y-0.5">
-                                                <h4 className="font-bold text-xs sm:text-sm text-[#141414]">Những Đêm Trong Rừng</h4>
-                                                <p className="text-[11px] text-zinc-500">Bìa mềm • Số lượng: 1</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => onNavigate("/read/nhung-dem-trong-rung")}
-                                                className="px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-700 transition-colors cursor-pointer"
-                                            >
-                                                Xem chi tiết
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => onNavigate("/")}
-                                                className="px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#0A5C36] text-[#0A5C36] text-xs font-semibold transition-colors cursor-pointer"
-                                            >
-                                                Mua lại
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
+                                <OrderHistoryPanel initialOrders={_orders} initialLoading={_ordersLoading} initialError={_ordersError} filter={orderFilterTab} query={orderSearchQuery} />
                             </div>
                         )}
 

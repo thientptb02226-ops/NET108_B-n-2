@@ -6,6 +6,16 @@
     <meta name="page-type" content="shop" />
     <meta name="site-kind" content="commerce" />
     <title>Net108Khai — Mua Sắm Thông Minh Cùng AI</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('net108_theme');
+          document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <meta name="description" content="Trải nghiệm mua sắm trực tuyến tinh tế, chuẩn xác với trợ lý AI bản địa Việt Nam." />
     <!-- Google Fonts: Plus Jakarta Sans, Newsreader, Inter Tight, Caveat, Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

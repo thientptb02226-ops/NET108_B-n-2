@@ -128,7 +128,7 @@ export interface CheckoutQuote {
 }
 
 export interface CheckoutBatchResponse {
-    batchId: string;
+    batchId?: string;
     orders: Order[];
     replayed: boolean;
 }
@@ -151,9 +151,15 @@ export interface Order {
     batchId?: string;
     currency: string;
     totalVnd: number;
-    status: "pending_payment" | "paid" | "fulfilling" | "shipped" | "delivered" | "completed" | "cancel_requested" | "cancelled" | "expired";
+    status: "pending_payment" | "preparing" | "shipping" | "paid" | "fulfilling" | "shipped" | "delivered" | "completed" | "cancel_requested" | "cancelled" | "expired";
     createdAt: string;
-    expiresAt?: string;
+    expiresAt?: string | null;
+    paymentMethod?: "bank_transfer" | "cash_on_delivery" | "card" | null;
+    paymentStatus?: "unconfirmed";
+    deliveredAt?: string | null;
+    timeline?: { status: string; occurredAt: string }[];
+    deliveryAddress?: { recipientName: string; phone: string; addressLine: string; ward?: string | null; district: string; city: string } | null;
+    lines?: { variantId: string; sku: string; productName: string; variantName: string; unitPriceVnd: number; quantity: number }[];
     replayed?: boolean;
     items?: OrderItem[];
     shippingAddress?: string;
@@ -161,6 +167,17 @@ export interface Order {
     trackingNumber?: string;
     returnStatus?: "none" | "requested" | "approved" | "rejected" | "received" | "refunded";
     returnReason?: string;
+}
+
+export interface CustomerAddress {
+    id: string;
+    recipientName: string;
+    phone: string;
+    addressLine: string;
+    ward?: string | null;
+    district: string;
+    city: string;
+    isDefault: boolean;
 }
 
 export type UserRole = "Buyer" | "CatalogManager" | "InventoryManager" | "SupportAgent" | "Admin";

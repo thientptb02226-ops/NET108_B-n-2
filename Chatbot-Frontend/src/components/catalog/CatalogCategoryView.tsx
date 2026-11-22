@@ -166,20 +166,20 @@ export function CatalogCategoryView({
     FIVE_MAIN_SECTIONS.find((s) => s.slug === 'all')!;
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 text-[#1b3023] sm:px-8">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 text-white sm:px-8">
       {/* Top Breadcrumb + Quick Switcher for the 5 Sections */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Đường dẫn" className="flex items-center gap-2 text-sm text-[#607162]">
+        <nav aria-label="Đường dẫn" className="flex items-center gap-2 text-sm text-[#4A5B50] dark:text-white/65">
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#DCE3D7] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0D4A2E] hover:bg-[#EDF5EC] transition-colors cursor-pointer"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-300/80 dark:border-white/20 bg-white/85 dark:bg-white/10 backdrop-blur-xl px-4 py-1.5 text-xs font-bold text-[#14291D] dark:text-white hover:bg-white dark:hover:bg-white/20 transition-colors cursor-pointer shadow-xs"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Chọn lại danh mục (5 khu vực)</span>
           </button>
           <span>›</span>
-          <span className="font-bold text-[#14291D]">{activeSectionMeta.label}</span>
+          <span className="font-bold text-[#14291D] dark:text-white">{activeSectionMeta.label}</span>
         </nav>
 
         {/* 5 Section Pills Switcher */}
@@ -191,10 +191,10 @@ export function CatalogCategoryView({
                 key={sec.slug}
                 type="button"
                 onClick={() => onSwitchCategory?.(sec.slug)}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#0D4A2E] text-white shadow-xs'
-                    : 'border border-[#DCE3D7] bg-white text-[#2C3A2F] hover:bg-[#EDF5EC]'
+                    ? 'bg-[#0A5C36] text-white border border-[#0A5C36] shadow-sm backdrop-blur-xl'
+                    : 'border border-slate-300/80 dark:border-white/15 bg-white/80 dark:bg-white/8 text-[#14291D] dark:text-white/80 hover:bg-white dark:hover:bg-white/18 hover:text-[#0A5C36] dark:hover:text-white backdrop-blur-xl shadow-xs'
                 }`}
               >
                 <sec.icon className="h-3.5 w-3.5" />
@@ -205,18 +205,18 @@ export function CatalogCategoryView({
         </div>
       </div>
 
-      {/* Category Hero Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 sm:p-6 shadow-2xs">
+      {/* Category Hero Header (Dark Atmospheric Glass matching /categories/books) */}
+      <div className="category-hero-banner flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-white/15 bg-gradient-to-r from-[#0b0d13]/85 via-[#131824]/85 to-[#1a1f2c]/85 backdrop-blur-2xl p-5 sm:p-7 shadow-2xl">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-[#a16d30]">
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-amber-300">
             Chuyên trang mua sắm · {activeSectionMeta.label}
           </p>
-          <h1 className="mt-1.5 break-words font-serif text-2xl font-bold sm:text-4xl text-[#14291D]">
+          <h1 className="mt-1.5 break-words font-serif text-2xl font-bold sm:text-4xl text-white">
             {categorySlug in { fashion: 1, books: 1, tools: 1, stationery: 1, all: 1 }
               ? activeSectionMeta.title
               : categoryName}
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#5B695E]">{activeSectionMeta.subtitle}</p>
+          <p className="mt-1.5 text-xs sm:text-sm text-white/75">{activeSectionMeta.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -224,7 +224,7 @@ export function CatalogCategoryView({
             <button
               type="button"
               onClick={onOpenReading}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0D4A2E] px-4 text-xs font-semibold text-white hover:bg-[#093822] cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/25 bg-white/15 backdrop-blur-xl px-4 text-xs font-bold text-white hover:bg-white/25 cursor-pointer"
             >
               <BookOpen size={16} />
               <span>Đọc sách online 3D</span>
@@ -234,10 +234,10 @@ export function CatalogCategoryView({
             <button
               type="button"
               onClick={onOpenFashionSample}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#1b5536] bg-white px-4 text-xs font-semibold text-[#1b5536] hover:bg-[#EDF5EC] cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/25 bg-white/15 backdrop-blur-xl px-4 text-xs font-bold text-white hover:bg-white/25 cursor-pointer"
             >
               <Shirt size={16} />
-              <span>Phòng thử & Mẫu trang phục 3D</span>
+              <span>Phòng thử &amp; Mẫu trang phục 3D</span>
             </button>
           )}
           {demo && (
@@ -245,7 +245,7 @@ export function CatalogCategoryView({
               type="button"
               aria-expanded={showDemo}
               onClick={() => setShowDemo((value) => !value)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#1b5536] bg-white px-4 text-xs font-semibold text-[#1b5536] hover:bg-[#EDF5EC] cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xl px-4 text-xs font-bold text-white hover:bg-white/20 cursor-pointer"
             >
               <Rotate3D size={16} />
               <span>{showDemo ? 'Đóng mẫu 3D' : 'Xem mẫu 3D'}</span>
@@ -257,31 +257,31 @@ export function CatalogCategoryView({
       {showDemo && demo && (
         <section
           aria-label="Mô hình 3D minh họa"
-          className="mt-5 rounded-2xl border border-[#dce5d8] bg-[#f2f4eb] p-5"
+          className="mt-5 rounded-3xl border border-white/15 bg-black/35 backdrop-blur-xl p-5"
         >
-          <p className="text-sm font-semibold text-[#1b5536]">Mẫu 3D minh họa tương tác</p>
-          <p className="mt-1 text-xs text-[#657267]">
+          <p className="text-sm font-semibold text-amber-300">Mẫu 3D minh họa tương tác</p>
+          <p className="mt-1 text-xs text-white/75">
             Kéo để xoay, cuộn để phóng to. Mô hình 3D trực quan giúp bạn quan sát kiểu dáng sản phẩm.
           </p>
           <ProductModelViewer src={demo.src} name={demo.name} />
         </section>
       )}
 
-      {/* Main Layout: Filter Sidebar + Product Cards Grid */}
+      {/* Main Layout: Frosted Glass Filter Sidebar + Product Cards Grid */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-[#dce5d8] bg-[#fffdf8] p-5 lg:self-start space-y-5">
+        <aside className="rounded-3xl border border-white/15 bg-white/8 backdrop-blur-xl p-5 lg:self-start space-y-5">
           <div>
-            <h2 className="font-serif text-lg font-bold text-[#14291D]">Chuyển nhanh 5 trang</h2>
+            <h2 className="font-serif text-lg font-bold text-white">Chuyển nhanh 5 trang</h2>
             <div className="mt-3 space-y-1.5">
               {FIVE_MAIN_SECTIONS.map((sec) => (
                 <button
                   key={sec.slug}
                   type="button"
                   onClick={() => onSwitchCategory?.(sec.slug)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`flex w-full items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                     categorySlug === sec.slug
-                      ? 'bg-[#0D4A2E] text-white'
-                      : 'text-[#2C3A2F] hover:bg-[#EDF5EC]'
+                      ? 'bg-white/25 border border-white/30 text-white shadow-xs'
+                      : 'text-white/75 hover:bg-white/12 hover:text-white'
                   }`}
                 >
                   <sec.icon className="h-4 w-4 shrink-0" />
@@ -291,14 +291,14 @@ export function CatalogCategoryView({
             </div>
           </div>
 
-          <div className="border-t border-[#E6ECE2] pt-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#5B695E]">Bộ lọc gian hàng</h3>
-            <label className="mt-2.5 block text-xs font-semibold text-[#14291D]">
+          <div className="border-t border-white/15 pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white/65">Bộ lọc gian hàng</h3>
+            <label className="mt-2.5 block text-xs font-semibold text-white/90">
               Người bán / Thương hiệu
               <select
                 value={seller}
                 onChange={(event) => setSeller(event.target.value)}
-                className="mt-1.5 min-h-10 w-full rounded-xl border border-[#d2dcd1] bg-white px-3 text-xs font-normal outline-none focus:border-[#0D4A2E]"
+                className="mt-1.5 min-h-10 w-full rounded-full border border-white/20 bg-white/10 backdrop-blur-xl px-3.5 text-xs font-normal text-white outline-none focus:border-white/40"
               >
                 <option value="">Tất cả người bán ({sellers.length})</option>
                 {sellers.map((name) => (

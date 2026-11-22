@@ -10,7 +10,32 @@
   }
 
   body {
-    background-color: #f4f5ef;
+    background-color: #14110e;
+    color: #ffffff;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Global VisionOS Spatial Glassmorphism Ambient Backdrop (matching /categories/books) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -24px;
+    z-index: -2;
+    background-image: url('/assets/hero/net108-reading-nook-v2.png');
+    background-size: cover;
+    background-position: center;
+    filter: blur(18px) brightness(0.72) saturate(1.1);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(42, 35, 28, 0.58) 0%, rgba(28, 24, 20, 0.52) 50%, rgba(20, 16, 13, 0.76) 100%);
+    pointer-events: none;
   }
 
   /* Taste-skill: Custom Focus Ring */
@@ -349,4 +374,905 @@
   background: rgba(35, 40, 50, 0.9) !important;
   color: #f2eee7 !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ============================================================================
+   UNIFIED VISIONOS SPATIAL GLASSMORPHISM THEME (Matching /categories/books)
+   Applies cohesive frosted dark glass across Storefront, Categories, Cart,
+   Checkout/Invoice, Account, Orders, Search, Wishlist & Assistant pages.
+   ============================================================================ */
+.commerce-store,
+.cart-page,
+.checkout-page,
+div.min-h-screen.bg-\[\#FAF7F0\],
+div.min-h-screen.bg-\[\#f8f4eb\],
+div.min-h-screen.bg-\[\#f4efe4\] {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+.commerce-store .store-utility {
+  background: rgba(10, 14, 12, 0.58) !important;
+  backdrop-filter: blur(20px);
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.commerce-store .store-utility b,
+.commerce-store .store-utility span,
+.commerce-store .store-utility button {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.commerce-store > header,
+.commerce-store > nav {
+  background: rgba(12, 16, 14, 0.52) !important;
+  backdrop-filter: blur(24px);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+.commerce-store main > section,
+.commerce-store main > div.bg-white,
+.cart-page > div > div,
+.checkout-page .bg-white,
+.checkout-page .bg-\[\#fffdf8\] {
+  background: rgba(18, 22, 20, 0.55) !important;
+  backdrop-filter: blur(24px) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.checkout-page .bg-\[\#f9f6ef\],
+.checkout-page .bg-\[\#f5f1e7\],
+.checkout-page .bg-\[\#f7f4ec\],
+.checkout-page .bg-\[\#fcfbf8\],
+.cart-page .bg-\[\#f6f0e5\],
+.cart-page .bg-white,
+.cart-page .bg-zinc-50,
+.cart-page .bg-zinc-50\/80 {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+}
+
+.checkout-page input,
+.cart-page input,
+.commerce-store input {
+  color: #ffffff !important;
+}
+
+.checkout-page h1,
+.checkout-page h2,
+.checkout-page h3,
+.checkout-page strong,
+.checkout-page td,
+.checkout-page th,
+.checkout-page label,
+.cart-page h3,
+.cart-page h4,
+.cart-page span,
+.cart-page strong {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Catalog Category View Glassmorphism Frame */
+main.mx-auto.w-full.max-w-7xl {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 32px;
+  margin-top: 20px;
+  margin-bottom: 32px;
+  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
+}
+
+main.mx-auto.w-full.max-w-7xl h1,
+main.mx-auto.w-full.max-w-7xl h2,
+main.mx-auto.w-full.max-w-7xl h3 {
+  color: #ffffff !important;
+}
+
+main.mx-auto.w-full.max-w-7xl p {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* ProductCard Price & Footer Contrast on Glass */
+article[aria-labelledby^="product-title-"] .text-\[\#141414\],
+article[aria-labelledby^="product-title-"] .text-\[\#08482D\] {
+  color: #6ee7b7 !important;
+}
+
+article[aria-labelledby^="product-title-"] .text-\[\#6D6A63\] {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* Unified Frosted Glass Buttons, Pills, Inputs & Selects (matching /categories/books) */
+main.mx-auto.w-full.max-w-7xl button.bg-white,
+main.mx-auto.w-full.max-w-7xl button.bg-\[\#FAF7F0\],
+main.mx-auto.w-full.max-w-7xl select,
+main.mx-auto.w-full.max-w-7xl input,
+.commerce-store button.bg-white,
+.commerce-store select,
+.cart-page button.bg-white,
+.checkout-page button.bg-white {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(16px);
+  border-radius: 9999px;
+}
+
+main.mx-auto.w-full.max-w-7xl button.bg-white:hover,
+.commerce-store button.bg-white:hover,
+.cart-page button.bg-white:hover,
+.checkout-page button.bg-white:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+main.mx-auto.w-full.max-w-7xl select option,
+.commerce-store select option {
+  background: #1a1815;
+  color: #ffffff;
+}
+
+main.mx-auto.w-full.max-w-7xl .bg-white,
+main.mx-auto.w-full.max-w-7xl .bg-\[\#FAF7F0\],
+main.mx-auto.w-full.max-w-7xl .bg-\[\#F8FAF4\] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+   LIGHT MODE — VISIONOS BRIGHT FROSTED GLASS ([data-theme="light"])
+   ============================================================================ */
+html[data-theme="light"] body {
+  background-color: #f6f3ec;
+  color: #14291d;
+}
+
+html[data-theme="light"] body::before {
+  filter: blur(22px) brightness(1.12) saturate(0.95);
+}
+
+html[data-theme="light"] body::after {
+  background: linear-gradient(135deg, rgba(252, 249, 242, 0.78) 0%, rgba(246, 242, 232, 0.74) 50%, rgba(240, 235, 224, 0.84) 100%);
+}
+
+html[data-theme="light"] header,
+html[data-theme="light"] .commerce-store > header,
+html[data-theme="light"] .commerce-store > nav,
+html[data-theme="light"] .commerce-store .store-utility {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border-color: rgba(20, 41, 29, 0.12) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] header span,
+html[data-theme="light"] header button,
+html[data-theme="light"] header input,
+html[data-theme="light"] .commerce-store > nav button,
+html[data-theme="light"] .commerce-store > nav span,
+html[data-theme="light"] .commerce-store > nav a,
+html[data-theme="light"] .commerce-store .store-utility b,
+html[data-theme="light"] .commerce-store .store-utility span,
+html[data-theme="light"] .commerce-store .store-utility button {
+  color: #14291d !important;
+}
+
+/* Preserve crisp white text on solid dark-green and primary buttons in Light Mode */
+html[data-theme="light"] .store-search-submit-btn,
+html[data-theme="light"] .store-search-submit-btn *,
+html[data-theme="light"] button[class*="bg-[#0b432b]"],
+html[data-theme="light"] button[class*="bg-[#0b432b]"] *,
+html[data-theme="light"] button[class*="bg-[#082f20]"],
+html[data-theme="light"] button[class*="bg-[#082f20]"] *,
+html[data-theme="light"] button[class*="bg-[#0b3b28]"],
+html[data-theme="light"] button[class*="bg-[#0b3b28]"] *,
+html[data-theme="light"] button[class*="bg-[#0A5C36]"],
+html[data-theme="light"] button[class*="bg-[#0A5C36]"] *,
+html[data-theme="light"] button[class*="bg-[#0A3824]"],
+html[data-theme="light"] button[class*="bg-[#0A3824]"] *,
+html[data-theme="light"] button[class*="bg-[#08482D]"],
+html[data-theme="light"] button[class*="bg-[#08482D]"] *,
+html[data-theme="light"] button[class*="bg-[#0D4A2E]"],
+html[data-theme="light"] button[class*="bg-[#0D4A2E]"] *,
+html[data-theme="light"] button[class*="bg-[#174d32]"],
+html[data-theme="light"] button[class*="bg-[#174d32]"] *,
+html[data-theme="light"] button[class*="bg-emerald-800"],
+html[data-theme="light"] button[class*="bg-emerald-800"] *,
+html[data-theme="light"] button[class*="bg-emerald-700"],
+html[data-theme="light"] button[class*="bg-emerald-700"] * {
+  color: #ffffff !important;
+}
+
+/* Light Mode: Store Sub-navigation Bar (.store-nav) High Contrast */
+html[data-theme="light"] .store-nav {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-bottom: 1px solid rgba(20, 41, 29, 0.14) !important;
+  box-shadow: 0 4px 16px -4px rgba(20, 41, 29, 0.06);
+}
+
+html[data-theme="light"] .store-nav button {
+  color: #14291D !important;
+  font-weight: 600;
+}
+
+html[data-theme="light"] .store-nav button svg {
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .store-nav button:hover {
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .store-nav .text-zinc-400 {
+  color: #4B6354 !important;
+}
+
+html[data-theme="light"] .store-nav button:has(.text-\[\#EA580C\]),
+html[data-theme="light"] .store-nav .text-\[\#EA580C\] {
+  color: #C2410C !important;
+}
+
+html[data-theme="light"] .store-nav .relative.group > button {
+  background: #0A5C36 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .store-nav .relative.group > button * {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] header nav {
+  background: rgba(20, 41, 29, 0.05) !important;
+  border-color: rgba(20, 41, 29, 0.1) !important;
+}
+
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl,
+html[data-theme="light"] .commerce-store main > section,
+html[data-theme="light"] .cart-page > div > div,
+html[data-theme="light"] .checkout-page .bg-white,
+html[data-theme="light"] .checkout-page .bg-\[\#fffdf8\] {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(20, 41, 29, 0.12) !important;
+  color: #14291d !important;
+  box-shadow: 0 18px 45px -16px rgba(20, 41, 29, 0.14);
+}
+
+html[data-theme="light"] .bg-white\/10,
+html[data-theme="light"] .bg-white\/8,
+html[data-theme="light"] .bg-white\/12,
+html[data-theme="light"] .bg-white\/15,
+html[data-theme="light"] .bg-black\/35,
+html[data-theme="light"] .bg-black\/45 {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(20, 41, 29, 0.12) !important;
+}
+
+html[data-theme="light"] .text-white,
+html[data-theme="light"] .text-white\/90,
+html[data-theme="light"] .text-white\/85,
+html[data-theme="light"] .text-white\/80,
+html[data-theme="light"] .text-white\/75,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl h1,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl h2,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl h3,
+html[data-theme="light"] .checkout-page h1,
+html[data-theme="light"] .checkout-page h2,
+html[data-theme="light"] .checkout-page h3,
+html[data-theme="light"] .checkout-page strong,
+html[data-theme="light"] .checkout-page td,
+html[data-theme="light"] .checkout-page th,
+html[data-theme="light"] .checkout-page label,
+html[data-theme="light"] .cart-page h3,
+html[data-theme="light"] .cart-page h4,
+html[data-theme="light"] .cart-page span,
+html[data-theme="light"] .cart-page strong {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .text-white\/65,
+html[data-theme="light"] .text-white\/60,
+html[data-theme="light"] .text-white\/55,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl p {
+  color: #4a5b50 !important;
+}
+
+html[data-theme="light"] .text-emerald-300,
+html[data-theme="light"] article[aria-labelledby^="product-title-"] .text-\[\#141414\],
+html[data-theme="light"] article[aria-labelledby^="product-title-"] .text-\[\#08482D\] {
+  color: #0a5c36 !important;
+}
+
+html[data-theme="light"] .text-amber-200,
+html[data-theme="light"] .text-amber-300 {
+  color: #9a5b0c !important;
+}
+
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl button.bg-white,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl select,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl input,
+html[data-theme="light"] .commerce-store button.bg-white,
+html[data-theme="light"] .commerce-store select,
+html[data-theme="light"] .checkout-page input,
+html[data-theme="light"] .cart-page input,
+html[data-theme="light"] .commerce-store input {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(20, 41, 29, 0.18) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl select option,
+html[data-theme="light"] .commerce-store select option {
+  background: #ffffff;
+  color: #14291d;
+}
+
+/* Keep category hero banners legible in light mode */
+html[data-theme="light"] .category-hero-banner,
+html[data-theme="light"] .from-\[\#0b0d13\],
+html[data-theme="light"] .from-\[\#0b0d13\]\/85 {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(243, 247, 242, 0.94)) !important;
+  border-color: rgba(20, 41, 29, 0.14) !important;
+  box-shadow: 0 16px 40px -12px rgba(20, 41, 29, 0.12) !important;
+}
+
+html[data-theme="light"] .category-hero-banner h1,
+html[data-theme="light"] .category-hero-banner p,
+html[data-theme="light"] .from-\[\#0b0d13\]\/85 h1,
+html[data-theme="light"] .from-\[\#0b0d13\]\/85 p {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .category-hero-banner p.text-amber-300,
+html[data-theme="light"] .from-\[\#0b0d13\]\/85 p.text-amber-300 {
+  color: #0A5C36 !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme="light"] .category-hero-banner button,
+html[data-theme="light"] .from-\[\#0b0d13\]\/85 button {
+  background: #0A5C36 !important;
+  color: #ffffff !important;
+  border-color: #0A5C36 !important;
+  box-shadow: 0 4px 12px rgba(10, 92, 54, 0.2) !important;
+}
+
+html[data-theme="light"] .category-hero-banner button *,
+html[data-theme="light"] .from-\[\#0b0d13\]\/85 button * {
+  color: #ffffff !important;
+}
+
+/* Light Mode: Left Glass Side Dock */
+html[data-theme="light"] .glass-side-dock {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(20, 41, 29, 0.15) !important;
+  box-shadow: 0 14px 40px -10px rgba(20, 41, 29, 0.18) !important;
+}
+
+html[data-theme="light"] .glass-side-dock button {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .glass-side-dock button:hover {
+  background: rgba(20, 41, 29, 0.08) !important;
+}
+
+html[data-theme="light"] .glass-side-dock button.bg-white\/35 {
+  background: #0A5C36 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .glass-side-dock button.bg-white\/35 svg {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .glass-side-dock span.bg-white\/25 {
+  background: rgba(20, 41, 29, 0.15) !important;
+}
+
+/* Light Mode: Product Cards & 3D / Sample Buttons */
+html[data-theme="light"] article[aria-labelledby^="product-title-"] {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(20, 41, 29, 0.12) !important;
+  box-shadow: 0 10px 30px -10px rgba(20, 41, 29, 0.08) !important;
+}
+
+html[data-theme="light"] article[aria-labelledby^="product-title-"] h4 {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] article[aria-labelledby^="product-title-"] button:not([class*="bg-[#08482D]"]) {
+  background: #ecfdf5 !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  color: #08482D !important;
+}
+
+html[data-theme="light"] article[aria-labelledby^="product-title-"] button:not([class*="bg-[#08482D]"]) * {
+  color: #08482D !important;
+}
+
+html[data-theme="light"] article[aria-labelledby^="product-title-"] button[class*="bg-[#08482D]"] {
+  background: #08482D !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] article[aria-labelledby^="product-title-"] button[class*="bg-[#08482D]"] * {
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+   LIGHT MODE — BOOKS SECTION VIEW (/categories/books)
+   ============================================================================ */
+html[data-theme="light"] .books-section-page {
+  background-color: #f6f3ec !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-backdrop-image {
+  filter: blur(20px) brightness(1.15) saturate(0.92) !important;
+}
+
+html[data-theme="light"] .books-backdrop-overlay {
+  background: linear-gradient(135deg, rgba(252, 249, 242, 0.8) 0%, rgba(246, 242, 232, 0.74) 50%, rgba(240, 235, 224, 0.85) 100%) !important;
+}
+
+/* Mode Switcher Subbar */
+html[data-theme="light"] .books-mode-subbar {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-bottom: 1px solid rgba(20, 41, 29, 0.12) !important;
+}
+
+html[data-theme="light"] .books-mode-pill-capsule {
+  background: rgba(20, 41, 29, 0.06) !important;
+  border-color: rgba(20, 41, 29, 0.14) !important;
+}
+
+html[data-theme="light"] .books-mode-btn {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-mode-btn:hover {
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .books-mode-btn.is-active {
+  background: #0A5C36 !important;
+  border-color: #0A5C36 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(10, 92, 54, 0.25) !important;
+}
+
+html[data-theme="light"] .books-mode-btn.is-active * {
+  color: #ffffff !important;
+}
+
+/* Main Translucent Window Frame */
+html[data-theme="light"] .books-window-frame {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(20, 41, 29, 0.14) !important;
+  box-shadow: 0 24px 65px -15px rgba(20, 41, 29, 0.14) !important;
+  color: #14291d !important;
+}
+
+/* Search Bar in Window */
+html[data-theme="light"] .books-search-input {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.18) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-search-input::placeholder {
+  color: #6B7280 !important;
+}
+
+html[data-theme="light"] .books-search-icon {
+  color: #0A5C36 !important;
+}
+
+/* Genre Tabs in Window */
+html[data-theme="light"] .books-genre-tab {
+  background: rgba(20, 41, 29, 0.05) !important;
+  border: 1px solid rgba(20, 41, 29, 0.12) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-genre-tab:hover {
+  background: rgba(10, 92, 54, 0.1) !important;
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .books-genre-tab.is-active {
+  background: #0A5C36 !important;
+  border-color: #0A5C36 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(10, 92, 54, 0.2) !important;
+}
+
+html[data-theme="light"] .books-genre-read3d-btn {
+  color: #0A5C36 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="light"] .books-genre-read3d-btn:hover {
+  background: rgba(10, 92, 54, 0.1) !important;
+}
+
+/* Bell & User Profile Pill */
+html[data-theme="light"] .books-bell-btn,
+html[data-theme="light"] .books-user-pill {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.14) !important;
+}
+
+html[data-theme="light"] .books-bell-btn svg {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-user-name {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-user-handle,
+html[data-theme="light"] .books-user-pill svg {
+  color: #4A5B50 !important;
+}
+
+/* Left Column Cards (New Releases & Continue Reading) */
+html[data-theme="light"] .books-left-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(20, 41, 29, 0.12) !important;
+  box-shadow: 0 6px 20px -6px rgba(20, 41, 29, 0.08) !important;
+}
+
+html[data-theme="light"] .books-left-card h3,
+html[data-theme="light"] .books-left-card span.text-white\/90,
+html[data-theme="light"] .books-left-card strong.text-white\/90 {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-left-card span.text-white\/60,
+html[data-theme="light"] .books-left-card p.text-white\/60,
+html[data-theme="light"] .books-left-card p.text-white\/55 {
+  color: #4A5B50 !important;
+}
+
+html[data-theme="light"] .books-left-card p.text-white {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-left-card .group:hover {
+  background: rgba(10, 92, 54, 0.06) !important;
+}
+
+html[data-theme="light"] .books-left-card .text-emerald-300 {
+  color: #0A5C36 !important;
+  font-weight: 800;
+}
+
+html[data-theme="light"] .books-left-card button svg {
+  color: #6B7280 !important;
+}
+
+html[data-theme="light"] .books-left-card button:hover svg {
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .books-left-card .bg-white\/15 {
+  background: rgba(20, 41, 29, 0.1) !important;
+}
+
+html[data-theme="light"] .books-left-card .bg-white\/85 {
+  background: #0A5C36 !important;
+}
+
+/* Right Column Hero Card */
+html[data-theme="light"] .books-hero-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 243, 0.96) 100%) !important;
+  border-color: rgba(20, 41, 29, 0.14) !important;
+  box-shadow: 0 18px 45px -12px rgba(20, 41, 29, 0.14) !important;
+}
+
+html[data-theme="light"] .books-hero-card h1 {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-hero-card p {
+  color: #4A5B50 !important;
+}
+
+html[data-theme="light"] .books-hero-card span.rounded-full {
+  background: rgba(10, 92, 54, 0.08) !important;
+  border-color: rgba(10, 92, 54, 0.2) !important;
+  color: #0A5C36 !important;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .books-hero-card .text-amber-300 {
+  color: #0A5C36 !important;
+  font-weight: 800;
+}
+
+html[data-theme="light"] .books-hero-card button.bg-white {
+  background: #0A5C36 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(10, 92, 54, 0.25) !important;
+}
+
+html[data-theme="light"] .books-hero-card button.bg-white * {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .books-hero-card button.border-white\/30,
+html[data-theme="light"] .books-hero-card button.border-white\/25,
+html[data-theme="light"] .books-hero-card button.border-white\/20 {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.18) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-hero-card button.border-white\/30 *,
+html[data-theme="light"] .books-hero-card button.border-white\/25 *,
+html[data-theme="light"] .books-hero-card button.border-white\/20 * {
+  color: #14291d !important;
+}
+
+/* Bottom Recommendations Grid */
+html[data-theme="light"] .books-section-heading {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-see-all-btn {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.16) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-grid-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(20, 41, 29, 0.12) !important;
+  box-shadow: 0 10px 28px -8px rgba(20, 41, 29, 0.1) !important;
+}
+
+html[data-theme="light"] .books-grid-card:hover {
+  border-color: rgba(10, 92, 54, 0.45) !important;
+}
+
+html[data-theme="light"] .books-grid-card span.text-amber-300 {
+  background: rgba(10, 92, 54, 0.1) !important;
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .books-grid-card span.w-7 {
+  background: rgba(20, 41, 29, 0.06) !important;
+  color: #4A5B50 !important;
+}
+
+html[data-theme="light"] .books-grid-card h3 {
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-grid-card p {
+  color: #4A5B50 !important;
+}
+
+html[data-theme="light"] .books-grid-card .border-t {
+  border-color: rgba(20, 41, 29, 0.1) !important;
+}
+
+html[data-theme="light"] .books-grid-card .text-emerald-300 {
+  color: #0A5C36 !important;
+  font-weight: 800;
+}
+
+html[data-theme="light"] .books-grid-card button {
+  background: #0A5C36 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .books-grid-card button * {
+  color: #ffffff !important;
+}
+
+/* 360 Book Inspector Modal */
+html[data-theme="light"] .books-modal-360 {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.15) !important;
+  box-shadow: 0 25px 80px -15px rgba(20, 41, 29, 0.3) !important;
+}
+
+html[data-theme="light"] .books-modal-360 > div:first-of-type {
+  background: linear-gradient(180deg, #f0f7f3 0%, #e2efe8 100%) !important;
+}
+
+html[data-theme="light"] .books-modal-360 span.text-emerald-200 {
+  background: rgba(10, 92, 54, 0.12) !important;
+  border-color: rgba(10, 92, 54, 0.25) !important;
+  color: #0A5C36 !important;
+}
+
+html[data-theme="light"] .books-modal-360 span.bg-black\/40 {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(20, 41, 29, 0.15) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-modal-360 .bg-white\/10 {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.18) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-modal-360 button.rounded-full:not(.bg-white\/15) {
+  background: #ffffff !important;
+  border-color: rgba(20, 41, 29, 0.18) !important;
+  color: #14291d !important;
+}
+
+html[data-theme="light"] .books-modal-360 button.rounded-full:not(.bg-white\/15):hover {
+  background: rgba(10, 92, 54, 0.1) !important;
+  color: #0A5C36 !important;
+}
+
+/* ============================================================================
+   DARK MODE FIX: 3-TIER STORE HEADER (.store-utility, .store-header, .store-nav)
+   Ensures icons and links never wash out when html[data-theme="dark"] is active
+   ============================================================================ */
+html:not([data-theme="light"]) .store-utility {
+  background: #072015 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #b7c8bc !important;
+}
+
+html:not([data-theme="light"]) .store-utility span,
+html:not([data-theme="light"]) .store-utility b {
+  color: #e6efe8 !important;
+}
+
+html:not([data-theme="light"]) .store-utility button {
+  color: #d6e6dc !important;
+}
+
+html:not([data-theme="light"]) .store-utility button:hover {
+  color: #6ee7b7 !important;
+}
+
+html:not([data-theme="light"]) .store-header {
+  background: #0b2a1c !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f4f4eb !important;
+}
+
+html:not([data-theme="light"]) .store-header input {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html:not([data-theme="light"]) .store-header input::placeholder {
+  color: #a9bdb0 !important;
+}
+
+html:not([data-theme="light"]) .store-header button:not(.store-search-submit-btn) {
+  color: #e9f2ec !important;
+}
+
+html:not([data-theme="light"]) .store-header button:not(.store-search-submit-btn) span,
+html:not([data-theme="light"]) .store-header button:not(.store-search-submit-btn) div {
+  color: #e9f2ec !important;
+}
+
+html:not([data-theme="light"]) .store-header button:not(.store-search-submit-btn) svg {
+  color: #d8e8dc !important;
+}
+
+html:not([data-theme="light"]) .store-nav {
+  background: #0b3b28 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html:not([data-theme="light"]) .store-nav button {
+  color: #f4f4eb !important;
+}
+
+html:not([data-theme="light"]) .store-nav button svg {
+  color: #a7f3d0 !important;
+}
+
+html:not([data-theme="light"]) .store-nav button:hover {
+  color: #fde68a !important;
+}
+
+/* ============================================================================
+   DARK MODE THEME: MIMOSA JOY FASHION PAGE (/categories/fashion)
+   Deep Espresso (#18110D) + Warm Cocoa (#241913) + Golden Mimosa (#E5B22A)
+   ============================================================================ */
+html:not([data-theme="light"]) .mimosa-fashion-page {
+  background: #18110d !important;
+  color: #f6efe4 !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page > div:first-of-type {
+  background: rgba(31, 22, 17, 0.96) !important;
+  border-bottom-color: rgba(229, 178, 42, 0.18) !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page section {
+  background: linear-gradient(90deg, #241913 0%, #1d140f 55%, #18110d 100%) !important;
+  border-bottom-color: rgba(229, 178, 42, 0.18) !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .mimosa-hero-art-frame {
+  background: #efe0cc;
+  border: 1px solid rgba(229, 178, 42, 0.28);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .mimosa-hero-img {
+  mix-blend-mode: normal !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page h1 span:first-child,
+html:not([data-theme="light"]) .mimosa-fashion-page h2,
+html:not([data-theme="light"]) .mimosa-fashion-page h3,
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#2F1E16\],
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#3A241B\] {
+  color: #f6efe4 !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#5A4638\],
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#5B4639\],
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#5C473B\],
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#6B574A\],
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#6E5646\],
+html:not([data-theme="light"]) .mimosa-fashion-page .text-\[\#7A6251\] {
+  color: #cbb9a6 !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .border-\[\#E6D7C3\],
+html:not([data-theme="light"]) .mimosa-fashion-page .border-\[\#E5D4BE\],
+html:not([data-theme="light"]) .mimosa-fashion-page .border-\[\#DFCEB9\],
+html:not([data-theme="light"]) .mimosa-fashion-page .border-\[\#D8C3A8\] {
+  border-color: rgba(229, 178, 42, 0.18) !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#FBF6EE\],
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#F5E9D9\],
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#EFE2D0\],
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#EFE2D0\]\/70 {
+  background: #271c16 !important;
+  color: #f6efe4 !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#EADAC5\],
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#DEC9AE\] {
+  background: rgba(229, 178, 42, 0.22) !important;
+  color: #fde68a !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#3A241B\] {
+  background: #e5b22a !important;
+  color: #1c130e !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#3A241B\] svg {
+  color: #1c130e !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page .bg-\[\#E5B22A\] {
+  color: #1c130e !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page aside svg,
+html:not([data-theme="light"]) .mimosa-fashion-page header svg {
+  color: #e5b22a !important;
+}
+
+html:not([data-theme="light"]) .mimosa-fashion-page select option {
+  background: #241913;
+  color: #f6efe4;
 }

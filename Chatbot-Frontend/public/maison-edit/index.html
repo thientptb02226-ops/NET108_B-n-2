@@ -433,39 +433,42 @@ button{cursor:pointer}
 
 /* RIGHT COLUMN */
 .col-r{
-  padding:8.6vh 0 3.4vh;
+  padding:2.2vh 0 2.2vh;
   display:flex;
   flex-direction:column;
-  gap:1.4vh;
+  gap:1.2vh;
   min-height:0;
+  overflow-y:auto;
+  scrollbar-width:none;
 }
+.col-r::-webkit-scrollbar{display:none}
 .look-p{
-  flex:1;
-  padding:2.2vh 1.3vw;
+  flex:0 0 auto;
+  padding:1.8vh 1.2vw;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
-  min-height:0;
+  gap:1vh;
 }
 .lk-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
   border-bottom:1px solid var(--line);
-  padding-bottom:1.2vh;
+  padding-bottom:1vh;
 }
 .lk-head h2{font-size:.88em;font-weight:600;letter-spacing:.2em}
 .lk-head .tot{font-weight:600;font-size:1.15em}
 .lk-rows{
   display:flex;
   flex-direction:column;
-  gap:1vh;
-  margin:1.2vh 0;
+  gap:.7vh;
+  margin:.6vh 0;
 }
 .lk-row{
   display:flex;
   align-items:center;
-  gap:.8vw;
+  gap:.75vw;
   padding:4px;
   border-radius:9px;
   cursor:pointer;
@@ -473,31 +476,31 @@ button{cursor:pointer}
 }
 .lk-row:hover{background:rgba(0,0,0,.03)}
 .lk-row .th{
-  height:min(7.5vh,62px);
+  height:min(6vh,52px);
   aspect-ratio:523/450;
   border-radius:8px;
   background-color:var(--tile);
   flex-shrink:0;
 }
 .lk-row .inf{flex:1;min-width:0}
-.lk-row .st{font-weight:600;font-size:.78em;text-transform:uppercase;letter-spacing:.06em}
-.lk-row .nm{color:var(--ink-2);font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lk-row .pr{font-weight:500;font-size:.9em;margin-top:1px}
+.lk-row .st{font-weight:600;font-size:.76em;text-transform:uppercase;letter-spacing:.06em}
+.lk-row .nm{color:var(--ink-2);font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-row .pr{font-weight:600;font-size:.88em;margin-top:1px}
 .lk-row .chv{color:var(--mute);transition:transform .2s}
 .lk-row:hover .chv{transform:translateX(2px)}
 .sfit{
   border-top:1px solid var(--line);
-  padding-top:1.2vh;
+  padding-top:.9vh;
   display:flex;
   flex-direction:column;
-  gap:.7vh;
+  gap:.55vh;
 }
-.sfit h4{font-size:.78em;font-weight:600;letter-spacing:.14em;color:var(--mute);margin-bottom:.3vh}
+.sfit h4{font-size:.76em;font-weight:600;letter-spacing:.14em;color:var(--mute);margin-bottom:.2vh}
 .sf-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  font-size:.88em;
+  font-size:.86em;
 }
 .sf-l{display:flex;align-items:center;gap:7px}
 .sf-chk{
@@ -508,13 +511,21 @@ button{cursor:pointer}
   font-size:9px;
 }
 .sf-pct{font-weight:600}
+.shop-actions{
+  margin-top:1.1vh;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  width:100%;
+}
 .shop-btn{
-  margin-top:1.2vh;
-  height:clamp(36px,5.2vh,44px);
-  border-radius:9px;
+  width:100%;
+  padding:0 16px;
+  height:clamp(36px,4.6vh,42px);
+  border-radius:10px;
   background:#2b2b2b;
   color:#fff;
-  font-weight:500;
+  font-weight:600;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -523,6 +534,167 @@ button{cursor:pointer}
 }
 .shop-btn:hover{background:#151515}
 .shop-btn:active{transform:scale(.98)}
+.checkout-btn{
+  width:100%;
+  padding:0 16px;
+  height:clamp(38px,4.8vh,44px);
+  border-radius:10px;
+  background:#0A5C36;
+  color:#fff;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 4px 14px -4px rgba(10,92,54,.4);
+  transition:background .2s, transform .15s;
+}
+.checkout-btn:hover{background:#074428}
+.checkout-btn:active{transform:scale(.98)}
+
+/* INVOICE / RECEIPT MODAL */
+.inv-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,18,.68);
+  backdrop-filter:blur(6px);
+  z-index:200;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.inv-overlay.open{display:flex}
+.inv-card{
+  background:#fffdf9;
+  color:#151515;
+  width:min(680px, 96vw);
+  max-height:90vh;
+  border-radius:20px;
+  border:1px solid #e2ddd5;
+  box-shadow:0 24px 60px -15px rgba(0,0,0,.35);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  animation:fadeUp .25s ease both;
+}
+.inv-hdr{
+  background:#0A3824;
+  color:#fff;
+  padding:18px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.inv-hdr h3{font-family:"Bodoni Moda",serif;font-size:20px;font-weight:600;letter-spacing:.03em}
+.inv-hdr p{font-size:11px;color:rgba(255,255,255,.78);margin-top:2px}
+.inv-close{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.14);color:#fff;
+  display:grid;place-items:center;font-size:16px;
+}
+.inv-close:hover{background:rgba(255,255,255,.25)}
+.inv-body{
+  padding:20px 24px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.inv-meta{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  background:#f5f2ec;
+  padding:12px 16px;
+  border-radius:12px;
+  border:1px solid #e6e1d8;
+  font-size:12px;
+}
+.inv-meta div span{display:block;color:#78746d;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.inv-meta div strong{display:block;margin-top:3px;font-weight:600;color:#151515}
+.inv-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.5px;
+}
+.inv-table th{
+  text-align:left;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#78746d;
+  padding:8px 10px;
+  border-bottom:1.5px solid #e4e1dc;
+}
+.inv-table td{
+  padding:10px;
+  border-bottom:1px solid #efece6;
+  vertical-align:middle;
+}
+.inv-item-cell{display:flex;align-items:center;gap:10px}
+.inv-item-th{
+  width:44px;height:44px;border-radius:8px;
+  background-color:var(--tile);flex-shrink:0;
+  border:1px solid #e2dfd9;
+}
+.inv-qty-box{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#f3f1ec;border:1px solid #dedad2;border-radius:7px;padding:2px 6px;
+}
+.inv-qty-box button{width:20px;height:20px;font-weight:700;border-radius:4px}
+.inv-qty-box button:hover{background:#fff}
+.inv-summary{
+  background:#f7f5f0;
+  border:1.5px solid #e2ddd3;
+  border-radius:14px;
+  padding:14px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.inv-sum-row{display:flex;justify-content:space-between;font-size:12.5px;color:#55524d}
+.inv-sum-tot{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-top:1.5px dashed #d5cfc4;padding-top:10px;margin-top:2px;
+  font-size:15px;font-weight:700;color:#0A3824;
+}
+.inv-sum-tot .big{font-size:20px;font-weight:800;color:#0A3824}
+.inv-paid-banner{
+  display:none;
+  background:#ecfdf5;
+  border:1.5px solid #6ee7b7;
+  color:#065f46;
+  padding:12px 16px;
+  border-radius:12px;
+  font-weight:600;
+  font-size:13px;
+  align-items:center;
+  justify-content:space-between;
+}
+.inv-paid-banner.show{display:flex}
+.inv-ftr{
+  padding:14px 24px;
+  background:#f5f3ee;
+  border-top:1px solid #e4e1dc;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.inv-btn-sec{
+  padding:10px 16px;border-radius:10px;
+  border:1px solid #d0cbc2;background:#fff;
+  font-weight:600;font-size:12px;color:#222;
+}
+.inv-btn-sec:hover{background:#f0ede7}
+.inv-btn-pri{
+  flex:1;padding:11px 20px;border-radius:10px;
+  background:#0A5C36;color:#fff;
+  font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.inv-btn-pri:hover{background:#074428}
 .rec-p{
   padding:1.6vh 1.2vw;
   flex-shrink:0;
@@ -688,10 +860,16 @@ button{cursor:pointer}
           <div class="sf-row"><div class="sf-l"><span class="sf-chk">✓</span><span>Matches your style</span></div><span class="sf-pct" id="sfStyle">83%</span></div>
           <div class="sf-row"><div class="sf-l"><span class="sf-chk">✓</span><span>Complements your body shape</span></div><span class="sf-pct" id="sfBody">96%</span></div>
         </div>
-        <button class="shop-btn" id="shopLookBtn">
-          <span id="shopLookTxt">Shop the Look</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </button>
+        <div class="shop-actions">
+          <button class="shop-btn" id="shopLookBtn">
+            <span id="shopLookTxt">Shop the Look</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </button>
+          <button class="checkout-btn" id="checkoutLookBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg>
+            <span>Thanh toán &amp; Xem hóa đơn</span>
+          </button>
+        </div>
       </div>
     </div>
     <div class="rec-p panel">
@@ -699,6 +877,82 @@ button{cursor:pointer}
       <div class="rec-grid" id="recGrid"></div>
     </div>
   </aside>
+</div>
+
+<!-- INVOICE / RECEIPT PAGE MODAL -->
+<div class="inv-overlay" id="invoiceModal" role="dialog" aria-modal="true" aria-label="Trang hóa đơn thanh toán">
+  <div class="inv-card">
+    <div class="inv-hdr">
+      <div>
+        <h3>HÓA ĐƠN THANH TOÁN · INVOICE</h3>
+        <p>Maison Edit × Net108Khai AI Native Commerce</p>
+      </div>
+      <button class="inv-close" id="invCloseBtn" title="Đóng hóa đơn">✕</button>
+    </div>
+    <div class="inv-body">
+      <div class="inv-paid-banner" id="invPaidBanner">
+        <span>✓ ĐÃ THANH TOÁN THÀNH CÔNG — Đơn hàng đã được ghi nhận!</span>
+        <span id="invPaidTime"></span>
+      </div>
+      <div class="inv-meta">
+        <div>
+          <span>Mã hóa đơn</span>
+          <strong id="invCode">#HD-2026-8841</strong>
+        </div>
+        <div>
+          <span>Ngày lập hóa đơn</span>
+          <strong id="invDate">19/11/2026</strong>
+        </div>
+        <div>
+          <span>Khách hàng / Size</span>
+          <strong>Khách mua · Size M</strong>
+        </div>
+      </div>
+
+      <div>
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Mặt hàng mua</th>
+              <th>Đơn giá (Từng cái)</th>
+              <th>Số lượng</th>
+              <th style="text-align:right">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="invTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="inv-summary">
+        <div class="inv-sum-row">
+          <span>Số lượng mặt hàng:</span>
+          <strong id="invTotalQty">4 món</strong>
+        </div>
+        <div class="inv-sum-row">
+          <span>Tạm tính từng mặt hàng:</span>
+          <strong id="invSubtotal">$397.89</strong>
+        </div>
+        <div class="inv-sum-row">
+          <span>Phí vận chuyển tiêu chuẩn:</span>
+          <strong style="color:#0A5C36">Miễn phí ($0.00 / 0 ₫)</strong>
+        </div>
+        <div class="inv-sum-tot">
+          <span>TỔNG TIỀN THANH TOÁN (GIÁ TIỀN TỔNG):</span>
+          <div style="text-align:right">
+            <div class="big" id="invGrandTotal">$397.89</div>
+            <div style="font-size:12px;color:#55524d;font-weight:600" id="invGrandTotalVnd">≈ 9.947.250 ₫</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="inv-ftr">
+      <button class="inv-btn-sec" id="invPrintBtn">🖨️ In hóa đơn</button>
+      <button class="inv-btn-sec" id="invContinueBtn">Tiếp tục chọn đồ</button>
+      <button class="inv-btn-pri" id="invConfirmPayBtn">
+        <span>✓ Xác nhận Thanh toán ngay</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -736,9 +990,9 @@ const BY_KEY=Object.fromEntries(PRODUCTS.map(p=>[p.key,p]));
 // Soft region bounding bands for compositing
 const REGIONS={
   t:{x0:.20,x1:.78,y0:.08,y1:.52},
-  k:{x0:.29,x1:.68,y0:.33,y1:.56},
+  k:{x0:.29,x1:.68,y0:.345,y1:.56},
   s:{x0:.16,x1:.69,y0:.545,y1:.99},
-  g:{x0:.54,x1:.90,y0:.44,y1:.76},
+  g:{x0:.63,x1:.88,y0:.50,y1:.78},
 };
 
 const TX=[44,610,1177];
@@ -788,25 +1042,108 @@ function buildSoftMasks(){
     mctx.fillStyle="#fff";
     const x=r.x0*1000,y=r.y0*1506,w=(r.x1-r.x0)*1000,h=(r.y1-r.y0)*1506;
     mctx.fillRect(x,y,w,h);
-    // Punch bag zone out of skirt/shoes so bag stays clean
-    if(cat==="k"||cat==="s"){
-      const bg=REGIONS.g;
-      mctx.globalCompositeOperation="destination-out";
-      mctx.fillRect(bg.x0*1000,bg.y0*1506,(bg.x1-bg.x0)*1000,(bg.y1-bg.y0)*1506);
-      mctx.globalCompositeOperation="source-over";
-    }
+    // NOTE: no bag-zone punch-out here. The bag region is always repainted by the "g" layer
+    // when a non-default bag is worn, so punching it out only left pleated-skirt / boot remnants.
     maskCanvases[cat]=mc;
   });
 }
 buildSoftMasks();
 
+function itemThumbStyle(p, ch){
+  if(p && p.customImg){
+    return `background-image:url('${p.customImg}');background-size:cover;background-position:center;background-repeat:no-repeat`;
+  }
+  return bgCss(p.c, p.r, ch);
+}
+
+const customCutouts={};
+function getGarmentCutout(key, im){
+  if(customCutouts[key])return customCutouts[key];
+  const cw=im.naturalWidth||im.width||328;
+  const ch=im.naturalHeight||im.height||386;
+  const c=document.createElement("canvas");
+  c.width=cw;c.height=ch;
+  const x=c.getContext("2d");
+  x.drawImage(im,0,0,cw,ch);
+  try{
+    const id=x.getImageData(0,0,cw,ch);
+    const d=id.data;
+    // Sample background from top-right corner
+    const br=d[((cw-10)+10*cw)*4], bg=d[((cw-10)+10*cw)*4+1], bb=d[((cw-10)+10*cw)*4+2];
+    for(let py=0;py<ch;py++){
+      for(let px=0;px<cw;px++){
+        const i=(py*cw+px)*4;
+        const r=d[i], g=d[i+1], b=d[i+2];
+        // Remove outer margins where flowers/arch live
+        if(px < cw*0.18 || px > cw*0.86 || py < ch*0.08 || py > ch*0.86){
+          d[i+3]=0;
+          continue;
+        }
+        // Remove yellow/green mimosa flower pixels on the left side
+        if(px < cw*0.30 && (r - b > 35 || g - b > 25)){
+          d[i+3]=0;
+          continue;
+        }
+        // Softly remove background matching top-right cream/sand tone
+        const dist=Math.abs(r-br)+Math.abs(g-bg)+Math.abs(b-bb);
+        if(dist < 34){
+          d[i+3]=0;
+        }else if(dist < 56){
+          d[i+3]=Math.round(((dist-34)/22)*255);
+        }
+      }
+    }
+    x.putImageData(id,0,0);
+  }catch(_){}
+  customCutouts[key]=c;
+  return c;
+}
+
 function draw(ctx,st){
   ctx.clearRect(0,0,1000,1506);
+  // Dedicated full-body AI studio model (Mimosa Joy 01..08): render 100% crisp full-frame without mismatched layer clipping
+  for(const cat of ["t","k","s","g"]){
+    const k=st[cat];
+    const p=BY_KEY[k];
+    if(p && p.tryonImg && imgs[k]){
+      let img=imgs[k];
+      ctx.drawImage(img, 0, 0, 1000, 1506);
+      // Puff-Sleeve Blouse (mimosa-01): layer every chosen skirt / shoe / bag from its pre-rendered AI combo photo
+      if(k==="custom_mimosa-01"){
+        ["k","s","g"].forEach(c2=>{
+          const v=st[c2];
+          if(/^[ksg]1$/.test(v)||!imgs["combo_"+v])return;
+          const mk=maskCanvases[c2];
+          offCtx.clearRect(0,0,1000,1506);
+          offCtx.globalCompositeOperation="source-over";
+          offCtx.drawImage(mk,0,0);
+          offCtx.globalCompositeOperation="source-in";
+          offCtx.drawImage(imgs["combo_"+v],0,0,1000,1506);
+          ctx.save();
+          ctx.globalCompositeOperation="destination-out";
+          ctx.drawImage(mk,0,0);
+          ctx.globalCompositeOperation="source-over";
+          ctx.drawImage(off,0,0);
+          ctx.restore();
+        });
+      }
+      return;
+    }
+  }
   if(!imgs.base)return;
   ctx.drawImage(imgs.base,0,0,1000,1506);
-  ["s","k","t","g"].forEach(cat=>{
+  ["s","t","k","g"].forEach(cat=>{
     const k=st[cat];
-    if(k.endsWith("1")||!imgs[k])return;
+    if((k==="t1"||k==="k1"||k==="s1"||k==="g1")||!imgs[k])return;
+    const p=BY_KEY[k];
+    if(p && p.customImg){
+      const cutout=getGarmentCutout(k, imgs[k]);
+      const box=cat==="t"?{x:255,y:265,w:490,h:375}:{x:285,y:545,w:430,h:340};
+      ctx.save();
+      ctx.drawImage(cutout, box.x, box.y, box.w, box.h);
+      ctx.restore();
+      return;
+    }
     const mask=maskCanvases[cat];
     offCtx.clearRect(0,0,1000,1506);
     offCtx.globalCompositeOperation="source-over";
@@ -973,16 +1310,127 @@ document.getElementById("bAr").addEventListener("click",()=>{
   document.getElementById("stage").classList.add("ar");
 });
 
-document.getElementById("shopLookBtn").addEventListener("click",()=>{
+const CAT_LABELS={t:"Áo (Top)",k:"Chân váy (Bottom)",s:"Giày / Boots (Shoes)",g:"Túi xách (Bag)"};
+let invoiceItems=[];
+const VND_RATE=25000;
+function fmtVnd(usd){
+  return Math.round(usd*VND_RATE).toLocaleString("vi-VN")+" ₫";
+}
+
+function renderInvoiceTable(){
+  const tb=document.getElementById("invTbody");
+  tb.innerHTML="";
+  let totalUsd=0;
+  let totalQty=0;
+  invoiceItems.forEach((it,idx)=>{
+    const lineUsd=it.price*it.qty;
+    totalUsd+=lineUsd;
+    totalQty+=it.qty;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>
+        <div class="inv-item-cell">
+          <div class="inv-item-th pt" style="${bgCss(it.c,it.r,450)}"></div>
+          <div>
+            <div style="font-weight:700;color:#151515">${it.name}</div>
+            <div style="font-size:11px;color:#78746d;text-transform:uppercase">${it.store} · ${CAT_LABELS[it.cat]||"Trang phục"}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div style="font-weight:700;color:#151515">$${it.price.toFixed(2)}</div>
+        <div style="font-size:11px;color:#78746d">${fmtVnd(it.price)} / cái</div>
+      </td>
+      <td>
+        <div class="inv-qty-box">
+          <button type="button" data-qidx="${idx}" data-qd="-1">−</button>
+          <span style="min-width:16px;text-align:center;font-weight:700">${it.qty}</span>
+          <button type="button" data-qidx="${idx}" data-qd="1">+</button>
+        </div>
+      </td>
+      <td style="text-align:right">
+        <div style="font-weight:800;color:#0A3824">$${lineUsd.toFixed(2)}</div>
+        <div style="font-size:11px;color:#55524d;font-weight:600">${fmtVnd(lineUsd)}</div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  tb.querySelectorAll("button[data-qidx]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const i=Number(btn.dataset.qidx);
+      const d=Number(btn.dataset.qd);
+      if(invoiceItems[i]){
+        invoiceItems[i].qty=Math.max(1,invoiceItems[i].qty+d);
+        renderInvoiceTable();
+      }
+    });
+  });
+
+  document.getElementById("invTotalQty").textContent=`${totalQty} mặt hàng`;
+  document.getElementById("invSubtotal").textContent=`$${totalUsd.toFixed(2)} (${fmtVnd(totalUsd)})`;
+  document.getElementById("invGrandTotal").textContent=`$${totalUsd.toFixed(2)}`;
+  document.getElementById("invGrandTotalVnd").textContent=`Tổng tiền VNĐ: ${fmtVnd(totalUsd)}`;
+}
+
+function openInvoiceModal(isDirectCheckout){
   const pieces=["t","k","s","g"].map(c=>BY_KEY[look[c]]);
+  invoiceItems=pieces.map(p=>({...p,qty:1}));
   const tot=pieces.reduce((a,p)=>a+p.price,0).toFixed(2);
+  const now=new Date();
+  document.getElementById("invCode").textContent="#HD-"+now.getFullYear()+"-"+String(Math.floor(1000+Math.random()*9000));
+  document.getElementById("invDate").textContent=now.toLocaleDateString("vi-VN")+" "+now.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("invPaidBanner").classList.remove("show");
+  const payBtn=document.getElementById("invConfirmPayBtn");
+  payBtn.innerHTML="<span>✓ Xác nhận Thanh toán ngay</span>";
+  payBtn.style.background="#0A5C36";
+
+  renderInvoiceTable();
+  document.getElementById("invoiceModal").classList.add("open");
+
   const txt=document.getElementById("shopLookTxt");
-  txt.textContent="Added · view bag";
-  showToast(`4 pieces added · $${tot}`);
+  txt.textContent="Đã thêm bộ đồ · Xem hóa đơn";
+  showToast(`Đã lập hóa đơn 4 món · $${tot}`);
   try{
-    window.parent.postMessage({type:"MAISON_EDIT_ADD_LOOK",pieces,total:Number(tot)},"*");
+    window.parent.postMessage({
+      type:"MAISON_EDIT_ADD_LOOK",
+      pieces:pieces.map(p=>({...p,priceVnd:Math.round(p.price*VND_RATE)})),
+      total:Number(tot),
+      openInvoice:!!isDirectCheckout
+    },"*");
   }catch(_){}
   setTimeout(()=>{txt.textContent="Shop the Look";},2200);
+}
+
+document.getElementById("shopLookBtn").addEventListener("click",()=>openInvoiceModal(false));
+document.getElementById("checkoutLookBtn").addEventListener("click",()=>openInvoiceModal(true));
+
+document.getElementById("invCloseBtn").addEventListener("click",()=>{
+  document.getElementById("invoiceModal").classList.remove("open");
+});
+document.getElementById("invContinueBtn").addEventListener("click",()=>{
+  document.getElementById("invoiceModal").classList.remove("open");
+});
+document.getElementById("invoiceModal").addEventListener("click",e=>{
+  if(e.target.id==="invoiceModal")document.getElementById("invoiceModal").classList.remove("open");
+});
+document.getElementById("invPrintBtn").addEventListener("click",()=>{
+  window.print();
+});
+document.getElementById("invConfirmPayBtn").addEventListener("click",()=>{
+  const banner=document.getElementById("invPaidBanner");
+  banner.classList.add("show");
+  document.getElementById("invPaidTime").textContent=new Date().toLocaleTimeString("vi-VN");
+  const payBtn=document.getElementById("invConfirmPayBtn");
+  payBtn.innerHTML="<span>✓ Đã Thanh Toán Thành Công</span>";
+  payBtn.style.background="#059669";
+  showToast("✓ Thanh toán hóa đơn thành công!");
+  try{
+    window.parent.postMessage({
+      type:"MAISON_EDIT_PAID_LOOK",
+      items:invoiceItems.map(p=>({...p,priceVnd:Math.round(p.price*VND_RATE)}))
+    },"*");
+  }catch(_){}
 });
 
 function syncUI(){
@@ -1011,7 +1459,7 @@ function syncUI(){
     el.className="pcard"+(isWorn?" worn":"");
     el.style.animationDelay=(idx*35)+"ms";
     el.innerHTML=`
-      <div class="th pt" style="${bgCss(p.c,p.r,400)}">
+      <div class="th${p.customImg?"":" pt"}" style="${itemThumbStyle(p,400)}">
         <button class="hrt${isSav?" on":""}" aria-label="Save">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5s-7.5-4.7-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.9c0 5.5-7.5 10.2-7.5 10.2z"/></svg>
         </button>
@@ -1021,7 +1469,7 @@ function syncUI(){
       <div class="meta">
         <div class="st">${p.store}</div>
         <div class="nm">${p.name}</div>
-        <div class="pr">$${p.price.toFixed(2)}</div>
+        <div class="pr">${p.priceVnd ? Number(p.priceVnd).toLocaleString("vi-VN") + " ₫" : "$" + p.price.toFixed(2)}</div>
       </div>
     `;
     el.querySelector(".hrt").addEventListener("click",e=>{
@@ -1040,8 +1488,8 @@ function syncUI(){
   ["t","k","s","g"].forEach(cat=>{
     const p=BY_KEY[look[cat]];
     const s=document.createElement("div");
-    s.className="slot pt";
-    s.style=bgCss(p.c,p.r,537);
+    s.className=p.customImg?"slot":"slot pt";
+    s.style=itemThumbStyle(p,537);
     s.title=p.name;
     s.addEventListener("click",()=>cycle(cat));
     ws.appendChild(s);
@@ -1057,11 +1505,11 @@ function syncUI(){
     const row=document.createElement("div");
     row.className="lk-row";
     row.innerHTML=`
-      <div class="th pt" style="${bgCss(p.c,p.r,450)}"></div>
+      <div class="th${p.customImg?"":" pt"}" style="${itemThumbStyle(p,450)}"></div>
       <div class="inf">
         <div class="st">${p.store}</div>
         <div class="nm">${p.name}</div>
-        <div class="pr">$${p.price.toFixed(2)}</div>
+        <div class="pr">${p.priceVnd ? Number(p.priceVnd).toLocaleString("vi-VN") + " ₫" : "$" + p.price.toFixed(2)}</div>
       </div>
       <span class="chv">›</span>
     `;
@@ -1143,6 +1591,53 @@ Promise.all(Object.entries(PHOTO_URLS).map(([k,url])=>new Promise(res=>{
   draw(ctxOld,look);
   placeUbar();
   syncUI();
+});
+
+// Receive clicked product from Net108Khai parent app and add it to "Popular in your style" + try it on the model
+window.addEventListener("message",(ev)=>{
+  const d=ev.data;
+  if(!d||d.type!=="MAISON_EDIT_INJECT_PRODUCT"||!d.product)return;
+  const prod=d.product;
+  const key="custom_"+String(prod.id||"item").replace(/[^a-zA-Z0-9_-]/g,"");
+  const lowerName=String(prod.name||"").toLowerCase();
+  const cat=(lowerName.includes("skirt")||lowerName.includes("váy")||lowerName.includes("trouser")||lowerName.includes("quần"))?"k":"t";
+  const priceVnd=Number(prod.priceVnd)||590000;
+  const item={
+    key,
+    cat,
+    store:(prod.sellerName||"MIMOSA JOY").toUpperCase(),
+    name:prod.name||"Sản phẩm đã chọn",
+    price:Math.round((priceVnd/VND_RATE)*100)/100,
+    priceVnd,
+    c:0,
+    r:0,
+    customImg:prod.imageUrl,
+    tryonImg:prod.tryonImg||null,
+    tags:["mimosa","selected"]
+  };
+  const existingIdx=PRODUCTS.findIndex(x=>x.key===key);
+  if(existingIdx>=0)PRODUCTS.splice(existingIdx,1);
+  PRODUCTS.unshift(item);
+  BY_KEY[key]=item;
+
+  const im=new Image();
+  im.crossOrigin="anonymous";
+  im.onload=()=>{
+    imgs[key]=im;
+    syncUI();
+    wear(key);
+  };
+  im.onerror=()=>{
+    syncUI();
+  };
+  im.src=prod.tryonImg||prod.imageUrl;
+  if(prod.id==="mimosa-01"){
+    ["k2","k3","s2","s3","g2","g3"].forEach(c=>{
+      const ci=new Image();
+      ci.onload=()=>{imgs["combo_"+c]=ci;};
+      ci.src="/assets/fashion/tryon-mimosa-01-"+c+".png";
+    });
+  }
 });
 </script>
 </body>

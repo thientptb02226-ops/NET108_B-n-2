@@ -1,4 +1,4 @@
-import { Product, Cart, Order, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket } from "./types";
+import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket } from "./types";
 
 const API_BASE = "/api/v1";
 
@@ -142,9 +142,34 @@ export const api = {
     },
 
     // Checkout
-    async checkout(cartId: string, idempotencyKey: string): Promise<Order> {
+    async getAddresses(): Promise<CustomerAddress[]> {
+        const res = await fetch(`${API_BASE}/me/addresses`, { headers: getHeaders() });
+        const data = await handleResponse<{ items: CustomerAddress[] }>(res);
+        return data.items;
+    },
+
+    async saveAddress(input: Omit<CustomerAddress, 'id'>, id?: string): Promise<CustomerAddress> {
+        const res = await fetch(`${API_BASE}/me/addresses${id ? `/${encodeURIComponent(id)}` : ''}`, {
+            method: id ? "PUT" : "POST", headers: getHeaders(), body: JSON.stringify(input),
+        });
+        return handleResponse<CustomerAddress>(res);
+    },
+
+    async deleteAddress(id: string): Promise<void> {
+        const res = await fetch(`${API_BASE}/me/addresses/${encodeURIComponent(id)}`, {
+            method: "DELETE", headers: getHeaders(),
+        });
+        await handleResponse(res);
+    },
+
+    async checkout(cartId: string, idempotencyKey: string, input?: {
+        addressId?: string;
+        deliveryAddress?: { recipientName: string; phone: string; addressLine: string; district: string; city: string; ward?: string | null };
+        paymentMethod?: "bank_transfer" | "cash_on_delivery" | "card";
+    }): Promise<Order> {
         const res = await fetch(`${API_BASE}/carts/${encodeURIComponent(cartId)}/checkout`, {
             method: "POST", headers: getHeaders({ "Idempotency-Key": idempotencyKey }),
+            ...(input ? { body: JSON.stringify(input) } : {}),
         });
         return handleResponse<Order>(res);
     },
@@ -152,7 +177,14 @@ export const api = {
     // Orders
     async getOrders(): Promise<Order[]> {
         const res = await fetch(`${API_BASE}/orders`, { headers: getHeaders() });
-        return handleResponse<Order[]>(res);
+        const data = await handleResponse<{ items: Order[] }>(res);
+        return data.items.map((order) => ({ ...order, currency: "VND" }));
+    },
+
+    async getOrder(orderId: string): Promise<Order> {
+        const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}`, { headers: getHeaders() });
+        const order = await handleResponse<Order>(res);
+        return { ...order, currency: "VND" };
     },
 
     async cancelOrder(orderId: string): Promise<void> {

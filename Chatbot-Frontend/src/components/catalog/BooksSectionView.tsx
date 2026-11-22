@@ -9,20 +9,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
-  Home,
-  Download,
-  User,
-  Settings,
   Rotate3D,
   ShoppingBag,
   Sparkles,
-  ArrowLeft,
   X,
   Check,
   RefreshCw,
 } from 'lucide-react';
 import type { Product, Variant } from '../../types';
 import { formatVnd } from '../../api';
+import { StoreOverlayHeader, type StoreNavigation } from '../common/StoreOverlayHeader';
+import { BOOKS_MODE_KEY, BOOKS_MODE_EVENT } from '../common/GlassSideDock';
 
 export interface BookShowcaseItem {
   id: string;
@@ -193,23 +190,42 @@ const SHOWCASE_BOOKS: BookShowcaseItem[] = [
 
 interface BooksSectionViewProps {
   onBackToGateway: () => void;
-  onSwitchCategory: (slug: 'fashion' | 'books' | 'tools' | 'stationery' | 'all') => void;
+  onSwitchCategory?: (slug: 'fashion' | 'books' | 'tools' | 'stationery' | 'all') => void;
   onAddToCart: (variant: Variant, quantity: number, product?: Product) => void;
   onOpenCart: () => void;
   cartCount: number;
+  navigation: StoreNavigation;
+  onOpenProduct?: (product: Product) => void;
 }
 
 export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
-  onBackToGateway,
-  onSwitchCategory,
   onAddToCart,
   onOpenCart,
   cartCount,
+  navigation,
+  onOpenProduct,
 }) => {
   // 2 main sub-modes of the Books page:
   // 1. 'buy' -> Glassmorphism Book Storefront matching the user's uploaded image + 360° 3D Book Rotation on click
   // 2. 'read3d' -> Online 3D Book Reading Shelf (/sach3d/index.html)
-  const [bookSubMode, setBookSubMode] = useState<'buy' | 'read3d'>('buy');
+  const [bookSubMode, setBookSubMode] = useState<'buy' | 'read3d'>(() => {
+    try {
+      return sessionStorage.getItem(BOOKS_MODE_KEY) === 'read3d' ? 'read3d' : 'buy';
+    } catch {
+      return 'buy';
+    }
+  });
+  React.useEffect(() => {
+    const sync = () => {
+      try {
+        setBookSubMode(sessionStorage.getItem(BOOKS_MODE_KEY) === 'read3d' ? 'read3d' : 'buy');
+      } catch {
+        // ignore storage errors
+      }
+    };
+    window.addEventListener(BOOKS_MODE_EVENT, sync);
+    return () => window.removeEventListener(BOOKS_MODE_EVENT, sync);
+  }, []);
   const [activeGenreTab, setActiveGenreTab] = useState<'Discover' | 'Fiction' | 'Non-fiction' | 'Mystery'>('Discover');
   const [searchQuery, setSearchQuery] = useState('');
   const [heroIndex, setHeroIndex] = useState(0);
@@ -243,6 +259,29 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
   }, [inspectingBook, autoSpin, isDragging360]);
 
   const openBook360 = (book: BookShowcaseItem) => {
+    if (onOpenProduct) {
+      const mk = (type: 'HC' | 'PB', name: string, price: number): Variant => ({
+        id: `${book.id}-${type}`,
+        sku: `${book.sku}-${type}`,
+        name,
+        priceVnd: price,
+        stock: 80,
+      });
+      onOpenProduct({
+        id: book.id,
+        name: book.title,
+        description: book.synopsis,
+        currency: 'VND',
+        category: 'books',
+        imageUrl: book.cover,
+        rating: book.rating,
+        variants: [
+          mk('HC', 'Bìa cứng cao cấp', book.priceVnd),
+          mk('PB', 'Bìa mềm tiêu chuẩn', Math.max(79000, book.priceVnd - 35000)),
+        ],
+      });
+      return;
+    }
     setInspectingBook(book);
     setRotY(-28);
     setRotX(10);
@@ -315,166 +354,95 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#1b1916] text-white font-sans select-none">
-      {/* Top Bar: 2 Big Mode Switcher Buttons (1. Đọc sách online sach3d | 2. Mua sách & Xoay 360°) + 5 Category Navigation */}
-      <header className="sticky top-0 z-40 bg-[#0A3824] border-b border-white/15 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBackToGateway}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Chọn danh mục</span>
-          </button>
+    <div className="books-section-page min-h-screen flex flex-col bg-[#1b1916] text-white font-sans select-none">
+      {/* Shared storefront header (identical to all other category pages) */}
+      <StoreOverlayHeader navigation={navigation} activeNav="books" cartCount={cartCount} />
 
-          {/* Quick jump to other categories */}
-          <div className="hidden xl:flex items-center gap-1 text-xs">
-            <button onClick={() => onSwitchCategory('fashion')} className="px-2.5 py-1 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer">1. Quần áo</button>
-            <span className="px-2.5 py-1 rounded-lg bg-white/20 text-white font-bold">2. Sách</span>
-            <button onClick={() => onSwitchCategory('tools')} className="px-2.5 py-1 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer">3. Đồ dùng học tập</button>
-            <button onClick={() => onSwitchCategory('stationery')} className="px-2.5 py-1 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer">4. Văn phòng phẩm</button>
-            <button onClick={() => onSwitchCategory('all')} className="px-2.5 py-1 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer">5. Tất cả</button>
-          </div>
-        </div>
-
-        {/* THE 2 DISTINCT BOOK MODES REQUESTED BY USER */}
-        <div className="flex items-center gap-2 rounded-2xl bg-black/30 p-1 border border-white/15">
+      {/* Book mode switcher sub-bar: 2 Mua sách & Xoay 360° | 1 Đọc sách online sach3d */}
+      <div className="books-mode-subbar relative z-20 bg-black/35 backdrop-blur-2xl border-b border-white/12 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-3">
+        <div className="books-mode-pill-capsule flex items-center gap-1.5 rounded-full bg-white/8 p-1 border border-white/15 backdrop-blur-xl">
           <button
             type="button"
             onClick={() => setBookSubMode('buy')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`books-mode-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               bookSubMode === 'buy'
-                ? 'bg-white text-[#0A3824] shadow-md'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'is-active bg-white/25 border border-white/35 text-white shadow-sm'
+                : 'text-white/75 hover:text-white hover:bg-white/12'
             }`}
           >
             <Rotate3D className="w-4 h-4" />
-            <span>2. Mua sách &amp; Xoay 360°</span>
+            <span>Mua sách &amp; Xoay 360°</span>
           </button>
 
           <button
             type="button"
             onClick={() => setBookSubMode('read3d')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`books-mode-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               bookSubMode === 'read3d'
-                ? 'bg-amber-400 text-[#14291D] shadow-md'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
+                ? 'is-active bg-amber-400/25 border border-amber-300/50 text-amber-200 shadow-sm'
+                : 'text-white/75 hover:text-white hover:bg-white/12'
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            <span>1. Đọc sách online (Kệ sách 3D · sach3d)</span>
+            <span>Đọc sách online (Kệ sách 3D)</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenCart}
-          className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
-        >
-          <ShoppingBag className="w-4 h-4 text-amber-300" />
-          <span>Giỏ hàng ({cartCount})</span>
-        </button>
-      </header>
+      </div>
 
       {/* ===================================================================== */}
       {/* MODE 1: ĐỌC SÁCH ONLINE -> TRANG SÁCH 3D FILE "sach3d"                */}
       {/* ===================================================================== */}
       {bookSubMode === 'read3d' ? (
-        <div className="relative flex-1 w-full min-h-[calc(100vh-56px)] bg-[#0c1811]">
+        <div className="relative flex-1 w-full min-h-[calc(100vh-160px)] bg-[#0c1811]">
           <iframe
             src="/sach3d/index.html"
             title="Không gian đọc sách 3D (sach3d)"
-            className="w-full h-[calc(100vh-56px)] border-0"
+            className="w-full h-[calc(100vh-160px)] border-0"
           />
         </div>
       ) : (
         /* ===================================================================== */
         /* MODE 2: MUA SÁCH (GIAO DIỆN GLASSMORPHISM GIỐNG HỆT ẢNH GỬI + XOAY 360) */
         /* ===================================================================== */
-        <div className="relative flex-1 flex items-center justify-center p-3 sm:p-6 lg:p-8 overflow-x-hidden">
+        <div className="relative flex-1 flex items-start justify-center px-4 py-6 sm:px-8 overflow-x-hidden">
           {/* Warm Cozy Room with Bookshelves & Indoor Plant Background */}
           <div
-            className="fixed inset-0 bg-cover bg-center scale-105 pointer-events-none"
+            className="books-backdrop-image fixed inset-0 bg-cover bg-center scale-105 pointer-events-none"
             style={{
               backgroundImage: 'url("/assets/hero/net108-reading-nook-v2.png")',
               filter: 'blur(16px) brightness(0.78) saturate(1.1)',
             }}
           />
-          <div className="fixed inset-0 bg-gradient-to-br from-[#2a231c]/55 via-[#1c1814]/45 to-[#17130f]/70 pointer-events-none" />
+          <div className="books-backdrop-overlay fixed inset-0 bg-gradient-to-br from-[#2a231c]/55 via-[#1c1814]/45 to-[#17130f]/70 pointer-events-none" />
 
-          {/* Outer Container with Left Floating Glass Dock + Main Frosted Glass Window */}
-          <div className="relative z-10 w-full max-w-[1360px] flex items-center gap-4">
-            {/* Left Floating Glass Icon Dock (Matching reference image) */}
-            <aside className="hidden lg:flex flex-col items-center gap-3 rounded-full border border-white/25 bg-white/15 backdrop-blur-2xl p-2.5 shadow-2xl">
-              <button
-                type="button"
-                onClick={() => setActiveGenreTab('Discover')}
-                className="w-10 h-10 rounded-full bg-white/30 text-white grid place-items-center shadow-inner cursor-pointer"
-                title="Khám phá"
-              >
-                <Home className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => openBook360(currentHero)}
-                className="w-10 h-10 rounded-full hover:bg-white/20 text-white/80 hover:text-white grid place-items-center transition-colors cursor-pointer"
-                title="Xoay sách 360°"
-              >
-                <Rotate3D className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookSubMode('read3d')}
-                className="w-10 h-10 rounded-full hover:bg-white/20 text-white/80 hover:text-white grid place-items-center transition-colors cursor-pointer"
-                title="Mở kệ sách 3D (sach3d)"
-              >
-                <Download className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onOpenCart}
-                className="w-10 h-10 rounded-full hover:bg-white/20 text-white/80 hover:text-white grid place-items-center transition-colors cursor-pointer"
-                title="Giỏ hàng"
-              >
-                <User className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onBackToGateway}
-                className="w-10 h-10 rounded-full hover:bg-white/20 text-white/80 hover:text-white grid place-items-center transition-colors cursor-pointer"
-                title="Chọn danh mục"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-            </aside>
-
+          {/* Outer container: same max-w-7xl width as every other category page */}
+          <div className="relative z-10 w-full max-w-7xl mx-auto flex items-center gap-4">
             {/* Main Translucent Glassmorphism Window Frame */}
-            <div className="flex-1 rounded-[34px] border border-white/25 bg-[#5a524a]/45 backdrop-blur-2xl shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] p-4 sm:p-6 lg:p-7">
+            <div className="books-window-frame flex-1 rounded-[34px] border border-white/25 bg-[#5a524a]/45 backdrop-blur-2xl shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] p-4 sm:p-6 lg:p-7">
               {/* Top Glass Navigation Row inside Window */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
+              <div className="books-window-nav flex flex-wrap items-center justify-between gap-4 pb-5">
                 {/* Search Books Pill */}
                 <div className="relative w-full sm:w-64">
-                  <Search className="absolute left-3.5 top-3 w-4 h-4 text-white/60" />
+                  <Search className="books-search-icon absolute left-3.5 top-3 w-4 h-4 text-white/60" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search books / Tìm sách..."
-                    className="w-full h-10 rounded-full border border-white/15 bg-black/20 pl-10 pr-4 text-xs text-white placeholder-white/55 outline-none focus:border-white/40"
+                    className="books-search-input w-full h-10 rounded-full border border-white/15 bg-black/20 pl-10 pr-4 text-xs text-white placeholder-white/55 outline-none focus:border-white/40"
                   />
                 </div>
 
                 {/* Center Genre Tabs */}
-                <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+                <div className="books-genre-tabs flex items-center gap-1 sm:gap-2 overflow-x-auto">
                   {(['Discover', 'Fiction', 'Non-fiction', 'Mystery'] as const).map((tab) => (
                     <button
                       key={tab}
                       type="button"
                       onClick={() => setActiveGenreTab(tab)}
-                      className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      className={`books-genre-tab px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                         activeGenreTab === tab
-                          ? 'bg-white/20 text-white border border-white/25 shadow-sm'
+                          ? 'is-active bg-white/20 text-white border border-white/25 shadow-sm'
                           : 'text-white/70 hover:text-white hover:bg-white/10'
                       }`}
                     >
@@ -484,30 +452,30 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setBookSubMode('read3d')}
-                    className="px-4 py-2 rounded-full text-xs font-semibold text-amber-300 hover:bg-white/10 transition-all cursor-pointer"
+                    className="books-genre-read3d-btn px-4 py-2 rounded-full text-xs font-semibold text-amber-300 hover:bg-white/10 transition-all cursor-pointer"
                   >
                     Đọc sách 3D →
                   </button>
                 </div>
 
                 {/* Right Bell + User Profile Pill */}
-                <div className="hidden md:flex items-center gap-3">
+                <div className="books-user-dock hidden md:flex items-center gap-3">
                   <button
                     type="button"
                     onClick={onOpenCart}
-                    className="relative w-10 h-10 rounded-full border border-white/15 bg-white/10 grid place-items-center hover:bg-white/20 cursor-pointer"
+                    className="books-bell-btn relative w-10 h-10 rounded-full border border-white/15 bg-white/10 grid place-items-center hover:bg-white/20 cursor-pointer"
                   >
                     <Bell className="w-4 h-4 text-white/85" />
                     <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-emerald-400" />
                   </button>
 
-                  <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-3.5 py-1">
+                  <div className="books-user-pill flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-3.5 py-1">
                     <div className="w-7 h-7 rounded-full bg-indigo-400/80 grid place-items-center text-xs font-bold text-white">
                       N
                     </div>
                     <div className="text-left leading-tight">
-                      <p className="text-xs font-semibold text-white">Net108 Reader</p>
-                      <p className="text-[10px] text-white/60">@net108khai</p>
+                      <p className="books-user-name text-xs font-semibold text-white">Net108 Reader</p>
+                      <p className="books-user-handle text-[10px] text-white/60">@net108khai</p>
                     </div>
                     <ChevronDown className="w-3.5 h-3.5 text-white/60 ml-1" />
                   </div>
@@ -519,7 +487,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                 {/* LEFT COLUMN: New Releases & Continue Reading */}
                 <div className="space-y-5">
                   {/* Card 1: New Releases */}
-                  <section className="rounded-3xl border border-white/15 bg-white/8 p-4 backdrop-blur-xl">
+                  <section className="books-left-card rounded-3xl border border-white/15 bg-white/8 p-4 backdrop-blur-xl">
                     <div className="flex items-center justify-between mb-3.5">
                       <span className="flex items-center gap-1.5 text-xs font-bold text-white/90">
                         <BookOpen className="w-3.5 h-3.5 text-white/75" />
@@ -573,7 +541,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                   </section>
 
                   {/* Card 2: Continue Reading */}
-                  <section className="rounded-3xl border border-white/15 bg-white/8 p-4 backdrop-blur-xl">
+                  <section className="books-left-card rounded-3xl border border-white/15 bg-white/8 p-4 backdrop-blur-xl">
                     <h3 className="text-xs font-bold text-white/90 mb-3.5">Continue Reading</h3>
                     <div className="space-y-3.5">
                       {[
@@ -616,7 +584,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                 {/* RIGHT COLUMN: Dark Hero Banner + "You might like" 5-Card Row */}
                 <div className="space-y-6 min-w-0">
                   {/* Featured Dark Atmospheric Hero Card */}
-                  <section className="relative overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-r from-[#0b0d13] via-[#131824] to-[#1a1f2c] p-6 sm:p-8 shadow-2xl min-h-[320px] flex flex-col md:flex-row items-center justify-between gap-6">
+                  <section className="books-hero-card relative overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-r from-[#0b0d13] via-[#131824] to-[#1a1f2c] p-6 sm:p-8 shadow-2xl min-h-[320px] flex flex-col md:flex-row items-center justify-between gap-6">
                     {/* Left Hero Info */}
                     <div className="relative z-10 max-w-md space-y-3.5">
                       <div className="flex flex-wrap gap-2">
@@ -764,7 +732,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                   <section>
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <h2 className="text-base sm:text-lg font-bold text-white">
+                        <h2 className="books-section-heading text-base sm:text-lg font-bold text-white">
                           You might like · Sách nổi bật (Ấn vào sách để xoay 360° &amp; đặt mua)
                         </h2>
                       </div>
@@ -774,7 +742,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                           setActiveGenreTab('Discover');
                           setSearchQuery('');
                         }}
-                        className="rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-3.5 py-1 text-xs font-semibold text-white/85 cursor-pointer"
+                        className="books-see-all-btn rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-3.5 py-1 text-xs font-semibold text-white/85 cursor-pointer"
                       >
                         See all ({SHOWCASE_BOOKS.length})
                       </button>
@@ -785,7 +753,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                         <div
                           key={book.id}
                           onClick={() => openBook360(book)}
-                          className="group relative rounded-3xl border border-white/15 bg-gradient-to-b from-[#2b2723]/90 to-[#141210]/95 p-3.5 flex flex-col justify-between shadow-xl hover:border-amber-300/60 hover:-translate-y-1 transition-all cursor-pointer"
+                          className="books-grid-card group relative rounded-3xl border border-white/15 bg-gradient-to-b from-[#2b2723]/90 to-[#141210]/95 p-3.5 flex flex-col justify-between shadow-xl hover:border-amber-300/60 hover:-translate-y-1 transition-all cursor-pointer"
                         >
                           {/* Top 3-dots badge */}
                           <div className="flex items-center justify-between mb-2">
@@ -864,7 +832,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
       {/* ===================================================================== */}
       {inspectingBook && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl p-4">
-          <div className="relative w-full max-w-4xl rounded-[32px] border border-white/25 bg-[#1b221e] text-white shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[1.15fr_1fr]">
+          <div className="books-modal-360 relative w-full max-w-4xl rounded-[32px] border border-white/25 bg-[#1b221e] text-white shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[1.15fr_1fr]">
             {/* Close Button */}
             <button
               type="button"

@@ -441,6 +441,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="ln lbl" id="bCol"><span>Color · White</span></div>
     <div class="dots" id="dots"></div>
   </div>
+  <button id="vfPayBtn" style="padding:10px 18px;border-radius:14px;background:#0A5C36;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(10,92,54,.45);cursor:pointer">
+    Thanh toán ↗
+  </button>
 </section>
 
 <div class="cur" id="cur">
@@ -670,6 +673,18 @@ addEventListener("keydown",e=>{
 });
 document.getElementById("prev").addEventListener("click",()=>target--);
 document.getElementById("next").addEventListener("click",()=>target++);
+document.getElementById("vfPayBtn").addEventListener("click",()=>{
+  const it=ITEMS[Math.max(0,shown)];
+  const sz=document.querySelector("#sizes button.on")?.textContent||"M";
+  try{
+    window.parent.postMessage({
+      type:"VIRTUALFIT_CHECKOUT",
+      item:it,
+      size:sz,
+      priceVnd:Math.round((it?.p||45)*25000)
+    },"*");
+  }catch(_){}
+});
 
 // Allow parent frame to select an initial item index
 window.addEventListener("message",e=>{

@@ -1,26 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MapPin,
   Check,
   Edit2,
   Trash2,
   Plus,
-  ChevronDown,
 } from 'lucide-react';
 import { DarkGreenHeader } from '../common/DarkGreenHeader';
-import { UserProfile } from '../../types';
-
-interface AddressItem {
-  id: string;
-  label: string;
-  isDefault: boolean;
-  addressLine: string;
-  cityDistrict: string;
-  recipientName: string;
-  phoneNumber: string;
-  city: string;
-  district: string;
-}
+import { CustomerAddress, UserProfile } from '../../types';
+import { api } from '../../api';
 
 interface AddressBookViewProps {
   onNavigate?: (path: string) => void;
@@ -30,31 +18,6 @@ interface AddressBookViewProps {
   wishlistCount?: number;
 }
 
-const INITIAL_ADDRESSES: AddressItem[] = [
-  {
-    id: 'addr-1',
-    label: 'Nhà riêng',
-    isDefault: true,
-    recipientName: 'Nguyễn An',
-    phoneNumber: '0987 654 321',
-    addressLine: 'Số 12, ngõ 108, đường Khai',
-    cityDistrict: 'Quận Đống Đa, Hà Nội',
-    city: 'Hà Nội',
-    district: 'Quận Đống Đa',
-  },
-  {
-    id: 'addr-2',
-    label: 'Văn phòng',
-    isDefault: false,
-    recipientName: 'Nguyễn An',
-    phoneNumber: '0987 654 321',
-    addressLine: 'Tòa A, Khu công nghệ, Quận Cầu Giấy',
-    cityDistrict: 'Hà Nội',
-    city: 'Hà Nội',
-    district: 'Quận Cầu Giấy',
-  },
-];
-
 export const AddressBookView: React.FC<AddressBookViewProps> = ({
   onNavigate = () => {},
   currentUser = null,
@@ -62,67 +25,109 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
   cartCount = 0,
   wishlistCount = 0,
 }) => {
-  const [addresses, setAddresses] = useState<AddressItem[]>(INITIAL_ADDRESSES);
-  const [selectedAddressId, setSelectedAddressId] = useState<string>('addr-1');
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Form state (matching right column in Ảnh 4)
-  const [fullName, setFullName] = useState('Nguyễn An');
-  const [phone, setPhone] = useState('0987 654 321');
-  const [streetAddress, setStreetAddress] = useState('Số 12, ngõ 108, đường Khai');
-  const [city, setCity] = useState('Hà Nội');
-  const [district, setDistrict] = useState('Quận Đống Đa');
-  const [isDefault, setIsDefault] = useState(true);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [streetAddress, setStreetAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [district, setDistrict] = useState('');
+  const [isDefault, setIsDefault] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) { setAddresses([]); setLoading(false); return; }
+    let active = true;
+    setLoading(true);
+    api.getAddresses().then((items) => {
+      if (!active) return;
+      setAddresses(items);
+      setError('');
+    }).catch((cause) => {
+      if (active) setError(cause instanceof Error ? cause.message : 'Không tải được địa chỉ.');
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [currentUser?.id]);
+
+  const reloadAddresses = async () => {
+    const items = await api.getAddresses();
+    setAddresses(items);
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  const handleSelectDefault = (id: string) => {
-    setSelectedAddressId(id);
-    setAddresses((prev) =>
-      prev.map((a) => ({
-        ...a,
-        isDefault: a.id === id,
-      }))
-    );
-    showToast('Đã đặt làm địa chỉ giao hàng mặc định');
+  const handleSelectDefault = async (address: CustomerAddress) => {
+    if (address.isDefault || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.saveAddress({ recipientName: address.recipientName, phone: address.phone,
+        addressLine: address.addressLine, ward: address.ward, district: address.district,
+        city: address.city, isDefault: true }, address.id);
+      await reloadAddresses();
+      showToast('Đã đặt làm địa chỉ giao hàng mặc định');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không cập nhật được địa chỉ.'); }
+    finally { setBusy(false); }
   };
 
-  const handleEditAddress = (addr: AddressItem) => {
-    setSelectedAddressId(addr.id);
+  const handleEditAddress = (addr: CustomerAddress) => {
+    setEditingId(addr.id);
     setFullName(addr.recipientName);
-    setPhone(addr.phoneNumber);
+    setPhone(addr.phone);
     setStreetAddress(addr.addressLine);
     setCity(addr.city);
     setDistrict(addr.district);
     setIsDefault(addr.isDefault);
-    showToast(`Đang chỉnh sửa: ${addr.label}`);
   };
 
-  const handleDeleteAddress = (id: string, label: string) => {
-    if (addresses.length <= 1) {
-      showToast('Cần giữ lại ít nhất 1 địa chỉ nhận hàng');
-      return;
-    }
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
-    showToast(`Đã xóa địa chỉ ${label}`);
+  const handleDeleteAddress = async (id: string) => {
+    if (!window.confirm('Bạn muốn xóa địa chỉ này?') || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.deleteAddress(id);
+      await reloadAddresses();
+      if (editingId === id) handleResetForm();
+      showToast('Đã xóa địa chỉ');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không xóa được địa chỉ.'); }
+    finally { setBusy(false); }
   };
 
-  const handleSaveAddress = (e: React.FormEvent) => {
+  const handleSaveAddress = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !phone || !streetAddress) {
-      showToast('Vui lòng điền đầy đủ các trường thông tin');
+    if (busy) return;
+    if (![fullName, phone, streetAddress, district, city].every((value) => value.trim()) ||
+        !/^\+?[0-9]{9,15}$/.test(phone.trim().replace(/[\s.-]/g, ''))) {
+      setError('Vui lòng nhập đủ địa chỉ và số điện thoại hợp lệ (9–15 chữ số).');
       return;
     }
-    showToast('Đã lưu thông tin địa chỉ thành công');
+    setBusy(true);
+    setError('');
+    try {
+      await api.saveAddress({ recipientName: fullName.trim(), phone: phone.trim(),
+        addressLine: streetAddress.trim(), district: district.trim(), city: city.trim(),
+        isDefault }, editingId || undefined);
+      await reloadAddresses();
+      handleResetForm();
+      showToast('Đã lưu địa chỉ');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không lưu được địa chỉ.'); }
+    finally { setBusy(false); }
   };
 
   const handleResetForm = () => {
+    setEditingId(null);
     setFullName('');
     setPhone('');
     setStreetAddress('');
+    setCity('');
+    setDistrict('');
     setIsDefault(false);
   };
 
@@ -140,6 +145,8 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
 
       {/* Main Content Area */}
       <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+        {!currentUser && <p role="alert" className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Bạn cần đăng nhập để quản lý địa chỉ. <button type="button" onClick={onOpenAuth} className="font-bold underline">Đăng nhập</button></p>}
+        {error && <p role="alert" className="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
         {/* Top Hero Banner (Matching Ảnh 4) */}
         <div className="relative bg-white rounded-3xl border border-black/8 p-6 sm:p-7 shadow-xs overflow-hidden mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           {/* Left Text */}
@@ -175,10 +182,12 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
               Địa chỉ đã lưu ({addresses.length})
             </h2>
 
+            {loading && <p className="rounded-xl bg-white p-4 text-sm text-zinc-600">Đang tải địa chỉ…</p>}
+            {!loading && addresses.length === 0 && currentUser && <p className="rounded-xl bg-white p-4 text-sm text-zinc-600">Bạn chưa lưu địa chỉ nào. Điền biểu mẫu để thêm địa chỉ nhận hàng.</p>}
             {/* Address Cards List */}
             <div className="space-y-3.5">
               {addresses.map((addr) => {
-                const isSelected = selectedAddressId === addr.id;
+                const isSelected = addr.isDefault;
                 return (
                   <div
                     key={addr.id}
@@ -190,9 +199,12 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2 mb-2">
                       {/* Left: Radio + Title */}
-                      <label
-                        onClick={() => handleSelectDefault(addr.id)}
-                        className="flex items-center gap-2.5 cursor-pointer font-bold text-sm sm:text-base text-[#141414]"
+                      <button
+                        type="button"
+                        onClick={() => void handleSelectDefault(addr)}
+                        disabled={busy || addr.isDefault}
+                        aria-label={`Đặt địa chỉ của ${addr.recipientName} làm mặc định`}
+                        className="flex items-center gap-2.5 cursor-pointer font-bold text-sm sm:text-base text-[#141414] disabled:cursor-default"
                       >
                         <div
                           className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
@@ -205,8 +217,8 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
                             <div className="w-2 h-2 rounded-full bg-[#0A3824]" />
                           )}
                         </div>
-                        <span>{addr.label}</span>
-                      </label>
+                        <span>{addr.recipientName}</span>
+                      </button>
 
                       {/* Right: Mặc định badge if default */}
                       {addr.isDefault && (
@@ -219,7 +231,7 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
                     {/* Address Text */}
                     <div className="pl-6.5 text-xs text-[#4A4A4A] space-y-0.5 mb-3 leading-relaxed">
                       <p>{addr.addressLine}</p>
-                      <p>{addr.cityDistrict}</p>
+                      <p>{addr.district}, {addr.city}</p>
                     </div>
 
                     {/* Action buttons (Sửa / Xóa) */}
@@ -234,7 +246,8 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDeleteAddress(addr.id, addr.label)}
+                        onClick={() => void handleDeleteAddress(addr.id)}
+                        disabled={busy}
                         className="flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -328,17 +341,13 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
                     Tỉnh/Thành phố <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <select
+                    <input
+                      type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full bg-[#FAF7F0] border border-black/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#141414] font-medium focus:outline-none focus:border-[#0A3824] focus:bg-white transition-all appearance-none pr-8 cursor-pointer"
-                    >
-                      <option value="Hà Nội">Hà Nội</option>
-                      <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                      <option value="Đà Nẵng">Đà Nẵng</option>
-                      <option value="Cần Thơ">Cần Thơ</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      placeholder="Nhập tỉnh hoặc thành phố"
+                      className="w-full bg-[#FAF7F0] border border-black/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#141414] font-medium focus:outline-none focus:border-[#0A3824] focus:bg-white transition-all"
+                    />
                   </div>
                 </div>
 
@@ -347,27 +356,21 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
                     Quận/Huyện <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <select
+                    <input
+                      type="text"
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
-                      className="w-full bg-[#FAF7F0] border border-black/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#141414] font-medium focus:outline-none focus:border-[#0A3824] focus:bg-white transition-all appearance-none pr-8 cursor-pointer"
-                    >
-                      <option value="Quận Đống Đa">Quận Đống Đa</option>
-                      <option value="Quận Cầu Giấy">Quận Cầu Giấy</option>
-                      <option value="Quận Ba Đình">Quận Ba Đình</option>
-                      <option value="Quận Hoàn Kiếm">Quận Hoàn Kiếm</option>
-                      <option value="Quận 1">Quận 1</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      placeholder="Nhập quận hoặc huyện"
+                      className="w-full bg-[#FAF7F0] border border-black/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#141414] font-medium focus:outline-none focus:border-[#0A3824] focus:bg-white transition-all"
+                    />
                   </div>
                 </div>
               </div>
 
-              {/* Green validation banner */}
-              <div className="bg-[#EAF3DE] text-[#2D5A1E] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+              {[fullName, phone, streetAddress, district, city].every((value) => value.trim()) && /^\+?[0-9]{9,15}$/.test(phone.trim().replace(/[\s.-]/g, '')) && <div className="bg-[#EAF3DE] text-[#2D5A1E] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
                 <Check className="w-4 h-4 shrink-0" strokeWidth={2.5} />
                 <span>Địa chỉ hợp lệ.</span>
-              </div>
+              </div>}
 
               {/* Checkbox: Đặt làm địa chỉ mặc định */}
               <label className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#141414] cursor-pointer pt-1">
@@ -384,9 +387,10 @@ export const AddressBookView: React.FC<AddressBookViewProps> = ({
               <div className="flex items-center gap-3 pt-2">
                 <button
                   type="submit"
+                  disabled={busy || !currentUser}
                   className="bg-[#0A3824] hover:bg-[#144D33] text-white px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-xs transition-all cursor-pointer"
                 >
-                  Lưu địa chỉ
+                  {busy ? 'Đang lưu…' : 'Lưu địa chỉ'}
                 </button>
                 <button
                   type="button"
