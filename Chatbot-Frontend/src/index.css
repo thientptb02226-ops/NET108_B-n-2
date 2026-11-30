@@ -1276,3 +1276,94 @@ html:not([data-theme="light"]) .mimosa-fashion-page select option {
   background: #241913;
   color: #f6efe4;
 }
+
+/* ============================================================================
+   DARK MODE THEME: SEABREEZE STATIONERY (/categories/stationery & /tools)
+   ============================================================================ */
+html:not([data-theme="light"]) .seabreeze-stationery-page {
+  background: #0f1a24 !important;
+  color: #edf3f8 !important;
+}
+
+html:not([data-theme="light"]) .seabreeze-stationery-page .seabreeze-hero {
+  background: linear-gradient(90deg, #132230 0%, #0f1c27 100%) !important;
+  border-bottom-color: rgba(139, 181, 207, 0.2) !important;
+}
+
+html:not([data-theme="light"]) .seabreeze-stationery-page .seabreeze-hero-frame {
+  background: #f2e9db;
+  border-radius: 18px;
+  border: 1px solid rgba(139, 181, 207, 0.28);
+}
+
+html:not([data-theme="light"]) .seabreeze-stationery-page .seabreeze-hero-img {
+  mix-blend-mode: normal !important;
+}
+
+html:not([data-theme="light"]) .seabreeze-stationery-page .bg-\[\#FBF7F0\]\/90,
+html:not([data-theme="light"]) .seabreeze-stationery-page .bg-\[\#FCF9F4\],
+html:not([data-theme="light"]) .seabreeze-stationery-page .bg-white,
+html:not([data-theme="light"]) .seabreeze-stationery-page .bg-white\/80 {
+  background: #162533 !important;
+  color: #edf3f8 !important;
+  border-color: rgba(139, 181, 207, 0.2) !important;
+}
+
+html:not([data-theme="light"]) .seabreeze-stationery-page h1 span:first-child,
+html:not([data-theme="light"]) .seabreeze-stationery-page h2,
+html:not([data-theme="light"]) .seabreeze-stationery-page h3,
+html:not([data-theme="light"]) .seabreeze-stationery-page .text-\[\#1F4E79\],
+html:not([data-theme="light"]) .seabreeze-stationery-page .text-\[\#1D3549\] {
+  color: #e6f0f8 !important;
+}
+
+html:not([data-theme="light"]) .seabreeze-stationery-page .text-\[\#4C5E6D\],
+html:not([data-theme="light"]) .seabreeze-stationery-page .text-\[\#697B8A\] {
+  color: #a6bccd !important;
+}
+
+/* ============================================================================
+   DARK MODE THEME: BALLOON & BLOOM GIFTS (/categories/gifts)
+   ============================================================================ */
+html:not([data-theme="light"]) .balloon-gifts-page {
+  background: #0f1d16 !important;
+  color: #eef5f0 !important;
+}
+
+html:not([data-theme="light"]) .balloon-gifts-page .balloon-hero {
+  background: linear-gradient(90deg, #13271d 0%, #0e1d16 100%) !important;
+  border-bottom-color: rgba(154, 176, 140, 0.2) !important;
+}
+
+html:not([data-theme="light"]) .balloon-gifts-page .balloon-hero-frame {
+  background: #f5efe4;
+  border-radius: 18px;
+  border: 1px solid rgba(154, 176, 140, 0.28);
+}
+
+html:not([data-theme="light"]) .balloon-gifts-page .balloon-hero-img {
+  mix-blend-mode: normal !important;
+}
+
+html:not([data-theme="light"]) .balloon-gifts-page .bg-\[\#FCF9F3\],
+html:not([data-theme="light"]) .balloon-gifts-page .bg-white,
+html:not([data-theme="light"]) .balloon-gifts-page .bg-white\/80 {
+  background: #172a20 !important;
+  color: #eef5f0 !important;
+  border-color: rgba(154, 176, 140, 0.2) !important;
+}
+
+html:not([data-theme="light"]) .balloon-gifts-page h1 span:first-child,
+html:not([data-theme="light"]) .balloon-gifts-page h2,
+html:not([data-theme="light"]) .balloon-gifts-page h3,
+html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#1F4E35\],
+html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#1D3528\] {
+  color: #e4f3e9 !important;
+}
+
+html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#4A5A50\],
+html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#4D5D53\],
+html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#5D6D63\],
+html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#6B7A70\] {
+  color: #a9c0b1 !important;
+}

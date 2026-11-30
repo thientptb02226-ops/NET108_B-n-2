@@ -40,6 +40,77 @@ export interface Product {
     warehouseName?: string;
     isIllustrationOnly?: boolean;
     isDemo?: boolean;
+    isPublished?: boolean;
+}
+
+export interface AdminInventoryRow {
+    id: string;
+    sku: string;
+    variantName: string;
+    stock: number;
+    isActive: boolean;
+    productId: string;
+    productName: string;
+    category?: string | null;
+    warehouseName?: string | null;
+    sellerName?: string | null;
+    isPublished: boolean;
+}
+
+export interface AdminInventoryMovement {
+    id: string;
+    variantId: string;
+    delta: number;
+    reason: string;
+    actorUserId?: string | null;
+    orderId?: string | null;
+    createdAt: string;
+}
+
+export interface AdminStaffAccount {
+    id: string;
+    email: string;
+    emailConfirmed: boolean;
+    accessFailedCount: number;
+    isLocked: boolean;
+    roles: string[];
+}
+
+export interface AdminAuditEvent {
+    id: string;
+    actorUserId: string;
+    targetUserId: string;
+    action: string;
+    detail: string;
+    createdAt: string;
+}
+
+export interface AdminOrderSummary {
+    id: string;
+    status: string;
+    paymentMethod?: string | null;
+    totalVnd: number;
+    createdAt: string;
+    expiresAt?: string | null;
+    itemCount: number;
+}
+
+export interface AdminOrderDetail extends AdminOrderSummary {
+    paymentStatus: string;
+    deliveredAt?: string | null;
+    deliveryAddress?: { recipientName: string; phone: string; addressLine: string; ward?: string | null; district: string; city: string } | null;
+    timeline: { status: string; occurredAt: string }[];
+    lines: { variantId: string; sku: string; productName: string; variantName: string; unitPriceVnd: number; quantity: number }[];
+}
+
+export interface AdminOverview {
+    productCount: number;
+    skuCount: number;
+    lowStockCount: number;
+    outOfStockCount: number;
+    warehouseLabelCount: number;
+    pendingOrderCount: number;
+    bookCount: number;
 }
 
 export interface SampleChapter {

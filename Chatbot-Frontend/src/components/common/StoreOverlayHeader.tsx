@@ -8,9 +8,7 @@ import {
   User,
   Shirt,
   ChevronDown,
-  Wrench,
   Folder,
-  PenTool,
   Gift,
   Tag,
   ShieldCheck,
@@ -64,7 +62,6 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
   onOpenOrders,
   onOpenFlashSale,
   onOpenImageSearch,
-  onOpenPen3D,
   onOpenSellerPortal,
   searchQuery,
   onSearchChange,
@@ -94,6 +91,13 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
       : activeNav === 'home'
       ? 'home'
       : undefined;
+
+  const isAdminRoute =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+
+  if (isAdminRoute) {
+    return null;
+  }
 
   return (
     <>
@@ -387,42 +391,17 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
 
             <button
               type="button"
-              onClick={() => navigation.category('tools')}
-              className={`flex items-center gap-1.5 font-semibold transition-colors cursor-pointer ${
-                activeNav === 'tools'
-                  ? 'text-[#0A5C36] dark:text-emerald-300 font-bold underline underline-offset-4'
-                  : 'text-[#14291D] dark:text-[#f4f4eb] hover:text-[#0A5C36] dark:hover:text-emerald-300'
-              }`}
-            >
-              <Wrench className="w-3.5 h-3.5 text-[#0A5C36] dark:text-emerald-400" />
-              <span>3. Đồ dùng học tập</span>
-              <ChevronDown className="w-3 h-3 text-[#4B6354] dark:text-emerald-300" />
-            </button>
-
-            <button
-              type="button"
               onClick={() => navigation.category('stationery')}
               className={`flex items-center gap-1.5 font-semibold transition-colors cursor-pointer ${
-                activeNav === 'stationery'
+                activeNav === 'stationery' || activeNav === 'tools'
                   ? 'text-[#0A5C36] dark:text-emerald-300 font-bold underline underline-offset-4'
                   : 'text-[#14291D] dark:text-[#f4f4eb] hover:text-[#0A5C36] dark:hover:text-emerald-300'
               }`}
+              title="Văn phòng phẩm · Dụng cụ học tập · Bút viết & Sổ tay"
             >
               <Folder className="w-3.5 h-3.5 text-[#0A5C36] dark:text-emerald-400" />
-              <span>4. Văn phòng phẩm</span>
+              <span>3. Văn phòng phẩm &amp; Học cụ</span>
               <ChevronDown className="w-3 h-3 text-[#4B6354] dark:text-emerald-300" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenPen3D) onOpenPen3D();
-                else navigation.category('tools');
-              }}
-              className="flex items-center gap-1.5 font-semibold text-[#14291D] dark:text-[#f4f4eb] hover:text-[#0A5C36] dark:hover:text-emerald-300 transition-colors cursor-pointer"
-            >
-              <PenTool className="w-3.5 h-3.5 text-[#0A5C36] dark:text-emerald-400" />
-              <span>Bút viết 3D</span>
             </button>
 
             <button
@@ -435,7 +414,7 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
               }`}
             >
               <Gift className="w-3.5 h-3.5 text-[#0A5C36] dark:text-emerald-400" />
-              <span>Quà tặng</span>
+              <span>4. Quà tặng &amp; Đồ cá nhân hóa</span>
               <ChevronDown className="w-3 h-3 text-[#4B6354] dark:text-emerald-300" />
             </button>
 

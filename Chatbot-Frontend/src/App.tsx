@@ -37,6 +37,8 @@ import { WishlistView } from "./components/wishlist/WishlistView";
 import { CustomerAccountView } from "./components/account/CustomerAccountView";
 import { CatalogCategoryView } from "./components/catalog/CatalogCategoryView";
 import { FashionSectionView } from "./components/catalog/FashionSectionView";
+import { StationerySectionView } from "./components/catalog/StationerySectionView";
+import { GiftsSectionView } from "./components/catalog/GiftsSectionView";
 import { FashionTryOnModal, type TryOnStudioMode } from "./components/catalog/FashionTryOnModal";
 import { BooksSectionView } from "./components/catalog/BooksSectionView";
 import { StudyAndStationery3DModal } from "./components/catalog/StudyAndStationery3DModal";
@@ -745,6 +747,40 @@ export const App: React.FC = () => {
                         onOpenWishlist={() => navigateTo("/wishlist")}
                         cartCount={totalCartItems}
                         wishlistCount={wishlistCount}
+                    />
+                ) : activeCatSlug === "stationery" || activeCatSlug === "tools" ? (
+                    <StationerySectionView
+                        products={products}
+                        onSelectProduct={(p) => {
+                            setSelectedProduct(p);
+                            navigateTo(`/product/${p.id}`);
+                        }}
+                        onAddToCart={(variant, qty, prod) => {
+                            setSelectedProduct(prod);
+                            handleAddToCart(variant, qty, prod);
+                        }}
+                        onBackToHome={() => {
+                            setActiveTab("catalog");
+                            setCatalogFilter("all");
+                            navigateTo("/");
+                        }}
+                    />
+                ) : activeCatSlug === "gifts" ? (
+                    <GiftsSectionView
+                        products={products}
+                        onSelectProduct={(p) => {
+                            setSelectedProduct(p);
+                            navigateTo(`/product/${p.id}`);
+                        }}
+                        onAddToCart={(variant, qty, prod) => {
+                            setSelectedProduct(prod);
+                            handleAddToCart(variant, qty, prod);
+                        }}
+                        onBackToHome={() => {
+                            setActiveTab("catalog");
+                            setCatalogFilter("all");
+                            navigateTo("/");
+                        }}
                     />
                 ) : (
                     <CatalogCategoryView

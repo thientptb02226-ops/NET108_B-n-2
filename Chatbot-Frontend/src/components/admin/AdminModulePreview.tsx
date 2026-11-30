@@ -4,7 +4,8 @@ import { AdminBooksView } from './AdminBooksView';
 import { AdminSupportView } from './AdminSupportView';
 import { AdminReportsView } from './AdminReportsView';
 import { AdminSettingsView } from './AdminSettingsView';
-import { AdminOrdersView, AdminSellersView, AdminKnowledgeView } from './AdminOrdersSellersAiView';
+import { AdminSellersView, AdminKnowledgeView } from './AdminOrdersSellersAiView';
+import { AdminOrdersLiveView } from './AdminOrdersLiveView';
 
 export type PendingSection =
   | 'orders'
@@ -24,7 +25,7 @@ export function AdminModulePreview({ section }: { section: PendingSection }) {
   if (section === 'support') return <AdminSupportView />;
   if (section === 'reports') return <AdminReportsView />;
   if (section === 'settings') return <AdminSettingsView />;
-  if (section === 'orders') return <AdminOrdersView />;
+  if (section === 'orders') return <AdminOrdersLiveView />;
   if (section === 'sellers') return <AdminSellersView />;
   if (section === 'knowledge') return <AdminKnowledgeView />;
   return null;

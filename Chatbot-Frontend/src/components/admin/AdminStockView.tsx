@@ -1,455 +1,134 @@
-import React, { useState } from "react";
-import { Search, Plus, Warehouse, MoreHorizontal, ArrowRight, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Boxes, History, RefreshCw, Search, Warehouse } from "lucide-react";
+import { api } from "../../api";
+import type { AdminInventoryMovement, AdminInventoryRow } from "../../types";
 
-interface StockRow {
-    sku: string;
-    title: string;
-    category: string;
-    warehouse: string;
-    stock: number;
-}
+const categoryNames: Record<string, string> = {
+    books: "Sách", fashion: "Quần áo", stationery: "Văn phòng phẩm", tools: "Đồ dùng", gifts: "Quà tặng",
+};
 
-interface StockHistoryItem {
-    time: string;
-    sku: string;
-    type: "Nhập" | "Xuất" | "Điều chỉnh";
-    qty: string;
-    note: string;
-}
-
-const INITIAL_STOCK: StockRow[] = [
-    { sku: "BK-001", title: "Tư duy hiệu quả (Sách in & Ebook)", category: "Sách & Đọc online", warehouse: "Kho trung tâm", stock: 145 },
-    { sku: "BK-002", title: "Đọc sâu, hiểu nhanh (Bản bìa cứng)", category: "Sách & Đọc online", warehouse: "Kho miền Bắc", stock: 4 },
-    { sku: "BK-003", title: "Lãnh đạo trong kỷ nguyên AI", category: "Sách & Đọc online", warehouse: "Kho miền Nam", stock: 0 },
-    { sku: "FS-101", title: "Áo Hoodie Nỉ Bông Net108 Studio (Size L)", category: "Quần áo", warehouse: "Kho trung tâm", stock: 68 },
-    { sku: "FS-102", title: "Áo Thun Cotton Oversize Reader Club (Size M)", category: "Quần áo", warehouse: "Kho miền Nam", stock: 52 },
-    { sku: "ST-201", title: "Sổ tay chấm Dot Grid A5 Định lượng 120gsm", category: "Văn phòng phẩm", warehouse: "Kho trung tâm", stock: 210 },
-    { sku: "ST-202", title: "Bộ 5 Bút Gel Mực Đen Êm Tay 0.5mm", category: "Văn phòng phẩm", warehouse: "Kho miền Bắc", stock: 3 },
-    { sku: "TL-301", title: "Giá Đỡ Đọc Sách Gỗ Sồi Tự Nhiên Đa Năng", category: "Đồ dùng & Dụng cụ", warehouse: "Kho trung tâm", stock: 34 },
-    { sku: "TL-302", title: "Đèn Bàn Học Chống Cận Ánh Sáng Tự Nhiên", category: "Đồ dùng & Dụng cụ", warehouse: "Kho miền Nam", stock: 19 },
-];
-
-export const AdminStockView: React.FC = () => {
-    const [activeTab, setActiveTab] = useState<"warehouses" | "sku" | "history" | "adjust">("sku");
-    const [warehouseFilter, setWarehouseFilter] = useState("all");
-    const [categoryFilter, setCategoryFilter] = useState("all");
-    const [searchQuery, setSearchQuery] = useState("");
-    const [stockRows, setStockRows] = useState<StockRow[]>(INITIAL_STOCK);
-
-    // Adjustment Drawer / Panel State
-    const [selectedSku, setSelectedSku] = useState("BK-001");
-    const [selectedWarehouse, setSelectedWarehouse] = useState("Kho trung tâm");
-    const [adjustType, setAdjustType] = useState<"increase" | "decrease" | "reset">("increase");
-    const [quantity, setQuantity] = useState("20");
-    const [reason, setReason] = useState("Nhập thêm lô hàng mới từ nhà cung cấp");
-    const [note, setNote] = useState("");
+export function AdminStockView() {
+    const [rows, setRows] = useState<AdminInventoryRow[]>([]);
+    const [total, setTotal] = useState(0);
+    const [page, setPage] = useState(1);
+    const [query, setQuery] = useState("");
+    const [search, setSearch] = useState("");
+    const [warehouse, setWarehouse] = useState("");
+    const [tab, setTab] = useState<"stock" | "warehouses" | "history">("stock");
+    const [selectedId, setSelectedId] = useState("");
+    const [movements, setMovements] = useState<AdminInventoryMovement[]>([]);
+    const [direction, setDirection] = useState<"in" | "out">("in");
+    const [quantity, setQuantity] = useState("");
+    const [reason, setReason] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
 
-    const [historyList, setHistoryList] = useState<StockHistoryItem[]>([
-        { time: "Hôm nay 09:20", sku: "BK-001", type: "Nhập", qty: "+50", note: "Bổ sung từ NXB" },
-        { time: "Hôm qua 14:05", sku: "FS-101", type: "Xuất", qty: "-12", note: "Giao đơn hàng Quần áo" },
-        { time: "Hôm qua 10:11", sku: "TL-301", type: "Điều chỉnh", qty: "+15", note: "Kiểm kê dụng cụ học tập" },
-    ]);
+    const load = useCallback(async () => {
+        setLoading(true);
+        setError("");
+        try {
+            const result = await api.getAdminInventory(search, page);
+            setRows(result.items);
+            setTotal(result.total);
+            setSelectedId((id) => result.items.some((item) => item.id === id) ? id : result.items[0]?.id ?? "");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không tải được dữ liệu tồn kho.");
+            setRows([]);
+        } finally {
+            setLoading(false);
+        }
+    }, [search, page]);
 
-    const getStatusInfo = (stock: number) => {
-        if (stock <= 0) return { label: "Hết hàng", color: "bg-[#FDE8E8] text-[#9B1C1C] border-[#F8B4B4]" };
-        if (stock <= 5) return { label: "Sắp hết", color: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" };
-        return { label: "Còn hàng", color: "bg-[#E1F3E8] text-[#0E5A36] border-[#B8E2C8]" };
+    useEffect(() => { void load(); }, [load]);
+    useEffect(() => {
+        if (!selectedId) { setMovements([]); return; }
+        let active = true;
+        api.getAdminInventoryMovements(selectedId)
+            .then((result) => { if (active) setMovements(result.items); })
+            .catch((err) => { if (active) setError(err instanceof Error ? err.message : "Không tải được lịch sử tồn."); });
+        return () => { active = false; };
+    }, [selectedId]);
+
+    const selected = rows.find((row) => row.id === selectedId);
+    const warehouseNames = useMemo(() => [...new Set(rows.map((row) => row.warehouseName || "Chưa gán kho"))].sort(), [rows]);
+    const filteredRows = rows.filter((row) => !warehouse || (row.warehouseName || "Chưa gán kho") === warehouse);
+    const lowStock = rows.filter((row) => row.stock > 0 && row.stock <= 5).length;
+    const outOfStock = rows.filter((row) => row.stock === 0).length;
+
+    const adjust = async (event: FormEvent) => {
+        event.preventDefault();
+        const amount = Number(quantity);
+        if (!selected || !Number.isSafeInteger(amount) || amount < 1 || amount > 100000 || !reason.trim()) {
+            setError("Chọn SKU, nhập số lượng từ 1 đến 100.000 và lý do điều chỉnh.");
+            return;
+        }
+        if (direction === "out" && amount > selected.stock) {
+            setError("Số lượng xuất lớn hơn tồn hiện có.");
+            return;
+        }
+        setBusy(true);
+        setError("");
+        try {
+            await api.adjustAdminStock(selected.id, direction === "in" ? amount : -amount, reason.trim());
+            await load();
+            const history = await api.getAdminInventoryMovements(selected.id);
+            setMovements(history.items);
+            setQuantity("");
+            setReason("");
+            setNotice(`Đã ghi ${direction === "in" ? "nhập" : "xuất"} ${amount} đơn vị cho ${selected.sku}.`);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không thể điều chỉnh tồn kho.");
+        } finally {
+            setBusy(false);
+        }
     };
 
-    const filteredRows = stockRows.filter((row) => {
-        const matchWh = warehouseFilter === "all" || row.warehouse === warehouseFilter;
-        const matchCat = categoryFilter === "all" || row.category === categoryFilter;
-        const matchQ =
-            !searchQuery.trim() ||
-            row.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            row.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            row.category.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchWh && matchCat && matchQ;
-    });
-
-    const handleConfirmAdjustment = (e: React.FormEvent) => {
-        e.preventDefault();
-        const num = parseInt(quantity, 10);
-        if (isNaN(num) || num < 0) return;
-
-        setStockRows((prev) =>
-            prev.map((row) => {
-                if (row.sku !== selectedSku) return row;
-                let nextStock = row.stock;
-                if (adjustType === "increase") nextStock = row.stock + num;
-                else if (adjustType === "decrease") nextStock = Math.max(0, row.stock - num);
-                else nextStock = num;
-                return { ...row, stock: nextStock, warehouse: selectedWarehouse };
-            }),
-        );
-
-        const sign = adjustType === "increase" ? `+${num}` : adjustType === "decrease" ? `-${num}` : `=${num}`;
-        const typeLabel: StockHistoryItem["type"] = adjustType === "increase" ? "Nhập" : adjustType === "decrease" ? "Xuất" : "Điều chỉnh";
-
-        setHistoryList((prev) => [
-            {
-                time: "Vừa xong",
-                sku: selectedSku,
-                type: typeLabel,
-                qty: sign,
-                note: note.trim() || reason,
-            },
-            ...prev,
-        ]);
-
-        setNotice(`Đã cập nhật tồn kho cho mã ${selectedSku} tại ${selectedWarehouse} (${sign} sản phẩm).`);
-        setNote("");
-    };
-
-    return (
-        <div className="space-y-6 text-[#1E2B22]">
-            {/* Page Header */}
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14291D]">Kho & Tồn</h1>
-                    <p className="mt-1 text-sm text-[#5B695E]">Quản lý kho, tồn theo SKU cho Quần áo, Văn phòng phẩm, Đồ dùng & Dụng cụ, Sách in và lịch sử xuất nhập.</p>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => document.getElementById("sku-adjust-select")?.focus()}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0D4A2E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#093822] transition-colors cursor-pointer shadow-xs"
-                >
-                    <Plus className="h-4 w-4" />
-                    <span>Điều chỉnh tồn</span>
-                </button>
-            </div>
-
-            {/* Tabs */}
-            <div className="flex gap-6 overflow-x-auto border-b border-[#DCE3D7] text-sm font-semibold">
-                {[
-                    { id: "warehouses", label: "Kho" },
-                    { id: "sku", label: "Tồn kho theo SKU" },
-                    { id: "history", label: "Lịch sử xuất nhập" },
-                    { id: "adjust", label: "Điều chỉnh tồn" },
-                ].map((t) => (
-                    <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setActiveTab(t.id as typeof activeTab)}
-                        className={`pb-3 border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-                            activeTab === t.id ? "border-[#0D4A2E] text-[#0D4A2E]" : "border-transparent text-[#617064] hover:text-[#14291D]"
-                        }`}
-                    >
-                        {t.label}
-                    </button>
-                ))}
-            </div>
-
-            {notice && (
-                <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 flex items-center justify-between">
-                    <span>{notice}</span>
-                    <button onClick={() => setNotice("")} className="text-xs font-semibold underline cursor-pointer">
-                        Đóng
-                    </button>
-                </div>
-            )}
-
-            {/* Main Content Layout */}
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_330px]">
-                {/* Left & Center Area */}
-                <div className="space-y-5">
-                    {/* Card 1: Tồn kho theo SKU */}
-                    <section className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 shadow-2xs">
-                        <div className="flex flex-wrap gap-3">
-                            <select
-                                value={warehouseFilter}
-                                onChange={(e) => setWarehouseFilter(e.target.value)}
-                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm font-medium text-[#2C3A2F] outline-none focus:border-[#0D4A2E]"
-                            >
-                                <option value="all">Kho: Tất cả kho</option>
-                                <option value="Kho trung tâm">Kho trung tâm</option>
-                                <option value="Kho miền Bắc">Kho miền Bắc</option>
-                                <option value="Kho miền Nam">Kho miền Nam</option>
-                            </select>
-
-                            <select
-                                value={categoryFilter}
-                                onChange={(e) => setCategoryFilter(e.target.value)}
-                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm font-medium text-[#2C3A2F] outline-none focus:border-[#0D4A2E]"
-                            >
-                                <option value="all">Ngành hàng: Tất cả</option>
-                                <option value="Quần áo">Quần áo</option>
-                                <option value="Văn phòng phẩm">Văn phòng phẩm</option>
-                                <option value="Đồ dùng & Dụng cụ">Đồ dùng & Dụng cụ</option>
-                                <option value="Sách & Đọc online">Sách & Đọc online</option>
-                            </select>
-
-                            <div className="relative flex-1 min-w-[200px]">
-                                <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#78867A]" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Tìm SKU, tên quần áo, văn phòng phẩm, dụng cụ, sách..."
-                                    className="min-h-10 w-full rounded-xl border border-[#D4DDD0] bg-white pl-10 pr-4 text-sm outline-none focus:border-[#0D4A2E]"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="mt-4 overflow-x-auto">
-                            <table className="w-full min-w-[640px] text-left text-sm">
-                                <thead>
-                                    <tr className="border-b border-[#E6ECE2] bg-[#F5F7F2] text-xs font-semibold text-[#5E6D60]">
-                                        <th className="py-3 pl-3 pr-2 w-10">
-                                            <input type="checkbox" aria-label="Chọn tất cả" className="rounded border-[#C2CEC0]" />
-                                        </th>
-                                        <th className="py-3 px-3">SKU</th>
-                                        <th className="py-3 px-3">Tên mặt hàng & Ngành</th>
-                                        <th className="py-3 px-3">Kho</th>
-                                        <th className="py-3 px-3 text-center">Tồn hiện tại</th>
-                                        <th className="py-3 px-3 text-right">Trạng thái</th>
-                                        <th className="py-3 pl-2 pr-3 w-10"></th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#EEF2EB]">
-                                    {filteredRows.map((row) => {
-                                        const st = getStatusInfo(row.stock);
-                                        return (
-                                            <tr
-                                                key={row.sku}
-                                                onClick={() => {
-                                                    setSelectedSku(row.sku);
-                                                    setSelectedWarehouse(row.warehouse);
-                                                }}
-                                                className={`hover:bg-[#F7FAF5] transition-colors cursor-pointer ${selectedSku === row.sku ? "bg-[#EDF5EC]" : ""}`}
-                                            >
-                                                <td className="py-3.5 pl-3 pr-2">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={selectedSku === row.sku}
-                                                        onChange={() => setSelectedSku(row.sku)}
-                                                        aria-label={`Chọn ${row.sku}`}
-                                                        className="rounded border-[#C2CEC0]"
-                                                    />
-                                                </td>
-                                                <td className="py-3.5 px-3 font-mono text-xs font-bold text-[#14291D]">{row.sku}</td>
-                                                <td className="py-3.5 px-3">
-                                                    <p className="font-semibold text-[#18281D]">{row.title}</p>
-                                                    <span className="text-[11px] text-[#617064]">{row.category}</span>
-                                                </td>
-                                                <td className="py-3.5 px-3 text-[#49584C] text-xs">{row.warehouse}</td>
-                                                <td className="py-3.5 px-3 text-center font-bold tabular-nums text-[#14291D]">{row.stock}</td>
-                                                <td className="py-3.5 px-3 text-right">
-                                                    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st.color}`}>{st.label}</span>
-                                                </td>
-                                                <td className="py-3.5 pl-2 pr-3 text-right text-[#6C7B6E]">
-                                                    <MoreHorizontal className="h-4 w-4 inline" />
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-
-                    {/* Bottom 2-column sub-grid: Danh sách kho (3) & Lịch sử xuất nhập */}
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-[270px_1fr]">
-                        {/* Card 2: Danh sách kho (3) */}
-                        <section className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 shadow-2xs">
-                            <h2 className="text-base font-bold text-[#14291D]">Danh sách kho (3)</h2>
-                            <div className="mt-4 space-y-3">
-                                {[
-                                    { name: "Kho trung tâm", desc: "Xử lý toàn quốc (Sách, Quần áo, VPP, Dụng cụ)", status: "Hoạt động" },
-                                    { name: "Kho miền Bắc", desc: "Phủ khu vực phía Bắc (Hà Nội)", status: "Hoạt động" },
-                                    { name: "Kho miền Nam", desc: "Phủ khu vực phía Nam (TP.HCM)", status: "Hoạt động" },
-                                ].map((wh) => (
-                                    <div
-                                        key={wh.name}
-                                        onClick={() => setWarehouseFilter(warehouseFilter === wh.name ? "all" : wh.name)}
-                                        className={`flex items-center justify-between gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${
-                                            warehouseFilter === wh.name ? "border-[#0D4A2E] bg-[#EDF5EC]" : "border-[#E6ECE2] bg-white hover:bg-[#F7FAF5]"
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-2.5">
-                                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EAF2E8] text-[#175034]">
-                                                <Warehouse className="h-4 w-4" />
-                                            </span>
-                                            <div>
-                                                <p className="text-xs font-bold text-[#18281D]">{wh.name}</p>
-                                                <p className="text-[11px] text-[#68776B]">{wh.desc}</p>
-                                            </div>
-                                        </div>
-                                        <span className="rounded-full bg-[#E1F3E8] border border-[#B8E2C8] px-2.5 py-0.5 text-[11px] font-semibold text-[#0E5A36] shrink-0">{wh.status}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-
-                        {/* Card 3: Lịch sử xuất nhập */}
-                        <section className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 shadow-2xs flex flex-col justify-between">
-                            <div>
-                                <h2 className="text-base font-bold text-[#14291D]">Lịch sử xuất nhập (SKU đang chọn: {selectedSku})</h2>
-                                <div className="mt-4 overflow-x-auto">
-                                    <table className="w-full text-left text-xs">
-                                        <thead>
-                                            <tr className="border-b border-[#E6ECE2] bg-[#F5F7F2] font-semibold text-[#5E6D60]">
-                                                <th className="py-2.5 px-3">Thời gian</th>
-                                                <th className="py-2.5 px-3">Mã SKU</th>
-                                                <th className="py-2.5 px-3">Loại</th>
-                                                <th className="py-2.5 px-3 text-center">Số lượng</th>
-                                                <th className="py-2.5 px-3">Ghi chú</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-[#EEF2EB]">
-                                            {historyList.map((h, i) => (
-                                                <tr key={i}>
-                                                    <td className="py-3 px-3 text-[#49584C]">{h.time}</td>
-                                                    <td className="py-3 px-3 font-mono font-bold text-[#14291D]">{h.sku}</td>
-                                                    <td className="py-3 px-3 font-semibold text-[#18281D]">{h.type}</td>
-                                                    <td className="py-3 px-3 text-center font-bold text-[#0D4A2E]">{h.qty}</td>
-                                                    <td className="py-3 px-3 text-[#49584C]">{h.note}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab("history")}
-                                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#0D5B37] hover:underline self-start cursor-pointer"
-                            >
-                                <span>Xem chi tiết toàn bộ lịch sử</span>
-                                <ArrowRight className="h-3.5 w-3.5" />
-                            </button>
-                        </section>
-                    </div>
-                </div>
-
-                {/* Right Panel: Điều chỉnh tồn */}
-                <aside className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 shadow-2xs self-start">
-                    <div className="flex items-center justify-between border-b border-[#E6ECE2] pb-3">
-                        <h2 className="text-base font-bold text-[#14291D]">Điều chỉnh tồn</h2>
-                        <button type="button" className="text-[#69776B] hover:text-[#14291D] cursor-pointer" aria-label="Đóng">
-                            <X className="h-4 w-4" />
-                        </button>
-                    </div>
-
-                    <form onSubmit={handleConfirmAdjustment} className="mt-4 space-y-4 text-sm">
-                        <div>
-                            <label className="block text-xs font-semibold text-[#334236]">
-                                SKU <span className="text-rose-600">*</span>
-                            </label>
-                            <select
-                                id="sku-adjust-select"
-                                value={selectedSku}
-                                onChange={(e) => setSelectedSku(e.target.value)}
-                                className="mt-1.5 min-h-10 w-full rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm text-[#2C3A2F] outline-none focus:border-[#0D4A2E]"
-                            >
-                                {stockRows.map((r) => (
-                                    <option key={r.sku} value={r.sku}>
-                                        {r.sku} - {r.title.slice(0, 28)}... ({r.stock} còn)
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#334236]">
-                                Kho <span className="text-rose-600">*</span>
-                            </label>
-                            <select
-                                value={selectedWarehouse}
-                                onChange={(e) => setSelectedWarehouse(e.target.value)}
-                                className="mt-1.5 min-h-10 w-full rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm text-[#2C3A2F] outline-none focus:border-[#0D4A2E]"
-                            >
-                                <option value="Kho trung tâm">Kho trung tâm</option>
-                                <option value="Kho miền Bắc">Kho miền Bắc</option>
-                                <option value="Kho miền Nam">Kho miền Nam</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#334236]">
-                                Loại điều chỉnh <span className="text-rose-600">*</span>
-                            </label>
-                            <div className="mt-2 space-y-2 text-xs font-medium text-[#2C3A2F]">
-                                {[
-                                    { id: "increase", label: "Tăng tồn (Nhập thêm hàng)" },
-                                    { id: "decrease", label: "Giảm tồn (Xuất / Hư hao)" },
-                                    { id: "reset", label: "Thiết lập lại tồn (Kiểm kê)" },
-                                ].map((opt) => (
-                                    <label key={opt.id} className="flex items-center gap-2.5 cursor-pointer">
-                                        <input
-                                            type="radio"
-                                            name="adjustType"
-                                            checked={adjustType === opt.id}
-                                            onChange={() => setAdjustType(opt.id as typeof adjustType)}
-                                            className="h-4 w-4 accent-[#0D4A2E]"
-                                        />
-                                        <span>{opt.label}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#334236]">
-                                Số lượng <span className="text-rose-600">*</span>
-                            </label>
-                            <input
-                                type="number"
-                                min="0"
-                                required
-                                value={quantity}
-                                onChange={(e) => setQuantity(e.target.value)}
-                                placeholder="0"
-                                className="mt-1.5 min-h-10 w-full rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm outline-none focus:border-[#0D4A2E]"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#334236]">
-                                Lý do điều chỉnh <span className="text-rose-600">*</span>
-                            </label>
-                            <select
-                                value={reason}
-                                onChange={(e) => setReason(e.target.value)}
-                                className="mt-1.5 min-h-10 w-full rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm text-[#2C3A2F] outline-none focus:border-[#0D4A2E]"
-                            >
-                                <option value="Nhập thêm lô hàng mới từ nhà cung cấp">Nhập thêm lô hàng mới từ nhà cung cấp</option>
-                                <option value="Kiểm kê định kỳ">Kiểm kê định kỳ</option>
-                                <option value="Hàng lỗi / hư hỏng bao bì">Hàng lỗi / hư hỏng bao bì</option>
-                                <option value="Hoàn trả từ đơn hàng">Hoàn trả từ đơn hàng</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#334236]">Ghi chú (tùy chọn)</label>
-                            <textarea
-                                rows={3}
-                                value={note}
-                                onChange={(e) => setNote(e.target.value)}
-                                placeholder="Nhập ghi chú lô hàng, kích cỡ quần áo, màu sắc dụng cụ..."
-                                className="mt-1.5 w-full rounded-xl border border-[#D4DDD0] bg-white p-3 text-sm outline-none focus:border-[#0D4A2E]"
-                            />
-                        </div>
-
-                        <div className="pt-2 flex items-center gap-2.5">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setQuantity("10");
-                                    setNote("");
-                                }}
-                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-[#F5F7F2] px-4 text-xs font-semibold text-[#37473B] hover:bg-[#E8ECE4] cursor-pointer"
-                            >
-                                Hủy
-                            </button>
-                            <button type="submit" className="min-h-10 flex-1 rounded-xl bg-[#946624] px-4 text-xs font-semibold text-white hover:bg-[#7D541B] transition-colors cursor-pointer">
-                                Xác nhận điều chỉnh
-                            </button>
-                        </div>
-                    </form>
-                </aside>
-            </div>
+    return <div className="space-y-5 text-[#1E2B22]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><h1 className="font-serif text-3xl font-bold text-[#14291D]">Kho & Tồn</h1>
+                <p className="mt-1 text-sm text-[#5B695E]">Theo dõi SKU, cảnh báo tồn và nhật ký nhập xuất từ SQL Server.</p></div>
+            <button type="button" onClick={() => void load()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#C9D5C9] bg-white px-4 text-sm font-semibold hover:bg-[#F3F7F1]"><RefreshCw className="h-4 w-4" /> Làm mới</button>
         </div>
-    );
-};
+        {error && <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">{error}</div>}
+        {notice && <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</div>}
+        <div className="grid gap-3 sm:grid-cols-3">
+            {[
+                { icon: Boxes, label: "SKU trong trang", value: rows.length, detail: `${total} SKU toàn hệ thống` },
+                { icon: AlertTriangle, label: "Sắp hết trong trang", value: lowStock, detail: "Còn từ 1 đến 5" },
+                { icon: Warehouse, label: "Hết hàng trong trang", value: outOfStock, detail: "Tồn bằng 0" },
+            ].map(({ icon: Icon, label, value, detail }) => <div key={label} className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-4"><Icon className="h-5 w-5 text-[#0D4A2E]" /><p className="mt-2 text-xs text-[#617064]">{label}</p><strong className="text-2xl">{value}</strong><p className="text-xs text-[#617064]">{detail}</p></div>)}
+        </div>
+        <div className="flex gap-5 overflow-x-auto border-b border-[#DCE3D7] text-sm font-semibold">
+            {([['stock', 'Tồn theo SKU'], ['warehouses', 'Theo kho'], ['history', 'Lịch sử nhập xuất']] as const).map(([id, label]) =>
+                <button key={id} type="button" onClick={() => setTab(id)} className={`min-h-11 whitespace-nowrap border-b-2 px-1 ${tab === id ? 'border-[#0D4A2E] text-[#0D4A2E]' : 'border-transparent text-[#617064]'}`}>{label}</button>)}
+        </div>
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <section className="min-w-0 rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-4 sm:p-5">
+                <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()); }} className="mb-4 flex flex-wrap gap-2">
+                    <label className="relative min-w-[180px] flex-1"><span className="sr-only">Tìm SKU hoặc tên sản phẩm</span><Search className="absolute left-3 top-3 h-4 w-4 text-[#617064]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm SKU hoặc sản phẩm" className="min-h-11 w-full rounded-xl border border-[#D4DDD0] bg-white pl-10 pr-3 text-sm" /></label>
+                    <button className="min-h-11 rounded-xl bg-[#0D4A2E] px-4 text-sm font-semibold text-white" type="submit">Tìm</button>
+                    <label><span className="sr-only">Lọc kho</span><select value={warehouse} onChange={(event) => setWarehouse(event.target.value)} className="min-h-11 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm"><option value="">Tất cả nhãn kho</option>{warehouseNames.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+                </form>
+                {loading ? <p role="status" className="py-12 text-center text-sm text-[#617064]">Đang tải dữ liệu kho…</p> : tab === "warehouses" ?
+                    <div className="space-y-2">{warehouseNames.length === 0 ? <p className="py-10 text-center text-sm">Chưa có SKU.</p> : warehouseNames.map((name) => {
+                        const items = rows.filter((row) => (row.warehouseName || "Chưa gán kho") === name);
+                        return <button key={name} type="button" onClick={() => { setWarehouse(name); setTab("stock"); }} className="flex min-h-16 w-full items-center justify-between rounded-xl border border-[#DCE3D7] bg-white px-4 text-left hover:border-[#0D4A2E]"><span className="font-semibold">{name}</span><span className="text-sm text-[#617064]">{items.length} SKU · {items.reduce((sum, row) => sum + row.stock, 0)} đơn vị</span></button>;
+                    })}<p className="text-xs text-[#617064]">Kho hiện là nhãn gắn với sản phẩm. Số liệu tổng hợp theo trang đang xem.</p></div> : tab === "history" ?
+                    <div className="space-y-2">{movements.length === 0 ? <p className="py-10 text-center text-sm">SKU này chưa có lịch sử điều chỉnh.</p> : movements.map((item) => <div key={item.id} className="flex items-start justify-between gap-3 rounded-xl border border-[#DCE3D7] bg-white p-3 text-sm"><div><p className="font-semibold">{item.reason}</p><p className="text-xs text-[#617064]">{new Date(item.createdAt).toLocaleString("vi-VN")}{item.orderId ? ` · Đơn ${item.orderId.slice(0, 8)}` : ""}{item.actorUserId ? ` · Người thao tác ${item.actorUserId}` : ""}</p></div><span className={`font-bold ${item.delta > 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{item.delta > 0 ? '+' : ''}{item.delta}</span></div>)}</div> :
+                    <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-[#EAF1E8] text-xs text-[#405246]"><tr><th className="p-3">SKU / Sản phẩm</th><th className="p-3">Ngành hàng</th><th className="p-3">Kho</th><th className="p-3 text-right">Tồn</th><th className="p-3">Trạng thái</th></tr></thead><tbody>{filteredRows.map((row) => <tr key={row.id} onClick={() => setSelectedId(row.id)} className={`cursor-pointer border-b border-[#EBEFE9] hover:bg-[#F5F8F2] ${selectedId === row.id ? 'bg-[#EAF4E9]' : ''}`}><td className="p-3"><strong>{row.sku}</strong><div className="text-xs text-[#617064]">{row.productName} · {row.variantName}</div></td><td className="p-3">{categoryNames[row.category || ""] || row.category || "—"}</td><td className="p-3">{row.warehouseName || "Chưa gán"}</td><td className="p-3 text-right font-bold">{row.stock}</td><td className="p-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${row.stock === 0 ? 'bg-rose-100 text-rose-800' : row.stock <= 5 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{row.stock === 0 ? 'Hết hàng' : row.stock <= 5 ? 'Sắp hết' : 'Còn hàng'}</span></td></tr>)}</tbody></table>{filteredRows.length === 0 && <p className="py-10 text-center text-sm text-[#617064]">Không có SKU phù hợp.</p>}</div>}
+                <div className="mt-4 flex items-center justify-between text-xs text-[#617064]"><span>Trang {page} · {total} SKU</span><div className="flex gap-2"><button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="min-h-9 rounded-lg border px-3 disabled:opacity-40">Trước</button><button type="button" disabled={page * 50 >= total} onClick={() => setPage(page + 1)} className="min-h-9 rounded-lg border px-3 disabled:opacity-40">Sau</button></div></div>
+            </section>
+            <aside className="h-fit rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5"><div className="flex items-center gap-2"><History className="h-5 w-5 text-[#0D4A2E]" /><h2 className="font-serif text-xl font-bold">Ghi nhận nhập xuất</h2></div><p className="mt-1 text-xs text-[#617064]">Điều chỉnh trực tiếp tồn SKU và lưu lịch sử trong SQL Server.</p>
+                <form onSubmit={adjust} className="mt-5 space-y-3"><label className="block text-sm font-semibold">SKU<select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm">{rows.map((row) => <option key={row.id} value={row.id}>{row.sku} · {row.variantName}</option>)}</select></label>
+                    <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setDirection("in")} className={`min-h-11 rounded-xl border text-sm font-semibold ${direction === 'in' ? 'border-[#0D4A2E] bg-[#E1F3E8]' : 'border-[#D4DDD0]'}`}><ArrowDownRight className="mr-1 inline h-4 w-4" />Nhập</button><button type="button" onClick={() => setDirection("out")} className={`min-h-11 rounded-xl border text-sm font-semibold ${direction === 'out' ? 'border-[#0D4A2E] bg-[#E1F3E8]' : 'border-[#D4DDD0]'}`}><ArrowUpRight className="mr-1 inline h-4 w-4" />Xuất</button></div>
+                    <label className="block text-sm font-semibold">Số lượng<input type="number" min="1" max="100000" required value={quantity} onChange={(event) => setQuantity(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-[#D4DDD0] bg-white px-3" /></label>
+                    <label className="block text-sm font-semibold">Lý do<textarea required maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Ví dụ: Bổ sung sau kiểm kê" className="mt-1 min-h-24 w-full rounded-xl border border-[#D4DDD0] bg-white p-3 text-sm" /></label>
+                    {selected && <p className="text-xs text-[#617064]">Tồn hiện tại: <strong>{selected.stock}</strong> · Kho: {selected.warehouseName || "Chưa gán"}</p>}
+                    <button type="submit" disabled={busy || !selected} className="min-h-11 w-full rounded-xl bg-[#0D4A2E] px-4 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Đang lưu…" : "Xác nhận điều chỉnh"}</button>
+                </form>
+            </aside>
+        </div>
+    </div>;
+}

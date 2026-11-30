@@ -1,4 +1,4 @@
-import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket } from "./types";
+import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket, AdminInventoryRow, AdminInventoryMovement, AdminStaffAccount, AdminAuditEvent, AdminOverview, AdminOrderSummary, AdminOrderDetail } from "./types";
 
 const API_BASE = "/api/v1";
 
@@ -75,10 +75,62 @@ async function handleResponse<T>(res: Response): Promise<T> {
 
 export const api = {
     // Platform admin: these calls never fall back to demo data.
-    async getAdminPublishedProducts(q = "", page = 1): Promise<{ items: Product[]; total: number }> {
-        const url = `${API_BASE}/products?q=${encodeURIComponent(q)}&page=${page}&pageSize=20`;
+    async getAdminOverview(): Promise<AdminOverview> {
+        const res = await fetch(`${API_BASE}/admin/overview`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+    async getAdminOrders(status = "", page = 1): Promise<{ items: AdminOrderSummary[]; total: number }> {
+        const res = await fetch(`${API_BASE}/admin/orders/?page=${page}&pageSize=20${status ? `&status=${encodeURIComponent(status)}` : ""}`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+    async getAdminOrder(id: string): Promise<AdminOrderDetail> {
+        const res = await fetch(`${API_BASE}/admin/orders/${encodeURIComponent(id)}`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+    async updateAdminOrderStatus(id: string, toStatus: string): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/orders/${encodeURIComponent(id)}/status`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ toStatus }),
+        });
+        await handleResponse(res);
+    },
+    async getAdminProducts(q = "", page = 1): Promise<{ items: Product[]; total: number }> {
+        const url = `${API_BASE}/admin/products/?q=${encodeURIComponent(q)}&page=${page}&pageSize=20`;
         const res = await fetch(url, { headers: getHeaders() });
         return handleResponse(res);
+    },
+
+    async getAdminInventory(q = "", page = 1): Promise<{ items: AdminInventoryRow[]; total: number }> {
+        const res = await fetch(`${API_BASE}/admin/inventory/?q=${encodeURIComponent(q)}&page=${page}&pageSize=50`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async getAdminInventoryMovements(variantId: string): Promise<{ items: AdminInventoryMovement[]; total: number }> {
+        const res = await fetch(`${API_BASE}/admin/inventory/${encodeURIComponent(variantId)}/movements?pageSize=50`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async getAdminStaff(q = "", page = 1): Promise<{ items: AdminStaffAccount[]; total: number }> {
+        const res = await fetch(`${API_BASE}/admin/staff/?q=${encodeURIComponent(q)}&page=${page}&pageSize=20`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async getAdminStaffAudit(page = 1): Promise<{ items: AdminAuditEvent[]; total: number }> {
+        const res = await fetch(`${API_BASE}/admin/staff/audit?page=${page}`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async setAdminStaffRole(id: string, role: string, enabled: boolean): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/staff/${encodeURIComponent(id)}/roles`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ role, enabled }),
+        });
+        await handleResponse(res);
+    },
+
+    async setAdminStaffLock(id: string, locked: boolean): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/staff/${encodeURIComponent(id)}/lock`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ locked }),
+        });
+        await handleResponse(res);
     },
 
     async createAdminProduct(input: { name: string; description: string; category: NonNullable<Product['category']>; model3dUrl?: string | null; variants: { sku: string; name: string; priceVnd: number; stock: number }[] }): Promise<{ id: string; isPublished: boolean }> {

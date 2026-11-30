@@ -1,129 +1,108 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
+    Activity,
+    ArrowDownToLine,
+    ArrowLeftRight,
+    ArrowUpFromLine,
     BarChart3,
     Bell,
     BookOpen,
+    BookOpenCheck,
     Boxes,
+    Building2,
     ChevronDown,
+    ChevronRight,
+    ClipboardCheck,
     ClipboardList,
+    DatabaseBackup,
     ExternalLink,
+    FlaskConical,
+    Gift,
     Headphones,
+    Layers,
     LayoutDashboard,
     Loader2,
     LogOut,
     Package,
     PenTool,
-    RefreshCw,
+    QrCode,
     Search,
     Settings2,
     ShieldCheck,
     Shirt,
     Sparkles,
     Store,
+    TrendingUp,
     Users,
     Warehouse,
     Wrench,
 } from "lucide-react";
 import { api, formatVnd } from "../../api";
-import type { Product, UserProfile } from "../../types";
+import type { AdminOverview, Product, UserProfile } from "../../types";
 import { AuthModal } from "../auth/AuthModal";
 import { AdminModulePreview, type PendingSection } from "./AdminModulePreview";
+import { AdminOverviewDashboard } from "./AdminOverviewDashboard";
 import { AdminStockView } from "./AdminStockView";
+import { AdminWarehouseOpsView, type WarehouseOpTab } from "./AdminWarehouseOpsView";
+import { AdminSystemOpsView, type AuditEntry, type SystemOpTab } from "./AdminSystemOpsView";
 
-const ADMIN_STORAGE_KEY = "net108_admin_demo_session";
+type Section = "overview" | "products" | "stock" | PendingSection | WarehouseOpTab | SystemOpTab;
 
-const INITIAL_ADMIN_PRODUCTS: Product[] = [
-    {
-        id: "prod-book-1",
-        name: "Tư duy hiệu quả (Bản in & Đọc sách online 3D)",
-        description: "Sách kỹ năng rèn luyện tư duy phản biện, kèm quyền đọc sách online và lật trang 3D trực quan trên Net108Khai.",
-        currency: "VND",
-        category: "books",
-        model3dUrl: "/assets/models/book-tu-duy.glb",
-        variants: [
-            { id: "v-bk-1", sku: "BK-001", name: "Bìa mềm + Ebook 3D", priceVnd: 169000, stock: 145 },
-            { id: "v-bk-1b", sku: "BK-001-HC", name: "Bìa cứng cao cấp", priceVnd: 229000, stock: 42 },
-        ],
-    },
-    {
-        id: "prod-book-2",
-        name: "Đọc sâu, hiểu nhanh (Sách in & Trích đoạn đọc mẫu)",
-        description: "Phương pháp đọc sách hiệu suất cao, ghi chép thông minh và hệ thống hóa kiến thức.",
-        currency: "VND",
-        category: "books",
-        variants: [{ id: "v-bk-2", sku: "BK-002", name: "Bản tiêu chuẩn", priceVnd: 145000, stock: 4 }],
-    },
-    {
-        id: "prod-fashion-1",
-        name: "Áo Hoodie Nỉ Bông Net108 Studio (Form Rộng Unisex)",
-        description: "Áo khoác hoodie chất liệu nỉ bông 380gsm ấm áp, thiết kế tối giản dành cho sinh viên và người yêu đọc sách.",
-        currency: "VND",
-        category: "fashion",
-        variants: [
-            { id: "v-fs-1m", sku: "FS-101-M", name: "Xanh Rừng · Size M", priceVnd: 329000, stock: 38 },
-            { id: "v-fs-1l", sku: "FS-101-L", name: "Xanh Rừng · Size L", priceVnd: 329000, stock: 68 },
-            { id: "v-fs-1xl", sku: "FS-101-XL", name: "Kem Ấm · Size XL", priceVnd: 329000, stock: 25 },
-        ],
-    },
-    {
-        id: "prod-fashion-2",
-        name: "Áo Thun Cotton 2 Chiều Reader Club 250gsm",
-        description: "Áo phông 100% cotton thoáng mát, bo cổ dày dặn, in thông điệp Read Deeper With AI.",
-        currency: "VND",
-        category: "fashion",
-        variants: [
-            { id: "v-fs-2m", sku: "FS-102-M", name: "Trắng Kem · Size M", priceVnd: 199000, stock: 52 },
-            { id: "v-fs-2l", sku: "FS-102-L", name: "Đen Than · Size L", priceVnd: 199000, stock: 40 },
-        ],
-    },
-    {
-        id: "prod-stat-1",
-        name: "Sổ Tay Chấm Dot Grid A5 Định Lượng 120gsm Chống Thấm",
-        description: "Sổ tay bìa cứng khâu chỉ mở phẳng 180 độ, chuyên dụng cho Bullet Journal, ghi chú đọc sách và phác thảo.",
-        currency: "VND",
-        category: "stationery",
-        variants: [{ id: "v-st-1", sku: "ST-201", name: "Bìa Xanh Rêu · 200 trang", priceVnd: 119000, stock: 210 }],
-    },
-    {
-        id: "prod-stat-2",
-        name: "Bộ 5 Bút Gel Mực Đen Êm Tay Ngòi 0.5mm Nhanh Khô",
-        description: "Bút gel mực đều, chống lem khi viết tốc ký và đánh dấu tài liệu học tập.",
-        currency: "VND",
-        category: "stationery",
-        variants: [{ id: "v-st-2", sku: "ST-202", name: "Hộp 5 cây ngòi 0.5mm", priceVnd: 65000, stock: 3 }],
-    },
-    {
-        id: "prod-tool-1",
-        name: "Giá Đỡ Đọc Sách Gỗ Sồi Tự Nhiên Điều Chỉnh 6 Góc Độ",
-        description: "Dụng cụ kê sách và máy tính bảng bằng gỗ sồi tự nhiên, chống mỏi cổ vai gáy khi đọc sách lâu.",
-        currency: "VND",
-        category: "tools",
-        variants: [{ id: "v-tl-1", sku: "TL-301", name: "Gỗ sồi cỡ lớn (34x24cm)", priceVnd: 285000, stock: 34 }],
-    },
-    {
-        id: "prod-tool-2",
-        name: "Đèn Bàn Học Chống Cận Ánh Sáng Tự Nhiên 3 Chế Độ Nhiệt Màu",
-        description: "Đồ dùng bàn học cao cấp tích hợp cảm ứng chạm, chỉ số hoàn màu CRI > 95 bảo vệ mắt khi đọc sách ban đêm.",
-        currency: "VND",
-        category: "tools",
-        variants: [{ id: "v-tl-2", sku: "TL-302", name: "Bản tiêu chuẩn Kèm Cáp Type-C", priceVnd: 340000, stock: 19 }],
-    },
+const WAREHOUSE_OP_TABS: WarehouseOpTab[] = [
+    "lots",
+    "suppliers",
+    "inbound",
+    "outbound",
+    "stocktake",
+    "scanner",
+    "ledger",
+    "turnover",
+    "transfer",
 ];
 
-type Section = "overview" | "products" | "stock" | PendingSection;
+const SYSTEM_OP_TABS: SystemOpTab[] = [
+    "warehouse-perms",
+    "audit-log",
+    "backup-excel",
+    "auto-test",
+];
+
+const WAREHOUSE_SUBMENU: { id: Section; label: string; icon: typeof Warehouse }[] = [
+    { id: "warehouses", label: "Tổng quan kho & Tồn", icon: Warehouse },
+    { id: "lots", label: "Quản lý lô hàng", icon: Layers },
+    { id: "suppliers", label: "Nhà cung cấp", icon: Building2 },
+    { id: "inbound", label: "Nhập kho", icon: ArrowDownToLine },
+    { id: "outbound", label: "Xuất kho", icon: ArrowUpFromLine },
+    { id: "stocktake", label: "Kiểm kê kho", icon: ClipboardCheck },
+    { id: "scanner", label: "Quét mã kho", icon: QrCode },
+    { id: "ledger", label: "Thẻ kho (Sổ vật tư)", icon: BookOpenCheck },
+    { id: "transfer", label: "Điều chuyển kho", icon: ArrowLeftRight },
+];
+
+const REPORT_SUBMENU: { id: Section; label: string; icon: typeof BarChart3 }[] = [
+    { id: "reports", label: "Báo cáo doanh thu", icon: BarChart3 },
+    { id: "turnover", label: "Phân tích & Vòng quay kho", icon: TrendingUp },
+];
+
+const SYSTEM_SUBMENU: { id: Section; label: string; icon: typeof Settings2 }[] = [
+    { id: "users", label: "Tài khoản & Vai trò", icon: Users },
+    { id: "warehouse-perms", label: "Phân quyền theo kho", icon: ShieldCheck },
+    { id: "audit-log", label: "Nhật ký hoạt động", icon: Activity },
+    { id: "backup-excel", label: "Import Excel & Sao lưu", icon: DatabaseBackup },
+    { id: "auto-test", label: "Kiểm thử tự động", icon: FlaskConical },
+    { id: "settings", label: "Cấu hình chung", icon: Settings2 },
+];
 
 const nav: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "overview", label: "Tổng quan", icon: LayoutDashboard },
     { id: "orders", label: "Đơn hàng", icon: ClipboardList },
     { id: "products", label: "Sản phẩm", icon: Package },
-    { id: "books", label: "Sách & Bản quyền", icon: BookOpen },
-    { id: "warehouses", label: "Kho & Tồn", icon: Warehouse },
+    { id: "warehouses", label: "Nghiệp vụ kho", icon: Warehouse },
     { id: "sellers", label: "Người bán & Gian hàng", icon: Store },
     { id: "support", label: "Đổi trả & CSKH", icon: Headphones },
     { id: "knowledge", label: "Trợ lý AI & Tri thức", icon: Sparkles },
-    { id: "reports", label: "Báo cáo", icon: BarChart3 },
-    { id: "users", label: "Tài khoản & Vai trò", icon: Users },
-    { id: "settings", label: "Cấu hình", icon: Settings2 },
+    { id: "reports", label: "Báo cáo & Phân tích", icon: BarChart3 },
+    { id: "settings", label: "Quản trị hệ thống", icon: Settings2 },
 ];
 
 const CATEGORY_LABELS: Record<NonNullable<Product["category"]>, string> = {
@@ -134,6 +113,15 @@ const CATEGORY_LABELS: Record<NonNullable<Product["category"]>, string> = {
     gifts: "Quà tặng",
 };
 
+const PRODUCT_SUBMENU: { key: "all" | NonNullable<Product["category"]>; label: string; icon: typeof Package }[] = [
+    { key: "all", label: "Tất cả sản phẩm", icon: Boxes },
+    { key: "fashion", label: "Quần áo", icon: Shirt },
+    { key: "books", label: "Sách & Bản quyền", icon: BookOpen },
+    { key: "stationery", label: "Văn phòng phẩm", icon: PenTool },
+    { key: "tools", label: "Đồ dùng & Dụng cụ", icon: Wrench },
+    { key: "gifts", label: "Quà tặng", icon: Gift },
+];
+
 interface Props {
     currentUser: UserProfile | null;
     onUserUpdated: (user: UserProfile) => void;
@@ -141,20 +129,13 @@ interface Props {
 }
 
 export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props) {
-    const [verified, setVerified] = useState<UserProfile | null>(() => {
-        if (currentUser?.roles.includes("Admin")) return currentUser;
-        try {
-            const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
-            if (saved) return JSON.parse(saved) as UserProfile;
-        } catch (_) {}
-        return null;
-    });
+    const [verified, setVerified] = useState<UserProfile | null>(currentUser?.roles.includes("Admin") ? currentUser : null);
     const [checking, setChecking] = useState(true);
     const [signInOpen, setSignInOpen] = useState(false);
 
     // Inline gate login form
-    const [gateEmail, setGateEmail] = useState("admin@net108khai.vn");
-    const [gatePassword, setGatePassword] = useState("Admin@123456!");
+    const [gateEmail, setGateEmail] = useState("");
+    const [gatePassword, setGatePassword] = useState("");
     const [gateError, setGateError] = useState("");
 
     const [section, setSection] = useState<Section>(() => {
@@ -166,13 +147,56 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         return "overview";
     });
 
-    const [products, setProducts] = useState<Product[]>(INITIAL_ADMIN_PRODUCTS);
-    const [total, setTotal] = useState(INITIAL_ADMIN_PRODUCTS.length);
+    const [products, setProducts] = useState<Product[]>([]);
+    const [overview, setOverview] = useState<AdminOverview | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [search, setSearch] = useState("");
     const [categoryFilter, setCategoryFilter] = useState<string>("all");
+    const [productsMenuOpen, setProductsMenuOpen] = useState<boolean>(true);
+    const [warehouseMenuOpen, setWarehouseMenuOpen] = useState<boolean>(true);
+    const [reportMenuOpen, setReportMenuOpen] = useState<boolean>(false);
+    const [systemMenuOpen, setSystemMenuOpen] = useState<boolean>(false);
+    const quickSearchRef = useRef<HTMLInputElement | null>(null);
+    const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([
+        {
+            id: "audit-init-1",
+            time: new Date().toLocaleString("vi-VN"),
+            actor: currentUser?.email || "admin.local@net108khai.vn",
+            action: "Đăng nhập",
+            target: "Back Office",
+            detail: "Khởi tạo phiên quản trị hệ thống & kho hàng",
+        },
+    ]);
+
+    const recordAudit = useCallback(
+        (action: string, target: string, detail: string) => {
+            setAuditLogs((prev) => [
+                {
+                    id: `audit-${Date.now()}`,
+                    time: new Date().toLocaleString("vi-VN"),
+                    actor: verified?.email || currentUser?.email || "admin@net108khai.vn",
+                    action,
+                    target,
+                    detail,
+                },
+                ...prev,
+            ]);
+        },
+        [verified?.email, currentUser?.email]
+    );
+
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                quickSearchRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, []);
     const [page, setPage] = useState(1);
     const [busyId, setBusyId] = useState("");
     const [newProduct, setNewProduct] = useState<{
@@ -202,7 +226,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         model3dUrl: string;
     } | null>(null);
     const [showCreateProduct, setShowCreateProduct] = useState(false);
-    const [selectedProductId, setSelectedProductId] = useState(INITIAL_ADMIN_PRODUCTS[0].id);
+    const [selectedProductId, setSelectedProductId] = useState("");
 
     useEffect(() => {
         let alive = true;
@@ -210,25 +234,12 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         api.getMe()
             .then((user) => {
                 if (!alive) return;
-                setVerified(user);
+                setVerified(user.roles.includes("Admin") ? user : null);
                 onUserUpdated(user);
-                try {
-                    localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(user));
-                } catch (_) {}
             })
             .catch(() => {
                 if (!alive) return;
-                // Keep stored demo admin or auto-enable if ?tab= is present for screenshot/testing
-                const hasTabParam = new URLSearchParams(window.location.search).has("tab");
-                if (hasTabParam && !verified) {
-                    const fallbackAdmin: UserProfile = {
-                        id: "admin-preview",
-                        email: "admin@net108khai.vn",
-                        emailConfirmed: true,
-                        roles: ["Admin", "CatalogManager", "InventoryManager", "SupportAgent"],
-                    };
-                    setVerified(fallbackAdmin);
-                }
+                setVerified(null);
             })
             .finally(() => {
                 if (alive) setChecking(false);
@@ -242,13 +253,10 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         setLoading(true);
         setError("");
         try {
-            const result = await api.getAdminPublishedProducts(query, currentPage);
-            if (result.items.length > 0) {
-                setProducts(result.items);
-                setTotal(result.total);
-            }
-        } catch (_) {
-            // Keep local rich multi-category catalog when backend API is offline
+            const result = await api.getAdminProducts(query, currentPage);
+            setProducts(result.items);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không tải được sản phẩm quản trị.");
         } finally {
             setLoading(false);
         }
@@ -258,6 +266,15 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         if (verified?.roles.includes("Admin")) void loadProducts(search, page);
     }, [verified, page, loadProducts]);
 
+    const loadOverview = useCallback(async () => {
+        try { setOverview(await api.getAdminOverview()); }
+        catch (err) { setError(err instanceof Error ? err.message : "Không tải được tổng quan quản trị."); }
+    }, []);
+
+    useEffect(() => {
+        if (verified?.roles.includes("Admin")) void loadOverview();
+    }, [verified, loadOverview]);
+
     const handleGateLogin = async (e: FormEvent) => {
         e.preventDefault();
         setGateError("");
@@ -265,36 +282,21 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         try {
             await api.login(normalizedEmail, gatePassword);
             const me = await api.getMe();
+            if (!me.roles.includes("Admin")) {
+                await api.logout();
+                setGateError("Tài khoản này không có quyền quản trị.");
+                return;
+            }
             setVerified(me);
             onUserUpdated(me);
-            try {
-                localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(me));
-            } catch (_) {}
+            setGatePassword("");
             return;
-        } catch (_) {
-            // Allow built-in Admin credentials when backend is offline
-            if (normalizedEmail === "admin@net108khai.vn" || normalizedEmail === "quantri@net108khai.vn" || normalizedEmail === "admin@example.com") {
-                const adminProfile: UserProfile = {
-                    id: "admin-local-01",
-                    email: normalizedEmail,
-                    emailConfirmed: true,
-                    roles: ["Admin", "CatalogManager", "InventoryManager", "SupportAgent"],
-                };
-                setVerified(adminProfile);
-                onUserUpdated(adminProfile);
-                try {
-                    localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminProfile));
-                } catch (_) {}
-            } else {
-                setGateError("Email quản trị không đúng. Vui lòng dùng: admin@net108khai.vn / Admin@123456!");
-            }
+        } catch (err) {
+            setGateError(err instanceof Error ? err.message : "Không thể đăng nhập. Vui lòng thử lại.");
         }
     };
 
     const handleLogoutAdmin = () => {
-        try {
-            localStorage.removeItem(ADMIN_STORAGE_KEY);
-        } catch (_) {}
         void api.logout();
         setVerified(null);
     };
@@ -319,30 +321,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 variants: [{ sku: newProduct.sku.trim(), name: newProduct.variantName.trim(), priceVnd: price, stock }],
             });
             await loadProducts(search, page);
-        } catch (_) {
-            // Fallback: Add directly to local state so UI works smoothly offline
-            const created: Product = {
-                id: `prod-${Date.now()}`,
-                name: newProduct.name.trim(),
-                description: newProduct.description.trim(),
-                currency: "VND",
-                category: newProduct.category,
-                model3dUrl: newProduct.model3dUrl.trim() || null,
-                variants: [
-                    {
-                        id: `var-${Date.now()}`,
-                        sku: newProduct.sku.trim(),
-                        name: newProduct.variantName.trim(),
-                        priceVnd: price,
-                        stock,
-                    },
-                ],
-            };
-            setProducts((prev) => [created, ...prev]);
-            setTotal((prev) => prev + 1);
-            setSelectedProductId(created.id);
-        } finally {
-            setBusyId("");
+            await loadOverview();
             setShowCreateProduct(false);
             setNewProduct({
                 name: "",
@@ -354,7 +333,11 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 category: newProduct.category,
                 model3dUrl: "",
             });
-            setNotice(`Đã thêm và xuất bản mặt hàng "${newProduct.name.trim()}" vào danh mục ${CATEGORY_LABELS[newProduct.category]}.`);
+            setNotice(`Đã tạo bản nháp "${newProduct.name.trim()}" trong danh mục ${CATEGORY_LABELS[newProduct.category]}.`);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không tạo được sản phẩm.");
+        } finally {
+            setBusyId("");
         }
     };
 
@@ -374,24 +357,13 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 model3dUrl: editingProduct.model3dUrl.trim(),
             });
             await loadProducts(search, page);
-        } catch (_) {
-            setProducts((prev) =>
-                prev.map((p) =>
-                    p.id === editingProduct.id
-                        ? {
-                              ...p,
-                              name: editingProduct.name.trim(),
-                              description: editingProduct.description.trim(),
-                              category: editingProduct.category,
-                              model3dUrl: editingProduct.model3dUrl.trim() || null,
-                          }
-                        : p,
-                ),
-            );
-        } finally {
-            setBusyId("");
+            await loadOverview();
             setEditingProduct(null);
             setNotice("Đã lưu cập nhật thông tin sản phẩm.");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không lưu được sản phẩm.");
+        } finally {
+            setBusyId("");
         }
     };
 
@@ -400,12 +372,11 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         try {
             await api.unpublishAdminProduct(product.id);
             await loadProducts(search, page);
-        } catch (_) {
-            setProducts((prev) => prev.filter((p) => p.id !== product.id));
-            setTotal((prev) => Math.max(0, prev - 1));
+            setNotice(`Đã ẩn mặt hàng "${product.name}" khỏi cửa hàng.`);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không ẩn được sản phẩm.");
         } finally {
             setBusyId("");
-            setNotice(`Đã ẩn mặt hàng "${product.name}" khỏi cửa hàng.`);
         }
     };
 
@@ -433,16 +404,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         </div>
                     </div>
 
-                    <div className="mt-5 rounded-2xl border border-[#B8E2C8] bg-[#E1F3E8]/70 p-4 text-xs leading-5 text-[#0E472B]">
-                        <p className="font-bold text-[#0A3824]">Thông tin tài khoản Admin cấp sẵn:</p>
-                        <p className="mt-1">
-                            • Email đăng nhập: <code className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-[#0D4A2E]">admin@net108khai.vn</code> (hoặc{" "}
-                            <code className="font-mono">quantri@net108khai.vn</code>)
-                        </p>
-                        <p className="mt-0.5">
-                            • Mật khẩu: <code className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-[#0D4A2E]">Admin@123456!</code>
-                        </p>
-                    </div>
+                    <p className="mt-5 text-sm text-[#526357]">Dùng tài khoản Admin đã được cấp trong cơ sở dữ liệu.</p>
 
                     <form onSubmit={handleGateLogin} className="mt-5 space-y-4">
                         {gateError && <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs font-medium text-rose-800">{gateError}</div>}
@@ -464,7 +426,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                 required
                                 value={gatePassword}
                                 onChange={(e) => setGatePassword(e.target.value)}
-                                placeholder="Admin@123456!"
+                                placeholder="Nhập mật khẩu"
                                 className="mt-1.5 min-h-11 w-full rounded-xl border border-[#D4DDD0] bg-white px-3.5 text-sm outline-none focus:border-[#0D4A2E]"
                             />
                         </div>
@@ -500,12 +462,12 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         return matchCat && matchQ;
     });
 
-    const variantCount = products.reduce((sum, product) => sum + product.variants.length, 0);
-    const lowStock = products.flatMap((product) => product.variants).filter((variant) => variant.stock < 5).length;
+    const lowStock = overview?.lowStockCount ?? 0;
     const selectedProduct = filteredProducts.find((product) => product.id === selectedProductId) ?? filteredProducts[0] ?? products[0];
 
     const handleSwitchSection = (id: Section) => {
         setSection(id);
+        if (id === "overview") void loadOverview();
         setError("");
         setNotice("");
         try {
@@ -524,19 +486,29 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         <span className="font-serif text-xl font-bold tracking-tight text-white group-hover:text-emerald-200 transition-colors">Net108Khai</span>
                         <span className="text-[10px] text-white/70 -mt-1">AI native Commerce · Back Office</span>
                     </button>
-
-                    <div className="hidden sm:flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-semibold text-white">
-                        <Store className="h-3.5 w-3.5 text-emerald-300" />
-                        <span>Quản trị sàn (Admin)</span>
-                        <ChevronDown className="h-3.5 w-3.5 text-white/70" />
-                    </div>
                 </div>
 
+                {/* Global Quick Search (Ctrl+K — adapted from localhost:5185) */}
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSwitchSection("products");
+                        void loadProducts(search, 1);
+                    }}
+                    className="hidden md:flex flex-1 max-w-md items-center relative"
+                >
+                    <Search className="h-4 w-4 text-white/60 absolute left-3.5 pointer-events-none" />
+                    <input
+                        ref={quickSearchRef}
+                        type="search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Tìm nhanh phiếu, SKU, sản phẩm... (Ctrl+K)"
+                        className="w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-4 py-1.5 text-xs text-white placeholder:text-white/55 outline-none focus:border-emerald-300 focus:bg-white/15 transition-colors"
+                    />
+                </form>
+
                 <div className="flex items-center gap-2.5 text-white/85">
-                    <a href="/read" className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
-                        <BookOpen className="h-3.5 w-3.5 text-emerald-300" />
-                        <span>Thư viện đọc sách 3D</span>
-                    </a>
                     <button
                         type="button"
                         onClick={onBack}
@@ -574,6 +546,228 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 <nav aria-label="Quản trị" className="bg-[#0A3824] px-3 py-4 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto border-b lg:border-b-0 border-white/10">
                     {nav.map((item) => {
                         const isActive = section === item.id || (section === "stock" && item.id === "warehouses");
+                        if (item.id === "products") {
+                            return (
+                                <div key={item.id} className="flex flex-col shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (section !== "products") {
+                                                handleSwitchSection("products");
+                                                setProductsMenuOpen(true);
+                                            } else {
+                                                setProductsMenuOpen((prev) => !prev);
+                                            }
+                                        }}
+                                        aria-expanded={productsMenuOpen}
+                                        aria-current={isActive ? "page" : undefined}
+                                        className={`inline-flex min-h-10 w-full shrink-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                                            isActive
+                                                ? "bg-[#215B3F] text-white font-semibold shadow-xs border border-white/15"
+                                                : "text-white/75 hover:bg-white/10 hover:text-white"
+                                        }`}
+                                    >
+                                        <span className="inline-flex items-center gap-3">
+                                            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span className="whitespace-nowrap">{item.label}</span>
+                                        </span>
+                                        {productsMenuOpen ? (
+                                            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        ) : (
+                                            <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        )}
+                                    </button>
+                                    {productsMenuOpen && (
+                                        <div className="mt-1 ml-4 pl-2.5 border-l border-white/15 flex lg:flex-col gap-0.5">
+                                            {PRODUCT_SUBMENU.map((sub) => {
+                                                const subActive = section === "products" && categoryFilter === sub.key;
+                                                const SubIcon = sub.icon;
+                                                return (
+                                                    <button
+                                                        key={sub.key}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            handleSwitchSection("products");
+                                                            setCategoryFilter(sub.key);
+                                                            if (sub.key !== "all") {
+                                                                const nextCat = sub.key;
+                                                                setNewProduct((prev) => ({ ...prev, category: nextCat }));
+                                                            }
+                                                        }}
+                                                        className={`inline-flex min-h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                                                            subActive
+                                                                ? "bg-white/15 text-emerald-200 font-semibold"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                        }`}
+                                                    >
+                                                        <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                                                        <span className="whitespace-nowrap">{sub.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }
+                        if (item.id === "warehouses") {
+                            const whGroupActive =
+                                section === "warehouses" ||
+                                section === "stock" ||
+                                WAREHOUSE_OP_TABS.includes(section as WarehouseOpTab);
+                            return (
+                                <div key={item.id} className="flex flex-col shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setWarehouseMenuOpen((prev) => !prev)}
+                                        aria-expanded={warehouseMenuOpen}
+                                        className={`inline-flex min-h-10 w-full shrink-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                                            whGroupActive
+                                                ? "bg-[#215B3F] text-white font-semibold shadow-xs border border-white/15"
+                                                : "text-white/75 hover:bg-white/10 hover:text-white"
+                                        }`}
+                                    >
+                                        <span className="inline-flex items-center gap-3">
+                                            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span className="whitespace-nowrap">Nghiệp vụ kho</span>
+                                        </span>
+                                        {warehouseMenuOpen ? (
+                                            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        ) : (
+                                            <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        )}
+                                    </button>
+                                    {warehouseMenuOpen && (
+                                        <div className="mt-1 ml-4 pl-2.5 border-l border-white/15 flex lg:flex-col gap-0.5">
+                                            {WAREHOUSE_SUBMENU.map((sub) => {
+                                                const subActive =
+                                                    section === sub.id ||
+                                                    (section === "stock" && sub.id === "warehouses");
+                                                const SubIcon = sub.icon;
+                                                return (
+                                                    <button
+                                                        key={sub.id}
+                                                        type="button"
+                                                        onClick={() => handleSwitchSection(sub.id)}
+                                                        className={`inline-flex min-h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                                                            subActive
+                                                                ? "bg-white/15 text-emerald-200 font-semibold"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                        }`}
+                                                    >
+                                                        <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                                                        <span className="whitespace-nowrap">{sub.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }
+                        if (item.id === "reports") {
+                            const repGroupActive = section === "reports" || section === "turnover";
+                            return (
+                                <div key={item.id} className="flex flex-col shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setReportMenuOpen((prev) => !prev)}
+                                        aria-expanded={reportMenuOpen}
+                                        className={`inline-flex min-h-10 w-full shrink-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                                            repGroupActive
+                                                ? "bg-[#215B3F] text-white font-semibold shadow-xs border border-white/15"
+                                                : "text-white/75 hover:bg-white/10 hover:text-white"
+                                        }`}
+                                    >
+                                        <span className="inline-flex items-center gap-3">
+                                            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span className="whitespace-nowrap">Báo cáo &amp; Phân tích</span>
+                                        </span>
+                                        {reportMenuOpen ? (
+                                            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        ) : (
+                                            <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        )}
+                                    </button>
+                                    {reportMenuOpen && (
+                                        <div className="mt-1 ml-4 pl-2.5 border-l border-white/15 flex lg:flex-col gap-0.5">
+                                            {REPORT_SUBMENU.map((sub) => {
+                                                const subActive = section === sub.id;
+                                                const SubIcon = sub.icon;
+                                                return (
+                                                    <button
+                                                        key={sub.id}
+                                                        type="button"
+                                                        onClick={() => handleSwitchSection(sub.id)}
+                                                        className={`inline-flex min-h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                                                            subActive
+                                                                ? "bg-white/15 text-emerald-200 font-semibold"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                        }`}
+                                                    >
+                                                        <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                                                        <span className="whitespace-nowrap">{sub.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }
+                        if (item.id === "settings") {
+                            const sysGroupActive =
+                                section === "settings" ||
+                                section === "users" ||
+                                SYSTEM_OP_TABS.includes(section as SystemOpTab);
+                            return (
+                                <div key={item.id} className="flex flex-col shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSystemMenuOpen((prev) => !prev)}
+                                        aria-expanded={systemMenuOpen}
+                                        className={`inline-flex min-h-10 w-full shrink-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                                            sysGroupActive
+                                                ? "bg-[#215B3F] text-white font-semibold shadow-xs border border-white/15"
+                                                : "text-white/75 hover:bg-white/10 hover:text-white"
+                                        }`}
+                                    >
+                                        <span className="inline-flex items-center gap-3">
+                                            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span className="whitespace-nowrap">Quản trị hệ thống</span>
+                                        </span>
+                                        {systemMenuOpen ? (
+                                            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        ) : (
+                                            <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                        )}
+                                    </button>
+                                    {systemMenuOpen && (
+                                        <div className="mt-1 ml-4 pl-2.5 border-l border-white/15 flex lg:flex-col gap-0.5">
+                                            {SYSTEM_SUBMENU.map((sub) => {
+                                                const subActive = section === sub.id;
+                                                const SubIcon = sub.icon;
+                                                return (
+                                                    <button
+                                                        key={sub.id}
+                                                        type="button"
+                                                        onClick={() => handleSwitchSection(sub.id)}
+                                                        className={`inline-flex min-h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                                                            subActive
+                                                                ? "bg-white/15 text-emerald-200 font-semibold"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                        }`}
+                                                    >
+                                                        <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                                                        <span className="whitespace-nowrap">{sub.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }
                         return (
                             <button
                                 key={item.id}
@@ -610,37 +804,17 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                     {/* 1. TỔNG QUAN NỀN TẢNG */}
                     {section === "overview" && (
                         <>
-                            <div className="flex flex-wrap items-end justify-between gap-3">
-                                <div>
-                                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14291D]">Tổng quan nền tảng AI Native Commerce</h1>
-                                    <p className="mt-1 text-sm text-[#5B695E]">Quản trị tập trung các mặt hàng: Quần áo, Văn phòng phẩm, Đồ dùng & Dụng cụ, Đọc sách online & Xem sách 3D.</p>
-                                </div>
-                                <button
-                                    onClick={() => void loadProducts(search, page)}
-                                    disabled={loading}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#D4DDD0] bg-white px-4 text-xs font-semibold hover:bg-[#F5F7F2] disabled:opacity-50 cursor-pointer"
-                                >
-                                    <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-                                    <span>Đồng bộ dữ liệu</span>
-                                </button>
-                            </div>
-
-                            {/* 4 KPI Cards */}
-                            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                                {[
-                                    { label: "Sản phẩm toàn sàn", value: total, note: `${variantCount} biến thể SKU đang bán`, icon: Package },
-                                    { label: "Đơn hàng mới", value: "48", note: "Quần áo, VPP, Dụng cụ & Sách", icon: ClipboardList },
-                                    { label: "Thư viện Đọc online & 3D", value: "12", note: "Tác phẩm có chương đọc mẫu & 3D", icon: BookOpen },
-                                    { label: "Kho & Điểm lưu trữ", value: "3 kho", note: `${lowStock} mã SKU sắp hết hàng`, icon: Warehouse },
-                                ].map((card) => (
-                                    <div key={card.label} className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 shadow-2xs">
-                                        <card.icon className="h-6 w-6 text-[#946624]" aria-hidden="true" />
-                                        <p className="mt-3 font-serif text-lg font-semibold text-[#203729]">{card.label}</p>
-                                        <p className="mt-1 text-3xl font-bold tabular-nums text-[#14291D]">{loading ? "…" : card.value}</p>
-                                        <p className="mt-1 text-xs text-[#617064]">{card.note}</p>
-                                    </div>
-                                ))}
-                            </div>
+                            <AdminOverviewDashboard
+                                overview={overview}
+                                products={products}
+                                loading={loading}
+                                onSync={() => void loadProducts(search, page)}
+                                onOpenCreateProduct={() => {
+                                    handleSwitchSection("products");
+                                    setShowCreateProduct(true);
+                                }}
+                                onNavigateSection={(target) => handleSwitchSection(target)}
+                            />
 
                             {/* 5 Core Domain Pillars of User's Project */}
                             <section className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 shadow-2xs">
@@ -729,14 +903,12 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                     </div>
                                     <div className="mt-4 space-y-3 text-xs leading-5 text-[#2C3A2F]">
                                         <div className="rounded-xl border border-[#E6ECE2] bg-white p-3.5">
-                                            <p className="font-bold text-[#0D4A2E]">1. Xu hướng mua kèm Quần áo + Văn phòng phẩm</p>
-                                            <p className="mt-1 text-[#5B695E]">
-                                                Khách mua Áo Hoodie Net108 Studio thường thêm Sổ tay chấm dot A5 vào giỏ. Đề xuất bật combo giảm 10% tại mục Sản phẩm.
-                                            </p>
+                                            <p className="font-bold text-[#0D4A2E]">Tình trạng danh mục</p>
+                                            <p className="mt-1 text-[#5B695E]">{overview ? `${overview.productCount} sản phẩm và ${overview.skuCount} SKU trong hệ thống.` : "Đang tải dữ liệu vận hành."}</p>
                                         </div>
                                         <div className="rounded-xl border border-[#E6ECE2] bg-white p-3.5">
                                             <p className="font-bold text-[#946624]">2. Cảnh báo tồn kho thấp ({lowStock} SKU)</p>
-                                            <p className="mt-1 text-[#5B695E]">Mã BK-002 (Đọc sâu, hiểu nhanh) và ST-202 (Bộ 5 Bút Gel) còn dưới 5 sản phẩm. Cần bổ sung tại phân hệ Kho & Tồn.</p>
+                                            <p className="mt-1 text-[#5B695E]">{overview ? `${lowStock} SKU còn từ 1 đến 5; ${overview.outOfStockCount} SKU đã hết hàng. Mở Kho & Tồn để xem chi tiết.` : "Đang tải cảnh báo tồn kho."}</p>
                                         </div>
                                     </div>
                                 </section>
@@ -746,10 +918,10 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                     <p className="mt-1 text-xs text-[#5B695E]">Mở nhanh các phân hệ quản trị để duyệt yêu cầu.</p>
                                     <div className="mt-4 divide-y divide-[#E5E9DE]">
                                         {[
-                                            { label: "Duyệt đơn hàng Quần áo, VPP & Sách mới", id: "orders" as Section, badge: "2 đơn chờ", icon: ClipboardList },
-                                            { label: "Phê duyệt chương Sách đọc mẫu & Xem 3D", id: "books" as Section, badge: "1 bản thảo", icon: BookOpen },
+                                            { label: "Xem đơn hàng đang chờ", id: "orders" as Section, badge: `${overview?.pendingOrderCount ?? "—"} đơn`, icon: ClipboardList },
+                                            { label: "Mở quản lý sách", id: "books" as Section, badge: "Mở", icon: BookOpen },
                                             { label: "Điều chỉnh tồn kho SKU sắp hết", id: "warehouses" as Section, badge: `${lowStock} SKU`, icon: Boxes },
-                                            { label: "Phản hồi yêu cầu đổi size áo & đổi trả sách", id: "support" as Section, badge: "3 yêu cầu", icon: Headphones },
+                                            { label: "Mở hỗ trợ khách hàng", id: "support" as Section, badge: "Mở", icon: Headphones },
                                         ].map((item) => (
                                             <button
                                                 key={item.id}
@@ -1077,7 +1249,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                         <>
                                             <p className="mt-4 font-bold text-[#14291D]">{selectedProduct.name}</p>
                                             <div className="mt-2 flex flex-wrap gap-2">
-                                                <span className="inline-block rounded-full bg-[#E1F3E8] border border-[#B8E2C8] px-3 py-0.5 text-xs font-semibold text-[#0E5A36]">Đã đăng</span>
+                                                <span className="inline-block rounded-full bg-[#E1F3E8] border border-[#B8E2C8] px-3 py-0.5 text-xs font-semibold text-[#0E5A36]">{selectedProduct.isPublished ? "Đã đăng" : "Bản nháp"}</span>
                                                 {selectedProduct.category && (
                                                     <span className="inline-block rounded-full bg-[#FBF2DC] border border-[#DFC28B] px-3 py-0.5 text-xs font-semibold text-[#6B4812]">
                                                         {CATEGORY_LABELS[selectedProduct.category]}
@@ -1139,8 +1311,34 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                     {/* 3. KHO & TỒN */}
                     {section === "stock" && <AdminStockView />}
 
+                    {/* 3B. NGHIỆP VỤ KHO CHUYÊN SÂU (TỪ LOCALHOST:5185) */}
+                    {WAREHOUSE_OP_TABS.includes(section as WarehouseOpTab) && (
+                        <AdminWarehouseOpsView
+                            activeTab={section as WarehouseOpTab}
+                            products={products}
+                            onRecordAudit={recordAudit}
+                        />
+                    )}
+
+                    {/* 3C. QUẢN TRỊ HỆ THỐNG CHUYÊN SÂU (TỪ LOCALHOST:5185) */}
+                    {SYSTEM_OP_TABS.includes(section as SystemOpTab) && (
+                        <AdminSystemOpsView
+                            activeTab={section as SystemOpTab}
+                            products={products}
+                            auditLogs={auditLogs}
+                            actorEmail={verified.email}
+                            onRecordAudit={recordAudit}
+                        />
+                    )}
+
                     {/* 4. CÁC PHÂN HỆ CHUYÊN SÂU KHÁC */}
-                    {section !== "overview" && section !== "products" && section !== "stock" && <AdminModulePreview section={section} />}
+                    {section !== "overview" &&
+                        section !== "products" &&
+                        section !== "stock" &&
+                        !WAREHOUSE_OP_TABS.includes(section as WarehouseOpTab) &&
+                        !SYSTEM_OP_TABS.includes(section as SystemOpTab) && (
+                            <AdminModulePreview section={section as PendingSection} />
+                        )}
                 </main>
             </div>
         </div>

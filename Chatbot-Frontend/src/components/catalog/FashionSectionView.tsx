@@ -7,7 +7,6 @@ import {
   ChevronRight,
   LayoutGrid,
   List,
-  Shirt,
   ShoppingBag,
   Check,
   Plus,
@@ -59,17 +58,23 @@ const MIMOSA_COLOR_PALETTE = [
 ] as const;
 
 const SUB_CATEGORIES: { key: SubCategoryKey; label: string; viLabel: string; count: number }[] = [
-  { key: 'all', label: 'All Clothing', viLabel: 'Tất cả trang phục', count: 132 },
-  { key: 'tops', label: 'Tops', viLabel: 'Áo kiểu & Len', count: 28 },
-  { key: 'shirts', label: 'Shirts & Blouses', viLabel: 'Sơ mi & Blouse', count: 24 },
-  { key: 'dresses', label: 'Dresses', viLabel: 'Váy & Đầm', count: 19 },
-  { key: 'outerwear', label: 'Outerwear', viLabel: 'Áo khoác & Blazer', count: 22 },
-  { key: 'bottoms', label: 'Bottoms', viLabel: 'Quần & Chân váy', count: 25 },
-  { key: 'sets', label: 'Sets', viLabel: 'Set bộ phối sẵn', count: 14 },
+  { key: 'all', label: 'Tất cả trang phục', viLabel: 'Tất cả trang phục', count: 132 },
+  { key: 'tops', label: 'Áo kiểu & Len', viLabel: 'Áo kiểu & Len', count: 28 },
+  { key: 'shirts', label: 'Áo sơ mi & Blouse', viLabel: 'Áo sơ mi & Blouse', count: 24 },
+  { key: 'dresses', label: 'Váy & Đầm', viLabel: 'Váy & Đầm', count: 19 },
+  { key: 'outerwear', label: 'Áo khoác & Blazer', viLabel: 'Áo khoác & Blazer', count: 22 },
+  { key: 'bottoms', label: 'Quần & Chân váy', viLabel: 'Quần & Chân váy', count: 25 },
+  { key: 'sets', label: 'Set bộ phối sẵn', viLabel: 'Set bộ phối sẵn', count: 14 },
 ];
 
 const SIZES: SizeKey[] = ['XS', 'S', 'M', 'L', 'XL'];
-const MATERIALS: MaterialKey[] = ['Cotton', 'Linen', 'Knit', 'Denim', 'Others'];
+const MATERIALS: { key: MaterialKey; label: string }[] = [
+  { key: 'Cotton', label: 'Vải Cotton' },
+  { key: 'Linen', label: 'Vải Linen' },
+  { key: 'Knit', label: 'Len dệt kim' },
+  { key: 'Denim', label: 'Vải Denim' },
+  { key: 'Others', label: 'Chất liệu khác' },
+];
 
 const formatMimosaPrice = (priceVnd: number) => `₫${priceVnd.toLocaleString('en-US')}`;
 
@@ -378,11 +383,11 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
           <nav aria-label="Bộ sưu tập Mimosa Joy" className="flex items-center gap-6 sm:gap-9 text-xs sm:text-[14px]">
             {(
               [
-                { key: 'women', label: 'Women' },
-                { key: 'men', label: 'Men' },
-                { key: 'new-in', label: 'New In' },
-                { key: 'best-sellers', label: 'Best Sellers' },
-                { key: 'sale', label: 'Sale' },
+                { key: 'women', label: 'Thời trang Nữ' },
+                { key: 'men', label: 'Thời trang Nam' },
+                { key: 'new-in', label: 'Hàng mới về' },
+                { key: 'best-sellers', label: 'Bán chạy nhất' },
+                { key: 'sale', label: 'Khuyến mãi' },
               ] as { key: CollectionTabKey; label: string }[]
             ).map((tab) => {
               const isActive = activeCollectionTab === tab.key;
@@ -411,61 +416,76 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
         </div>
       </div>
 
-      {/* 2. HERO BANNER: WOMEN'S CLOTHING (Matching Image 2 Hero) */}
-      <section className="relative overflow-hidden border-b border-[#E6D6C1] bg-gradient-to-r from-[#F4E8D9] via-[#EFE0CC] to-[#EAD7BE]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[260px] sm:min-h-[300px]">
-            {/* Left Editorial Typography */}
-            <div className="lg:col-span-5 py-7 sm:py-10 z-10">
-              {/* Breadcrumb */}
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#7A6251] mb-4">
-                <button
-                  type="button"
-                  onClick={onBackToHome}
-                  className="hover:text-[#3A241B] hover:underline cursor-pointer"
-                >
-                  Home
-                </button>
-                <span>›</span>
-                <span className="capitalize">{activeCollectionTab.replace('-', ' ')}</span>
-                <span>›</span>
-                <span className="font-medium text-[#4A3529]">Clothing</span>
-              </nav>
+      {/* 2. HERO BANNER: WOMEN'S CLOTHING (Compact & Uncropped matching Image 4) */}
+      <section className="relative overflow-hidden border-b border-[#E6D6C1] bg-[#F6EEE2]">
+        <div className="mx-auto max-w-[1280px] relative h-[255px] sm:h-[285px] flex items-center px-4 sm:px-8">
+          {/* Right/Center Mimosa Joy Illustration (object-contain so nothing is zoomed or cropped) */}
+          <div className="mimosa-hero-art-frame hidden lg:flex items-end justify-center absolute inset-y-0 right-6 w-[72%] pointer-events-none select-none overflow-hidden">
+            <img
+              src="/assets/fashion/mimosa-hero-seamless.png"
+              alt="Mimosa Joy — Running with a bright yellow bouquet"
+              className="mimosa-hero-img h-full w-auto max-w-full object-contain object-bottom"
+            />
+          </div>
 
-              <h1 className="font-serif text-4xl sm:text-[54px] leading-[1.06] tracking-tight">
-                <span className="block text-[#3A241B]">
-                  {activeCollectionTab === 'men'
-                    ? "Men's"
-                    : activeCollectionTab === 'new-in'
-                    ? 'New Season'
-                    : activeCollectionTab === 'best-sellers'
-                    ? 'Signature'
-                    : activeCollectionTab === 'sale'
-                    ? 'Seasonal'
-                    : "Women's"}
-                </span>
-                <span className="block text-[#E2AC26] mt-0.5">Clothing</span>
-              </h1>
+          {/* Left Editorial Typography */}
+          <div className="relative z-10 w-full lg:w-[36%] py-4">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#7A6251] mb-3">
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="hover:text-[#3A241B] hover:underline cursor-pointer"
+              >
+                Trang chủ
+              </button>
+              <span>›</span>
+              <span>
+                {activeCollectionTab === 'men'
+                  ? 'Thời trang Nam'
+                  : activeCollectionTab === 'new-in'
+                  ? 'Hàng mới về'
+                  : activeCollectionTab === 'best-sellers'
+                  ? 'Bán chạy nhất'
+                  : activeCollectionTab === 'sale'
+                  ? 'Khuyến mãi'
+                  : 'Thời trang Nữ'}
+              </span>
+              <span>›</span>
+              <span className="font-medium text-[#4A3529]">Trang phục</span>
+            </nav>
 
-              <p className="mt-4 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#5B4639] leading-relaxed">
-                EVERYDAY PIECES
-                <br />
-                FOR A BRIGHTER YOU
-              </p>
+            <h1 className="font-serif text-4xl sm:text-[48px] leading-[1.05] tracking-tight">
+              <span className="block text-[#3A241B]">
+                {activeCollectionTab === 'men'
+                  ? 'Thời trang'
+                  : activeCollectionTab === 'new-in'
+                  ? 'Bộ sưu tập'
+                  : activeCollectionTab === 'best-sellers'
+                  ? 'Thiết kế'
+                  : activeCollectionTab === 'sale'
+                  ? 'Ưu đãi'
+                  : 'Thời trang'}
+              </span>
+              <span className="block text-[#E2AC26] mt-0.5">
+                {activeCollectionTab === 'men'
+                  ? 'Nam'
+                  : activeCollectionTab === 'new-in'
+                  ? 'Hàng Mới'
+                  : activeCollectionTab === 'best-sellers'
+                  ? 'Bán Chạy'
+                  : activeCollectionTab === 'sale'
+                  ? 'Theo Mùa'
+                  : 'Nữ'}
+              </span>
+            </h1>
 
-              <div className="mt-4 w-9 h-[1.5px] bg-[#3A241B]" />
-            </div>
+            <p className="mt-4 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#5B4639] leading-relaxed">
+              TRANG PHỤC MỖI NGÀY
+              <br />
+              CHO NGÀY THÊM RẠNG RỠ
+            </p>
 
-            {/* Right Mimosa Joy Illustration */}
-            <div className="lg:col-span-7 relative h-full flex items-end justify-end py-3 lg:py-0">
-              <div className="mimosa-hero-art-frame w-full overflow-hidden rounded-2xl lg:rounded-none">
-                <img
-                  src="/assets/fashion/mimosa-hero-illustration.jpg"
-                  alt="Mimosa Joy — Running with a bright yellow bouquet"
-                  className="mimosa-hero-img w-full max-h-[300px] sm:max-h-[320px] object-cover object-center mix-blend-multiply select-none pointer-events-none"
-                />
-              </div>
-            </div>
+            <div className="mt-4 w-10 h-[1.5px] bg-[#3A241B]" />
           </div>
         </div>
       </section>
@@ -473,16 +493,16 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
       {/* 3. MAIN 2-COLUMN CONTENT: LEFT SIDEBAR FILTERS + RIGHT 4-COLUMN PRODUCT GRID */}
       <main className="mx-auto max-w-[1280px] px-4 sm:px-8 py-8 sm:py-10">
         <div className="flex flex-col lg:flex-row gap-8 xl:gap-10 items-start">
-          {/* LEFT SIDEBAR (Categories, Size, Color, Price, Material) */}
-          <aside className="w-full lg:w-[240px] shrink-0 space-y-6 select-none">
+          {/* LEFT SIDEBAR (Categories, Size, Color, Price, Material — Unified Card Style) */}
+          <aside className="w-full lg:w-[250px] shrink-0 rounded-2xl border border-[#E4D9C8] bg-[#FCF9F3] p-5 space-y-5 select-none shadow-2xs">
             {/* Filter Group 1: Categories */}
-            <div className="border-b border-[#E6D7C3] pb-5">
+            <div className="border-b border-[#E9DFCF] pb-4">
               <button
                 type="button"
                 onClick={() => toggleSection('categories')}
-                className="w-full flex items-center justify-between text-[15px] font-bold text-[#2F1E16] mb-3 cursor-pointer"
+                className="w-full flex items-center justify-between text-sm font-bold text-[#2F1E16] mb-2.5 cursor-pointer"
               >
-                <span>Categories</span>
+                <span>Danh mục</span>
                 {openSections.categories ? (
                   <ChevronUp className="w-4 h-4 text-[#6E5646]" />
                 ) : (
@@ -491,7 +511,7 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
               </button>
 
               {openSections.categories && (
-                <ul className="space-y-1">
+                <ul className="space-y-1.5 text-xs">
                   {SUB_CATEGORIES.map((cat) => {
                     const isSelected = activeSubCategory === cat.key;
                     return (
@@ -499,15 +519,21 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setActiveSubCategory(cat.key)}
-                          className={`w-full flex items-center justify-between px-3.5 py-2 rounded-full text-[13px] transition-all cursor-pointer ${
-                            isSelected
-                              ? 'bg-[#EADAC5] font-bold text-[#2F1E16] shadow-2xs'
-                              : 'text-[#5A4638] hover:bg-[#F1E4D3]/60 hover:text-[#2F1E16]'
-                          }`}
+                          className="w-full flex items-center justify-between py-0.5 text-left hover:text-[#2F1E16] cursor-pointer"
                         >
-                          <span className="flex items-center gap-2.5">
-                            <Shirt className="w-3.5 h-3.5 text-[#6D5240]" />
-                            <span>{cat.label}</span>
+                          <span className="flex items-center gap-2">
+                            <span
+                              className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center ${
+                                isSelected
+                                  ? 'bg-[#3A241B] border-[#3A241B] text-white'
+                                  : 'border-[#C8BFA9] bg-white'
+                              }`}
+                            >
+                              {isSelected && <Check className="w-2.5 h-2.5" />}
+                            </span>
+                            <span className={isSelected ? 'font-bold text-[#2F1E16]' : 'text-[#5A4638]'}>
+                              {cat.label}
+                            </span>
                           </span>
                         </button>
                       </li>
@@ -518,13 +544,13 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
             </div>
 
             {/* Filter Group 2: Size */}
-            <div className="border-b border-[#E6D7C3] pb-5">
+            <div className="border-b border-[#E9DFCF] pb-4">
               <button
                 type="button"
                 onClick={() => toggleSection('size')}
-                className="w-full flex items-center justify-between text-[15px] font-bold text-[#2F1E16] mb-3 cursor-pointer"
+                className="w-full flex items-center justify-between text-sm font-bold text-[#2F1E16] mb-2.5 cursor-pointer"
               >
-                <span>Size</span>
+                <span>Kích cỡ</span>
                 {openSections.size ? (
                   <ChevronUp className="w-4 h-4 text-[#6E5646]" />
                 ) : (
@@ -541,10 +567,10 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                         key={sz}
                         type="button"
                         onClick={() => handleToggleSize(sz)}
-                        className={`min-w-[40px] h-8 px-2.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`min-w-[38px] h-8 px-2.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                           active
                             ? 'border-[#3A241B] bg-[#3A241B] text-[#FAF3E8]'
-                            : 'border-[#DFCEB9] bg-[#FBF6EE] text-[#4A372B] hover:border-[#B59A7D]'
+                            : 'border-[#DCD2C0] bg-white text-[#4A372B] hover:border-[#B59A7D]'
                         }`}
                       >
                         {sz}
@@ -556,13 +582,13 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
             </div>
 
             {/* Filter Group 3: Color */}
-            <div className="border-b border-[#E6D7C3] pb-5">
+            <div className="border-b border-[#E9DFCF] pb-4">
               <button
                 type="button"
                 onClick={() => toggleSection('color')}
-                className="w-full flex items-center justify-between text-[15px] font-bold text-[#2F1E16] mb-3 cursor-pointer"
+                className="w-full flex items-center justify-between text-sm font-bold text-[#2F1E16] mb-2.5 cursor-pointer"
               >
-                <span>Color</span>
+                <span>Màu sắc</span>
                 {openSections.color ? (
                   <ChevronUp className="w-4 h-4 text-[#6E5646]" />
                 ) : (
@@ -571,7 +597,7 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
               </button>
 
               {openSections.color && (
-                <div className="flex items-center flex-wrap gap-2.5">
+                <div className="flex items-center flex-wrap gap-2">
                   {MIMOSA_COLOR_PALETTE.map((c) => {
                     const isSelected = selectedColorHex === c.hex;
                     return (
@@ -581,8 +607,8 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                         onClick={() => setSelectedColorHex(isSelected ? null : c.hex)}
                         title={c.name}
                         style={{ backgroundColor: c.hex }}
-                        className={`w-6 h-6 rounded-full border border-black/15 transition-transform cursor-pointer ${
-                          isSelected ? 'ring-2 ring-[#3A241B] ring-offset-2 ring-offset-[#FAF3E8] scale-110' : 'hover:scale-105'
+                        className={`w-5 h-5 rounded-full border border-black/15 transition-transform cursor-pointer ${
+                          isSelected ? 'ring-2 ring-[#3A241B] ring-offset-2 scale-110' : 'hover:scale-105'
                         }`}
                       />
                     );
@@ -591,22 +617,22 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                     type="button"
                     onClick={() => setSelectedColorHex(null)}
                     title="Tất cả màu sắc"
-                    className="w-6 h-6 rounded-full border border-[#C5B097] bg-[#FBF6EE] text-[#5A4638] flex items-center justify-center hover:bg-[#EADAC5] transition-colors cursor-pointer"
+                    className="w-5 h-5 rounded-full border border-[#C8BFA9] bg-white text-[#5A4638] flex items-center justify-center hover:bg-[#EADAC5] transition-colors cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3 h-3" />
                   </button>
                 </div>
               )}
             </div>
 
             {/* Filter Group 4: Price */}
-            <div className="border-b border-[#E6D7C3] pb-5">
+            <div className="border-b border-[#E9DFCF] pb-4">
               <button
                 type="button"
                 onClick={() => toggleSection('price')}
-                className="w-full flex items-center justify-between text-[15px] font-bold text-[#2F1E16] mb-3 cursor-pointer"
+                className="w-full flex items-center justify-between text-sm font-bold text-[#2F1E16] mb-2.5 cursor-pointer"
               >
-                <span>Price</span>
+                <span>Giá</span>
                 {openSections.price ? (
                   <ChevronUp className="w-4 h-4 text-[#6E5646]" />
                 ) : (
@@ -615,39 +641,36 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
               </button>
 
               {openSections.price && (
-                <div className="space-y-3">
-                  <div className="relative pt-1">
-                    <input
-                      type="range"
-                      min={200000}
-                      max={2000000}
-                      step={50000}
-                      value={maxPrice}
-                      onChange={(e) => setMaxPrice(Number(e.target.value))}
-                      className="w-full accent-[#E5B22A] h-1.5 bg-[#E2D2BE] rounded-lg cursor-pointer"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex-1 rounded-lg border border-[#DFCEB9] bg-[#FBF6EE] px-2.5 py-1.5 text-[#4A372B] font-medium">
-                      ₫0
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <div className="flex-1 rounded-lg border border-[#DCD2C0] bg-white px-2.5 py-1.5 text-[#5A4638]">
+                      0 VNĐ
                     </div>
-                    <span className="text-[#8C7462]">–</span>
-                    <div className="flex-1 rounded-lg border border-[#DFCEB9] bg-[#FBF6EE] px-2.5 py-1.5 text-[#4A372B] font-medium text-right">
-                      {formatMimosaPrice(maxPrice)}
+                    <div className="flex-1 rounded-lg border border-[#DCD2C0] bg-white px-2.5 py-1.5 text-[#2F1E16] font-semibold text-right">
+                      {maxPrice.toLocaleString('vi-VN')} VNĐ
                     </div>
                   </div>
+                  <input
+                    type="range"
+                    min={200000}
+                    max={2000000}
+                    step={50000}
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    className="w-full accent-[#3A241B] h-1.5 bg-[#DFD7C8] rounded-lg cursor-pointer"
+                  />
                 </div>
               )}
             </div>
 
             {/* Filter Group 5: Material */}
-            <div className="pb-2">
+            <div>
               <button
                 type="button"
                 onClick={() => toggleSection('material')}
-                className="w-full flex items-center justify-between text-[15px] font-bold text-[#2F1E16] mb-3 cursor-pointer"
+                className="w-full flex items-center justify-between text-sm font-bold text-[#2F1E16] mb-2.5 cursor-pointer"
               >
-                <span>Material</span>
+                <span>Chất liệu</span>
                 {openSections.material ? (
                   <ChevronUp className="w-4 h-4 text-[#6E5646]" />
                 ) : (
@@ -656,25 +679,25 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
               </button>
 
               {openSections.material && (
-                <div className="space-y-2">
+                <div className="space-y-1.5 text-xs">
                   {MATERIALS.map((mat) => {
-                    const checked = selectedMaterials.includes(mat);
+                    const checked = selectedMaterials.includes(mat.key);
                     return (
                       <label
-                        key={mat}
-                        onClick={() => handleToggleMaterial(mat)}
-                        className="flex items-center gap-2.5 text-[13px] text-[#5A4638] hover:text-[#2F1E16] cursor-pointer"
+                        key={mat.key}
+                        onClick={() => handleToggleMaterial(mat.key)}
+                        className="flex items-center gap-2 text-[#5A4638] hover:text-[#2F1E16] cursor-pointer"
                       >
                         <span
-                          className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
+                          className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
                             checked
                               ? 'bg-[#3A241B] border-[#3A241B] text-white'
-                              : 'border-[#C5B097] bg-[#FBF6EE]'
+                              : 'border-[#C8BFA9] bg-white'
                           }`}
                         >
-                          {checked && <Check className="w-3 h-3" />}
+                          {checked && <Check className="w-2.5 h-2.5" />}
                         </span>
-                        <span>{mat}</span>
+                        <span>{mat.label}</span>
                       </label>
                     );
                   })}
@@ -697,28 +720,28 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 text-xs sm:text-[13px] text-[#5A4638]">
-                  <span>Sort by:</span>
+                <div className="flex items-center gap-2 text-xs text-[#5A4638]">
+                  <span>Sắp xếp theo:</span>
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as any)}
-                    className="rounded-lg border border-transparent hover:border-[#DFCEB9] bg-transparent py-1 pl-2 pr-6 font-semibold text-[#2F1E16] focus:outline-none cursor-pointer"
+                    className="rounded-lg border border-[#DCD2C0] bg-white px-3 py-1.5 text-xs font-semibold text-[#2F1E16] cursor-pointer"
                   >
-                    <option value="newest">Newest</option>
-                    <option value="popular">Best Selling</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
+                    <option value="newest">Mới nhất</option>
+                    <option value="popular">Bán chạy nhất</option>
+                    <option value="price-asc">Giá thấp đến cao</option>
+                    <option value="price-desc">Giá cao đến thấp</option>
                   </select>
                 </div>
 
                 {/* Grid / List View Buttons */}
-                <div className="flex items-center rounded-xl bg-[#EFE2D0] p-1">
+                <div className="flex items-center rounded-lg border border-[#DCD2C0] bg-white p-0.5">
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                       viewMode === 'grid'
-                        ? 'bg-[#DEC9AE] text-[#2F1E16] shadow-2xs'
+                        ? 'bg-[#EFE4D4] text-[#3A241B]'
                         : 'text-[#6E5646] hover:text-[#2F1E16]'
                     }`}
                     title="Hiển thị dạng lưới"
@@ -728,9 +751,9 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setViewMode('list')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                       viewMode === 'list'
-                        ? 'bg-[#DEC9AE] text-[#2F1E16] shadow-2xs'
+                        ? 'bg-[#EFE4D4] text-[#3A241B]'
                         : 'text-[#6E5646] hover:text-[#2F1E16]'
                     }`}
                     title="Hiển thị dạng danh sách"
@@ -847,7 +870,7 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                         {/* Top-left New In / Best Seller Golden Pill Badge */}
                         {item.badge && (
                           <span className="absolute top-3 left-3 rounded-full bg-[#E5B22A] px-3 py-1 text-[11px] font-bold text-[#3A241B] shadow-2xs">
-                            {item.badge}
+                            {item.badge === 'New In' ? 'Mới về' : 'Bán chạy'}
                           </span>
                         )}
 
@@ -889,10 +912,10 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Product Info Below Image (Matching Image 2 Typography & Swatches) */}
+                      {/* Product Info Below Image */}
                       <div className="pt-3 space-y-1">
                         <h3 className="text-[14px] font-medium text-[#2F1E16] group-hover:text-[#8F5B34] transition-colors truncate">
-                          {item.title}
+                          {item.viTitle}
                         </h3>
                         <p className="text-[14px] font-bold text-[#2F1E16]">
                           {formatMimosaPrice(item.priceVnd)}
