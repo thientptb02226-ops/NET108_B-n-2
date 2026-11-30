@@ -206,6 +206,8 @@ identityRoutes.MapIdentityApi<CommerceUser>();
 app.MapAccountEndpoints();
 app.MapAddressEndpoints();
 app.MapCommerceEndpoints();
+app.MapAdminStaffEndpoints();
+app.MapAdminOverviewEndpoints();
 app.MapAssistantEndpoints();
 
 app.Run();

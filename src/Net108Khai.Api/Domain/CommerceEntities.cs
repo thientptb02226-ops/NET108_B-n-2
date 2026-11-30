@@ -4,6 +4,16 @@ namespace Net108Khai.Api.Domain;
 
 public sealed class CommerceUser : IdentityUser;
 
+public sealed class AdminAuditEvent
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string ActorUserId { get; set; }
+    public required string TargetUserId { get; set; }
+    public required string Action { get; set; }
+    public required string Detail { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class ExternalLoginTicket
 {
     public Guid Id { get; set; } = Guid.NewGuid();

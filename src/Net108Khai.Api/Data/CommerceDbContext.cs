@@ -12,6 +12,7 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
     public DbSet<ProductVariant> Variants => Set<ProductVariant>();
     public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
+    public DbSet<AdminAuditEvent> AdminAuditEvents => Set<AdminAuditEvent>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Order> Orders => Set<Order>();
@@ -101,6 +102,17 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.Property(x => x.ActorUserId).HasMaxLength(450);
             b.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.VariantId, x.CreatedAt });
+        });
+        model.Entity<AdminAuditEvent>(b =>
+        {
+            b.ToTable("AdminAuditEvents");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.ActorUserId).HasMaxLength(128).IsRequired();
+            b.Property(x => x.TargetUserId).HasMaxLength(128).IsRequired();
+            b.Property(x => x.Action).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Detail).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => x.CreatedAt);
+            b.HasIndex(x => new { x.TargetUserId, x.CreatedAt });
         });
         model.Entity<CartItem>(b =>
         {

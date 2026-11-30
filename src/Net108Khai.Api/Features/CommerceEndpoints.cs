@@ -220,7 +220,7 @@ public static class CommerceEndpoints
         var total = await query.CountAsync(ct);
         var items = await query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
             .Skip((p - 1) * size).Take(size)
-            .Select(x => new { x.Id, x.VariantId, x.Delta, x.Reason, x.OrderId, x.CreatedAt })
+            .Select(x => new { x.Id, x.VariantId, x.Delta, x.Reason, x.ActorUserId, x.OrderId, x.CreatedAt })
             .ToListAsync(ct);
         return Results.Ok(new { items, page = p, pageSize = size, total });
     }
@@ -410,7 +410,7 @@ public static class CommerceEndpoints
         if (prior is not null)
             return prior.CartId == id && prior.AddressSelectionKey == selectionKey && prior.PaymentMethod == request?.PaymentMethod
                 ? Results.Ok(new { prior.Id, prior.Status, prior.PaymentMethod, paymentStatus = "unconfirmed",
-                    prior.TotalVnd, prior.ExpiresAt, currency = "VND", replayed = true })
+                    prior.TotalVnd, prior.CreatedAt, prior.ExpiresAt, currency = "VND", replayed = true })
                 : Error(409, "idempotency_conflict", "Idempotency-Key was used with different checkout details.");
         AddressRequest? addressSnapshot = request?.DeliveryAddress;
         if (request?.AddressId is { } selectedId)
@@ -461,7 +461,7 @@ public static class CommerceEndpoints
         await tx.CommitAsync(ct);
         return Results.Created($"/api/v1/orders/{order.Id}", new { order.Id, order.Status,
             order.PaymentMethod, paymentStatus = "unconfirmed",
-            order.TotalVnd, order.ExpiresAt, currency = "VND", replayed = false });
+            order.TotalVnd, order.CreatedAt, order.ExpiresAt, currency = "VND", replayed = false });
     }
 
     private static async Task<IResult> ListOrders(ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
