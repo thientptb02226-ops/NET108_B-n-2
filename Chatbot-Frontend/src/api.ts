@@ -1,4 +1,4 @@
-import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket, AdminInventoryRow, AdminInventoryMovement, AdminStaffAccount, AdminAuditEvent, AdminOverview, AdminOrderSummary, AdminOrderDetail } from "./types";
+import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket, AdminInventoryRow, AdminInventoryMovement, AdminStaffAccount, AdminAuditEvent, AdminOverview, AdminOrderSummary, AdminOrderDetail, WmsSeller, WmsWarehouse, WmsWarehouseStock, WmsMovement, WmsSupplier, WmsGrant } from "./types";
 
 const API_BASE = "/api/v1";
 
@@ -58,9 +58,11 @@ async function handleResponse<T>(res: Response): Promise<T> {
         } catch {
             errorInfo = { status: res.status, detail: res.statusText };
         }
-        const message = res.status >= 500
-            ? 'Dịch vụ đang tạm gián đoạn. Vui lòng thử lại sau.'
-            : errorInfo.detail || errorInfo.error || errorInfo.title || `Yêu cầu thất bại (${res.status})`;
+        const message = res.status === 429
+            ? 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi khoảng một phút rồi thử lại.'
+            : res.status >= 500
+                ? 'Dịch vụ đang tạm gián đoạn. Vui lòng thử lại sau.'
+                : errorInfo.detail || errorInfo.error || errorInfo.title || `Yêu cầu thất bại (${res.status})`;
         const err = new Error(message) as Error & { status?: number; traceId?: string; problem?: ProblemDetails };
         err.status = res.status;
         err.traceId = errorInfo.traceId;
@@ -78,6 +80,45 @@ export const api = {
     async getAdminOverview(): Promise<AdminOverview> {
         const res = await fetch(`${API_BASE}/admin/overview`, { headers: getHeaders() });
         return handleResponse(res);
+    },
+    async getWmsSellers(): Promise<{ items: WmsSeller[] }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/sellers`, { headers: getHeaders() }));
+    },
+    async createWmsSeller(name: string): Promise<{ id: string }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/sellers`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ name }) }));
+    },
+    async getWmsWarehouses(): Promise<{ items: WmsWarehouse[] }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/warehouses`, { headers: getHeaders() }));
+    },
+    async getWmsSuppliers(): Promise<{ items: WmsSupplier[] }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/suppliers`, { headers: getHeaders() }));
+    },
+    async getWmsGrants(userId = ""): Promise<{ items: WmsGrant[] }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/grants?userId=${encodeURIComponent(userId)}`, { headers: getHeaders() }));
+    },
+    async grantWmsWarehouse(userId: string, warehouseId: string): Promise<void> {
+        await handleResponse(await fetch(`${API_BASE}/admin/wms/grants`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ userId, warehouseId }) }));
+    },
+    async revokeWmsWarehouse(userId: string, warehouseId: string): Promise<void> {
+        await handleResponse(await fetch(`${API_BASE}/admin/wms/grants/${encodeURIComponent(warehouseId)}/${encodeURIComponent(userId)}`, { method: "DELETE", headers: getHeaders() }));
+    },
+    async createWmsSupplier(input: { sellerId: string; code: string; name: string; phone?: string; email?: string }): Promise<{ id: string }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/suppliers`, { method: "POST", headers: getHeaders(), body: JSON.stringify(input) }));
+    },
+    async updateWmsSupplier(input: WmsSupplier): Promise<void> {
+        await handleResponse(await fetch(`${API_BASE}/admin/wms/suppliers/${encodeURIComponent(input.id)}`, { method: "PUT", headers: getHeaders(), body: JSON.stringify(input) }));
+    },
+    async createWmsWarehouse(sellerId: string, code: string, name: string): Promise<{ id: string }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/warehouses`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ sellerId, code, name }) }));
+    },
+    async getWmsWarehouseStock(id: string): Promise<{ items: WmsWarehouseStock[] }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/warehouses/${encodeURIComponent(id)}/stock`, { headers: getHeaders() }));
+    },
+    async getWmsWarehouseMovements(id: string): Promise<{ items: WmsMovement[]; total: number }> {
+        return handleResponse(await fetch(`${API_BASE}/admin/wms/warehouses/${encodeURIComponent(id)}/movements`, { headers: getHeaders() }));
+    },
+    async transferWmsStock(variantId: string, fromWarehouseId: string, toWarehouseId: string, quantity: number, reason: string): Promise<void> {
+        await handleResponse(await fetch(`${API_BASE}/admin/wms/transfers`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ variantId, fromWarehouseId, toWarehouseId, quantity, reason }) }));
     },
     async getAdminOrders(status = "", page = 1): Promise<{ items: AdminOrderSummary[]; total: number }> {
         const res = await fetch(`${API_BASE}/admin/orders/?page=${page}&pageSize=20${status ? `&status=${encodeURIComponent(status)}` : ""}`, { headers: getHeaders() });
@@ -133,7 +174,7 @@ export const api = {
         await handleResponse(res);
     },
 
-    async createAdminProduct(input: { name: string; description: string; category: NonNullable<Product['category']>; model3dUrl?: string | null; variants: { sku: string; name: string; priceVnd: number; stock: number }[] }): Promise<{ id: string; isPublished: boolean }> {
+    async createAdminProduct(input: { name: string; description: string; category: NonNullable<Product['category']>; model3dUrl?: string | null; sellerId?: string | null; variants: { sku: string; name: string; priceVnd: number; stock: number }[] }): Promise<{ id: string; isPublished: boolean }> {
         const res = await fetch(`${API_BASE}/admin/products/`, { method: "POST", headers: getHeaders(), body: JSON.stringify(input) });
         return handleResponse(res);
     },
@@ -155,9 +196,9 @@ export const api = {
         await handleResponse(res);
     },
 
-    async adjustAdminStock(variantId: string, delta: number, reason: string): Promise<{ id: string; stock: number }> {
+    async adjustAdminStock(variantId: string, delta: number, reason: string, warehouseId?: string): Promise<{ id: string; stock: number }> {
         const res = await fetch(`${API_BASE}/admin/variants/${encodeURIComponent(variantId)}/stock-adjustments`, {
-            method: "POST", headers: getHeaders(), body: JSON.stringify({ delta, reason }),
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ delta, reason, warehouseId }),
         });
         return handleResponse(res);
     },

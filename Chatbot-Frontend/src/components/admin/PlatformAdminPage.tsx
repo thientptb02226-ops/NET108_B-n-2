@@ -38,17 +38,18 @@ import {
     Wrench,
 } from "lucide-react";
 import { api, formatVnd } from "../../api";
-import type { AdminOverview, Product, UserProfile } from "../../types";
+import type { AdminOverview, Product, UserProfile, WmsSeller } from "../../types";
 import { AuthModal } from "../auth/AuthModal";
 import { AdminModulePreview, type PendingSection } from "./AdminModulePreview";
 import { AdminOverviewDashboard } from "./AdminOverviewDashboard";
 import { AdminStockView } from "./AdminStockView";
 import { AdminWarehouseOpsView, type WarehouseOpTab } from "./AdminWarehouseOpsView";
-import { AdminSystemOpsView, type AuditEntry, type SystemOpTab } from "./AdminSystemOpsView";
+import { AdminSystemOpsView, type SystemOpTab } from "./AdminSystemOpsView";
 
 type Section = "overview" | "products" | "stock" | PendingSection | WarehouseOpTab | SystemOpTab;
 
 const WAREHOUSE_OP_TABS: WarehouseOpTab[] = [
+    "categories",
     "lots",
     "suppliers",
     "inbound",
@@ -58,6 +59,8 @@ const WAREHOUSE_OP_TABS: WarehouseOpTab[] = [
     "ledger",
     "turnover",
     "transfer",
+    "stock-report",
+    "warehouse-management",
 ];
 
 const SYSTEM_OP_TABS: SystemOpTab[] = [
@@ -68,7 +71,7 @@ const SYSTEM_OP_TABS: SystemOpTab[] = [
 ];
 
 const WAREHOUSE_SUBMENU: { id: Section; label: string; icon: typeof Warehouse }[] = [
-    { id: "warehouses", label: "Tổng quan kho & Tồn", icon: Warehouse },
+    { id: "warehouse-management", label: "Kho & Tồn kho", icon: Warehouse },
     { id: "lots", label: "Quản lý lô hàng", icon: Layers },
     { id: "suppliers", label: "Nhà cung cấp", icon: Building2 },
     { id: "inbound", label: "Nhập kho", icon: ArrowDownToLine },
@@ -137,6 +140,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
     const [gateEmail, setGateEmail] = useState("");
     const [gatePassword, setGatePassword] = useState("");
     const [gateError, setGateError] = useState("");
+    const [gateSubmitting, setGateSubmitting] = useState(false);
 
     const [section, setSection] = useState<Section>(() => {
         try {
@@ -148,44 +152,21 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
     });
 
     const [products, setProducts] = useState<Product[]>([]);
+    const [sellers, setSellers] = useState<WmsSeller[]>([]);
     const [overview, setOverview] = useState<AdminOverview | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [search, setSearch] = useState("");
     const [categoryFilter, setCategoryFilter] = useState<string>("all");
+    const [productStatusFilter, setProductStatusFilter] = useState<"all" | "published" | "hidden">("all");
+    const [productPage, setProductPage] = useState<number>(1);
+    const PRODUCT_PAGE_SIZE = 8;
     const [productsMenuOpen, setProductsMenuOpen] = useState<boolean>(true);
     const [warehouseMenuOpen, setWarehouseMenuOpen] = useState<boolean>(true);
     const [reportMenuOpen, setReportMenuOpen] = useState<boolean>(false);
     const [systemMenuOpen, setSystemMenuOpen] = useState<boolean>(false);
     const quickSearchRef = useRef<HTMLInputElement | null>(null);
-    const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([
-        {
-            id: "audit-init-1",
-            time: new Date().toLocaleString("vi-VN"),
-            actor: currentUser?.email || "admin.local@net108khai.vn",
-            action: "Đăng nhập",
-            target: "Back Office",
-            detail: "Khởi tạo phiên quản trị hệ thống & kho hàng",
-        },
-    ]);
-
-    const recordAudit = useCallback(
-        (action: string, target: string, detail: string) => {
-            setAuditLogs((prev) => [
-                {
-                    id: `audit-${Date.now()}`,
-                    time: new Date().toLocaleString("vi-VN"),
-                    actor: verified?.email || currentUser?.email || "admin@net108khai.vn",
-                    action,
-                    target,
-                    detail,
-                },
-                ...prev,
-            ]);
-        },
-        [verified?.email, currentUser?.email]
-    );
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -208,6 +189,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         stock: string;
         category: NonNullable<Product["category"]>;
         model3dUrl: string;
+        sellerId: string;
     }>({
         name: "",
         description: "",
@@ -217,6 +199,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         stock: "20",
         category: "fashion",
         model3dUrl: "",
+        sellerId: "",
     });
     const [editingProduct, setEditingProduct] = useState<{
         id: string;
@@ -275,8 +258,15 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         if (verified?.roles.includes("Admin")) void loadOverview();
     }, [verified, loadOverview]);
 
+    useEffect(() => {
+        if (verified?.roles.includes("Admin"))
+            void api.getWmsSellers().then((result) => setSellers(result.items)).catch(() => setSellers([]));
+    }, [verified]);
+
     const handleGateLogin = async (e: FormEvent) => {
         e.preventDefault();
+        if (gateSubmitting) return;
+        setGateSubmitting(true);
         setGateError("");
         const normalizedEmail = gateEmail.trim().toLowerCase();
         try {
@@ -293,6 +283,8 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
             return;
         } catch (err) {
             setGateError(err instanceof Error ? err.message : "Không thể đăng nhập. Vui lòng thử lại.");
+        } finally {
+            setGateSubmitting(false);
         }
     };
 
@@ -318,6 +310,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 description: newProduct.description.trim(),
                 category: newProduct.category,
                 model3dUrl: newProduct.model3dUrl.trim() || null,
+                sellerId: newProduct.sellerId || null,
                 variants: [{ sku: newProduct.sku.trim(), name: newProduct.variantName.trim(), priceVnd: price, stock }],
             });
             await loadProducts(search, page);
@@ -332,6 +325,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 stock: "20",
                 category: newProduct.category,
                 model3dUrl: "",
+                sellerId: newProduct.sellerId,
             });
             setNotice(`Đã tạo bản nháp "${newProduct.name.trim()}" trong danh mục ${CATEGORY_LABELS[newProduct.category]}.`);
         } catch (err) {
@@ -431,8 +425,8 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                             />
                         </div>
                         <div className="flex flex-wrap gap-3 pt-1">
-                            <button type="submit" className="min-h-11 flex-1 rounded-xl bg-[#0D4A2E] px-5 text-sm font-semibold text-white hover:bg-[#093822] transition-colors cursor-pointer">
-                                Đăng nhập vào Trang Quản Trị
+                            <button type="submit" disabled={gateSubmitting} className="min-h-11 flex-1 rounded-xl bg-[#0D4A2E] px-5 text-sm font-semibold text-white hover:bg-[#093822] transition-colors cursor-pointer disabled:opacity-60">
+                                {gateSubmitting ? "Đang đăng nhập…" : "Đăng nhập vào Trang Quản Trị"}
                             </button>
                             <button
                                 type="button"
@@ -458,8 +452,12 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
 
     const filteredProducts = products.filter((p) => {
         const matchCat = categoryFilter === "all" || p.category === categoryFilter;
+        const matchStatus =
+            productStatusFilter === "all" ||
+            (productStatusFilter === "published" && p.isPublished) ||
+            (productStatusFilter === "hidden" && !p.isPublished);
         const matchQ = !search.trim() || p.name.toLowerCase().includes(search.toLowerCase()) || p.variants.some((v) => v.sku.toLowerCase().includes(search.toLowerCase()));
-        return matchCat && matchQ;
+        return matchCat && matchStatus && matchQ;
     });
 
     const lowStock = overview?.lowStockCount ?? 0;
@@ -806,9 +804,8 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         <>
                             <AdminOverviewDashboard
                                 overview={overview}
-                                products={products}
                                 loading={loading}
-                                onSync={() => void loadProducts(search, page)}
+                                onSync={() => { void loadProducts(search, page); void loadOverview(); }}
                                 onOpenCreateProduct={() => {
                                     handleSwitchSection("products");
                                     setShowCreateProduct(true);
@@ -956,27 +953,51 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                     {showCreateProduct ? "Đóng biểu mẫu" : "+ Thêm sản phẩm mới"}
                                 </button>
 
-                                {/* Category Filter Tabs */}
-                                <div className="flex w-full flex-wrap gap-2 border-t border-[#E3E9DF] pt-4 text-xs font-semibold">
-                                    {[
-                                        { id: "all", label: `Tất cả (${products.length})` },
-                                        { id: "fashion", label: "Quần áo" },
-                                        { id: "stationery", label: "Văn phòng phẩm" },
-                                        { id: "tools", label: "Đồ dùng & Dụng cụ" },
-                                        { id: "books", label: "Sách & Đọc online" },
-                                        { id: "gifts", label: "Quà tặng" },
-                                    ].map((cat) => (
-                                        <button
-                                            key={cat.id}
-                                            type="button"
-                                            onClick={() => setCategoryFilter(cat.id)}
-                                            className={`rounded-full px-3.5 py-1.5 transition-colors cursor-pointer ${
-                                                categoryFilter === cat.id ? "bg-[#0D4A2E] text-white" : "bg-[#EEF2EB] text-[#3E4E42] hover:bg-[#DCE5D8]"
-                                            }`}
-                                        >
-                                            {cat.label}
-                                        </button>
-                                    ))}
+                                {/* Category & Publish Status Filter Tabs */}
+                                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-[#E3E9DF] pt-4 text-xs font-semibold">
+                                    <div className="flex flex-wrap gap-2">
+                                        {[
+                                            { id: "all", label: `Tất cả (${products.length})` },
+                                            { id: "fashion", label: "Quần áo" },
+                                            { id: "stationery", label: "Văn phòng phẩm" },
+                                            { id: "tools", label: "Đồ dùng & Dụng cụ" },
+                                            { id: "books", label: "Sách & Đọc online" },
+                                            { id: "gifts", label: "Quà tặng" },
+                                        ].map((cat) => (
+                                            <button
+                                                key={cat.id}
+                                                type="button"
+                                                onClick={() => setCategoryFilter(cat.id)}
+                                                className={`rounded-full px-3.5 py-1.5 transition-colors cursor-pointer ${
+                                                    categoryFilter === cat.id ? "bg-[#0D4A2E] text-white" : "bg-[#EEF2EB] text-[#3E4E42] hover:bg-[#DCE5D8]"
+                                                }`}
+                                            >
+                                                {cat.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {(
+                                            [
+                                                { id: "all", label: "Mọi trạng thái" },
+                                                { id: "published", label: `Đã đăng (${products.filter((p) => p.isPublished).length})` },
+                                                { id: "hidden", label: `Đã ẩn / Bản nháp (${products.filter((p) => !p.isPublished).length})` },
+                                            ] as const
+                                        ).map((st) => (
+                                            <button
+                                                key={st.id}
+                                                type="button"
+                                                onClick={() => setProductStatusFilter(st.id)}
+                                                className={`rounded-full px-3 py-1.5 transition-colors cursor-pointer border ${
+                                                    productStatusFilter === st.id
+                                                        ? "bg-[#946624] border-[#946624] text-white"
+                                                        : "bg-white border-[#D4DDD0] text-[#4A5A4E] hover:bg-[#F5F7F2]"
+                                                }`}
+                                            >
+                                                {st.label}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
 
@@ -1027,6 +1048,13 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                 <option value="tools">Đồ dùng & Dụng cụ học tập / làm việc</option>
                                                 <option value="books">Sách in & Đọc sách online</option>
                                                 <option value="gifts">Quà tặng</option>
+                                            </select>
+                                        </label>
+                                        <label className="grid gap-1 text-xs font-semibold">
+                                            Người bán *
+                                            <select value={newProduct.sellerId} onChange={(event) => setNewProduct({ ...newProduct, sellerId: event.target.value })} className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal">
+                                                <option value="">Net108Khai</option>
+                                                {sellers.filter((seller) => seller.isActive && seller.name !== "Net108Khai").map((seller) => <option key={seller.id} value={seller.id}>{seller.name}</option>)}
                                             </select>
                                         </label>
                                         <label className="grid gap-1 text-xs font-semibold">
@@ -1187,8 +1215,10 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                     <th className="px-5 py-3 text-right">Thao tác</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-[#EEF2EB]">
-                                                {filteredProducts.map((product) => (
+                                             <tbody className="divide-y divide-[#EEF2EB]">
+                                                 {filteredProducts
+                                                     .slice((productPage - 1) * PRODUCT_PAGE_SIZE, productPage * PRODUCT_PAGE_SIZE)
+                                                     .map((product) => (
                                                     <tr
                                                         key={product.id}
                                                         onClick={() => setSelectedProductId(product.id)}
@@ -1240,6 +1270,83 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                     ) : (
                                         <p className="p-6 text-sm text-[#5B695E]">Không tìm thấy sản phẩm phù hợp với bộ lọc.</p>
                                     )}
+                                    {filteredProducts.length > PRODUCT_PAGE_SIZE && (() => {
+                                        const totalPages = Math.ceil(filteredProducts.length / PRODUCT_PAGE_SIZE);
+                                        const safePage = Math.min(productPage, totalPages);
+                                        const pages: (number | "...")[] = [];
+                                        if (totalPages <= 7) {
+                                            for (let i = 1; i <= totalPages; i++) pages.push(i);
+                                        } else if (safePage <= 4) {
+                                            pages.push(1, 2, 3, 4, 5, "...", totalPages);
+                                        } else if (safePage >= totalPages - 3) {
+                                            pages.push(1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+                                        } else {
+                                            pages.push(1, "...", safePage - 1, safePage, safePage + 1, "...", totalPages);
+                                        }
+                                        return (
+                                            <div className="px-5 py-3 border-t border-[#E6ECE2] bg-[#FAF8F3] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+                                                <span className="text-[#5B695E]">
+                                                    Hiển thị {(safePage - 1) * PRODUCT_PAGE_SIZE + 1}–{Math.min(safePage * PRODUCT_PAGE_SIZE, filteredProducts.length)} / {filteredProducts.length} sản phẩm
+                                                </span>
+                                                <div className="flex items-center justify-center gap-1.5">
+                                                    <div className="flex items-center gap-1.5 mr-2">
+                                                        <span className="text-[#5B695E]">Đến trang</span>
+                                                        <input
+                                                            type="number"
+                                                            min={1}
+                                                            max={totalPages}
+                                                            value={safePage}
+                                                            onChange={(e) => {
+                                                                const val = parseInt(e.target.value, 10);
+                                                                if (!Number.isNaN(val)) {
+                                                                    setProductPage(Math.min(totalPages, Math.max(1, val)));
+                                                                }
+                                                            }}
+                                                            aria-label="Nhập số trang sản phẩm"
+                                                            className="w-12 h-7 rounded-lg border border-[#D4DDD0] bg-white px-1.5 text-center text-xs font-bold text-[#14291D] outline-none focus:border-[#0D4A2E]"
+                                                        />
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        disabled={safePage <= 1}
+                                                        onClick={() => setProductPage((p) => Math.max(1, p - 1))}
+                                                        className="w-7 h-7 rounded-full font-semibold text-[#14291D] hover:bg-[#E5ECE2] disabled:opacity-35 cursor-pointer"
+                                                    >
+                                                        ‹
+                                                    </button>
+                                                    {pages.map((p, idx) =>
+                                                        p === "..." ? (
+                                                            <span key={`p-dots-${idx}`} className="px-1 text-[#6B7A70] select-none">
+                                                                …
+                                                            </span>
+                                                        ) : (
+                                                            <button
+                                                                key={p}
+                                                                type="button"
+                                                                onClick={() => setProductPage(p)}
+                                                                className={`min-w-[28px] h-7 rounded-full px-2 font-bold transition-colors cursor-pointer ${
+                                                                    safePage === p
+                                                                        ? "bg-[#0D4A2E] text-white"
+                                                                        : "text-[#14291D] hover:bg-[#E5ECE2]"
+                                                                }`}
+                                                            >
+                                                                {p}
+                                                            </button>
+                                                        )
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        disabled={safePage >= totalPages}
+                                                        onClick={() => setProductPage((p) => Math.min(totalPages, p + 1))}
+                                                        className="w-7 h-7 rounded-full font-semibold text-[#14291D] hover:bg-[#E5ECE2] disabled:opacity-35 cursor-pointer"
+                                                    >
+                                                        ›
+                                                    </button>
+                                                </div>
+                                                <span className="hidden sm:inline-block w-24" />
+                                            </div>
+                                        );
+                                    })()}
                                 </div>
 
                                 {/* Right Product Inspector */}
@@ -1315,8 +1422,6 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                     {WAREHOUSE_OP_TABS.includes(section as WarehouseOpTab) && (
                         <AdminWarehouseOpsView
                             activeTab={section as WarehouseOpTab}
-                            products={products}
-                            onRecordAudit={recordAudit}
                         />
                     )}
 
@@ -1325,9 +1430,6 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         <AdminSystemOpsView
                             activeTab={section as SystemOpTab}
                             products={products}
-                            auditLogs={auditLogs}
-                            actorEmail={verified.email}
-                            onRecordAudit={recordAudit}
                         />
                     )}
 

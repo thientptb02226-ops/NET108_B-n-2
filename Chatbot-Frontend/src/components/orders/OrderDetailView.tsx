@@ -29,6 +29,9 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
   wishlistCount = 0,
 }) => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [orderStatus, setOrderStatus] = useState<'Đang xử lý' | 'Đã hủy' | 'Yêu cầu đổi trả'>('Đang xử lý');
+  const [returnReason, setReturnReason] = useState('Sản phẩm lỗi / sai kích cỡ');
+  const [showReturnBox, setShowReturnBox] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -96,8 +99,16 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
                   Đơn hàng #{orderId}
                 </span>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FDF0D5] text-[#A66C1E]">
-                Đang xử lý
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  orderStatus === 'Đã hủy'
+                    ? 'bg-rose-100 text-rose-800'
+                    : orderStatus === 'Yêu cầu đổi trả'
+                    ? 'bg-sky-100 text-sky-800'
+                    : 'bg-[#FDF0D5] text-[#A66C1E]'
+                }`}
+              >
+                {orderStatus}
               </span>
             </div>
 
@@ -309,6 +320,56 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
                   <span>Xem Trung tâm trợ giúp</span>
                   <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
                 </button>
+
+                {/* F05.3: Hủy đơn & Yêu cầu đổi trả / hoàn tiền theo trạng thái */}
+                {orderStatus === 'Đang xử lý' && (
+                  <div className="pt-2 border-t border-black/8 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOrderStatus('Đã hủy');
+                        showToast(`Đã hủy đơn hàng #${orderId}`);
+                      }}
+                      className="w-full border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer"
+                    >
+                      Hủy đơn hàng
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowReturnBox((prev) => !prev)}
+                      className="w-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer"
+                    >
+                      Yêu cầu đổi trả / hoàn tiền
+                    </button>
+                    {showReturnBox && (
+                      <div className="rounded-xl border border-black/10 bg-[#FAF7F0] p-3 space-y-2">
+                        <label className="block text-[11px] font-bold text-[#141414]">
+                          Lý do đổi trả / hoàn tiền
+                        </label>
+                        <select
+                          value={returnReason}
+                          onChange={(e) => setReturnReason(e.target.value)}
+                          className="w-full rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-xs"
+                        >
+                          <option>Sản phẩm lỗi / sai kích cỡ</option>
+                          <option>Giao thiếu sản phẩm</option>
+                          <option>Không đúng mô tả trên sàn</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOrderStatus('Yêu cầu đổi trả');
+                            setShowReturnBox(false);
+                            showToast(`Đã gửi yêu cầu đổi trả (${returnReason})`);
+                          }}
+                          className="w-full rounded-lg bg-[#0A3824] text-white py-1.5 text-xs font-bold cursor-pointer"
+                        >
+                          Xác nhận gửi yêu cầu
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -52,6 +52,7 @@ export interface AdminInventoryRow {
     productId: string;
     productName: string;
     category?: string | null;
+    sellerId?: string | null;
     warehouseName?: string | null;
     sellerName?: string | null;
     isPublished: boolean;
@@ -106,12 +107,27 @@ export interface AdminOrderDetail extends AdminOrderSummary {
 export interface AdminOverview {
     productCount: number;
     skuCount: number;
+    categoryCount: number;
+    categories: { category: string; productCount: number }[];
+    totalStock: number;
     lowStockCount: number;
     outOfStockCount: number;
     warehouseLabelCount: number;
+    warehouseCount: number;
     pendingOrderCount: number;
     bookCount: number;
+    lowStockItems: { id: string; sku: string; productName: string; category?: string | null; variantName: string; stock: number }[];
+    alertItems: { id: string; sku: string; productName: string; stock: number }[];
+    monthlyFlow: { month: string; inbound: number; outbound: number }[];
+    recentMovements: { id: string; variantId: string; sku?: string | null; delta: number; reason: string; createdAt: string }[];
 }
+
+export interface WmsSeller { id: string; name: string; isActive: boolean; productCount: number; warehouseCount: number }
+export interface WmsWarehouse { id: string; sellerId: string; sellerName: string; code: string; name: string; isDefault: boolean; isActive: boolean; totalStock: number; skuCount: number }
+export interface WmsSupplier { id: string; sellerId: string; sellerName: string; code: string; name: string; phone?: string | null; email?: string | null; isActive: boolean; createdAt: string }
+export interface WmsGrant { warehouseId: string; userId: string; grantedAt: string; grantedByUserId: string; warehouseName: string; sellerName: string }
+export interface WmsWarehouseStock { variantId: string; sku: string; productName: string; variantName: string; quantity: number }
+export interface WmsMovement { id: string; variantId: string; delta: number; reason: string; orderId?: string | null; actorUserId?: string | null; createdAt: string }
 
 export interface SampleChapter {
     id: number;

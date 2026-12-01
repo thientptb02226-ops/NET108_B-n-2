@@ -277,10 +277,8 @@ export const GiftsSectionView: React.FC<GiftsSectionViewProps> = ({
           <nav aria-label="Danh mục Quà tặng" className="flex items-center gap-6 sm:gap-10 text-xs sm:text-[13.5px] whitespace-nowrap">
             {(
               [
-                { key: 'products', label: 'Sản phẩm', hasChevron: true, onClick: () => setActiveCat('all') },
                 { key: 'gifts', label: 'Quà tặng & Đồ cá nhân hóa', hasChevron: true, onClick: () => setActiveCat('all') },
                 { key: 'collection', label: 'Bộ sưu tập', hasChevron: false, onClick: () => setActiveCat('giftbox') },
-                { key: 'about', label: 'Về chúng tôi', hasChevron: false, onClick: onBackToHome },
               ] as const
             ).map((tab) => {
               const isActive =

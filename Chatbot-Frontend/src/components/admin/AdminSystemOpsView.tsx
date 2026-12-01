@@ -1,333 +1,65 @@
-import React, { useState } from "react";
-import {
-    Activity,
-    CheckCircle2,
-    DatabaseBackup,
-    Download,
-    FlaskConical,
-    Play,
-    ShieldCheck,
-    Upload,
-} from "lucide-react";
-import type { Product } from "../../types";
+import { useEffect, useState, type FormEvent } from "react";
+import { Activity, DatabaseBackup, Download, FlaskConical, ShieldCheck } from "lucide-react";
+import { api } from "../../api";
+import type { AdminAuditEvent, AdminStaffAccount, Product, WmsGrant, WmsWarehouse } from "../../types";
 
 export type SystemOpTab = "warehouse-perms" | "audit-log" | "backup-excel" | "auto-test";
+interface Props { activeTab: SystemOpTab; products: Product[] }
 
-export interface AuditEntry {
-    id: string;
-    time: string;
-    actor: string;
-    action: string;
-    target: string;
-    detail: string;
-}
+export function AdminSystemOpsView({ activeTab, products }: Props) {
+    const [audit, setAudit] = useState<AdminAuditEvent[]>([]);
+    const [staff, setStaff] = useState<AdminStaffAccount[]>([]);
+    const [warehouses, setWarehouses] = useState<WmsWarehouse[]>([]);
+    const [grants, setGrants] = useState<WmsGrant[]>([]);
+    const [staffQuery, setStaffQuery] = useState("");
+    const [selectedUserId, setSelectedUserId] = useState("");
+    const [selectedWarehouseId, setSelectedWarehouseId] = useState("");
+    const [notice, setNotice] = useState("");
+    const [error, setError] = useState("");
+    const [checked, setChecked] = useState(false);
+    useEffect(() => {
+        if (activeTab !== "audit-log") return;
+        api.getAdminStaffAudit().then((result) => setAudit(result.items))
+            .catch((err) => setError(err instanceof Error ? err.message : "Không tải được nhật ký."));
+    }, [activeTab]);
+    useEffect(() => {
+        if (activeTab !== "warehouse-perms") return;
+        Promise.all([api.getAdminStaff(staffQuery), api.getWmsWarehouses(), api.getWmsGrants()])
+            .then(([users, locations, assignments]) => {
+                setStaff(users.items.filter((user) => user.roles.includes("InventoryManager")));
+                setWarehouses(locations.items);
+                setGrants(assignments.items);
+            }).catch((err) => setError(err instanceof Error ? err.message : "Không tải được phân quyền kho."));
+    }, [activeTab, staffQuery]);
 
-interface Props {
-    activeTab: SystemOpTab;
-    products: Product[];
-    auditLogs: AuditEntry[];
-    actorEmail: string;
-    onRecordAudit?: (action: string, target: string, detail: string) => void;
-}
+    const grantWarehouse = async (event: FormEvent) => {
+        event.preventDefault(); setError("");
+        try { await api.grantWmsWarehouse(selectedUserId, selectedWarehouseId); setGrants((await api.getWmsGrants()).items); setNotice("Đã cấp quyền kho."); }
+        catch (err) { setError(err instanceof Error ? err.message : "Không cấp được quyền kho."); }
+    };
+    const revokeWarehouse = async (grant: WmsGrant) => {
+        setError("");
+        try { await api.revokeWmsWarehouse(grant.userId, grant.warehouseId); setGrants((await api.getWmsGrants()).items); setNotice(`Đã thu hồi quyền ${grant.warehouseName}.`); }
+        catch (err) { setError(err instanceof Error ? err.message : "Không thu hồi được quyền kho."); }
+    };
 
-export const AdminSystemOpsView: React.FC<Props> = ({
-    activeTab,
-    products,
-    auditLogs,
-    actorEmail,
-    onRecordAudit,
-}) => {
-    // 1. Warehouse Permissions
-    const [perms, setPerms] = useState([
-        { id: "u1", email: actorEmail || "admin.local@net108khai.vn", role: "Admin", warehouse: "Tất cả kho", canInbound: true, canOutbound: true, canApprove: true },
-        { id: "u2", email: "kho.hcm@net108khai.vn", role: "Thủ kho HCM", warehouse: "Kho TP.HCM", canInbound: true, canOutbound: true, canApprove: false },
-        { id: "u3", email: "kho.hn@net108khai.vn", role: "Thủ kho HN", warehouse: "Kho Hà Nội", canInbound: true, canOutbound: false, canApprove: false },
-    ]);
-
-    // 2. Backup / Excel message
-    const [backupMsg, setBackupMsg] = useState("");
-
-    // 3. Auto-test results
-    const [testResults, setTestResults] = useState<{ name: string; pass: boolean; detail: string }[]>([]);
-
-    const exportCsv = () => {
-        const rows = [["SKU", "TenSanPham", "DanhMuc", "GiaVND", "TonKho"]];
-        for (const p of products) {
-            for (const v of p.variants ?? []) {
-                rows.push([
-                    v.sku || p.id,
-                    `"${(p.name || "").replace(/"/g, '""')}"`,
-                    p.category || "",
-                    String(v.priceVnd ?? 0),
-                    String(v.stock ?? 0),
-                ]);
-            }
-        }
-        const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `net108khai-tonkho-${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
+    const exportVisible = () => {
+        const rows = [["SKU", "Ten san pham", "Danh muc", "Gia VND", "Ton SKU"]];
+        products.forEach((product) => product.variants?.forEach((variant) => rows.push([
+            variant.sku, product.name, product.category ?? "", String(variant.priceVnd), String(variant.stock),
+        ])));
+        const csv = "\uFEFF" + rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a"); link.href = url; link.download = "net108khai-san-pham-dang-xem.csv"; link.click();
         URL.revokeObjectURL(url);
-        setBackupMsg("Đã xuất file Excel (.csv) danh sách sản phẩm & tồn kho.");
-        onRecordAudit?.("Xuất Excel", "Danh sách tồn kho", `Xuất ${rows.length - 1} dòng SKU`);
     };
 
-    const exportJsonBackup = () => {
-        const payload = {
-            exportedAt: new Date().toISOString(),
-            actor: actorEmail,
-            productCount: products.length,
-            products,
-            auditLogs,
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `net108khai-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        setBackupMsg("Đã tải xuống bản sao lưu toàn hệ thống (.json).");
-        onRecordAudit?.("Sao lưu JSON", "Hệ thống", `Sao lưu ${products.length} sản phẩm`);
-    };
-
-    const runAutoTests = () => {
-        const allVariants = products.flatMap((p) => p.variants ?? []);
-        const negativeStock = allVariants.filter((v) => (v.stock ?? 0) < 0).length;
-        const missingPrice = allVariants.filter((v) => (v.priceVnd ?? 0) <= 0).length;
-        const skuSet = new Set(allVariants.map((v) => v.sku));
-        const checks = [
-            {
-                name: "Kiểm tra tồn kho không âm (Stock >= 0)",
-                pass: negativeStock === 0,
-                detail: negativeStock === 0 ? `100% (${allVariants.length} SKU hợp lệ)` : `Phát hiện ${negativeStock} SKU âm tồn`,
-            },
-            {
-                name: "Kiểm tra giá bán hợp lệ (Price > 0 VNĐ)",
-                pass: missingPrice === 0,
-                detail: missingPrice === 0 ? "Tất cả biến thể đều có giá bán hợp lệ" : `${missingPrice} biến thể chưa có giá`,
-            },
-            {
-                name: "Kiểm tra tính duy nhất mã SKU",
-                pass: skuSet.size === allVariants.length,
-                detail: `${skuSet.size}/${allVariants.length} mã SKU duy nhất`,
-            },
-            {
-                name: "Kiểm tra phiên đăng nhập & phân quyền Admin",
-                pass: Boolean(actorEmail),
-                detail: `Đang xác thực bởi ${actorEmail}`,
-            },
-        ];
-        setTestResults(checks);
-        onRecordAudit?.("Kiểm thử tự động", "Hệ thống", `Chạy ${checks.length} kịch bản kiểm tra dữ liệu`);
-    };
-
-    return (
-        <div className="space-y-5">
-            {/* 1. PHÂN QUYỀN THEO KHO */}
-            {activeTab === "warehouse-perms" && (
-                <>
-                    <div>
-                        <h1 className="font-serif text-2xl font-bold text-[#14291D] flex items-center gap-2">
-                            <ShieldCheck className="h-6 w-6 text-[#0D4A2E]" />
-                            <span>Phân quyền theo kho</span>
-                        </h1>
-                        <p className="text-sm text-[#5B695E]">Gán quyền nhập kho, xuất kho và duyệt điều chuyển cho từng nhân sự phụ trách kho.</p>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#DCE3D7] bg-white overflow-x-auto">
-                        <table className="w-full text-left text-xs sm:text-sm">
-                            <thead className="border-b border-[#E5ECE2] bg-[#FAF8F3] text-[11px] uppercase text-[#5B695E]">
-                                <tr>
-                                    <th className="p-3.5">Tài khoản</th>
-                                    <th className="p-3.5">Vai trò</th>
-                                    <th className="p-3.5">Phạm vi kho</th>
-                                    <th className="p-3.5 text-center">Nhập kho</th>
-                                    <th className="p-3.5 text-center">Xuất kho</th>
-                                    <th className="p-3.5 text-center">Duyệt phiếu</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#EEF2EC]">
-                                {perms.map((u) => (
-                                    <tr key={u.id} className="hover:bg-[#FAF8F3]">
-                                        <td className="p-3.5 font-semibold text-[#14291D]">{u.email}</td>
-                                        <td className="p-3.5 text-xs text-[#5B695E]">{u.role}</td>
-                                        <td className="p-3.5 text-xs font-semibold text-[#0D4A2E]">{u.warehouse}</td>
-                                        {(["canInbound", "canOutbound", "canApprove"] as const).map((field) => (
-                                            <td key={field} className="p-3.5 text-center">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={u[field]}
-                                                    onChange={() => {
-                                                        setPerms((prev) =>
-                                                            prev.map((row) =>
-                                                                row.id === u.id ? { ...row, [field]: !row[field] } : row
-                                                            )
-                                                        );
-                                                        onRecordAudit?.("Cập nhật quyền kho", u.email, `Thay đổi quyền ${field}`);
-                                                    }}
-                                                    className="h-4 w-4 accent-[#0D4A2E] cursor-pointer"
-                                                />
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </>
-            )}
-
-            {/* 2. NHẬT KÝ HOẠT ĐỘNG */}
-            {activeTab === "audit-log" && (
-                <>
-                    <div>
-                        <h1 className="font-serif text-2xl font-bold text-[#14291D] flex items-center gap-2">
-                            <Activity className="h-6 w-6 text-[#0D4A2E]" />
-                            <span>Nhật ký hoạt động (Audit Log)</span>
-                        </h1>
-                        <p className="text-sm text-[#5B695E]">Theo dõi toàn bộ thao tác quản trị, nhập xuất kho và thay đổi cấu hình theo thời gian thực.</p>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#DCE3D7] bg-white overflow-x-auto">
-                        <table className="w-full text-left text-xs sm:text-sm">
-                            <thead className="border-b border-[#E5ECE2] bg-[#FAF8F3] text-[11px] uppercase text-[#5B695E]">
-                                <tr>
-                                    <th className="p-3.5">Thời gian</th>
-                                    <th className="p-3.5">Người thực hiện</th>
-                                    <th className="p-3.5">Hành động</th>
-                                    <th className="p-3.5">Đối tượng</th>
-                                    <th className="p-3.5">Chi tiết</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#EEF2EC]">
-                                {auditLogs.map((log) => (
-                                    <tr key={log.id} className="hover:bg-[#FAF8F3]">
-                                        <td className="p-3.5 text-xs text-[#5B695E] whitespace-nowrap">{log.time}</td>
-                                        <td className="p-3.5 font-semibold text-[#14291D]">{log.actor}</td>
-                                        <td className="p-3.5">
-                                            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                                                {log.action}
-                                            </span>
-                                        </td>
-                                        <td className="p-3.5 font-medium text-sky-800">{log.target}</td>
-                                        <td className="p-3.5 text-xs text-[#5B695E]">{log.detail}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </>
-            )}
-
-            {/* 3. IMPORT EXCEL & SAO LƯU */}
-            {activeTab === "backup-excel" && (
-                <>
-                    <div>
-                        <h1 className="font-serif text-2xl font-bold text-[#14291D] flex items-center gap-2">
-                            <DatabaseBackup className="h-6 w-6 text-[#0D4A2E]" />
-                            <span>Import Excel &amp; Sao lưu dữ liệu</span>
-                        </h1>
-                        <p className="text-sm text-[#5B695E]">Xuất bảng tồn kho ra Excel (.csv), nhập dữ liệu hàng loạt hoặc tải bản sao lưu JSON.</p>
-                    </div>
-
-                    {backupMsg && (
-                        <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900 flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                            <span>{backupMsg}</span>
-                        </div>
-                    )}
-
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="rounded-2xl border border-[#DCE3D7] bg-white p-5 flex flex-col justify-between gap-4">
-                            <div>
-                                <h2 className="font-bold text-[#14291D]">Xuất Excel (.csv)</h2>
-                                <p className="mt-1 text-xs text-[#5B695E]">Tải toàn bộ danh sách sản phẩm, mã SKU, giá bán và tồn kho hiện tại.</p>
-                            </div>
-                            <button type="button" onClick={exportCsv} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0D4A2E] text-white text-xs font-bold hover:bg-[#093822] cursor-pointer">
-                                <Download className="h-4 w-4" /> Xuất file Excel
-                            </button>
-                        </div>
-
-                        <div className="rounded-2xl border border-[#DCE3D7] bg-white p-5 flex flex-col justify-between gap-4">
-                            <div>
-                                <h2 className="font-bold text-[#14291D]">Import từ Excel (.csv)</h2>
-                                <p className="mt-1 text-xs text-[#5B695E]">Chọn file CSV mẫu (SKU, Tên, Giá, Tồn) để kiểm tra và nhập hàng loạt.</p>
-                            </div>
-                            <label className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#0D4A2E] text-[#0D4A2E] text-xs font-bold hover:bg-emerald-50 cursor-pointer">
-                                <Upload className="h-4 w-4" /> Chọn file CSV
-                                <input
-                                    type="file"
-                                    accept=".csv"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                        const f = e.target.files?.[0];
-                                        if (f) {
-                                            setBackupMsg(`Đã tiếp nhận file "${f.name}" (${Math.ceil(f.size / 1024)} KB) sẵn sàng đồng bộ.`);
-                                            onRecordAudit?.("Import Excel", f.name, "Tải lên file dữ liệu CSV");
-                                        }
-                                    }}
-                                />
-                            </label>
-                        </div>
-
-                        <div className="rounded-2xl border border-[#DCE3D7] bg-white p-5 flex flex-col justify-between gap-4">
-                            <div>
-                                <h2 className="font-bold text-[#14291D]">Sao lưu toàn hệ thống (.json)</h2>
-                                <p className="mt-1 text-xs text-[#5B695E]">Lưu trữ bản snapshot gồm sản phẩm, biến thể và nhật ký hoạt động.</p>
-                            </div>
-                            <button type="button" onClick={exportJsonBackup} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 cursor-pointer">
-                                <DatabaseBackup className="h-4 w-4" /> Tải bản sao lưu
-                            </button>
-                        </div>
-                    </div>
-                </>
-            )}
-
-            {/* 4. KIỂM THỬ TỰ ĐỘNG */}
-            {activeTab === "auto-test" && (
-                <>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h1 className="font-serif text-2xl font-bold text-[#14291D] flex items-center gap-2">
-                                <FlaskConical className="h-6 w-6 text-[#0D4A2E]" />
-                                <span>Kiểm thử tự động hệ thống</span>
-                            </h1>
-                            <p className="text-sm text-[#5B695E]">Chạy nhanh bộ kiểm tra toàn vẹn dữ liệu tồn kho, mã SKU và phân quyền.</p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={runAutoTests}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0D4A2E] text-white px-5 text-xs font-bold hover:bg-[#093822] cursor-pointer"
-                        >
-                            <Play className="h-3.5 w-3.5" /> Chạy kiểm thử ngay
-                        </button>
-                    </div>
-
-                    {testResults.length === 0 ? (
-                        <div className="rounded-2xl border border-[#DCE3D7] bg-white p-8 text-center text-xs text-[#5B695E]">
-                            Nhấn <b>Chạy kiểm thử ngay</b> để kiểm tra tự động toàn bộ dữ liệu sản phẩm và tồn kho.
-                        </div>
-                    ) : (
-                        <div className="rounded-2xl border border-[#DCE3D7] bg-white divide-y divide-[#EEF2EC]">
-                            {testResults.map((t) => (
-                                <div key={t.name} className="p-4 flex items-center justify-between gap-3">
-                                    <div>
-                                        <p className="text-sm font-bold text-[#14291D]">{t.name}</p>
-                                        <p className="text-xs text-[#5B695E]">{t.detail}</p>
-                                    </div>
-                                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${t.pass ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
-                                        {t.pass ? "ĐẠT" : "LỖI"}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </>
-            )}
-        </div>
-    );
-};
+    return <div className="space-y-5 text-[#14291D]">
+        {error && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">{error}</p>}
+        {notice && <p role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
+        {activeTab === "warehouse-perms" && <><h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><ShieldCheck className="h-7 w-7 text-[#0D4A2E]" /> Phân quyền theo kho</h1><p className="text-sm text-[#5B695E]">Chỉ Admin cấp quyền cho tài khoản đã xác thực email và có vai trò InventoryManager. Nhân viên chỉ đọc và điều chỉnh tồn trong kho được cấp; chuyển kho cần quyền trên cả hai kho.</p><section className="rounded-2xl border border-[#DCE3D7] bg-white p-5"><label className="block text-sm font-semibold">Tìm nhân viên theo email<input value={staffQuery} onChange={(event) => setStaffQuery(event.target.value)} maxLength={100} className="mt-1 min-h-11 w-full max-w-md rounded-xl border px-3" /></label><form onSubmit={grantWarehouse} className="mt-4 grid gap-3 sm:grid-cols-3"><label className="text-sm font-semibold">Nhân viên<select required value={selectedUserId} onChange={(event) => setSelectedUserId(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border px-3"><option value="">Chọn nhân viên</option>{staff.map((user) => <option key={user.id} value={user.id}>{user.email}</option>)}</select></label><label className="text-sm font-semibold">Kho<select required value={selectedWarehouseId} onChange={(event) => setSelectedWarehouseId(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border px-3"><option value="">Chọn kho</option>{warehouses.filter((warehouse) => warehouse.isActive).map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.sellerName} · {warehouse.name}</option>)}</select></label><div className="flex items-end"><button className="min-h-11 rounded-xl bg-[#0D4A2E] px-4 text-sm font-semibold text-white">Cấp quyền</button></div></form></section><section className="rounded-2xl border border-[#DCE3D7] bg-white p-5"><h2 className="font-serif text-xl font-bold">Quyền đã cấp</h2><div className="mt-3 space-y-2">{grants.map((grant) => <div key={`${grant.userId}-${grant.warehouseId}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm"><span><strong>{grant.sellerName} · {grant.warehouseName}</strong><small className="block break-all text-[#617064]">Tài khoản: {staff.find((user) => user.id === grant.userId)?.email ?? grant.userId}</small></span><button type="button" onClick={() => void revokeWarehouse(grant)} className="min-h-11 rounded-xl border border-rose-200 px-3 font-semibold text-rose-700">Thu hồi</button></div>)}{grants.length === 0 && <p className="text-sm text-[#617064]">Chưa cấp kho cho nhân viên.</p>}</div></section></>}
+        {activeTab === "audit-log" && <><h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><Activity className="h-7 w-7 text-[#0D4A2E]" /> Nhật ký hoạt động</h1><p className="text-sm text-[#5B695E]">Hiện lưu thao tác cấp, thu hồi vai trò và khóa tài khoản trong SQL Server. Biến động tồn xem ở “Thẻ kho”.</p><section className="overflow-x-auto rounded-2xl border border-[#DCE3D7] bg-white p-4"><table className="w-full min-w-[630px] text-left text-sm"><thead className="bg-[#EAF1E8]"><tr><th className="p-3">Thời gian</th><th className="p-3">Người thực hiện</th><th className="p-3">Hành động</th><th className="p-3">Tài khoản đích</th><th className="p-3">Chi tiết</th></tr></thead><tbody>{audit.map((entry) => <tr key={entry.id} className="border-b"><td className="p-3">{new Date(entry.createdAt).toLocaleString("vi-VN")}</td><td className="p-3 break-all">{entry.actorUserId}</td><td className="p-3">{entry.action}</td><td className="p-3 break-all">{entry.targetUserId}</td><td className="p-3">{entry.detail}</td></tr>)}</tbody></table>{audit.length === 0 && <p className="py-6 text-center text-sm text-[#617064]">Chưa có sự kiện phân quyền.</p>}</section></>}
+        {activeTab === "backup-excel" && <><h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><DatabaseBackup className="h-7 w-7 text-[#0D4A2E]" /> Xuất dữ liệu và sao lưu</h1><section className="rounded-2xl border border-[#DCE3D7] bg-white p-6"><h2 className="font-serif text-xl font-bold">Xuất các sản phẩm đang xem</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-[#5B695E]">File CSV chỉ chứa sản phẩm đã tải trong trang quản trị hiện tại, không phải bản sao lưu SQL Server. Chức năng import hàng loạt cần kiểm tra file, SKU trùng, quyền ghi và giao dịch trước khi mở.</p><button type="button" onClick={exportVisible} disabled={products.length === 0} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0D4A2E] px-4 text-sm font-semibold text-white disabled:opacity-40"><Download className="h-4 w-4" /> Tải CSV trang hiện tại</button><p className="mt-5 text-sm text-[#617064]">Sao lưu/khôi phục database thực hiện ở máy chủ theo runbook vận hành, không qua tệp JSON của trình duyệt.</p></section></>}
+        {activeTab === "auto-test" && <><h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><FlaskConical className="h-7 w-7 text-[#0D4A2E]" /> Kiểm tra dữ liệu đang xem</h1><section className="rounded-2xl border border-[#DCE3D7] bg-white p-6"><p className="text-sm text-[#5B695E]">Kiểm tra nhanh dữ liệu của trang hiện tại; đây không thay thế bộ test backend và kiểm thử tích hợp.</p><button type="button" onClick={() => setChecked(true)} className="mt-4 min-h-11 rounded-xl bg-[#0D4A2E] px-4 text-sm font-semibold text-white">Kiểm tra trang hiện tại</button>{checked && <div className="mt-4 space-y-2 text-sm"><p>Sản phẩm đã tải: <strong>{products.length}</strong></p><p>SKU đã tải: <strong>{products.reduce((sum, product) => sum + (product.variants?.length ?? 0), 0)}</strong></p><p>SKU có tồn âm trong dữ liệu đã tải: <strong>{products.flatMap((product) => product.variants ?? []).filter((variant) => variant.stock < 0).length}</strong></p></div>}</section></>}
+    </div>;
+}

@@ -48,11 +48,11 @@ const SHOWCASE_BOOKS: BookShowcaseItem[] = [
     tags: ["Editor's Pick", 'Dark Fantasy', 'Mystery'],
     rating: 4.9,
     priceVnd: 219000,
-    cover: '/assets/catalog_mockups/cat_doi_gio_hu.jpg',
+    cover: '/assets/books-editorial/book-01-starless.jpg',
     spineColor: '#151922',
     backColor: '#10131a',
     synopsis:
-      'Beneath a drowned city, a disgraced archivist discovers a library that remembers every future erased from the stars. Ấn본 bìa cứng dập nhũ bạc đặc biệt.',
+      'Beneath a drowned city, a disgraced archivist discovers a library that remembers every future erased from the stars. Ấn bản bìa cứng dập nhũ bạc đặc biệt.',
     sku: 'BK-STAR-01',
   },
   {
@@ -96,7 +96,7 @@ const SHOWCASE_BOOKS: BookShowcaseItem[] = [
     tags: ['Mystery', 'Thriller', 'Psychological'],
     rating: 4.3,
     priceVnd: 149000,
-    cover: '/assets/catalog_mockups/cat_tat_den.jpg',
+    cover: '/assets/books-editorial/book-05-chemistry.jpg',
     spineColor: '#2c2c30',
     backColor: '#1f1f23',
     synopsis:
@@ -144,7 +144,7 @@ const SHOWCASE_BOOKS: BookShowcaseItem[] = [
     tags: ['Văn học', 'Bản đặc biệt', 'Có đọc thử'],
     rating: 4.9,
     priceVnd: 135000,
-    cover: '/assets/catalog_mockups/cat_ngay_xua.jpg',
+    cover: '/assets/books-editorial/book-02-dune.jpg',
     spineColor: '#264733',
     backColor: '#1b3324',
     synopsis:
@@ -161,7 +161,7 @@ const SHOWCASE_BOOKS: BookShowcaseItem[] = [
     tags: ['Kinh điển', 'Minh họa màu'],
     rating: 4.9,
     priceVnd: 149000,
-    cover: '/assets/catalog_mockups/cat_de_men.jpg',
+    cover: '/assets/books-editorial/book-03-hobbit.jpg',
     spineColor: '#6b4c1b',
     backColor: '#4f3813',
     synopsis:
@@ -178,7 +178,7 @@ const SHOWCASE_BOOKS: BookShowcaseItem[] = [
     tags: ['Non-fiction', 'Self-help', 'Top 1'],
     rating: 5.0,
     priceVnd: 169000,
-    cover: '/assets/hero/p_atomic.jpg',
+    cover: '/assets/books-editorial/book-09-atomic.jpg',
     spineColor: '#213a2c',
     backColor: '#17291f',
     synopsis:
@@ -402,23 +402,37 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
         </div>
       ) : (
         /* ===================================================================== */
-        /* MODE 2: MUA SÁCH (GIAO DIỆN GLASSMORPHISM GIỐNG HỆT ẢNH GỬI + XOAY 360) */
+        /* MODE 2: MUA SÁCH — INK-WASH & AUTUMN MAPLE EDITORIAL BOOKSTORE        */
         /* ===================================================================== */
-        <div className="relative flex-1 flex items-start justify-center px-4 py-6 sm:px-8 overflow-x-hidden">
-          {/* Warm Cozy Room with Bookshelves & Indoor Plant Background */}
-          <div
-            className="books-backdrop-image fixed inset-0 bg-cover bg-center scale-105 pointer-events-none"
-            style={{
-              backgroundImage: 'url("/assets/hero/net108-reading-nook-v2.png")',
-              filter: 'blur(16px) brightness(0.78) saturate(1.1)',
-            }}
-          />
-          <div className="books-backdrop-overlay fixed inset-0 bg-gradient-to-br from-[#2a231c]/55 via-[#1c1814]/45 to-[#17130f]/70 pointer-events-none" />
+        <div className="books-ink-canvas relative flex-1 flex items-start justify-center px-4 py-6 sm:px-8 overflow-x-hidden bg-[#F7F1E5] text-[#24322B]">
+          {/* Osmanthus Dream Clean Geometric & Floral Ambient Ornaments (Zero stray text) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 220 220"
+            className="hidden lg:block absolute top-4 left-4 w-44 h-44 text-[#254135]/15 pointer-events-none select-none"
+          >
+            <circle cx="90" cy="90" r="72" fill="none" stroke="currentColor" strokeWidth="1" />
+            <circle cx="130" cy="60" r="24" fill="#E3A93A" fillOpacity="0.28" />
+            <circle cx="62" cy="135" r="14" fill="#8BB7D6" fillOpacity="0.35" />
+            <line x1="18" y1="90" x2="200" y2="90" stroke="currentColor" strokeWidth="0.75" />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 220 220"
+            className="hidden lg:block absolute top-4 right-4 w-44 h-44 text-[#254135]/15 pointer-events-none select-none"
+          >
+            <circle cx="130" cy="95" r="68" fill="none" stroke="currentColor" strokeWidth="1" />
+            <circle cx="92" cy="62" r="26" fill="#8BB7D6" fillOpacity="0.32" />
+            <circle cx="162" cy="142" r="16" fill="#D98543" fillOpacity="0.32" />
+            <line x1="130" y1="12" x2="130" y2="204" stroke="currentColor" strokeWidth="0.75" />
+          </svg>
+          <div className="hidden lg:block absolute top-28 right-10 w-44 h-44 rounded-full bg-[#8BB7D6]/20 blur-2xl pointer-events-none" />
+          <div className="hidden lg:block absolute bottom-24 left-10 w-48 h-48 rounded-full bg-[#E3A93A]/20 blur-2xl pointer-events-none" />
 
           {/* Outer container: same max-w-7xl width as every other category page */}
           <div className="relative z-10 w-full max-w-7xl mx-auto flex items-center gap-4">
-            {/* Main Translucent Glassmorphism Window Frame */}
-            <div className="books-window-frame flex-1 rounded-[34px] border border-white/25 bg-[#5a524a]/45 backdrop-blur-2xl shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] p-4 sm:p-6 lg:p-7">
+            {/* Main Editorial Parchment Window Frame */}
+            <div className="books-window-frame flex-1 rounded-[30px] border border-[#DCCAB6] bg-[#FFF9F0]/95 shadow-[0_24px_60px_-24px_rgba(48,42,37,0.16)] p-4 sm:p-6 lg:p-7">
               {/* Top Glass Navigation Row inside Window */}
               <div className="books-window-nav flex flex-wrap items-center justify-between gap-4 pb-5">
                 {/* Search Books Pill */}
@@ -489,13 +503,12 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                   {/* Card 1: New Releases */}
                   <section className="books-left-card rounded-3xl border border-white/15 bg-white/8 p-4 backdrop-blur-xl">
                     <div className="flex items-center justify-between mb-3.5">
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-white/90">
-                        <BookOpen className="w-3.5 h-3.5 text-white/75" />
-                        New Releases
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#2B211C]">
+                        <BookOpen className="w-3.5 h-3.5 text-[#8C2B20]" />
+                        Sách Mới Phát Hành
                       </span>
-                      <span className="text-[11px] text-white/60 flex items-center gap-1">
-                        Sort by: <strong className="text-white/90">Latest</strong>
-                        <ChevronDown className="w-3 h-3" />
+                      <span className="text-[11px] text-[#8C2B20] font-semibold flex items-center gap-0.5">
+                        Xem tất cả ›
                       </span>
                     </div>
 
@@ -568,9 +581,9 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                               <span className="text-[11px] text-white/70 ml-2 shrink-0">{pct}%</span>
                             </div>
                             <p className="text-[10px] text-white/55 truncate">{book.author}</p>
-                            <div className="mt-1.5 h-1 w-full rounded-full bg-white/15 overflow-hidden">
+                            <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#EAE0CE] overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-white/85"
+                                className="h-full rounded-full bg-[#D98543]"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -583,31 +596,39 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
 
                 {/* RIGHT COLUMN: Dark Hero Banner + "You might like" 5-Card Row */}
                 <div className="space-y-6 min-w-0">
-                  {/* Featured Dark Atmospheric Hero Card */}
-                  <section className="books-hero-card relative overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-r from-[#0b0d13] via-[#131824] to-[#1a1f2c] p-6 sm:p-8 shadow-2xl min-h-[320px] flex flex-col md:flex-row items-center justify-between gap-6">
+                  {/* Featured Editorial Hero Card — Osmanthus Dream (Cat on Tiled Roof + Golden Blossoms) */}
+                  <section className="books-hero-card relative overflow-hidden rounded-[26px] border border-[#E3D7C4] bg-[#FAF4E8] p-6 sm:p-8 shadow-sm min-h-[320px] flex flex-col md:flex-row items-center justify-between gap-6">
+                    {/* Right Osmanthus Dream Illustration */}
+                    <img
+                      src="/assets/books-editorial/osmanthus-hero.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="hidden md:block absolute right-2 bottom-0 h-[96%] w-auto max-w-[52%] object-contain object-right-bottom opacity-95 pointer-events-none select-none"
+                    />
+
                     {/* Left Hero Info */}
                     <div className="relative z-10 max-w-md space-y-3.5">
                       <div className="flex flex-wrap gap-2">
                         {currentHero.tags.map((t) => (
                           <span
                             key={t}
-                            className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/85"
+                            className="rounded-full border border-[#E3D4BC] bg-[#F6E9D2] px-3 py-1 text-[11px] font-semibold text-[#8C5B28]"
                           >
                             {t}
                           </span>
                         ))}
                       </div>
 
-                      <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                      <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1E352B]">
                         {currentHero.title}
                       </h1>
 
-                      <p className="text-sm font-medium text-white/80">
+                      <p className="text-sm font-medium text-[#5A675F]">
                         {currentHero.author} ·{' '}
-                        <span className="text-amber-300 font-bold">{formatVnd(currentHero.priceVnd)}</span>
+                        <span className="text-[#C86D3B] font-bold">{formatVnd(currentHero.priceVnd)}</span>
                       </p>
 
-                      <p className="text-xs sm:text-sm text-white/65 leading-relaxed line-clamp-3">
+                      <p className="text-xs sm:text-sm text-[#4F5D55] leading-relaxed line-clamp-3">
                         {currentHero.synopsis}
                       </p>
 
@@ -615,7 +636,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openBook360(currentHero)}
-                          className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#111] hover:bg-amber-100 transition-colors cursor-pointer shadow-lg"
+                          className="books-pine-cta inline-flex items-center gap-2 rounded-full bg-[#254135] hover:bg-[#192E25] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer shadow-md"
                         >
                           <Rotate3D className="w-4 h-4" />
                           <span>Xem &amp; Xoay Sách 360°</span>
@@ -629,20 +650,20 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                               [currentHero.id]: !prev[currentHero.id],
                             }))
                           }
-                          className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-full border border-[#DCCAB6] bg-[#FFF9F0] hover:bg-[#F3E7D7] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#302A25] transition-colors cursor-pointer"
                         >
                           <Bookmark
                             className={`w-4 h-4 ${
-                              savedIds[currentHero.id] ? 'fill-white' : ''
+                              savedIds[currentHero.id] ? 'fill-[#922C21] text-[#922C21]' : 'text-[#8D6C51]'
                             }`}
                           />
-                          <span>{savedIds[currentHero.id] ? 'Đã lưu' : 'Save'}</span>
+                          <span>{savedIds[currentHero.id] ? 'Đã lưu' : 'Lưu'}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setBookSubMode('read3d')}
-                          className="w-10 h-10 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 grid place-items-center text-white cursor-pointer"
+                          className="w-10 h-10 rounded-full border border-[#DCCAB6] bg-[#FFF9F0] hover:bg-[#F3E7D7] grid place-items-center text-[#302A25] cursor-pointer"
                           title="Đọc thử trên kệ sách 3D"
                         >
                           <MoreHorizontal className="w-4 h-4" />
@@ -728,12 +749,12 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                     </div>
                   </section>
 
-                  {/* Bottom Section: "You might like" 3D Standing Book Cards */}
+                  {/* Bottom Section: "Gợi ý cho bạn" 5-Column Editorial Book Cards */}
                   <section>
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <h2 className="books-section-heading text-base sm:text-lg font-bold text-white">
-                          You might like · Sách nổi bật (Ấn vào sách để xoay 360° &amp; đặt mua)
+                        <h2 className="books-section-heading font-serif text-base sm:text-lg font-bold text-[#302A25]">
+                          Gợi ý cho bạn · Sách nổi bật (Ấn vào sách để xoay 360° &amp; đặt mua)
                         </h2>
                       </div>
                       <button
@@ -742,9 +763,9 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                           setActiveGenreTab('Discover');
                           setSearchQuery('');
                         }}
-                        className="books-see-all-btn rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-3.5 py-1 text-xs font-semibold text-white/85 cursor-pointer"
+                        className="books-see-all-btn rounded-full border border-[#DCCAB6] bg-[#FFF9F0] hover:bg-[#F3E7D7] px-3.5 py-1 text-xs font-semibold text-[#922C21] cursor-pointer"
                       >
-                        See all ({SHOWCASE_BOOKS.length})
+                        Xem tất cả ({SHOWCASE_BOOKS.length}) ›
                       </button>
                     </div>
 
@@ -753,11 +774,11 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                         <div
                           key={book.id}
                           onClick={() => openBook360(book)}
-                          className="books-grid-card group relative rounded-3xl border border-white/15 bg-gradient-to-b from-[#2b2723]/90 to-[#141210]/95 p-3.5 flex flex-col justify-between shadow-xl hover:border-amber-300/60 hover:-translate-y-1 transition-all cursor-pointer"
+                          className="books-grid-card group relative rounded-2xl border border-[#DCCAB6] bg-[#FFF9F0] p-3 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-[#922C21]/50 hover:-translate-y-1 transition-all cursor-pointer"
                         >
-                          {/* Top 3-dots badge */}
+                          {/* Top 360 badge */}
                           <div className="flex items-center justify-between mb-2">
-                            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-amber-300 flex items-center gap-1">
+                            <span className="rounded-full bg-[#F5E6D3] px-2 py-0.5 text-[10px] font-bold text-[#922C21] flex items-center gap-1">
                               <Rotate3D className="w-3 h-3" /> 360°
                             </span>
                             <span className="w-7 h-7 rounded-full bg-white/10 grid place-items-center text-white/70">

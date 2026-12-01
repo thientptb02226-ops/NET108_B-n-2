@@ -93,6 +93,9 @@ export const AdminSupportView: React.FC = () => {
   const [tickets, setTickets] = useState<SupportTicket[]>(INITIAL_TICKETS);
   const [selectedTicketId, setSelectedTicketId] = useState('#HT-0321');
   const [replyText, setReplyText] = useState('');
+  const [maskPii] = useState(true);
+  const maskedPhone = maskPii ? '090****889' : '0903112889';
+  const maskedEmail = maskPii ? 'kh***@net108khai.vn' : 'khachhang@net108khai.vn';
 
   const selectedTicket = tickets.find((t) => t.id === selectedTicketId) || tickets[0];
 
@@ -142,11 +145,19 @@ export const AdminSupportView: React.FC = () => {
   return (
     <div className="space-y-6 text-[#1E2B22]">
       {/* Page Header */}
-      <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14291D]">Đổi trả & CSKH</h1>
-        <p className="mt-1 text-sm text-[#5B695E]">
-          Xử lý yêu cầu hỗ trợ, đổi size quần áo, bảo hành đồ dùng học tập, đổi trả sách lỗi in và chăm sóc khách hàng.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14291D]">Đổi trả &amp; CSKH</h1>
+          <p className="mt-1 text-sm text-[#5B695E]">
+            Xử lý yêu cầu hỗ trợ, đổi size quần áo, bảo hành đồ dùng học tập, đổi trả sách lỗi in và chăm sóc khách hàng.
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+          <span>Bảo vệ PII:</span>
+          <span className="font-mono">{maskedPhone}</span>
+          <span>·</span>
+          <span className="font-mono">{maskedEmail}</span>
+        </div>
       </div>
 
       {/* Main Tabs */}

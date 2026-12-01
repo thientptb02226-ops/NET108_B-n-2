@@ -319,12 +319,10 @@ export const StationerySectionView: React.FC<StationerySectionViewProps> = ({
           <nav aria-label="Danh mục Văn phòng phẩm" className="flex items-center gap-6 sm:gap-9 text-xs sm:text-[13.5px] whitespace-nowrap">
             {(
               [
-                { key: 'home', label: 'Trang chủ', onClick: onBackToHome },
                 { key: 'all', label: 'Văn Phòng Phẩm', onClick: () => { setMainGroup('all'); setSideCat('all'); } },
                 { key: 'planner', label: 'Sổ & Kế hoạch', onClick: () => { setMainGroup('writing'); setSideCat('planner'); } },
                 { key: 'writing', label: 'Viết & Ghi chép', onClick: () => { setMainGroup('writing'); setSideCat('pen'); } },
                 { key: 'desk', label: 'Tổ chức bàn làm việc', onClick: () => { setMainGroup('office'); setSideCat('all'); } },
-                { key: 'gift', label: 'Quà tặng', onClick: () => { window.history.pushState({}, '', '/categories/gifts'); window.dispatchEvent(new PopStateEvent('popstate')); } },
               ] as const
             ).map((tab) => {
               const isActive =

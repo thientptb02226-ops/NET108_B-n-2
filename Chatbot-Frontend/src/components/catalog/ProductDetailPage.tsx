@@ -15,10 +15,13 @@ import {
   Sparkles,
   Image as ImageIcon,
   Shirt,
+  Camera,
 } from 'lucide-react';
 import type { Product, Variant } from '../../types';
 import { formatVnd } from '../../api';
 import { ProductModelViewer } from './ProductModelViewer';
+import { Camera3DExperience } from './Camera3DExperience';
+import { FashionTryOnModal } from './FashionTryOnModal';
 import { getWishlist, toggleWishlist } from '../../wishlist';
 import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
 
@@ -185,6 +188,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [rotY, setRotY] = useState(-18);
   const [rotX, setRotX] = useState(6);
   const [isDragging, setIsDragging] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [dragStartX, setDragStartX] = useState(0);
   const [dragStartY, setDragStartY] = useState(0);
   const [addedToast, setAddedToast] = useState(false);
@@ -364,6 +368,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Không gian 3D</span>
+                </button>
+              )}
+              {(product.category === 'fashion' || Boolean(product.model3dUrl) || product.name.toLocaleLowerCase('vi').includes('bút')) && (
+                <button
+                  type="button"
+                  onClick={() => setCameraOpen(true)}
+                  className="flex h-16 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-3 text-[11px] font-bold text-emerald-200 hover:bg-emerald-400/25"
+                >
+                  <Camera className="h-4 w-4" />
+                  <span>{product.category === 'fashion' ? 'Thử áo qua camera' : 'Điều khiển 3D bằng tay'}</span>
                 </button>
               )}
             </div>
@@ -753,6 +767,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
         </section>
       )}
+      {cameraOpen &&
+        (product.category === 'fashion' ? (
+          <FashionTryOnModal
+            product={product}
+            initialMode="live-camera"
+            onClose={() => setCameraOpen(false)}
+            onAddToCart={(variant, quantity, prod) => onAddToCart(prod, variant, quantity)}
+            onOpenCheckout={() => {
+              setCameraOpen(false);
+              onBuyNow(product, selectedVariant, qty);
+            }}
+          />
+        ) : (
+          <Camera3DExperience product={product} relatedProducts={relatedProducts} onClose={() => setCameraOpen(false)} />
+        ))}
     </div>
   );
 };

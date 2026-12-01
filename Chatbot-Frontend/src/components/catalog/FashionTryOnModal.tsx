@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ShoppingBag, Sparkles, Check, Receipt } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Sparkles, Check, Receipt, Camera } from 'lucide-react';
 import type { Product, Variant, CartLine } from '../../types';
 import { formatVnd } from '../../api';
+import { LiveCameraTryOn } from './LiveCameraTryOn';
 
-export type TryOnStudioMode = 'maison-edit';
+export type TryOnStudioMode = 'maison-edit' | 'live-camera';
 
 interface FashionTryOnModalProps {
   product: Product | null;
@@ -17,12 +18,14 @@ interface FashionTryOnModalProps {
 
 export const FashionTryOnModal: React.FC<FashionTryOnModalProps> = ({
   product,
+  initialMode = 'maison-edit',
   onClose,
   onAddToCart,
   onAddCustomLines,
   onOpenCheckout,
   cartCount = 0,
 }) => {
+  const [studioMode, setStudioMode] = useState<TryOnStudioMode>(initialMode);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [addedNotice, setAddedNotice] = useState(false);
 
@@ -184,10 +187,32 @@ export const FashionTryOnModal: React.FC<FashionTryOnModalProps> = ({
           )}
         </div>
 
-        {/* Active Studio Mode Badge */}
-        <div className="flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-bold text-[#0A3824] shadow-xs">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Mẫu Nữ 360° (Maison Edit)</span>
+        {/* Studio Mode Switcher: Maison Edit vs Live Camera AR */}
+        <div className="flex items-center gap-1 rounded-xl bg-black/25 border border-white/15 p-1">
+          <button
+            type="button"
+            onClick={() => setStudioMode('maison-edit')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+              studioMode === 'maison-edit'
+                ? 'bg-white text-[#0A3824] shadow-xs'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Mẫu 360° (Maison Edit)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setStudioMode('live-camera')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+              studioMode === 'live-camera'
+                ? 'bg-emerald-400 text-[#071A10] shadow-xs'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Camera className="h-3.5 w-3.5" />
+            <span>Thử qua Camera (Live AR)</span>
+          </button>
         </div>
 
         {/* Right Variant, Cart & Checkout Invoice Actions */}
@@ -235,15 +260,19 @@ export const FashionTryOnModal: React.FC<FashionTryOnModalProps> = ({
         </div>
       </header>
 
-      {/* Main Interactive Try-On Iframe Canvas */}
-      <div className="relative flex-1 w-full h-full bg-[#efede9]">
-        <iframe
-          ref={iframeRef}
-          src={iframeSrc}
-          onLoad={sendProductToIframe}
-          title="Thử quần áo trên người mẫu"
-          className="w-full h-full border-0"
-        />
+      {/* Main Interactive Try-On Canvas */}
+      <div className="relative flex-1 w-full h-full bg-[#efede9] overflow-hidden">
+        {studioMode === 'live-camera' ? (
+          <LiveCameraTryOn product={product} />
+        ) : (
+          <iframe
+            ref={iframeRef}
+            src={iframeSrc}
+            onLoad={sendProductToIframe}
+            title="Thử quần áo trên người mẫu"
+            className="w-full h-full border-0"
+          />
+        )}
       </div>
     </div>
   );

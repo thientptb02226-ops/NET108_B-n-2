@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Shirt,
   BookOpen,
@@ -7,6 +7,9 @@ import {
   LayoutGrid,
   ArrowRight,
   Sparkles,
+  Search,
+  Camera,
+  Check,
 } from 'lucide-react';
 import type { UserProfile } from '../../types';
 import { StoreOverlayHeader } from '../common/StoreOverlayHeader';
@@ -25,63 +28,57 @@ interface CategoryGatewayLandingProps {
 
 const GATEWAY_CARDS: {
   id: GatewaySelection;
-  number: string;
   title: string;
   subtitle: string;
   description: string;
   highlights: string[];
   image: string;
   icon: typeof Shirt;
-  accentBg: string;
-  badgeText: string;
+  ctaLabel: string;
 }[] = [
   {
     id: 'fashion',
-    number: '01',
     title: '1. Quần áo',
-    subtitle: 'Thời trang học đường & Lifestyle',
-    description: 'Áo Hoodie nỉ bông, Áo thun Cotton 250gsm, Cardigan len mềm, Sơ mi Oxford và Túi Tote Canvas.',
-    highlights: ['Đủ size S / M / L / XL', 'Xem mẫu phối đồ 3D', 'Đổi size miễn phí 07 ngày'],
-    image: '/assets/products/demo-fash-01.svg',
+    subtitle: 'THỜI TRANG HỌC ĐƯỜNG & LIFESTYLE',
+    description:
+      'Áo Hoodie nỉ bông, Áo thun Cotton 250gsm, đồng phục, áo khoác, và nhiều lựa chọn thời trang học đường, thường ngày.',
+    highlights: ['Đủ size S/M/L/XL', 'Xem mẫu phối đồ 3D', 'Đổi size miễn phí 07 ngày'],
+    image: '/assets/home/cat-01-fashion.jpg',
     icon: Shirt,
-    accentBg: 'from-[#0D4A2E] to-[#1A6340]',
-    badgeText: '6+ mẫu mới',
+    ctaLabel: 'Vào trang Quần áo',
   },
   {
     id: 'books',
-    number: '02',
     title: '2. Sách',
-    subtitle: 'Sách in · Đọc sách online · Xem sách 3D',
-    description: 'Tiểu thuyết văn học, sách kỹ năng tư duy, kinh tế và AI kèm trích đoạn đọc thử trực tuyến và kệ sách 3D.',
+    subtitle: 'SÁCH IN · ĐỌC SÁCH ONLINE · XEM SÁCH 3D',
+    description:
+      'Tiểu thuyết văn học, sách kỹ năng tư duy, kinh tế và phát triển bản thân, sách học tập cho mọi lứa tuổi, cùng nhiều nội dung chọn lọc.',
     highlights: ['Đọc sách online miễn phí', 'Lật trang sách 3D trực quan', 'Sách bản quyền NXB'],
-    image: '/assets/catalog_mockups/cat_ngay_xua.jpg',
+    image: '/assets/home/cat-02-books.jpg',
     icon: BookOpen,
-    accentBg: 'from-[#143D29] to-[#235D40]',
-    badgeText: 'Có đọc thử & 3D',
+    ctaLabel: 'Vào trang Sách',
   },
   {
     id: 'tools',
-    number: '03',
     title: '3. Đồ dùng học tập',
-    subtitle: 'Dụng cụ học tập & Bàn làm việc',
-    description: 'Giá đỡ đọc sách gỗ sồi tự nhiên, đèn bàn học chống cận CRI > 95, kệ gỗ chia ngăn, đồng hồ Pomodoro và bộ thước hợp kim.',
+    subtitle: 'DỤNG CỤ HỌC TẬP & BÀN LÀM VIỆC',
+    description:
+      'Giá đỡ đọc sách gỗ sồi tự nhiên, đèn bàn học chống cận CRI > 95, kệ gỗ chia ngăn, đồng hồ Pomodoro và nhiều dụng cụ học tập hữu ích.',
     highlights: ['Thiết kế công thái học', 'Bảo vệ mắt & chống mỏi cổ', 'Bảo hành 1 đổi 1'],
-    image: '/assets/products/demo-organizer.jpg',
+    image: '/assets/home/cat-03-tools.jpg',
     icon: Wrench,
-    accentBg: 'from-[#6B4812] to-[#946624]',
-    badgeText: 'Bền bỉ & Tiện dụng',
+    ctaLabel: 'Vào trang Đồ dùng học tập',
   },
   {
     id: 'stationery',
-    number: '04',
     title: '4. Văn phòng phẩm',
-    subtitle: 'Sổ tay · Bút viết · Planner · Giấy note',
-    description: 'Sổ tay chấm Dot Grid A5 120gsm chống thấm mực, Daily Planner bìa da, bút gel êm tay 0.5mm, bút highlight pastel.',
+    subtitle: 'SỔ TAY · BÚT VIẾT · PLANNER · GIẤY NOTE',
+    description:
+      'Sổ tay chấm Dot Grid A5 120gsm chống thấm mực, Daily Planner bìa da, bút gel êm tay 0.5mm, bút highlight pastel và nhiều lựa chọn văn phòng phẩm.',
     highlights: ['Giấy 120gsm chống lem', 'Mực gel khô nhanh', 'Combo tiết kiệm'],
-    image: '/assets/products/demo-notebook.jpg',
+    image: '/assets/home/cat-04-stationery.jpg',
     icon: PenTool,
-    accentBg: 'from-[#1B4D3E] to-[#2C6E58]',
-    badgeText: 'Bán chạy nhất',
+    ctaLabel: 'Vào trang Văn phòng phẩm',
   },
 ];
 
@@ -94,21 +91,36 @@ export const CategoryGatewayLanding: React.FC<CategoryGatewayLandingProps> = ({
   cartCount,
   wishlistCount,
 }) => {
+  const [heroQuery, setHeroQuery] = useState('');
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (heroQuery.trim()) {
+      onNavigate(`/categories/all?q=${encodeURIComponent(heroQuery.trim())}`);
+    } else {
+      onNavigate('/assistant');
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-transparent text-white flex flex-col font-sans">
+    <div className="home-gateway-page min-h-screen bg-[#F8F3EA] text-[#1D3528] flex flex-col font-sans">
       {/* Shared Storefront Header (3-tier) */}
       <StoreOverlayHeader
         navigation={{
           home: () => onNavigate('/'),
-          search: () => onNavigate(`/categories/all`),
-          category: (cat) => onSelectGateway(cat as GatewaySelection),
+          search: () => onNavigate('/categories/all'),
+          category: (cat) => {
+            if (cat === 'flash' || cat === 'gifts') onNavigate(`/categories/${cat}`);
+            else onSelectGateway(cat as GatewaySelection);
+          },
           assistant: () => onNavigate('/assistant'),
           wishlist: () => onNavigate('/wishlist'),
           cart: () => (onOpenCart ? onOpenCart() : onNavigate('/categories/all')),
-          account: () => (currentUser ? onNavigate('/account') : onOpenAuth ? onOpenAuth() : onNavigate('/login')),
+          account: () =>
+            currentUser ? onNavigate('/account') : onOpenAuth ? onOpenAuth() : onNavigate('/login'),
           admin: () => onNavigate('/admin'),
           orders: () => onNavigate('/orders'),
-          flash: () => onSelectGateway('all'),
+          flash: () => onNavigate('/categories/flash'),
         }}
         activeNav="home"
         cartCount={cartCount}
@@ -117,131 +129,184 @@ export const CategoryGatewayLanding: React.FC<CategoryGatewayLandingProps> = ({
         onOpenAuth={onOpenAuth}
         onOpenAdmin={() => onNavigate('/admin')}
         onOpenOrders={() => onNavigate('/orders')}
-        onOpenFlashSale={() => onSelectGateway('all')}
+        onOpenFlashSale={() => onNavigate('/categories/flash')}
       />
 
-      {/* Main Gateway Hub Content inside VisionOS Frosted Glass Window */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="rounded-[32px] border border-white/20 bg-white/10 backdrop-blur-2xl p-5 sm:p-8 lg:p-10 shadow-2xl">
-          {/* Hero Welcome Banner */}
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-amber-200">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              Cổng mua sắm &amp; Đọc sách thông minh AI Native Commerce
-            </span>
-            <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-sm">
-              Bạn muốn khám phá chuyên mục nào hôm nay?
-            </h1>
-            <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
-              Chọn một trong <strong className="text-white">5 khu vực bên dưới</strong> để đi thẳng vào trang chuyên biệt của từng nhóm mặt hàng.
-            </p>
+      {/* 1. BOTANICAL HERO BANNER */}
+      <section className="home-gateway-hero relative overflow-hidden bg-[#F5EFE4] border-b border-[#E7DEC9]">
+        {/* Left & Right Feathered Illustrations */}
+        <img
+          src="/assets/home/hero-left.png"
+          alt=""
+          aria-hidden="true"
+          className="hidden lg:block absolute left-0 bottom-0 h-[92%] w-auto max-w-[26%] object-contain object-left-bottom pointer-events-none select-none"
+        />
+        <img
+          src="/assets/home/hero-right.png"
+          alt=""
+          aria-hidden="true"
+          className="hidden lg:block absolute right-0 bottom-0 h-[92%] w-auto max-w-[26%] object-contain object-right-bottom pointer-events-none select-none"
+        />
+
+        <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-8 py-10 sm:py-12 text-center">
+          {/* Top Pill Badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#E5C9A8] bg-[#FCF7EE]/95 px-4 py-1.5 text-xs font-semibold text-[#9A5B25] shadow-2xs">
+            <Sparkles className="w-3.5 h-3.5 text-[#C9712D]" />
+            <span>Cổng mua sắm &amp; Đọc sách thông minh AI Native Commerce</span>
           </div>
 
-          {/* 4 Category Glass Cards Grid */}
-          <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {GATEWAY_CARDS.map((card) => (
-              <button
-                key={card.id}
-                type="button"
-                onClick={() => onSelectGateway(card.id)}
-                className="group relative overflow-hidden rounded-3xl border border-white/15 bg-black/35 hover:bg-black/45 hover:border-white/35 backdrop-blur-xl p-5 sm:p-6 text-left shadow-xl transition-all duration-200 cursor-pointer flex flex-col justify-between"
+          {/* Serif Headline */}
+          <h1 className="mt-5 font-serif text-3xl sm:text-5xl font-bold leading-[1.14] tracking-tight text-[#1A3326]">
+            Bạn muốn khám phá
+            <br />
+            <span className="relative inline-block text-[#C9712D]">
+              chuyên mục
+              <svg
+                viewBox="0 0 180 12"
+                fill="none"
+                aria-hidden="true"
+                className="w-full h-2.5 -mt-1 text-[#D98B48]"
               >
-                <div className="flex flex-col sm:flex-row items-start gap-5">
-                  {/* Thumbnail Preview */}
-                  <div className="relative w-full sm:w-40 h-44 sm:h-44 rounded-2xl overflow-hidden bg-white/10 border border-white/15 shrink-0">
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <span className="absolute top-2.5 left-2.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-1 font-mono text-xs font-bold text-white">
-                      #{card.number}
-                    </span>
-                  </div>
+                <path
+                  d="M3 9C48 2 132 2 177 9"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>{' '}
+            nào hôm nay?
+          </h1>
 
-                  {/* Text & Highlights */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
-                        <card.icon className="w-4 h-4" />
-                        {card.subtitle}
-                      </span>
-                      <span className="rounded-full bg-amber-400/20 border border-amber-300/35 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
-                        {card.badgeText}
-                      </span>
+          <p className="mt-3 text-sm sm:text-[15px] text-[#4C5C52]">
+            Chọn một trong <b className="text-[#1A3326]">5 khu vực bên dưới</b> để đi thẳng vào trang chuyên biệt của từng nhóm mặt hàng.
+          </p>
+
+          {/* Pill AI Search Bar */}
+          <form
+            onSubmit={handleHeroSearch}
+            className="mt-6 mx-auto max-w-2xl flex items-center gap-2 rounded-full border border-[#DFD4C2] bg-white p-1.5 pl-4 shadow-md"
+          >
+            <Search className="w-4 h-4 text-[#6B7A70] shrink-0" />
+            <input
+              type="text"
+              value={heroQuery}
+              onChange={(e) => setHeroQuery(e.target.value)}
+              placeholder="Tìm sách, bút viết, sổ tay, đồ dùng học tập, quà tặng..."
+              className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#1D3528] placeholder:text-[#7D8A81] outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => onNavigate('/assistant')}
+              title="Tìm kiếm bằng hình ảnh / Trợ lý AI"
+              className="p-2 rounded-full text-[#5B695E] hover:bg-[#F3EDE2] transition-colors cursor-pointer"
+            >
+              <Camera className="w-4 h-4" />
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#194530] hover:bg-[#113323] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors cursor-pointer shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#F3D27A]" />
+              <span>Tìm kiếm AI</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* 2. 5 EDITORIAL CATEGORY GATEWAY CARDS */}
+      <main className="mx-auto w-full max-w-[1160px] px-4 sm:px-8 py-8 sm:py-10 space-y-5 flex-1">
+        {/* 2x2 Grid for Categories 1–4 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {GATEWAY_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <article
+                key={card.id}
+                onClick={() => onSelectGateway(card.id)}
+                className="home-gateway-card group rounded-3xl border border-[#EAE0D0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col sm:flex-row gap-5 items-stretch"
+              >
+                {/* Left Vertical Artwork */}
+                <div className="sm:w-[39%] shrink-0 overflow-hidden rounded-2xl bg-[#F4ECE0] aspect-[4/4.4] sm:aspect-auto">
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                {/* Right Editorial Content */}
+                <div className="flex-1 flex flex-col justify-between py-0.5">
+                  <div>
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#4F6256]">
+                      <Icon className="w-3.5 h-3.5 text-[#1E563B] shrink-0" />
+                      <span className="truncate">{card.subtitle}</span>
                     </div>
 
-                    <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-bold text-white group-hover:text-amber-200 transition-colors">
+                    <h2 className="mt-1.5 font-serif text-2xl sm:text-[26px] font-bold text-[#1A3326] group-hover:text-[#1E563B] transition-colors">
                       {card.title}
                     </h2>
 
-                    <p className="mt-2 text-xs sm:text-sm text-white/75 leading-relaxed">
+                    <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#4C5C52]">
                       {card.description}
                     </p>
 
-                    <ul className="mt-3.5 flex flex-wrap gap-1.5">
-                      {card.highlights.map((hl) => (
-                        <li
-                          key={hl}
-                          className="rounded-lg bg-white/10 border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-white/90"
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {card.highlights.map((h) => (
+                        <span
+                          key={h}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E6DDD0] bg-[#FAF6EE] px-2.5 py-1 text-[11px] font-medium text-[#36493E]"
                         >
-                          ✓ {hl}
-                        </li>
+                          <Check className="w-3 h-3 text-[#1E563B]" />
+                          <span>{h}</span>
+                        </span>
                       ))}
-                    </ul>
+                    </div>
                   </div>
-                </div>
 
-                {/* Bottom CTA Bar */}
-                <div className="mt-5 pt-4 border-t border-white/12 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-white/65">
-                    Nhấn để vào thẳng trang {card.title.replace(/^\d+\.\s*/, '')}
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 backdrop-blur-xl text-white group-hover:bg-white/25 group-hover:border-white/40 px-4 py-2 text-xs font-bold transition-all shadow-md">
-                    <span>Vào trang {card.title.replace(/^\d+\.\s*/, '')}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {/* 5. TẤT CẢ (Full Width Featured Glass Card) */}
-          <div className="mt-6">
-            <button
-              type="button"
-              onClick={() => onSelectGateway('all')}
-              className="group w-full rounded-3xl border border-white/20 bg-gradient-to-r from-[#0b0d13]/85 via-[#13221a]/85 to-[#1a1f2c]/85 backdrop-blur-2xl p-6 sm:p-8 text-left text-white shadow-2xl hover:border-amber-300/45 transition-all cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-            >
-              <div className="flex items-start gap-5">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/15 border border-white/25 text-amber-300">
-                  <LayoutGrid className="w-8 h-8" />
-                </span>
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="rounded-lg bg-amber-400/20 border border-amber-300/40 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-200">
-                      #05
-                    </span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                      Đại sảnh tổng hợp toàn sàn
+                  <div className="mt-4">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-[#1C4532] group-hover:bg-[#133224] px-5 py-2 text-xs font-bold text-white transition-colors">
+                      <span>{card.ctaLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
-                  <h2 className="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-white group-hover:text-amber-200 transition-colors">
-                    5. Tất cả sản phẩm (Xem toàn bộ cửa hàng)
-                  </h2>
-                  <p className="mt-1.5 text-xs sm:text-sm text-white/75 max-w-2xl leading-relaxed">
-                    Vào thẳng trang cửa hàng tổng hợp đầy đủ cả 4 nhóm: Quần áo, Sách, Đồ dùng học tập và Văn phòng phẩm cùng bộ lọc thông minh &amp; Trợ lý AI.
-                  </p>
                 </div>
-              </div>
-
-              <span className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/15 backdrop-blur-xl px-6 py-3.5 text-sm font-bold text-white group-hover:bg-white/25 group-hover:border-white/40 transition-all shrink-0 self-stretch md:self-center justify-center shadow-lg">
-                <span>Vào trang Tất cả sản phẩm</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </button>
-          </div>
+              </article>
+            );
+          })}
         </div>
+
+        {/* Full-Width Bottom Banner Card: 5. Tất cả sản phẩm */}
+        <article
+          onClick={() => onSelectGateway('all')}
+          className="home-gateway-card group rounded-3xl border border-[#EAE0D0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col md:flex-row items-center gap-5 overflow-hidden"
+        >
+          <div className="w-full md:w-64 h-36 md:h-28 shrink-0 overflow-hidden rounded-2xl bg-[#F5EDE0]">
+            <img
+              src="/assets/home/cat-05-all.jpg"
+              alt="Tất cả sản phẩm Net108Khai"
+              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+
+          <div className="flex-1 min-w-0 text-center md:text-left">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#C9712D]">
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>ĐẠI SẢNH TỔNG HỢP TOÀN SÀN</span>
+            </div>
+            <h2 className="mt-1 font-serif text-xl sm:text-2xl font-bold text-[#1A3326]">
+              5. Tất cả sản phẩm (Xem toàn bộ cửa hàng)
+            </h2>
+            <p className="mt-1 text-xs sm:text-[13px] text-[#4C5C52]">
+              Vào thẳng trang cửa hàng tổng hợp đầy đủ cả 4 nhóm: Quần áo, Sách, Đồ dùng học tập và Văn phòng phẩm cùng bộ lọc thông minh &amp; Trợ lý AI.
+            </p>
+          </div>
+
+          <span className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#1C4532] group-hover:bg-[#133224] px-6 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors">
+            <span>Vào trang Tất cả sản phẩm</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          </span>
+        </article>
       </main>
     </div>
   );

@@ -39,6 +39,7 @@ import { CatalogCategoryView } from "./components/catalog/CatalogCategoryView";
 import { FashionSectionView } from "./components/catalog/FashionSectionView";
 import { StationerySectionView } from "./components/catalog/StationerySectionView";
 import { GiftsSectionView } from "./components/catalog/GiftsSectionView";
+import { PromotionsSectionView } from "./components/catalog/PromotionsSectionView";
 import { FashionTryOnModal, type TryOnStudioMode } from "./components/catalog/FashionTryOnModal";
 import { BooksSectionView } from "./components/catalog/BooksSectionView";
 import { StudyAndStationery3DModal } from "./components/catalog/StudyAndStationery3DModal";
@@ -53,11 +54,14 @@ import { motion } from "motion/react";
 
 const CATEGORY_PAGES = {
     fashion: '1. Quần áo',
-    books: '2. Sách',
-    tools: '3. Đồ dùng học tập',
-    stationery: '4. Văn phòng phẩm',
+    books: '4. Sách',
+    tools: '2. Đồ dùng học tập',
+    stationery: '2. Văn phòng phẩm & Học cụ',
     all: '5. Tất cả sản phẩm',
-    gifts: 'Quà tặng',
+    gifts: '3. Quà tặng & Đồ cá nhân hóa',
+    flash: 'Khuyến mãi',
+    promotions: 'Khuyến mãi',
+    deals: 'Khuyến mãi',
 } as const;
 type CategoryPage = keyof typeof CATEGORY_PAGES;
 const categoryFromPath = (path: string): CategoryPage | null => {
@@ -416,9 +420,8 @@ export const App: React.FC = () => {
         flash: () => {
             closeShoppingPages();
             setCatalogFilter("flash");
-            navigateTo('/categories/all');
-            const target = document.getElementById("waterfall-feed");
-            if (target) target.scrollIntoView({ behavior: "smooth" });
+            navigateTo('/categories/flash');
+            window.scrollTo({ top: 0 });
         },
     };
 
@@ -703,7 +706,7 @@ export const App: React.FC = () => {
                     onOpenAuth={() => setIsAuthModalOpen(true)}
                     onOpenAdmin={() => navigateTo("/admin")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
-                    onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/all'); }}
+                    onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
                     onOpenImageSearch={() => setIsImageSearchOpen(true)}
                     onOpenPen3D={() => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
@@ -781,6 +784,24 @@ export const App: React.FC = () => {
                             setCatalogFilter("all");
                             navigateTo("/");
                         }}
+                    />
+                ) : activeCatSlug === "flash" || activeCatSlug === "promotions" || activeCatSlug === "deals" ? (
+                    <PromotionsSectionView
+                        products={products}
+                        onSelectProduct={(p) => {
+                            setSelectedProduct(p);
+                            navigateTo(`/product/${p.id}`);
+                        }}
+                        onAddToCart={(variant, qty, prod) => {
+                            setSelectedProduct(prod);
+                            handleAddToCart(variant, qty, prod);
+                        }}
+                        onBackToHome={() => {
+                            setActiveTab("catalog");
+                            setCatalogFilter("all");
+                            navigateTo("/");
+                        }}
+                        onNavigateCategory={(slug) => navigateTo(`/categories/${slug}`)}
                     />
                 ) : (
                     <CatalogCategoryView
@@ -904,7 +925,7 @@ export const App: React.FC = () => {
                     onOpenAuth={() => setIsAuthModalOpen(true)}
                     onOpenAdmin={() => navigateTo("/admin")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
-                    onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/all'); }}
+                    onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
                     onOpenImageSearch={() => setIsImageSearchOpen(true)}
                     onOpenPen3D={() => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
@@ -1069,7 +1090,7 @@ export const App: React.FC = () => {
                     onOpenAuth={() => setIsAuthModalOpen(true)}
                     onOpenAdmin={() => navigateTo("/admin")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
-                    onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/all'); }}
+                    onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
                     onOpenImageSearch={() => setIsImageSearchOpen(true)}
                     onOpenPen3D={() => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
@@ -1156,8 +1177,8 @@ export const App: React.FC = () => {
                 onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                 onOpenFlashSale={() => {
                     setCatalogFilter("flash");
-                    const target = document.getElementById("waterfall-feed");
-                    if (target) target.scrollIntoView({ behavior: "smooth" });
+                    navigateTo('/categories/flash');
+                    window.scrollTo({ top: 0 });
                 }}
                 onOpenImageSearch={() => setIsImageSearchOpen(true)}
                 onOpenPen3D={() => {

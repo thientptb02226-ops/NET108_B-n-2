@@ -1,5 +1,5 @@
 import { AdminUsersView } from './AdminUsersView';
-import { AdminStockView } from './AdminStockView';
+import { AdminWarehouseOpsView } from './AdminWarehouseOpsView';
 import { AdminBooksView } from './AdminBooksView';
 import { AdminSupportView } from './AdminSupportView';
 import { AdminReportsView } from './AdminReportsView';
@@ -20,7 +20,7 @@ export type PendingSection =
 
 export function AdminModulePreview({ section }: { section: PendingSection }) {
   if (section === 'users') return <AdminUsersView />;
-  if (section === 'warehouses') return <AdminStockView />;
+  if (section === 'warehouses') return <AdminWarehouseOpsView activeTab="overview" />;
   if (section === 'books') return <AdminBooksView />;
   if (section === 'support') return <AdminSupportView />;
   if (section === 'reports') return <AdminReportsView />;

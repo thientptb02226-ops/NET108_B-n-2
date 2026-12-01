@@ -1367,3 +1367,319 @@ html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#5D6D63\],
 html:not([data-theme="light"]) .balloon-gifts-page .text-\[\#6B7A70\] {
   color: #a9c0b1 !important;
 }
+
+/* Dark Mode support for Poppy Frame Promotions page */
+html:not([data-theme="light"]) .poppy-promotions-page {
+  background-color: #0b1b13 !important;
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .poppy-promotions-page .poppy-hero {
+  background-color: #0f2419 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html:not([data-theme="light"]) .poppy-promotions-page article,
+html:not([data-theme="light"]) .poppy-promotions-page section > div[class*="bg-[#F5ECE0]"],
+html:not([data-theme="light"]) .poppy-promotions-page #poppy-vouchers div[class*="bg-[#FBEADC]"] {
+  background-color: #132c1f !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html:not([data-theme="light"]) .poppy-promotions-page h1 span:first-child,
+html:not([data-theme="light"]) .poppy-promotions-page h2,
+html:not([data-theme="light"]) .poppy-promotions-page h3 {
+  color: #f3efe6 !important;
+}
+
+/* Dark Mode support for Homepage CategoryGatewayLanding */
+html:not([data-theme="light"]) .home-gateway-page {
+  background-color: #0b1b13 !important;
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .home-gateway-hero {
+  background-color: #0f2419 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html:not([data-theme="light"]) .home-gateway-card {
+  background-color: #132c1f !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html:not([data-theme="light"]) .home-gateway-page h1,
+html:not([data-theme="light"]) .home-gateway-page h2 {
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .home-gateway-page p {
+  color: #c7d4cc !important;
+}
+
+/* Preserve pure white text on dark/colored CTA buttons & badges in Light Mode */
+html[data-theme="light"] [class*="bg-[#1C4532]"],
+html[data-theme="light"] [class*="bg-[#1C4532]"] *,
+html[data-theme="light"] [class*="bg-[#194530]"],
+html[data-theme="light"] [class*="bg-[#194530]"] *,
+html[data-theme="light"] [class*="bg-[#364D3C]"],
+html[data-theme="light"] [class*="bg-[#364D3C]"] *,
+html[data-theme="light"] [class*="bg-[#C9682B]"],
+html[data-theme="light"] [class*="bg-[#C9682B]"] * {
+  color: #ffffff !important;
+}
+
+/* Dark Mode chips & search bar on Homepage */
+html:not([data-theme="light"]) .home-gateway-card span[class*="bg-[#FAF6EE]"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #e6efe9 !important;
+}
+html:not([data-theme="light"]) .home-gateway-hero form {
+  background-color: #132c1f !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html:not([data-theme="light"]) .home-gateway-hero form input {
+  color: #f3efe6 !important;
+}
+
+/* Light Mode: Preserve Dark Forest Green background & crisp white text/icons inside Admin Header & Sidebar */
+html[data-theme="light"] .admin-experience > header {
+  background-color: #0A3824 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] .admin-experience > header,
+html[data-theme="light"] .admin-experience > header *,
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"],
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button,
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button *,
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] svg {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button[class*="text-white/65"],
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button[class*="text-white/65"] * {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button[class*="text-emerald-200"],
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button[class*="text-emerald-200"] * {
+  color: #a7f3d0 !important;
+}
+html[data-theme="light"] .admin-experience > header input::placeholder {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* Sidebar is always dark, including when the storefront uses its light theme. */
+.admin-experience nav[aria-label="Quản trị"] button,
+.admin-experience nav[aria-label="Quản trị"] button * {
+  color: #f3f7f2 !important;
+}
+.admin-experience nav[aria-label="Quản trị"] button[class*="text-white/65"],
+.admin-experience nav[aria-label="Quản trị"] button[class*="text-white/65"] * {
+  color: #c6d9cc !important;
+}
+.admin-experience nav[aria-label="Quản trị"] button[class*="text-emerald-200"],
+.admin-experience nav[aria-label="Quản trị"] button[class*="text-emerald-200"] * {
+  color: #a7f3d0 !important;
+}
+
+/* Compact 80% visual scale on desktop viewports across all pages */
+@media (min-width: 1024px) {
+  html {
+    font-size: 82%;
+  }
+}
+
+/* Fix active sub-item pill contrast in Admin sidebar under Light Mode */
+html[data-theme="light"] .admin-experience nav[aria-label="Quản trị"] button[class*="bg-white/15"] {
+  background-color: #215B3F !important;
+  color: #a7f3d0 !important;
+}
+
+/* Ink-Wash & Autumn Maple Editorial Theme for /categories/books (Light Mode) */
+html[data-theme="light"] .books-glass-shell {
+  background: linear-gradient(180deg, #F6EFE2 0%, #FBF7EF 100%) !important;
+  color: #2B211C !important;
+}
+html[data-theme="light"] .books-glass-window {
+  background: rgba(251, 247, 239, 0.94) !important;
+  border-color: #E6DAC6 !important;
+  box-shadow: 0 20px 50px -20px rgba(74, 46, 30, 0.14) !important;
+}
+html[data-theme="light"] .books-left-card,
+html[data-theme="light"] .books-hero-card,
+html[data-theme="light"] .books-grid-card {
+  background: #FFFDF9 !important;
+  border-color: #E8DEC9 !important;
+  color: #2B211C !important;
+}
+html[data-theme="light"] .books-glass-shell .text-emerald-300,
+html[data-theme="light"] .books-glass-shell .text-amber-200 {
+  color: #8C2B20 !important;
+}
+html[data-theme="light"] .books-mode-active,
+html[data-theme="light"] .books-genre-active,
+html[data-theme="light"] .books-primary-cta {
+  background-color: #8C2B20 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .books-mode-active *,
+html[data-theme="light"] .books-genre-active *,
+html[data-theme="light"] .books-primary-cta * {
+  color: #ffffff !important;
+}
+
+/* Osmanthus Dream Pine Green & Golden Amber Theme for /categories/books (Light Mode) */
+html[data-theme="light"] .books-mode-btn.is-active,
+html[data-theme="light"] .books-genre-tab.is-active,
+html[data-theme="light"] .books-pine-cta {
+  background-color: #254135 !important;
+  border-color: #254135 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .books-mode-btn.is-active *,
+html[data-theme="light"] .books-genre-tab.is-active *,
+html[data-theme="light"] .books-pine-cta * {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .books-genre-read3d-btn {
+  color: #C86D3B !important;
+}
+html[data-theme="light"] .books-ink-canvas .books-left-card {
+  background-color: #FFFDF8 !important;
+  border-color: #E3D7C4 !important;
+}
+html[data-theme="light"] .books-ink-canvas .text-emerald-300,
+html[data-theme="light"] .books-ink-canvas .text-emerald-700 {
+  color: #C86D3B !important;
+}
+
+/* ========================================================================= */
+/* UNIFIED LIGHT & DARK MODE HARDENING AUDIT (Books, Promotions, Admin)      */
+/* ========================================================================= */
+
+/* 1. Books Page (/categories/books) Dark Mode */
+html:not([data-theme="light"]) .books-ink-canvas {
+  background-color: #0b1b13 !important;
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .books-ink-canvas .books-window-frame {
+  background-color: #102419 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html:not([data-theme="light"]) .books-ink-canvas .books-left-card,
+html:not([data-theme="light"]) .books-ink-canvas .books-hero-card,
+html:not([data-theme="light"]) .books-ink-canvas .books-grid-card {
+  background-color: #142d20 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .books-ink-canvas h1,
+html:not([data-theme="light"]) .books-ink-canvas h2,
+html:not([data-theme="light"]) .books-ink-canvas h3,
+html:not([data-theme="light"]) .books-ink-canvas .books-section-heading {
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .books-ink-canvas .books-see-all-btn {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f3d27a !important;
+}
+
+/* 2. Promotions Page (/categories/flash) Dark Mode pills & muted text */
+html:not([data-theme="light"]) .poppy-promotions-page button[class*="bg-[#FDF9F3]"],
+html:not([data-theme="light"]) .poppy-promotions-page button[class*="bg-[#F8DFC9]"] {
+  background-color: #132c1f !important;
+  border-color: rgba(243, 176, 103, 0.35) !important;
+  color: #f3efe6 !important;
+}
+html:not([data-theme="light"]) .poppy-promotions-page p,
+html:not([data-theme="light"]) .poppy-promotions-page nav {
+  color: #c7d4cc !important;
+}
+
+/* 3. Admin & Storefront Colored Buttons: Always crisp white text in Light Mode */
+html[data-theme="light"] [class*="bg-[#946624]"],
+html[data-theme="light"] [class*="bg-[#946624]"] *,
+html[data-theme="light"] [class*="bg-[#254135]"],
+html[data-theme="light"] [class*="bg-[#254135]"] *,
+html[data-theme="light"] .admin-experience [class*="bg-amber-500"],
+html[data-theme="light"] .admin-experience [class*="bg-amber-500"] *,
+html[data-theme="light"] .admin-experience [class*="bg-rose-600"],
+html[data-theme="light"] .admin-experience [class*="bg-rose-600"] *,
+html[data-theme="light"] .admin-experience [class*="bg-[#14291D]"],
+html[data-theme="light"] .admin-experience [class*="bg-[#14291D]"] * {
+  color: #ffffff !important;
+}
+
+/* Fix sub-navigation bars in Dark Mode for Fashion, Stationery, and Gifts */
+html:not([data-theme="light"]) .mimosa-fashion-page > div[class*="border-b"],
+html:not([data-theme="light"]) .seabreeze-stationery-page > div[class*="border-b"],
+html:not([data-theme="light"]) .balloon-gifts-page > div[class*="border-b"] {
+  background-color: #0d2419 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html:not([data-theme="light"]) .mimosa-fashion-page > div[class*="border-b"] button,
+html:not([data-theme="light"]) .seabreeze-stationery-page > div[class*="border-b"] button,
+html:not([data-theme="light"]) .balloon-gifts-page > div[class*="border-b"] button {
+  color: #dbe7df !important;
+}
+
+/* Fix faint User / Heart / Cart icons & Search Bar in Light Mode Store Header */
+html[data-theme="light"] .store-header button svg {
+  color: #14291D !important;
+}
+html[data-theme="light"] .store-header button[type="submit"] svg,
+html[data-theme="light"] .store-header .bg-\[\#0A5C36\] svg {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .store-header form input[type="text"] {
+  background-color: #ffffff !important;
+  border: 1.5px solid #9EB3A7 !important;
+  color: #14291D !important;
+  box-shadow: 0 1px 4px rgba(20, 41, 29, 0.08) !important;
+}
+html[data-theme="light"] .store-header form input[type="text"]:focus {
+  border-color: #0A5C36 !important;
+  box-shadow: 0 0 0 3px rgba(10, 92, 54, 0.14) !important;
+}
+html[data-theme="light"] .store-header form input[type="text"]::placeholder {
+  color: #4A5D52 !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .store-header form > div > svg {
+  color: #2F4639 !important;
+}
+
+/* Fix ProductDetailPage Light Mode contrast: Yêu thích badge, text-white/70 labels, outline & camera buttons */
+html[data-theme="light"] .text-white\/70,
+html[data-theme="light"] .text-white\/75 {
+  color: #4A5B50 !important;
+}
+html[data-theme="light"] .bg-\[\#0A5C36\],
+html[data-theme="light"] .bg-\[\#0A5C36\] * {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .bg-\[\#0A5C36\]\/15,
+html[data-theme="light"] .bg-\[\#0A5C36\]\/15 *,
+html[data-theme="light"] .bg-\[\#0A5C36\]\/20,
+html[data-theme="light"] .bg-\[\#0A5C36\]\/20 *,
+html[data-theme="light"] .bg-emerald-500\/15,
+html[data-theme="light"] .bg-emerald-500\/15 *,
+html[data-theme="light"] .bg-emerald-500\/20,
+html[data-theme="light"] .bg-emerald-500\/20 * {
+  color: #0A5C36 !important;
+}
+html[data-theme="light"] .text-emerald-200,
+html[data-theme="light"] .text-emerald-400 {
+  color: #0A5C36 !important;
+}
+
+/* Preserve crisp light text inside dark Live AR Try-On Modal in Light Mode */
+html[data-theme="light"] .live-ar-tryon-modal,
+html[data-theme="light"] .live-ar-tryon-modal p,
+html[data-theme="light"] .live-ar-tryon-modal span,
+html[data-theme="light"] .live-ar-tryon-modal label,
+html[data-theme="light"] .live-ar-tryon-modal h3 {
+  color: #f0f5f2 !important;
+}
+html[data-theme="light"] .live-ar-tryon-modal .text-emerald-300,
+html[data-theme="light"] .live-ar-tryon-modal .text-emerald-200 {
+  color: #6ee7b7 !important;
+}
+html[data-theme="light"] .live-ar-tryon-modal .bg-emerald-500,
+html[data-theme="light"] .live-ar-tryon-modal .bg-emerald-500 * {
+  color: #071A10 !important;
+}
