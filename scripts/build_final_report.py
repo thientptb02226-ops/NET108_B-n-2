@@ -16,10 +16,14 @@ TEMPLATE_PATH = os.path.join(
 )
 LAB1_DOCX = os.path.join(
     ROOT,
-    r"File Lab và Dự Án cuối\Lab 1 - 8\NET108_AI_Native_Commerce_DaChinhSua.docx",
+    r"docs\labs\reference\Lab1_NET108_AI_Native_Commerce.docx",
 )
 LAB2_DIR = os.path.join(ROOT, r"File Lab và Dự Án cuối\Lab 1 - 8\Lab 2")
 OUT_DOCX = os.path.join(
+    ROOT,
+    r"File Lab và Dự Án cuối\Lab 1 - 8\BaoCaoCuoi.docx",
+)
+OUT_DOCX_MIRROR = os.path.join(
     ROOT,
     r"File Lab và Dự Án cuối\Dự án\BaoCao_DuAn_NET108_AI_Native_Commerce_Nhom5.docx",
 )
@@ -355,6 +359,7 @@ def build():
         "Bảng 25. Thiết kế API / Controller phân hệ Khách hàng & Mua sắm AI",
         "Bảng 26. Thiết kế API / Controller phân hệ Quản trị, Kho & Vận hành",
         "Bảng 27. Bảng kịch bản kiểm thử hệ thống (System & Integration Test Cases)",
+        "Bảng 28. Ma trận đối chiếu mức độ đáp ứng yêu cầu Assignment (G1–G8, Y1–Y4, N1–N4)",
     ]
     for item in tables_list:
         add_p(doc, item, align=WD_ALIGN_PARAGRAPH.LEFT)
@@ -371,8 +376,8 @@ def build():
         "Hình 21. Sơ đồ triển khai hệ thống (Deployment Diagram)",
         "Hình 22. Sơ đồ tổ chức ứng dụng (Appmap / Sitemap Navigation Flow)",
         "Hình 23. Mô hình kiến trúc công nghệ (Tech Stack Architecture)",
-        "Hình 24 – Hình 26. Thiết kế giao diện (UI Wireframe) các phân hệ",
-        "Hình 27 – Hình 28. Sơ đồ ERD và Sơ đồ tuần tự luồng nghiệp vụ chính",
+        "Hình 24 – Hình 25. Sơ đồ ERD và Sơ đồ tuần tự luồng nghiệp vụ chính",
+        "Hình 26 – Hình 28. Thiết kế giao diện (UI Wireframe) các phân hệ",
     ]
     for item in figs_list:
         add_p(doc, item, align=WD_ALIGN_PARAGRAPH.LEFT)
@@ -716,8 +721,8 @@ def build():
         doc,
         "Các sơ đồ ERD và Sequence dưới đây minh họa mối quan hệ giữa các bảng trên SQL Server và luồng tương tác tuần tự khi khách hàng thực hiện tìm kiếm, thêm giỏ hàng và đặt hàng an toàn với Idempotency-Key.",
     )
-    add_image_file(doc, os.path.join(LAB2_DIR, "Lab2_Hinh_01.png"), "Hình 27. Sơ đồ thực thể liên kết (ERD) hệ thống AI-Native Commerce", 5.6)
-    add_image_file(doc, os.path.join(LAB2_DIR, "Lab2_Hinh_04.png"), "Hình 28. Sơ đồ tuần tự (Sequence Diagram) luồng nghiệp vụ chính", 5.6)
+    add_image_file(doc, os.path.join(LAB2_DIR, "Lab2_Hinh_01.png"), "Hình 24. Sơ đồ thực thể liên kết (ERD) hệ thống AI-Native Commerce", 5.6)
+    add_image_file(doc, os.path.join(LAB2_DIR, "Lab2_Hinh_04.png"), "Hình 25. Sơ đồ tuần tự (Sequence Diagram) luồng nghiệp vụ chính", 5.6)
 
     add_h3(doc, "3.3. Thiết kế UI (Giao diện) và API / Controller (Tương tác)")
     add_h4(doc, "3.3.1. Các chức năng dùng chung")
@@ -733,7 +738,7 @@ def build():
         ],
         caption="Bảng 24. Thiết kế API / Controller các chức năng dùng chung",
     )
-    add_image_bytes(doc, imgs.get(24), "Hình 24. Thiết kế giao diện (UI Wireframe) các chức năng dùng chung")
+    add_image_bytes(doc, imgs.get(24), "Hình 26. Thiết kế giao diện (UI Wireframe) các chức năng dùng chung")
 
     add_h4(doc, "3.3.2. Phân hệ Khách hàng & Mua sắm AI")
     add_table(
@@ -748,7 +753,7 @@ def build():
         ],
         caption="Bảng 25. Thiết kế API / Controller phân hệ Khách hàng & Mua sắm AI",
     )
-    add_image_bytes(doc, imgs.get(25), "Hình 25. Thiết kế giao diện phân hệ Khách hàng và Mua sắm AI")
+    add_image_bytes(doc, imgs.get(25), "Hình 27. Thiết kế giao diện phân hệ Khách hàng và Mua sắm AI")
 
     add_h4(doc, "3.3.3. Phân hệ Quản trị, Kho & Vận hành")
     add_table(
@@ -763,7 +768,7 @@ def build():
         ],
         caption="Bảng 26. Thiết kế API / Controller phân hệ Quản trị, Kho & Vận hành",
     )
-    add_image_bytes(doc, imgs.get(26), "Hình 26. Thiết kế giao diện phân hệ Quản trị")
+    add_image_bytes(doc, imgs.get(26), "Hình 28. Thiết kế giao diện phân hệ Quản trị")
 
     doc.add_page_break()
 
@@ -827,6 +832,31 @@ def build():
         caption="Bảng 27. Bảng kịch bản kiểm thử hệ thống (System & Integration Test Cases)",
     )
 
+    add_h3(doc, "4.5. Đóng gói sản phẩm, Hướng dẫn triển khai và Đối chiếu Assignment")
+    add_p(
+        doc,
+        "Nhằm đáp ứng đầy đủ 4 sản phẩm phải nộp (N1–N4) và các tiêu chí đánh giá (G1–G8, Y1–Y4) trong đề bài Assignment môn Dự án .NET 1 (NET108), Nhóm 5 đã đóng gói toàn bộ sản phẩm bàn giao tại thư mục Dự án:",
+    )
+    add_bullet(doc, "Giải pháp Assignment.Net108Khai.slnx kèm mã nguồn Backend (src/Net108Khai.Api) và Frontend (Chatbot-Frontend), tổ chức phân lớp khoa học (Domain, Data, Features, Infrastructure, Components).", "N1 — Mã nguồn dự án: ")
+    add_bullet(doc, "Script khởi tạo đầy đủ bảng, khóa ngoại, chỉ mục và dữ liệu mẫu cho Microsoft SQL Server (scripts/sql/commerce-through-*.sql) cùng bộ 18+ EF Core Code First Migrations.", "N2 — CSDL dạng script có dữ liệu: ")
+    add_bullet(doc, "Bản biên dịch Release sẵn sàng triển khai (Net108Khai_Publish.zip) và gói tổng hợp nộp LMS (Net108Khai_Assignment.zip).", "N3 — File nén thư mục Publish: ")
+    add_bullet(doc, "Bước 1: Chạy script SQL Server hoặc lệnh 'dotnet ef database update' để tạo CSDL; Bước 2: Cấu hình chuỗi kết nối trong appsettings.json; Bước 3: Khởi chạy API ('dotnet run --project src/Net108Khai.Api' hoặc chạy bản Publish); Bước 4: Khởi chạy Frontend ('npm --prefix Chatbot-Frontend install && npm --prefix Chatbot-Frontend run dev').", "N4 — Hướng dẫn cài đặt và triển khai: ")
+
+    add_table(
+        doc,
+        ["Mã tiêu chí", "Yêu cầu trong đề Assignment", "Kết quả triển khai của Nhóm 5", "Trạng thái"],
+        [
+            ["G1 – G2 / Y1", "Phân tích đặc tả, thiết kế & tổ chức dự án khoa học", "Đầy đủ 14 UC, ERD, Sequence, Appmap; cấu trúc thư mục sạch theo phân lớp.", "Đạt"],
+            ["G3", "Xây dựng tầng dữ liệu, kết nối SQL Server & script DB", "EF Core Code First trên SQL Server, hơn 18 migrations, DemoData & script SQL.", "Đạt"],
+            ["G4 / Y2", "Đăng nhập, đăng xuất, phân quyền (>= 2 role), validation", "ASP.NET Core Identity + Bearer Token, 5 vai trò RBAC, validate client & server.", "Đạt"],
+            ["G5 – G6", "CRUD >= 3 thực thể chính, quản lý bán hàng & danh mục", "CRUD đầy đủ Sản phẩm/Biến thể, Giỏ hàng, Đơn hàng, Kho/Phiếu kho, Vận chuyển.", "Đạt"],
+            ["G7 / Y3", "Thống kê, quản trị, giao diện thẩm mỹ & Responsive", "Admin Dashboard (Overview, Users, Reports, Settings), Light/Dark Mode, Responsive.", "Đạt"],
+            ["Y4", "Tính sáng tạo & ứng dụng công nghệ mới / AI", "Trợ lý mua sắm AI đối chiếu DB thật + Thử áo 3D AR qua webcam (MediaPipe + model-viewer).", "Đạt"],
+            ["G8 / N1–N4", "Kiểm thử, Publish và đóng gói sản phẩm nộp", "Build 0 lỗi, smoke test đạt, đóng gói đủ N1–N4 và tài liệu hướng dẫn triển khai.", "Đạt"],
+        ],
+        caption="Bảng 28. Ma trận đối chiếu mức độ đáp ứng yêu cầu Assignment (G1–G8, Y1–Y4, N1–N4)",
+    )
+
     doc.add_page_break()
 
     # =========================================================================
@@ -875,6 +905,10 @@ def build():
     os.makedirs(os.path.dirname(OUT_DOCX), exist_ok=True)
     doc.save(OUT_DOCX)
     print(f"SUCCESS: Saved complete report to {OUT_DOCX} ({os.path.getsize(OUT_DOCX):,} bytes)")
+
+    os.makedirs(os.path.dirname(OUT_DOCX_MIRROR), exist_ok=True)
+    doc.save(OUT_DOCX_MIRROR)
+    print(f"SUCCESS: Mirrored complete report to {OUT_DOCX_MIRROR} ({os.path.getsize(OUT_DOCX_MIRROR):,} bytes)")
 
 
 if __name__ == "__main__":
