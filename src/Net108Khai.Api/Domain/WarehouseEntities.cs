@@ -125,6 +125,35 @@ public sealed class StockDocumentLine
     public Guid VariantId { get; set; }
     public required string Sku { get; set; }
     public int Quantity { get; set; }
+    public string? LotCode { get; set; }
+    public DateTimeOffset? ExpiresAt { get; set; }
+    public Guid? LotId { get; set; }
+}
+
+public sealed class StockLot
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid WarehouseId { get; set; }
+    public Guid VariantId { get; set; }
+    public required string Code { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public int Quantity { get; set; }
+    public DateTimeOffset ReceivedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class StockLotMovement
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid LotId { get; set; }
+    public Guid WarehouseMovementId { get; set; }
+    public int Delta { get; set; }
+}
+
+public sealed class OrderLotAllocation
+{
+    public Guid OrderId { get; set; }
+    public Guid LotId { get; set; }
+    public int Quantity { get; set; }
 }
 
 public sealed class OrderStockAllocation

@@ -16,7 +16,9 @@ API chạy tại `http://localhost:5274`; `GET /health/ready` phải trả `read
 
 ## Script T-SQL có phiên bản
 
-Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-commerce-sql.ps1` sau khi tạo migration. Script build Release, kiểm model không còn thay đổi chưa có migration, rồi sinh `scripts/sql/commerce-through-<migration cuối>.sql` dạng idempotent. File hiện tại là `commerce-through-20261202020634_AiInvocations.sql`. Khi thêm migration mới phải sinh lại artifact; không sửa thủ công file SQL để khác source migration.
+Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-commerce-sql.ps1` sau khi tạo migration. Script build Release, kiểm model không còn thay đổi chưa có migration, rồi sinh `scripts/sql/commerce-through-<migration cuối>.sql` dạng idempotent. File hiện tại là `commerce-through-20261202060212_WarehouseTransfers.sql`. Khi thêm migration mới phải sinh lại artifact; không sửa thủ công file SQL để khác source migration.
+
+Kiểm Docker riêng bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/docker-commerce-smoke.ps1`. Script tạo project/volume/image tag ngẫu nhiên, dùng overlay `scripts/compose-verification.yaml` và cổng 15433/18088/18025/11025; từ chối nếu cổng bận. Nó kiểm migration cuối theo source, ready/OpenAPI, OTP/reset qua Mailpit và phiên sau restart, rồi dọn đúng tài nguyên kiểm thử. Ngày 2026-12-02 bài này exit 0 với WarehouseTransfers; không áp migration vào DB chính.
 
 Kiểm bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sql-migration-smoke.ps1`. Bài thử tạo SQL Server DB trống, chạy T-SQL, seed 50 SKU và tài khoản, chạy lại và so dữ liệu, rollback phần bảng mới rỗng trên fixture riêng, backup/restore sang tên DB và MDF/LDF khác, sau đó forward upgrade bằng T-SQL và đối soát. Tài liệu tri thức version cũ phải được giữ trong baseline revision đúng một lần. Script chỉ xóa hai DB có tiền tố kiểm thử và suffix ngẫu nhiên do chính nó tạo.
 

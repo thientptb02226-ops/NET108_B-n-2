@@ -168,6 +168,14 @@ Chưa có upload ảnh, sửa giá/biến thể, khuyến mại hoặc quản l�
 
 Từ migration `20261130123954_SellerScopedSku`, SKU là duy nhất **trong từng người bán**: tạo hai sản phẩm cùng `sku` cho hai `sellerId` khác nhau được phép; trùng trong cùng người bán trả `409 duplicate_sku`. `sellerId` bỏ trống dùng người bán Net108Khai mặc định. Migration backfill `ProductVariants.SellerId` từ sản phẩm cha và dừng nếu còn sản phẩm chưa gán seller. Đã thử tiến/lùi trên bản sao CSDL có 50 biến thể; rollback về unique SKU toàn sàn sẽ bị chặn nếu đã có cùng SKU ở nhiều seller. Bản sao lưu trước khi nâng cấp CSDL chính nằm tại `.artifacts/net108khai-before-seller-sku-20261130.bak` (không đưa vào Git).
 
+## Chuyển kho có mã giao dịch
+
+`PUT /api/v1/admin/wms/transfers/{id}` nhận GUID do client tạo một lần cho thao tác, cùng body `{ "variantId": "...", "fromWarehouseId": "...", "toWarehouseId": "...", "quantity": 3, "reason": "Điều phối kho" }`. Khi retry phải giữ nguyên ID và payload. Cần Admin hoặc InventoryManager được cấp cả hai kho; hai kho active phải cùng seller của SKU. Trả `200` gồm `id`, các trường request, `globalStock` tại thời điểm chuyển, `actorUserId`, `createdAt`. Tồn tổng SKU giữ nguyên, tồn kho nguồn giảm và kho đích tăng trong cùng transaction với phiếu, hai dòng ledger và audit.
+
+Cùng ID/cùng người gửi/cùng payload trả lại snapshot đã lưu, kể cả tồn hiện tại đã đổi. Đổi payload trả `409 transfer_payload_conflict`; ID đã dùng bởi tài khoản khác trả `404`. Kiểm quyền kho lại khi retry, thiếu quyền trả `403`; không có token `401`, input sai `400`, thiếu tồn `409 insufficient_warehouse_stock`. `GET /api/v1/admin/wms/transfers/{id}` đọc phiếu nếu có quyền cả hai kho; còn lại `404`. Ledger kho bổ sung `warehouseTransferId` để truy ngược phiếu. Migration không backfill các chuyển kho lịch sử thiếu mã tham chiếu và chặn rollback nếu đã có phiếu mới.
+
+`POST /api/v1/admin/wms/transfers` vẫn phục vụ frontend cũ, lưu phiếu với ID do server sinh và trả thêm ID. Route này chưa chống client gửi lặp; Antigravity cần chuyển sang PUT và giữ ID qua retry trước khi nghiệm thu giao diện chuyển kho. Không tự retry POST cũ.
+
 ## AI đề xuất sản phẩm
 
 `POST /api/v1/assistant/recommend` nhận `{ "message": "Tìm áo dưới 200 nghìn" }`, cần bearer token. Trả `{ answer, currency: "VND", products: [...], checkedAt }`. Model chỉ chọn tối đa năm `variantId` GUID từ catalog được cấp; server đối chiếu ID và lấy seller/giá/tồn hiện hành từ DB. Không dùng SKU làm khóa vì SKU chỉ duy nhất trong phạm vi seller. Nếu thiếu provider trả `503`; provider lỗi/JSON không hợp lệ trả `502`; catalog trên 200 biến thể trả `503`. Endpoint không đặt đơn, không trả lời chính sách và không dùng làm nguồn sự thật cho giá/tồn ngoài response đã kiểm tra.

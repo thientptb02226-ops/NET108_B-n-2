@@ -42,7 +42,10 @@ try {
     if (-not $ready) { throw 'Compose API did not become ready' }
     $schema = Invoke-RestMethod "$baseUrl/openapi/v1.json"
     if (-not $schema.paths) { throw 'Compose OpenAPI schema is missing' }
-    Compose -arguments @('exec', '-T', '-e', "SQLCMDPASSWORD=$password", 'db', '/opt/mssql-tools18/bin/sqlcmd', '-S', 'localhost', '-U', 'sa', '-C', '-b', '-d', 'net108khai', '-Q', "IF NOT EXISTS(SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20261202020634_AiInvocations') THROW 51110, 'Latest migration not applied', 1")
+    $latestMigration = (Get-ChildItem (Join-Path $PSScriptRoot '../src/Net108Khai.Api/Data/Migrations') -File |
+        Where-Object { $_.Name -match '^\d{14}_[A-Za-z0-9]+\.cs$' } | Sort-Object Name | Select-Object -Last 1).BaseName
+    if (-not $latestMigration) { throw 'Latest migration could not be determined' }
+    Compose -arguments @('exec', '-T', '-e', "SQLCMDPASSWORD=$password", 'db', '/opt/mssql-tools18/bin/sqlcmd', '-S', 'localhost', '-U', 'sa', '-C', '-b', '-d', 'net108khai', '-Q', "IF NOT EXISTS(SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='$latestMigration') THROW 51110, 'Latest migration not applied', 1")
     $email = "docker-$suffix@example.test"
     $userPassword = 'Docker!Aa1' + [guid]::NewGuid().ToString('N')
     Invoke-RestMethod "$baseUrl/api/v1/auth/register" -Method Post -ContentType 'application/json' -Body (@{ email = $email; password = $userPassword } | ConvertTo-Json) | Out-Null

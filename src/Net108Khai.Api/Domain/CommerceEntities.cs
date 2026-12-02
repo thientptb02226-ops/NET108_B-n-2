@@ -147,6 +147,7 @@ public sealed class ProductVariant
     public required string Name { get; set; }
     public long PriceVnd { get; set; }
     public int Stock { get; set; }
+    public bool TracksExpiry { get; set; }
     public bool IsActive { get; set; } = true;
     public List<ProductVariantAttribute> Attributes { get; set; } = [];
 }

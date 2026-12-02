@@ -22,6 +22,9 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<WarehouseStock> WarehouseStocks => Set<WarehouseStock>();
     public DbSet<WarehouseMovement> WarehouseMovements => Set<WarehouseMovement>();
     public DbSet<WarehouseTransfer> WarehouseTransfers => Set<WarehouseTransfer>();
+    public DbSet<StockLot> StockLots => Set<StockLot>();
+    public DbSet<StockLotMovement> StockLotMovements => Set<StockLotMovement>();
+    public DbSet<OrderLotAllocation> OrderLotAllocations => Set<OrderLotAllocation>();
     public DbSet<OrderStockAllocation> OrderStockAllocations => Set<OrderStockAllocation>();
     public DbSet<ExternalLoginTicket> ExternalLoginTickets => Set<ExternalLoginTicket>();
     public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
@@ -306,6 +309,30 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.HasIndex(x => new { x.FromWarehouseId, x.CreatedAt });
             b.HasIndex(x => new { x.ToWarehouseId, x.CreatedAt });
         });
+        model.Entity<StockLot>(b =>
+        {
+            b.ToTable("StockLots", t => t.HasCheckConstraint("CK_StockLots_Quantity", "[Quantity] >= 0"));
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Code).HasMaxLength(80).IsRequired();
+            b.HasOne<WarehouseStock>().WithMany().HasForeignKey(x => new { x.WarehouseId, x.VariantId }).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.WarehouseId, x.VariantId, x.Code }).IsUnique();
+            b.HasIndex(x => new { x.VariantId, x.ExpiresAt, x.Id });
+        });
+        model.Entity<StockLotMovement>(b =>
+        {
+            b.ToTable("StockLotMovements", t => t.HasCheckConstraint("CK_StockLotMovements_Delta", "[Delta] <> 0"));
+            b.HasKey(x => x.Id);
+            b.HasOne<StockLot>().WithMany().HasForeignKey(x => x.LotId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<WarehouseMovement>().WithMany().HasForeignKey(x => x.WarehouseMovementId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.LotId, x.WarehouseMovementId }).IsUnique();
+        });
+        model.Entity<OrderLotAllocation>(b =>
+        {
+            b.ToTable("OrderLotAllocations", t => t.HasCheckConstraint("CK_OrderLotAllocations_Quantity", "[Quantity] > 0"));
+            b.HasKey(x => new { x.OrderId, x.LotId });
+            b.HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<StockLot>().WithMany().HasForeignKey(x => x.LotId).OnDelete(DeleteBehavior.Restrict);
+        });
         model.Entity<StockDocument>(b =>
         {
             b.ToTable("StockDocuments", t =>
@@ -329,6 +356,8 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
         model.Entity<StockDocumentLine>(b =>
         {
             b.ToTable("StockDocumentLines", t => t.HasCheckConstraint("CK_StockDocumentLines_Quantity", "[Quantity] BETWEEN 1 AND 100000"));
+            b.Property(x => x.LotCode).HasMaxLength(80);
+            b.HasOne<StockLot>().WithMany().HasForeignKey(x => x.LotId).OnDelete(DeleteBehavior.Restrict);
             b.HasKey(x => new { x.DocumentId, x.VariantId });
             b.Property(x => x.Sku).HasMaxLength(80).IsRequired();
             b.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId).OnDelete(DeleteBehavior.Restrict);
