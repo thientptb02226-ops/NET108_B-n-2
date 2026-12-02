@@ -49,6 +49,7 @@ import { OrderDetailView } from "./components/orders/OrderDetailView";
 import { AddressBookView } from "./components/account/AddressBookView";
 import { ForgotPasswordPageView } from "./components/auth/ForgotPasswordPageView";
 import { ErrorStatusGalleryView } from "./components/common/ErrorStatusGalleryView";
+import { ContactPageView } from "./components/contact/ContactPageView";
 import { StoreOverlayHeader, type StoreNavigation } from "./components/common/StoreOverlayHeader";
 import { motion } from "motion/react";
 
@@ -402,6 +403,7 @@ export const App: React.FC = () => {
     };
     const storeNavigation: StoreNavigation = {
         home: () => { closeShoppingPages(); setCatalogFilter("all"); navigateTo('/'); },
+        contact: () => { closeShoppingPages(); navigateTo('/contact'); },
         search: (query) => { closeShoppingPages(); setSearchQuery(query); setSelectedCategoryName(`Tìm kiếm: "${query}"`); setSelectedCategorySlug("search"); navigateTo('/category'); void fetchProducts(query); },
         category: (key) => {
             closeShoppingPages();
@@ -616,6 +618,28 @@ export const App: React.FC = () => {
     }
 
     // UTILITY ROUTE 6: TRẠNG THÁI LỖI (Ảnh 6 - Mockup 24)
+    if (currentPath === "/contact") {
+        return (
+            <div className="commerce-store min-h-screen flex flex-col bg-[#f8f4eb] text-[#1d2b20] font-sans">
+                <StoreOverlayHeader
+                    navigation={storeNavigation}
+                    activeNav="contact"
+                    cartCount={totalCartItems}
+                    wishlistCount={wishlistCount}
+                    currentUser={currentUser}
+                    onOpenAuth={() => setIsAuthModalOpen(true)}
+                    onOpenAdmin={() => navigateTo("/admin")}
+                    onOpenOrders={() => { closeShoppingPages(); navigateTo("/account"); }}
+                    onOpenFlashSale={() => storeNavigation.category("flash")}
+                />
+                <ContactPageView
+                    onOpenAssistant={() => storeNavigation.assistant()}
+                    onGoOrders={() => { closeShoppingPages(); navigateTo("/account"); }}
+                />
+            </div>
+        );
+    }
+
     if (currentPath === "/errors" || (currentPath === "/" && activeTab === "errors")) {
         return (
             <ErrorStatusGalleryView

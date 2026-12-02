@@ -15,6 +15,7 @@ import {
   Truck,
   Sparkles,
   Store,
+  MessageSquare,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GlassSideDock } from './GlassSideDock';
@@ -31,6 +32,7 @@ export interface StoreNavigation {
   admin?: () => void;
   orders?: () => void;
   flash?: () => void;
+  contact?: () => void;
 }
 
 export interface StoreOverlayHeaderProps {
@@ -142,6 +144,21 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
             >
               <Truck className="w-3 h-3 text-[#6D6A63] dark:text-[#a5b4a9]" />
               <span>Theo dõi đơn hàng</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (navigation.contact) navigation.contact();
+                else {
+                  window.history.pushState({}, '', '/contact');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }
+              }}
+              className="hover:text-[#0A5C36] dark:hover:text-emerald-300 flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-3 h-3 text-[#6D6A63] dark:text-[#a5b4a9]" />
+              <span>Liên hệ</span>
             </button>
 
             <button
