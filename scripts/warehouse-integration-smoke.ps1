@@ -174,9 +174,41 @@ try {
     if (($sourceStock | Where-Object variantId -eq $variantId).quantity -ne 8) { throw 'Initial stock not in default warehouse' }
 
     Assert-Status "$baseUrl/api/v1/admin/wms/transfers" 'POST' $auth 409 (@{ variantId = $variantId; fromWarehouseId = $source.id; toWarehouseId = $target.id; quantity = 9; reason = 'overdraw' } | ConvertTo-Json)
-    Invoke-RestMethod -Method Post "$baseUrl/api/v1/admin/wms/transfers" -Headers $auth -ContentType 'application/json' -Body (@{ variantId = $variantId; fromWarehouseId = $source.id; toWarehouseId = $target.id; quantity = 3; reason = 'smoke' } | ConvertTo-Json) | Out-Null
+    $transferId = [guid]::NewGuid().ToString()
+    $transferUrl = "$baseUrl/api/v1/admin/wms/transfers/$transferId"
+    $transferBody = @{ variantId = $variantId; fromWarehouseId = $source.id; toWarehouseId = $target.id; quantity = 3; reason = 'smoke' } | ConvertTo-Json
+    Assert-Status $transferUrl 'PUT' @{} 401 $transferBody
+    Assert-Status $transferUrl 'PUT' $supportAuth 403 $transferBody
+    Assert-Status "$baseUrl/api/v1/admin/wms/transfers/$([guid]::Empty)" 'PUT' $auth 400 $transferBody
+    & sqlcmd -S $pipeName -d $database -E -b -Q "CREATE TRIGGER [commerce].[TR_TransferFailure] ON [commerce].[WarehouseMovements] AFTER INSERT AS BEGIN THROW 51090, 'Transfer failure test', 1; END" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Transfer failure fixture failed' }
+    Assert-Status $transferUrl 'PUT' $auth 500 $transferBody
+    & sqlcmd -S $pipeName -d $database -E -b -Q "DROP TRIGGER [commerce].[TR_TransferFailure]; IF EXISTS(SELECT 1 FROM [commerce].[WarehouseTransfers] WHERE Id='$transferId') OR EXISTS(SELECT 1 FROM [commerce].[WarehouseMovements] WHERE WarehouseTransferId='$transferId') OR (SELECT Quantity FROM [commerce].[WarehouseStocks] WHERE WarehouseId='$($source.id)' AND VariantId='$variantId')<>8 THROW 51092, 'Transfer failure did not roll back', 1" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Transfer transaction rollback failed' }
+    $transferJobs = 1..2 | ForEach-Object {
+        Start-Job -ScriptBlock {
+            param($url,$headers,$body)
+            try { [int](Invoke-WebRequest $url -Method Put -Headers $headers -ContentType 'application/json' -Body $body -UseBasicParsing).StatusCode }
+            catch { if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { throw } }
+        } -ArgumentList $transferUrl,$auth,$transferBody
+    }
+    $transferResults = @($transferJobs | Wait-Job | Receive-Job)
+    $transferJobs | Remove-Job
+    if (@($transferResults | Where-Object { $_ -eq 200 }).Count -ne 2) { throw 'Concurrent transfer retry failed' }
+    Assert-Status $transferUrl 'PUT' $auth 200 $transferBody
+    Assert-Status $transferUrl 'PUT' $auth 409 ($transferBody.Replace('smoke','changed payload'))
+    Assert-Status $transferUrl 'PUT' $staffAuth 404 $transferBody
+    $transferView = Invoke-RestMethod $transferUrl -Headers $auth
+    if ($transferView.id -ne $transferId -or $transferView.quantity -ne 3 -or $transferView.globalStock -ne 8) { throw 'Transfer snapshot was not persisted' }
+    & sqlcmd -S $pipeName -d $database -E -b -Q "IF (SELECT COUNT(*) FROM [commerce].[WarehouseMovements] WHERE WarehouseTransferId='$transferId')<>2 OR (SELECT SUM(Delta) FROM [commerce].[WarehouseMovements] WHERE WarehouseTransferId='$transferId')<>0 OR (SELECT COUNT(*) FROM [commerce].[AdminAuditEvents] WHERE Action='warehouse_transfer' AND Detail='$transferId')<>1 THROW 51093, 'Transfer replay duplicated ledger or audit', 1" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Transfer ledger/audit deduplication failed' }
+    & dotnet ef database update 20261202020634_AiInvocations --project $project --configuration Release --no-build | Out-Null
+    if ($LASTEXITCODE -eq 0) { throw 'Rollback removed populated transfer history' }
+    Assert-Status $transferUrl 'GET' $auth 200
     $adjusted = Invoke-RestMethod -Method Post "$baseUrl/api/v1/admin/variants/$variantId/stock-adjustments" -Headers $auth -ContentType 'application/json' -Body (@{ delta = -2; reason = 'smoke outbound'; warehouseId = $target.id } | ConvertTo-Json)
     if ($adjusted.stock -ne 6) { throw 'Global stock after adjustment was wrong' }
+    $replayedTransfer = Invoke-RestMethod -Method Put $transferUrl -Headers $auth -ContentType 'application/json' -Body $transferBody
+    if ($replayedTransfer.globalStock -ne 8 -or $replayedTransfer.createdAt -ne $transferView.createdAt) { throw 'Transfer replay returned current values instead of original snapshot' }
     $sourceStock = (Invoke-RestMethod "$baseUrl/api/v1/admin/wms/warehouses/$($source.id)/stock" -Headers $auth).items
     $targetStock = (Invoke-RestMethod "$baseUrl/api/v1/admin/wms/warehouses/$($target.id)/stock" -Headers $auth).items
     if (($sourceStock | Where-Object variantId -eq $variantId).quantity -ne 5 -or ($targetStock | Where-Object variantId -eq $variantId).quantity -ne 1) { throw 'Per-warehouse balances were wrong' }
@@ -184,6 +216,8 @@ try {
     if (@($movement).Count -ne 2) { throw 'Warehouse movement ledger was wrong' }
     Assert-Status "$baseUrl/api/v1/admin/variants/$variantId/stock-adjustments" 'POST' $staffAuth 200 (@{ delta = 1; reason = 'staff inbound'; warehouseId = $source.id } | ConvertTo-Json)
     Invoke-RestMethod -Method Delete "$baseUrl/api/v1/admin/wms/grants/$($source.id)/$($staffAccount.id)" -Headers $auth | Out-Null
+    Assert-Status $transferUrl 'GET' $staffAuth 404
+    Assert-Status $transferUrl 'PUT' $staffAuth 403 $transferBody
     Assert-Status "$baseUrl/api/v1/admin/wms/warehouses/$($source.id)/stock" 'GET' $staffAuth 404
     Assert-Status "$baseUrl/api/v1/admin/variants/$variantId/stock-adjustments" 'POST' $staffAuth 403 (@{ delta = 1; reason = 'revoked'; warehouseId = $source.id } | ConvertTo-Json)
     Assert-Status "$baseUrl/api/v1/admin/inventory/reconciliation" 'GET' @{} 401

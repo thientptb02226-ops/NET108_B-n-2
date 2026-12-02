@@ -217,7 +217,7 @@ namespace Net108Khai.Api.Data.Migrations
                 column: "VariantId");
 
             // Existing SKU stock is assigned to one default warehouse per seller.
-            migrationBuilder.Sql("""
+            const string backfill = """
                 INSERT INTO [commerce].[Sellers] ([Id], [Name], [IsActive], [CreatedAt])
                 SELECT NEWID(), names.[Name], 1, SYSDATETIMEOFFSET()
                 FROM (
@@ -243,7 +243,9 @@ namespace Net108Khai.Api.Data.Migrations
                 INSERT INTO [commerce].[WarehouseMovements] ([Id], [WarehouseId], [VariantId], [Delta], [Reason], [CreatedAt])
                 SELECT NEWID(), ws.[WarehouseId], ws.[VariantId], ws.[Quantity], N'opening_balance', SYSDATETIMEOFFSET()
                 FROM [commerce].[WarehouseStocks] AS ws WHERE ws.[Quantity] > 0;
-                """);
+                """;
+            // Defer binding of newly added columns when EF emits one idempotent SQL batch.
+            migrationBuilder.Sql("EXEC(N'" + backfill.Replace("'", "''") + "');");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Products_Sellers_SellerId",

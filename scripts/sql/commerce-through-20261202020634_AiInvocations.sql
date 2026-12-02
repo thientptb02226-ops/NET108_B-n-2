@@ -958,20 +958,20 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261130062115_WarehouseBalances'
 )
 BEGIN
-    INSERT INTO [commerce].[Sellers] ([Id], [Name], [IsActive], [CreatedAt])
+    EXEC(N'INSERT INTO [commerce].[Sellers] ([Id], [Name], [IsActive], [CreatedAt])
     SELECT NEWID(), names.[Name], 1, SYSDATETIMEOFFSET()
     FROM (
-        SELECT DISTINCT COALESCE(NULLIF(LTRIM(RTRIM([SellerName])), N''), N'Net108Khai') AS [Name]
+        SELECT DISTINCT COALESCE(NULLIF(LTRIM(RTRIM([SellerName])), N''''), N''Net108Khai'') AS [Name]
         FROM [commerce].[Products]
-        UNION SELECT N'Net108Khai'
+        UNION SELECT N''Net108Khai''
     ) AS names;
 
     UPDATE p SET [SellerId] = s.[Id]
     FROM [commerce].[Products] AS p
-    JOIN [commerce].[Sellers] AS s ON s.[Name] = COALESCE(NULLIF(LTRIM(RTRIM(p.[SellerName])), N''), N'Net108Khai');
+    JOIN [commerce].[Sellers] AS s ON s.[Name] = COALESCE(NULLIF(LTRIM(RTRIM(p.[SellerName])), N''''), N''Net108Khai'');
 
     INSERT INTO [commerce].[Warehouses] ([Id], [SellerId], [Code], [Name], [IsDefault], [IsActive], [CreatedAt])
-    SELECT NEWID(), s.[Id], N'DEF-' + UPPER(REPLACE(CONVERT(nvarchar(36), s.[Id]), N'-', N'')), N'Kho mặc định', 1, 1, SYSDATETIMEOFFSET()
+    SELECT NEWID(), s.[Id], N''DEF-'' + UPPER(REPLACE(CONVERT(nvarchar(36), s.[Id]), N''-'', N'''')), N''Kho mặc định'', 1, 1, SYSDATETIMEOFFSET()
     FROM [commerce].[Sellers] AS s;
 
     INSERT INTO [commerce].[WarehouseStocks] ([WarehouseId], [VariantId], [Quantity])
@@ -981,8 +981,8 @@ BEGIN
     JOIN [commerce].[Warehouses] AS w ON w.[SellerId] = p.[SellerId] AND w.[IsDefault] = 1;
 
     INSERT INTO [commerce].[WarehouseMovements] ([Id], [WarehouseId], [VariantId], [Delta], [Reason], [CreatedAt])
-    SELECT NEWID(), ws.[WarehouseId], ws.[VariantId], ws.[Quantity], N'opening_balance', SYSDATETIMEOFFSET()
-    FROM [commerce].[WarehouseStocks] AS ws WHERE ws.[Quantity] > 0;
+    SELECT NEWID(), ws.[WarehouseId], ws.[VariantId], ws.[Quantity], N''opening_balance'', SYSDATETIMEOFFSET()
+    FROM [commerce].[WarehouseStocks] AS ws WHERE ws.[Quantity] > 0;');
 END;
 
 IF NOT EXISTS (
@@ -1120,7 +1120,7 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261130123954_SellerScopedSku'
 )
 BEGIN
-    UPDATE v SET [SellerId] = p.[SellerId] FROM [commerce].[ProductVariants] v JOIN [commerce].[Products] p ON p.[Id] = v.[ProductId];
+    EXEC(N'UPDATE v SET [SellerId] = p.[SellerId] FROM [commerce].[ProductVariants] v JOIN [commerce].[Products] p ON p.[Id] = v.[ProductId];');
 END;
 
 IF NOT EXISTS (
@@ -1329,7 +1329,7 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261130130815_CheckoutBatches'
 )
 BEGIN
-    UPDATE o SET SellerId = s.SellerId
+    EXEC(N'UPDATE o SET SellerId = s.SellerId
     FROM [commerce].[Orders] o
     JOIN (
         SELECT oi.OrderId, CONVERT(uniqueidentifier, MIN(CONVERT(nvarchar(36), p.SellerId))) AS SellerId
@@ -1338,7 +1338,7 @@ BEGIN
         JOIN [commerce].[Products] p ON p.Id = v.ProductId
         GROUP BY oi.OrderId
         HAVING COUNT(DISTINCT p.SellerId) = 1
-    ) s ON s.OrderId = o.Id;
+    ) s ON s.OrderId = o.Id;');
 END;
 
 IF NOT EXISTS (

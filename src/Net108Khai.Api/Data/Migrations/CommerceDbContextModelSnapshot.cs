@@ -1763,11 +1763,18 @@ namespace Net108Khai.Api.Data.Migrations
                     b.Property<Guid>("WarehouseId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("WarehouseTransferId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("StockDocumentId");
 
                     b.HasIndex("VariantId");
+
+                    b.HasIndex("WarehouseTransferId", "WarehouseId")
+                        .IsUnique()
+                        .HasFilter("[WarehouseTransferId] IS NOT NULL");
 
                     b.HasIndex("WarehouseId", "VariantId", "CreatedAt");
 
@@ -1839,6 +1846,58 @@ namespace Net108Khai.Api.Data.Migrations
                     b.HasIndex("SellerId", "Name");
 
                     b.ToTable("WarehouseSuppliers", "commerce");
+                });
+
+            modelBuilder.Entity("Net108Khai.Api.Domain.WarehouseTransfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorUserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("FromWarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("GlobalStock")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(190)
+                        .HasColumnType("nvarchar(190)");
+
+                    b.Property<Guid>("ToWarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("VariantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VariantId");
+
+                    b.HasIndex("FromWarehouseId", "CreatedAt");
+
+                    b.HasIndex("ToWarehouseId", "CreatedAt");
+
+                    b.ToTable("WarehouseTransfers", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("CK_WarehouseTransfers_GlobalStock", "[GlobalStock] >= 0");
+
+                            t.HasCheckConstraint("CK_WarehouseTransfers_Quantity", "[Quantity] BETWEEN 1 AND 100000");
+
+                            t.HasCheckConstraint("CK_WarehouseTransfers_Warehouses", "[FromWarehouseId] <> [ToWarehouseId]");
+                        });
                 });
 
             modelBuilder.Entity("Net108Khai.Api.Domain.WarehouseUserGrant", b =>
@@ -2404,6 +2463,11 @@ namespace Net108Khai.Api.Data.Migrations
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Net108Khai.Api.Domain.WarehouseTransfer", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseTransferId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Net108Khai.Api.Domain.WarehouseStock", b =>
@@ -2434,6 +2498,27 @@ namespace Net108Khai.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Seller");
+                });
+
+            modelBuilder.Entity("Net108Khai.Api.Domain.WarehouseTransfer", b =>
+                {
+                    b.HasOne("Net108Khai.Api.Domain.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("FromWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Net108Khai.Api.Domain.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("ToWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Net108Khai.Api.Domain.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Net108Khai.Api.Domain.WarehouseUserGrant", b =>

@@ -1,0 +1,24 @@
+services:
+  db:
+    ports: !override
+      - "127.0.0.1:15433:1433"
+  mailpit:
+    ports: !override
+      - "127.0.0.1:18025:8025"
+      - "127.0.0.1:11025:1025"
+  migrate:
+    image: net108khai-api:${COMMERCE_VERIFY_TAG:?Set the private test image tag}
+    environment:
+      Demo__SeedProducts: "false"
+  api:
+    image: net108khai-api:${COMMERCE_VERIFY_TAG:?Set the private test image tag}
+    ports: !override
+      - "127.0.0.1:18088:8080"
+    environment:
+      OAuth__Google__ClientId: ""
+      OAuth__Google__ClientSecret: ""
+      OAuth__Facebook__ClientId: ""
+      OAuth__Facebook__ClientSecret: ""
+      Ai__Endpoint: ""
+      Ai__Model: ""
+      Ai__ApiKey: ""

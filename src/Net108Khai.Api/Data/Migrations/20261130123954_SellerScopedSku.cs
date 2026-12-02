@@ -25,7 +25,7 @@ namespace Net108Khai.Api.Data.Migrations
                 type: "uniqueidentifier",
                 nullable: true);
 
-            migrationBuilder.Sql("UPDATE v SET [SellerId] = p.[SellerId] FROM [commerce].[ProductVariants] v JOIN [commerce].[Products] p ON p.[Id] = v.[ProductId];");
+            migrationBuilder.Sql("EXEC(N'UPDATE v SET [SellerId] = p.[SellerId] FROM [commerce].[ProductVariants] v JOIN [commerce].[Products] p ON p.[Id] = v.[ProductId];');");
 
             migrationBuilder.AlterColumn<Guid>(
                 name: "SellerId",

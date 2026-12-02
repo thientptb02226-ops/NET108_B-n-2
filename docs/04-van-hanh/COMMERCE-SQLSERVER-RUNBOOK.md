@@ -14,6 +14,16 @@ dotnet run --project src/Net108Khai.Api -c Release --no-build --launch-profile h
 
 API chạy tại `http://localhost:5274`; `GET /health/ready` phải trả `ready`. Dữ liệu sản phẩm mẫu chỉ được seed ở môi trường Development khi chạy migrator và bật cấu hình seed. Kiểm thử nghiệp vụ trên database tạm bằng `./scripts/warehouse-integration-smoke.ps1`; script tự xóa database tạm do nó tạo, không xóa `net108khai`.
 
+## Script T-SQL có phiên bản
+
+Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-commerce-sql.ps1` sau khi tạo migration. Script build Release, kiểm model không còn thay đổi chưa có migration, rồi sinh `scripts/sql/commerce-through-<migration cuối>.sql` dạng idempotent. File hiện tại là `commerce-through-20261202020634_AiInvocations.sql`. Khi thêm migration mới phải sinh lại artifact; không sửa thủ công file SQL để khác source migration.
+
+Kiểm bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sql-migration-smoke.ps1`. Bài thử tạo SQL Server DB trống, chạy T-SQL, seed 50 SKU và tài khoản, chạy lại và so dữ liệu, rollback phần bảng mới rỗng trên fixture riêng, backup/restore sang tên DB và MDF/LDF khác, sau đó forward upgrade bằng T-SQL và đối soát. Tài liệu tri thức version cũ phải được giữ trong baseline revision đúng một lần. Script chỉ xóa hai DB có tiền tố kiểm thử và suffix ngẫu nhiên do chính nó tạo.
+
+Khi áp script vào môi trường đang dùng, người vận hành chọn đúng SQL Server và database đích, có backup kiểm chứng và dùng `sqlcmd -b -x -i <file.sql>`; kết nối/quyền/chứng chỉ lấy từ môi trường của người vận hành. Cờ `-b` dừng khi SQL lỗi, `-x` tắt thay thế biến sqlcmd. Bản sqlcmd Go trên máy kiểm thử đọc UTF-8 mặc định và không hỗ trợ `-f`; không thêm cờ này vào lệnh của bản Go. Script dựa vào `__EFMigrationsHistory`; không chuyển dữ liệu từ PostgreSQL và không được dùng để ghi đè schema khác tùy ý.
+
+Các backfill thêm SellerId dùng EXEC với SQL literal đã escape để SQL Server bind cột sau ALTER TABLE trong batch idempotent. Bài thử DB trống đã tái hiện lỗi Invalid column name trước khi sửa và qua sau khi sinh lại script.
+
 ## Sao lưu, kiểm tra và phục hồi
 
 Ví dụ LocalDB; thay tên và đường dẫn bằng bản backup thực tế trước khi chạy. Thư mục `.artifacts/` là nơi lưu backup cục bộ, không commit.

@@ -83,7 +83,21 @@ public sealed class WarehouseMovement
     public required string Reason { get; set; }
     public Guid? OrderId { get; set; }
     public Guid? StockDocumentId { get; set; }
+    public Guid? WarehouseTransferId { get; set; }
     public string? ActorUserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class WarehouseTransfer
+{
+    public Guid Id { get; set; }
+    public Guid VariantId { get; set; }
+    public Guid FromWarehouseId { get; set; }
+    public Guid ToWarehouseId { get; set; }
+    public int Quantity { get; set; }
+    public int GlobalStock { get; set; }
+    public required string Reason { get; set; }
+    public required string ActorUserId { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 

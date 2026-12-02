@@ -26,6 +26,8 @@ public static class WarehouseEndpoints
         group.MapPost("/grants", GrantWarehouse).RequireAuthorization(policy => policy.RequireRole("Admin"));
         group.MapDelete("/grants/{warehouseId:guid}/{userId}", RevokeWarehouse).RequireAuthorization(policy => policy.RequireRole("Admin"));
         group.MapPost("/transfers", Transfer);
+        group.MapPut("/transfers/{id:guid}", TransferOnce).RequireRateLimiting("account");
+        group.MapGet("/transfers/{id:guid}", GetTransfer);
     }
 
     private static async Task<IResult> ListSellers(ClaimsPrincipal actor, CommerceDbContext db, CancellationToken ct)
@@ -95,7 +97,7 @@ public static class WarehouseEndpoints
         var total = await query.CountAsync(ct);
         var items = await query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
             .Skip((p - 1) * 50).Take(50)
-            .Select(x => new { x.Id, x.VariantId, x.Delta, x.Reason, x.OrderId, x.StockDocumentId, x.ActorUserId, x.CreatedAt })
+            .Select(x => new { x.Id, x.VariantId, x.Delta, x.Reason, x.OrderId, x.StockDocumentId, x.WarehouseTransferId, x.ActorUserId, x.CreatedAt })
             .ToListAsync(ct);
         return Results.Ok(new { items, total, page = p });
     }
@@ -226,21 +228,44 @@ public static class WarehouseEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> Transfer(TransferRequest request, ClaimsPrincipal actor,
+    private static Task<IResult> Transfer(TransferRequest request, ClaimsPrincipal actor,
+        CommerceDbContext db, CancellationToken ct) => TransferOnce(Guid.NewGuid(), request, actor, db, ct);
+
+    private static async Task<IResult> GetTransfer(Guid id, ClaimsPrincipal actor, CommerceDbContext db, CancellationToken ct)
+    {
+        var transfer = await db.WarehouseTransfers.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
+        if (transfer is null || !await CanAccessWarehouse(db, actor, transfer.FromWarehouseId, ct) ||
+            !await CanAccessWarehouse(db, actor, transfer.ToWarehouseId, ct)) return Results.NotFound();
+        return Results.Ok(TransferView(transfer));
+    }
+
+    private static async Task<IResult> TransferOnce(Guid id, TransferRequest request, ClaimsPrincipal actor,
         CommerceDbContext db, CancellationToken ct)
     {
-        if (request.VariantId == Guid.Empty || request.FromWarehouseId == Guid.Empty || request.ToWarehouseId == Guid.Empty ||
+        if (id == Guid.Empty || request.VariantId == Guid.Empty || request.FromWarehouseId == Guid.Empty || request.ToWarehouseId == Guid.Empty ||
             request.FromWarehouseId == request.ToWarehouseId || request.Quantity is < 1 or > 100000 ||
-            string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Trim().Length > 190)
+            string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Trim().Length > 190 || request.Reason.Any(char.IsControl))
             return Results.BadRequest(new { error = "invalid_transfer" });
+        if (!actor.IsInRole("Admin") &&
+            (!await CanAccessWarehouse(db, actor, request.FromWarehouseId, ct) ||
+             !await CanAccessWarehouse(db, actor, request.ToWarehouseId, ct))) return Results.Forbid();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // The key-range lock serializes first submissions as well as retries of the same ID.
+        var prior = (await db.WarehouseTransfers.FromSqlInterpolated(
+            $"SELECT * FROM [commerce].[WarehouseTransfers] WITH (UPDLOCK,HOLDLOCK,ROWLOCK) WHERE [Id]={id}")
+            .ToListAsync(ct)).SingleOrDefault();
+        var actorId = actor.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        if (prior is not null)
+        {
+            if (prior.ActorUserId != actorId) return Results.NotFound();
+            return prior.VariantId == request.VariantId && prior.FromWarehouseId == request.FromWarehouseId &&
+                prior.ToWarehouseId == request.ToWarehouseId && prior.Quantity == request.Quantity && prior.Reason == request.Reason.Trim()
+                ? Results.Ok(TransferView(prior)) : Results.Conflict(new { error = "transfer_payload_conflict" });
+        }
         var variant = (await db.Variants.FromSqlInterpolated(
             $"SELECT * FROM [commerce].[ProductVariants] WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE [Id] = {request.VariantId}")
             .ToListAsync(ct)).SingleOrDefault();
         if (variant is null) return Results.NotFound();
-        if (!actor.IsInRole("Admin") &&
-            (!await CanAccessWarehouse(db, actor, request.FromWarehouseId, ct) ||
-             !await CanAccessWarehouse(db, actor, request.ToWarehouseId, ct))) return Results.Forbid();
         var sellerId = await db.Products.Where(x => x.Id == variant.ProductId).Select(x => x.SellerId).SingleAsync(ct);
         var warehouses = await db.Warehouses.AsNoTracking().Where(x =>
             (x.Id == request.FromWarehouseId || x.Id == request.ToWarehouseId) && x.IsActive && x.SellerId == sellerId)
@@ -260,17 +285,27 @@ public static class WarehouseEndpoints
         source.Quantity -= request.Quantity;
         target.Quantity += request.Quantity;
         var reason = "transfer: " + request.Reason.Trim();
-        var actorId = actor.FindFirstValue(ClaimTypes.NameIdentifier);
+        var transfer = new WarehouseTransfer { Id = id, VariantId = variant.Id,
+            FromWarehouseId = request.FromWarehouseId, ToWarehouseId = request.ToWarehouseId,
+            Quantity = request.Quantity, GlobalStock = variant.Stock, Reason = request.Reason.Trim(), ActorUserId = actorId };
+        db.WarehouseTransfers.Add(transfer);
         db.WarehouseMovements.AddRange(
             new WarehouseMovement { WarehouseId = request.FromWarehouseId, VariantId = request.VariantId,
-                Delta = -request.Quantity, Reason = reason, ActorUserId = actorId },
+                Delta = -request.Quantity, Reason = reason, ActorUserId = actorId, WarehouseTransferId = id },
             new WarehouseMovement { WarehouseId = request.ToWarehouseId, VariantId = request.VariantId,
-                Delta = request.Quantity, Reason = reason, ActorUserId = actorId });
+                Delta = request.Quantity, Reason = reason, ActorUserId = actorId, WarehouseTransferId = id });
+        db.AdminAuditEvents.Add(new AdminAuditEvent { ActorUserId = actorId, TargetUserId = actorId,
+            Action = "warehouse_transfer", Detail = id.ToString() });
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return Results.Ok(new { request.VariantId, request.FromWarehouseId, request.ToWarehouseId,
-            request.Quantity, globalStock = variant.Stock });
+        return Results.Ok(TransferView(transfer));
     }
+
+    private static object TransferView(WarehouseTransfer transfer) => new
+    {
+        transfer.Id, transfer.VariantId, transfer.FromWarehouseId, transfer.ToWarehouseId,
+        transfer.Quantity, transfer.Reason, transfer.GlobalStock, transfer.ActorUserId, transfer.CreatedAt
+    };
 
     public sealed record CreateSellerRequest(string Name);
     public sealed record CreateWarehouseRequest(Guid SellerId, string Code, string Name);

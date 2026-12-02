@@ -21,6 +21,7 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<WarehouseUserGrant> WarehouseUserGrants => Set<WarehouseUserGrant>();
     public DbSet<WarehouseStock> WarehouseStocks => Set<WarehouseStock>();
     public DbSet<WarehouseMovement> WarehouseMovements => Set<WarehouseMovement>();
+    public DbSet<WarehouseTransfer> WarehouseTransfers => Set<WarehouseTransfer>();
     public DbSet<OrderStockAllocation> OrderStockAllocations => Set<OrderStockAllocation>();
     public DbSet<ExternalLoginTicket> ExternalLoginTickets => Set<ExternalLoginTicket>();
     public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
@@ -284,6 +285,26 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
             b.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne<StockDocument>().WithMany().HasForeignKey(x => x.StockDocumentId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.WarehouseId, x.VariantId, x.CreatedAt });
+            b.HasOne<WarehouseTransfer>().WithMany().HasForeignKey(x => x.WarehouseTransferId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.WarehouseTransferId, x.WarehouseId }).IsUnique()
+                .HasFilter("[WarehouseTransferId] IS NOT NULL");
+        });
+        model.Entity<WarehouseTransfer>(b =>
+        {
+            b.ToTable("WarehouseTransfers", t =>
+            {
+                t.HasCheckConstraint("CK_WarehouseTransfers_Quantity", "[Quantity] BETWEEN 1 AND 100000");
+                t.HasCheckConstraint("CK_WarehouseTransfers_Warehouses", "[FromWarehouseId] <> [ToWarehouseId]");
+                t.HasCheckConstraint("CK_WarehouseTransfers_GlobalStock", "[GlobalStock] >= 0");
+            });
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Reason).HasMaxLength(190).IsRequired();
+            b.Property(x => x.ActorUserId).HasMaxLength(128).IsRequired();
+            b.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.VariantId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.FromWarehouseId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.ToWarehouseId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.FromWarehouseId, x.CreatedAt });
+            b.HasIndex(x => new { x.ToWarehouseId, x.CreatedAt });
         });
         model.Entity<StockDocument>(b =>
         {

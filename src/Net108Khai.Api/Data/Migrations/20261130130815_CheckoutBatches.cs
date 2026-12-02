@@ -26,7 +26,7 @@ namespace Net108Khai.Api.Data.Migrations
                 nullable: true);
 
             // Older orders can contain multiple sellers. Backfill only unambiguous orders.
-            migrationBuilder.Sql("""
+            const string backfill = """
                 UPDATE o SET SellerId = s.SellerId
                 FROM [commerce].[Orders] o
                 JOIN (
@@ -37,7 +37,8 @@ namespace Net108Khai.Api.Data.Migrations
                     GROUP BY oi.OrderId
                     HAVING COUNT(DISTINCT p.SellerId) = 1
                 ) s ON s.OrderId = o.Id;
-                """);
+                """;
+            migrationBuilder.Sql("EXEC(N'" + backfill.Replace("'", "''") + "');");
 
             migrationBuilder.CreateTable(
                 name: "CheckoutBatches",
