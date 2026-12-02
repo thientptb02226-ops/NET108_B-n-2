@@ -8,7 +8,7 @@ using Microsoft.Data.SqlClient;
 namespace Lab4.Web.Controllers;
 
 [Authorize(Policy = "EmployeeOrManager")]
-public sealed class BillsController(BillDal bills, BillDetailDal details, DrinkDal drinks) : Controller
+public sealed class BillsController(BillDal bills, BillDetailDal details, DrinkDal drinks, UserDal users) : Controller
 {
     public IActionResult Index() => View(bills.GetAll());
 
@@ -17,6 +17,8 @@ public sealed class BillsController(BillDal bills, BillDetailDal details, DrinkD
         var bill = bills.GetById(id);
         if (bill is null) return NotFound();
         ViewBag.Lines = details.GetAll().Where(line => line.BillId == id).ToList();
+        ViewBag.Creator = users.GetById(bill.UserId)?.FullName ?? $"#{bill.UserId}";
+        ViewBag.DrinkNames = drinks.GetAll().ToDictionary(drink => drink.Id, drink => drink.Name);
         return View(bill);
     }
 
@@ -72,7 +74,17 @@ public sealed class BillsController(BillDal bills, BillDetailDal details, DrinkD
         ? RedirectToAction(nameof(Index)) : BadRequest("Chỉ được xóa hóa đơn mới.");
 
     [Authorize(Policy = "ManagerOnly")]
-    public IActionResult Statistics() => View(bills.GetSalesSummary());
+    public IActionResult Statistics(DateOnly? from, DateOnly? to)
+    {
+        var start = from ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
+        var end = to ?? DateOnly.FromDateTime(DateTime.Today);
+        if (start > end) { ModelState.AddModelError("", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc."); return View(); }
+        ViewBag.From = start;
+        ViewBag.To = end;
+        ViewBag.TopDrinks = bills.GetTopDrinks(start, end);
+        ViewBag.RevenueByDate = bills.GetRevenueByDate(start, end);
+        return View(bills.GetSalesSummary());
+    }
 
     private void LoadDrinks() => ViewBag.Drinks = drinks.GetAll().Where(drink => drink.Active).ToList();
 }

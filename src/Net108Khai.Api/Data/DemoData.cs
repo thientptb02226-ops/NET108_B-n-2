@@ -64,10 +64,20 @@ public static class DemoData
         var existingVariants = await db.Variants.Include(v => v.Product)
             .Where(v => v.Sku.StartsWith("DEMO-"))
             .ToListAsync();
-        var existingBySku = existingVariants.ToDictionary(v => v.Sku, StringComparer.OrdinalIgnoreCase);
+        var existingBySellerSku = existingVariants
+            .ToDictionary(v => (v.SellerId, v.Sku.ToUpperInvariant()));
+        var sellers = (await db.Sellers.ToListAsync()).ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+        var warehouses = (await db.Warehouses.Where(x => x.IsDefault).ToListAsync())
+            .ToDictionary(x => x.SellerId);
         foreach (var sample in samples)
         {
-            if (existingBySku.TryGetValue(sample.Sku, out var existing))
+            if (!sellers.TryGetValue(sample.SellerName, out var seller))
+            {
+                seller = new Seller { Name = sample.SellerName };
+                db.Sellers.Add(seller);
+                sellers.Add(seller.Name, seller);
+            }
+            if (existingBySellerSku.TryGetValue((seller.Id, sample.Sku.ToUpperInvariant()), out var existing))
             {
                 if (existing.Product.IsDemo)
                 {
@@ -77,21 +87,31 @@ public static class DemoData
                 }
                 continue;
             }
+            if (!warehouses.TryGetValue(seller.Id, out var warehouse))
+            {
+                warehouse = new Warehouse { SellerId = seller.Id, Code = "DEF-" + seller.Id.ToString("N").ToUpperInvariant(),
+                    Name = "Kho mặc định", IsDefault = true };
+                db.Warehouses.Add(warehouse);
+                warehouses.Add(seller.Id, warehouse);
+            }
             var variant = new ProductVariant
             {
-                Sku = sample.Sku, Name = "Tiêu chuẩn", PriceVnd = sample.PriceVnd, Stock = sample.Stock
+                SellerId = seller.Id, Sku = sample.Sku, Name = "Tiêu chuẩn", PriceVnd = sample.PriceVnd, Stock = sample.Stock
             };
             db.Products.Add(new Product
             {
                 Name = sample.Name, Description = sample.Description,
                 Category = sample.Category, ImageUrl = sample.ImageUrl,
-                SellerName = sample.SellerName, WarehouseName = sample.WarehouseName,
+                SellerId = seller.Id, SellerName = sample.SellerName, WarehouseName = warehouse.Name,
                 IsDemo = true, IsPublished = true, Variants = [variant]
             });
+            db.WarehouseStocks.Add(new WarehouseStock { WarehouseId = warehouse.Id, VariantId = variant.Id, Quantity = sample.Stock });
             db.InventoryMovements.Add(new InventoryMovement
             {
                 VariantId = variant.Id, Delta = sample.Stock, Reason = "demo_initial_stock"
             });
+            db.WarehouseMovements.Add(new WarehouseMovement { WarehouseId = warehouse.Id,
+                VariantId = variant.Id, Delta = sample.Stock, Reason = "demo_initial_stock" });
         }
 
         // Hide the two legacy samples only when their original names still match.

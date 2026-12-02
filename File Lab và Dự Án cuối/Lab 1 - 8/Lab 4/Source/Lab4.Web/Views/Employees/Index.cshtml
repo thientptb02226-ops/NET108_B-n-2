@@ -1,0 +1,9 @@
+@model List<Lab3.Entities.User>
+@{ ViewData["Title"] = "Nhân viên"; }
+<h1>Quản lý nhân viên</h1>
+<p><a class="btn btn-primary" asp-action="Create">Thêm nhân viên</a></p>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Họ tên</th><th>Email</th><th>Số điện thoại</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+@foreach (var user in Model) { <tr><td>@user.FullName</td><td>@user.Email</td><td>@user.Phone</td><td>@(user.Role ? "Manager" : "Employee")</td><td>@(user.Active ? "Hoạt động" : "Đã khóa")</td><td><a asp-action="Edit" asp-route-id="@user.Id">Sửa</a>
+@if (user.Active) { <form asp-action="Deactivate" asp-route-id="@user.Id" method="post" class="d-inline">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger" type="submit">Khóa</button></form> }
+</td></tr> }
+</tbody></table></div>

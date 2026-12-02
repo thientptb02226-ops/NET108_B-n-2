@@ -1,6 +1,38 @@
 @model System.Data.DataTable
-@{ ViewData["Title"] = "Thống kê"; }
-<h1>Thống kê hóa đơn</h1><p>Doanh thu theo trạng thái, đọc trực tiếp từ SQL Server.</p>
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Trạng thái</th><th>Số hóa đơn</th><th>Tổng tiền</th></tr></thead><tbody>
-@foreach (System.Data.DataRow row in Model.Rows) { <tr><td>@row["status"]</td><td>@row["bill_count"]</td><td>@Convert.ToInt64(row["total"]).ToString("N0") ₫</td></tr> }
-</tbody></table></div>
+@using System.Data
+@using System.Text.Json
+@{ ViewData["Title"] = "Thống kê"; var top = (DataTable?)ViewBag.TopDrinks; var daily = (DataTable?)ViewBag.RevenueByDate; }
+<h1>Thống kê bán hàng</h1>
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4"><label class="form-label" for="from">Từ ngày</label><input id="from" name="from" type="date" value="@(((DateOnly)ViewBag.From).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+  <div class="col-md-4"><label class="form-label" for="to">Đến ngày</label><input id="to" name="to" type="date" value="@(((DateOnly)ViewBag.To).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+  <div class="col-md-4 align-self-end"><button class="btn btn-primary" type="submit">Xem thống kê</button></div>
+</form>
+<div asp-validation-summary="All" class="text-danger"></div>
+@if (Model is not null && top is not null && daily is not null)
+{
+  <h2 class="h4">Top 5 sản phẩm đã bán</h2>
+  <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Doanh thu</th></tr></thead><tbody>
+  @foreach (DataRow row in top.Rows) { <tr><td>@row["name"]</td><td>@row["quantity"]</td><td>@Convert.ToInt64(row["revenue"]).ToString("N0") ₫</td></tr> }
+  </tbody></table></div>
+  @if (top.Rows.Count == 0) { <p>Không có hóa đơn đã thanh toán trong khoảng ngày này.</p> }
+  <h2 class="h4 mt-4">Doanh thu theo ngày</h2>
+  <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Ngày</th><th>Số hóa đơn</th><th>Doanh thu</th></tr></thead><tbody>
+  @foreach (DataRow row in daily.Rows) { <tr><td>@Convert.ToDateTime(row["created_at"]).ToString("dd/MM/yyyy")</td><td>@row["bill_count"]</td><td>@Convert.ToInt64(row["revenue"]).ToString("N0") ₫</td></tr> }
+  </tbody></table></div>
+  <div style="max-width:900px"><canvas id="revenueChart" role="img" aria-label="Biểu đồ doanh thu theo ngày"></canvas></div>
+  <h2 class="h4 mt-4">Tổng quan theo trạng thái</h2>
+  <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Trạng thái</th><th>Số hóa đơn</th><th>Tổng tiền</th></tr></thead><tbody>
+  @foreach (DataRow row in Model.Rows) { <tr><td>@row["status"]</td><td>@row["bill_count"]</td><td>@Convert.ToInt64(row["total"]).ToString("N0") ₫</td></tr> }
+  </tbody></table></div>
+  var labels = daily.Rows.Cast<DataRow>().Select(row => Convert.ToDateTime(row["created_at"]).ToString("dd/MM/yyyy")).ToArray();
+  var values = daily.Rows.Cast<DataRow>().Select(row => Convert.ToInt64(row["revenue"])).ToArray();
+  <script src="~/vendor/chartjs/chart.umd.js" asp-append-version="true"></script>
+  <script>
+    new Chart(document.getElementById('revenueChart'), {
+      type: 'bar',
+      data: { labels: @Html.Raw(JsonSerializer.Serialize(labels)), datasets: [{ label: 'Doanh thu (₫)', data: @Html.Raw(JsonSerializer.Serialize(values)), backgroundColor: '#146c43' }] },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+  </script>
+}

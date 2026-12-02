@@ -97,6 +97,10 @@ try {
     Require ($login.Status -eq 302) 'Manager login failed.'
     $managerIndex = Send $manager 'GET' '/Categories'
     Require ($managerIndex.Status -eq 200) 'Manager cannot list categories.'
+    Require ((Send $manager 'GET' '/Employees').Status -eq 200) 'Manager cannot open employees.'
+    Require ((Send $manager 'GET' '/Employees/Create').Status -eq 200) 'Manager cannot open employee form.'
+    Require ((Send $anonymous 'GET' '/PasswordReset/Forgot').Status -eq 200) 'Forgot password page failed.'
+    Require ((Send $anonymous 'GET' '/PasswordReset/Reset').Status -eq 200) 'Reset password page failed.'
     $createPage = Send $manager 'GET' '/Categories/Create'
     Require ($createPage.Status -eq 200) 'Manager cannot open Create.'
     $invalidCreate = Send $manager 'POST' '/Categories/Create' @{
@@ -129,6 +133,8 @@ try {
     Require ($employeeLogin.Status -eq 302) 'Employee login failed.'
     $employeeIndex = Send $employee 'GET' '/Categories'
     Require ($employeeIndex.Status -eq 200) 'Employee cannot list.'
+    $employeeUsers = Send $employee 'GET' '/Employees'
+    Require ($employeeUsers.Status -eq 302 -and $employeeUsers.Location.Contains('AccessDenied')) 'Employee could open employee management.'
     SaveEvidence '04-employee-categories.html' $employeeIndex.Body
     Require ((Send $employee 'GET' "/Categories/Details/$id").Status -eq 200) 'Employee cannot view details.'
     foreach ($path in @('/Categories/Create', "/Categories/Edit/$id", "/Categories/Delete/$id")) {
@@ -162,6 +168,8 @@ try {
     Require ($drinkEdited.Status -eq 302) 'Product edit failed.'
     Require ((Send $manager 'GET' "/Drinks/Details/$drinkId").Body.Contains('edited')) 'Product edit was not persisted.'
     Require ((Send $employee 'GET' '/Drinks').Status -eq 200) 'Employee cannot list products.'
+    $filteredDrinks = Send $employee 'GET' ("/Drinks?categoryId=$id&name=Smoke")
+    Require ($filteredDrinks.Status -eq 200 -and $filteredDrinks.Body.Contains("Smoke product $tag edited")) 'Product filter/search failed.'
     $employeeDrinkEdit = Send $employee 'GET' "/Drinks/Edit/$drinkId"
     Require ($employeeDrinkEdit.Status -eq 302 -and $employeeDrinkEdit.Location.Contains('AccessDenied')) 'Employee could edit product.'
 
@@ -178,7 +186,9 @@ try {
     $billId = [int]$Matches[1]
     $saleDetails = Send $manager 'GET' "/Bills/Details/$billId"
     Require ($saleDetails.Status -eq 200 -and $saleDetails.Body.Contains('70,000')) 'Sale total or details failed.'
-    Require ((Send $manager 'GET' '/Bills/Statistics').Status -eq 200) 'Statistics failed.'
+    $stats = Send $manager 'GET' '/Bills/Statistics'
+    Require ($stats.Status -eq 200 -and $stats.Body.Contains('Top 5') -and $stats.Body.Contains('revenueChart')) 'Statistics failed.'
+    Require ((Send $manager 'GET' '/vendor/chartjs/chart.umd.js').Status -eq 200) 'Local Chart.js asset is missing.'
     $employeeStatistics = Send $employee 'GET' '/Bills/Statistics'
     Require ($employeeStatistics.Status -eq 302 -and $employeeStatistics.Location.Contains('AccessDenied')) 'Employee could open statistics.'
     $billDeletePage = Send $manager 'GET' "/Bills/Delete/$billId"

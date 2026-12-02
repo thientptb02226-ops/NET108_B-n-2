@@ -4,6 +4,7 @@
 }
 <div class="card shadow-sm mx-auto" style="max-width:480px"><div class="card-body p-4">
 <h1 class="h3">Đăng nhập</h1>
+@if (TempData["Notice"] is string notice) { <div class="alert alert-success">@notice</div> }
 <p>Dùng tài khoản Employee hoặc Manager được tạo bằng lệnh seed nội bộ.</p>
 <form asp-action="Login" method="post">
     @Html.AntiForgeryToken()
@@ -16,4 +17,5 @@
     <label><input asp-for="RememberMe" /> Ghi nhớ đăng nhập</label>
     <p><button type="submit" class="btn btn-primary">Đăng nhập</button></p>
 </form>
+<a asp-controller="PasswordReset" asp-action="Forgot">Quên mật khẩu?</a>
 </div></div>

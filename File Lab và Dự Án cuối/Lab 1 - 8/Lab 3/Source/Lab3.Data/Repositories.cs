@@ -23,6 +23,9 @@ public sealed class DrinkDal(DBUtil db)
         row.Field<string>("name")!, row.Field<int>("price"), row.Field<string?>("image"),
         row.Field<string?>("description"), row.Field<bool>("active"));
     public List<Drink> GetAll() => db.QueryDataTable($"SELECT {Columns} FROM drinks ORDER BY id", []).Rows.Cast<DataRow>().Select(Map).ToList();
+    public List<Drink> Search(int? categoryId, string? name) => db.QueryDataTable(
+        $"SELECT {Columns} FROM drinks WHERE (@1 IS NULL OR category_id = @1) AND (@2 IS NULL OR name LIKE '%' + @2 + '%') ORDER BY id",
+        [categoryId, string.IsNullOrWhiteSpace(name) ? null : name.Trim()]).Rows.Cast<DataRow>().Select(Map).ToList();
     public Drink? GetById(int id) => db.QueryDataTable($"SELECT {Columns} FROM drinks WHERE id = @1", [id]).Rows.Cast<DataRow>().Select(Map).SingleOrDefault();
     public int Insert(Drink item) => Convert.ToInt32(db.ExecuteScalar(
         "INSERT INTO drinks(category_id, name, price, image, description, active) VALUES (@1, @2, @3, @4, @5, @6); SELECT CAST(SCOPE_IDENTITY() AS int)",
@@ -49,6 +52,8 @@ public sealed class UserDal(DBUtil db)
         "UPDATE users SET email = @1, password = @2, full_name = @3, phone = @4, role = @5, active = @6 WHERE id = @7",
         [item.Email, item.Password, item.FullName, item.Phone, item.Role, item.Active, item.Id]) == 1;
     public bool Delete(int id) => db.ExecuteNonQuery("DELETE FROM users WHERE id = @1", [id]) == 1;
+    public bool UpdatePassword(int id, string passwordHash) => db.ExecuteNonQuery(
+        "UPDATE users SET password = @1 WHERE id = @2 AND active = 1", [passwordHash, id]) == 1;
 }
 
 public sealed class BillDal(DBUtil db)
@@ -123,6 +128,20 @@ public sealed class BillDal(DBUtil db)
         SELECT status, COUNT(*) AS bill_count, COALESCE(SUM(CAST(total AS bigint)), 0) AS total
         FROM bills GROUP BY status ORDER BY status
         """, []);
+    public DataTable GetTopDrinks(DateOnly from, DateOnly to) => db.QueryDataTable("""
+        SELECT TOP (5) d.name, SUM(CAST(bd.quantity AS bigint)) AS quantity,
+               SUM(CAST(bd.quantity AS bigint) * bd.price) AS revenue
+        FROM bill_details bd
+        JOIN bills b ON b.id = bd.bill_id
+        JOIN drinks d ON d.id = bd.drink_id
+        WHERE b.status = 'paid' AND b.created_at >= @1 AND b.created_at <= @2
+        GROUP BY d.id, d.name ORDER BY quantity DESC, d.name
+        """, [from.ToDateTime(TimeOnly.MinValue), to.ToDateTime(TimeOnly.MinValue)]);
+    public DataTable GetRevenueByDate(DateOnly from, DateOnly to) => db.QueryDataTable("""
+        SELECT b.created_at, COUNT(*) AS bill_count, SUM(CAST(b.total AS bigint)) AS revenue
+        FROM bills b WHERE b.status = 'paid' AND b.created_at >= @1 AND b.created_at <= @2
+        GROUP BY b.created_at ORDER BY b.created_at
+        """, [from.ToDateTime(TimeOnly.MinValue), to.ToDateTime(TimeOnly.MinValue)]);
 }
 
 public sealed class BillDetailDal(DBUtil db)

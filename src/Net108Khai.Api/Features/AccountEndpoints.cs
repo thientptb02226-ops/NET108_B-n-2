@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Net108Khai.Api.Data;
 using Net108Khai.Api.Domain;
+using Net108Khai.Api.Infrastructure;
 
 namespace Net108Khai.Api.Features;
 
@@ -15,29 +16,18 @@ public static class AccountEndpoints
 {
     public static void MapAccountEndpoints(this WebApplication app)
     {
-        var auth = app.MapGroup("/api/v1/auth").RequireRateLimiting("auth");
-        auth.MapPost("/confirm-email-code", ConfirmEmailCode);
-        auth.MapGet("/external/{provider}/start", StartExternal);
-        auth.MapGet("/external/{provider}/callback", ExternalCallback);
-        auth.MapPost("/external/exchange", ExchangeExternalCode);
-        auth.MapGet("/me", Me).RequireAuthorization();
-        auth.MapPost("/logout", Logout).RequireAuthorization();
+        var auth = app.MapGroup("/api/v1/auth");
+        auth.MapPost("/confirm-email-code", ConfirmEmailCode).RequireRateLimiting("auth");
+        auth.MapGet("/external/{provider}/start", StartExternal).RequireRateLimiting("auth");
+        auth.MapGet("/external/{provider}/callback", ExternalCallback).RequireRateLimiting("auth");
+        auth.MapPost("/external/exchange", ExchangeExternalCode).RequireRateLimiting("auth");
+        auth.MapGet("/me", Me).RequireAuthorization().RequireRateLimiting("account");
+        auth.MapPost("/logout", Logout).RequireAuthorization().RequireRateLimiting("account");
     }
 
-    private static async Task<IResult> ConfirmEmailCode(
-        ConfirmEmailCodeRequest request, UserManager<CommerceUser> users)
-    {
-        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Code) || request.Code.Length > 4096)
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = ["Email and code are required."] });
-        var user = await users.FindByEmailAsync(request.Email);
-        if (user is null) return Results.BadRequest(new { error = "invalid_code" });
-        string token;
-        try { token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(request.Code)); }
-        catch (Exception ex) when (ex is FormatException or ArgumentException)
-        { return Results.BadRequest(new { error = "invalid_code" }); }
-        var result = await users.ConfirmEmailAsync(user, token);
-        return result.Succeeded ? Results.Ok(new { status = "email_confirmed" }) : Results.BadRequest(new { error = "invalid_or_expired_code" });
-    }
+    private static Task<IResult> ConfirmEmailCode(ConfirmEmailCodeRequest request,
+        EmailCodeService codes, CancellationToken ct) =>
+        codes.RedeemAsync(request.Email, request.Code, EmailCodeService.ConfirmPurpose, null, ct);
 
     private static async Task<IResult> StartExternal(string provider, IAuthenticationSchemeProvider schemes, IConfiguration config)
     {

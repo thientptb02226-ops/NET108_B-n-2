@@ -17,7 +17,7 @@
                 <a class="nav-link text-white" asp-controller="Categories" asp-action="Index">Danh mục</a>
                 <a class="nav-link text-white" asp-controller="Drinks" asp-action="Index">Sản phẩm</a>
                 <a class="nav-link text-white" asp-controller="Bills" asp-action="Index">Hóa đơn</a>
-                @if (User.IsInRole("Manager")) { <a class="nav-link text-white" asp-controller="Bills" asp-action="Statistics">Thống kê</a> }
+                @if (User.IsInRole("Manager")) { <a class="nav-link text-white" asp-controller="Employees" asp-action="Index">Nhân viên</a> <a class="nav-link text-white" asp-controller="Bills" asp-action="Statistics">Thống kê</a> }
                 <span class="small">@User.Identity.Name (@(User.IsInRole("Manager") ? "Manager" : "Employee"))</span>
                 <form asp-controller="Login" asp-action="Logout" method="post" class="m-0">
                     @Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-light">Đăng xuất</button>

@@ -1,0 +1,6 @@
+@model Lab4.Web.Models.ForgotPasswordForm
+@{ ViewData["Title"] = "Quên mật khẩu"; }
+<h1>Quên mật khẩu</h1><p>Nhập email tài khoản để nhận mã xác thực.</p>
+<form method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All" class="text-danger"></div>
+<label asp-for="Email" class="form-label">Email</label><input asp-for="Email" class="form-control mb-3" autocomplete="email" />
+<button class="btn btn-primary" type="submit">Gửi mã xác thực</button></form>

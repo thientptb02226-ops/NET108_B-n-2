@@ -98,7 +98,7 @@ try {
     $catalog = Invoke-RestMethod "http://localhost:$ApiPort/api/v1/products"
     $variant = @($catalog.items | ForEach-Object { $_.variants })[0]
     if (-not $variant) { throw 'No catalog variant available for AI smoke' }
-    $stub = Start-Process python -ArgumentList @('scripts/ai-smoke-stub.py', $StubPort, $variant.sku) -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $artifact 'stub.out') -RedirectStandardError (Join-Path $artifact 'stub.err')
+    $stub = Start-Process python -ArgumentList @('scripts/ai-smoke-stub.py', $StubPort, $variant.id) -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $artifact 'stub.out') -RedirectStandardError (Join-Path $artifact 'stub.err')
     $processes += $stub
     $env:Ai__Endpoint = "http://127.0.0.1:$StubPort/v1/chat/completions"
     $env:Ai__Model = 'smoke-stub'
@@ -107,7 +107,7 @@ try {
     Wait-Ready $ConfiguredApiPort
 
     $result = Invoke-RestMethod -Method Post "http://localhost:$ConfiguredApiPort/api/v1/assistant/recommend" -Headers $headers -ContentType 'application/json' -Body $body
-    if (@($result.products).Count -ne 1 -or $result.products[0].sku -ne $variant.sku -or
+    if (@($result.products).Count -ne 1 -or $result.products[0].variantId -ne $variant.id -or
         $result.products[0].priceVnd -ne $variant.priceVnd -or $result.products[0].stock -ne $variant.stock) {
         throw 'AI result did not use the catalog as the source of truth'
     }

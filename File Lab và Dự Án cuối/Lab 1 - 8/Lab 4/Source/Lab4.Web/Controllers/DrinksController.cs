@@ -10,7 +10,13 @@ namespace Lab4.Web.Controllers;
 [Authorize(Policy = "EmployeeOrManager")]
 public sealed class DrinksController(DrinkDal drinks, CategoryDal categories) : Controller
 {
-    public IActionResult Index() => View(drinks.GetAll());
+    public IActionResult Index(int? categoryId, string? name)
+    {
+        ViewBag.Categories = categories.GetAll();
+        ViewBag.CategoryId = categoryId;
+        ViewBag.Name = name;
+        return View(drinks.Search(categoryId, name));
+    }
 
     public IActionResult Details(int id)
     {

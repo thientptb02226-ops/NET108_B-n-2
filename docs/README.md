@@ -38,6 +38,7 @@ docs/
 - [SYSTEM_ARCHITECTURE.md](02-ky-thuat/SYSTEM_ARCHITECTURE.md): Kiến trúc tổng thể 7 lớp của hệ thống AI-Native Commerce.
 - [BACKEND-API-V1.md](02-ky-thuat/BACKEND-API-V1.md): Đặc tả hợp đồng API v1 (OpenAPI) giữa Frontend và Backend.
 - [BACKEND-AUTH.md](02-ky-thuat/BACKEND-AUTH.md): Kiến trúc xác thực JWT, RBAC, OAuth và Cookie an toàn.
+- [CAMERA-3D-INTERACTION.md](02-ky-thuat/CAMERA-3D-INTERACTION.md): Điều khiển mô hình 3D bằng tay và thử áo 3D trên camera; phạm vi, giới hạn và cách kiểm tra.
 - [SQLSERVER-TRANSITION-LAB3.md](02-ky-thuat/SQLSERVER-TRANSITION-LAB3.md): Quyết định chuyển provider Commerce, migration Code First, dữ liệu cũ và ranh giới yêu cầu Lab 3.
 - [COMMERCE-DATABASE-DESIGN.md](02-ky-thuat/COMMERCE-DATABASE-DESIGN.md): ERD và từ điển bảng Code First mục tiêu cho nhiều seller/kho, đọc mẫu và AI.
 - [COMMERCE-DB-CONNECTION-AND-UTILITIES.md](02-ky-thuat/COMMERCE-DB-CONNECTION-AND-UTILITIES.md): Cách kiểm kết nối SQL Server, migration và kiểm kê tiện ích backend.
@@ -49,6 +50,7 @@ docs/
 - [ASSIGNMENT-MVC-SPEC.md](03-san-pham/ASSIGNMENT-MVC-SPEC.md): Phạm vi, quyền, dữ liệu, màn hình và tiêu chí kiểm chứng ứng dụng MVC chấm Assignment.
 
 ### 📁 `04-van-hanh/` — Vận Hành & Hạ Tầng
+- [COMMERCE-SQLSERVER-RUNBOOK.md](04-van-hanh/COMMERCE-SQLSERVER-RUNBOOK.md): Chạy Commerce API, migration và quy trình sao lưu/phục hồi SQL Server.
 - *(Tài liệu Docker Compose, CI/CD pipeline, Runbook phục hồi thảm họa và giám sát hệ thống)*.
 
 ### 📁 `05-mau/` — Biểu Mẫu & Checklist Tái Sử Dụng
@@ -70,7 +72,9 @@ docs/
 - [LAB3-RUN.md](labs/LAB3-RUN.md): Cách chạy bài ADO.NET ba lớp và kiểm chứng CRUD trên SQL Server LocalDB.
 - [LAB4-RUN.md](labs/LAB4-RUN.md): Cách chạy ứng dụng MVC, tạo tài khoản thử và kiểm chứng phân quyền/CRUD danh mục.
 - [ASSIGNMENT-RUN.md](04-van-hanh/ASSIGNMENT-RUN.md): Chuẩn bị SQL Server, chạy solution MVC Assignment và kịch bản trình diễn trên máy chấm.
+- Báo cáo [Lab 5](../File%20Lab%20và%20Dự%20Án%20cuối/Lab%201%20-%208/Lab%205/Lab5_NET108_AI_Native_Commerce.docx), [Lab 6](../File%20Lab%20và%20Dự%20Án%20cuối/Lab%201%20-%208/Lab%206/Lab6_NET108_AI_Native_Commerce.docx), [Lab 7](../File%20Lab%20và%20Dự%20Án%20cuối/Lab%201%20-%208/Lab%207/Lab7_NET108_AI_Native_Commerce.docx), [Lab 8](../File%20Lab%20và%20Dự%20Án%20cuối/Lab%201%20-%208/Lab%208/Lab8_NET108_AI_Native_Commerce.docx): Bài làm nối tiếp Assignment MVC/Razor và SQL Server, đặt trong thư mục Lab 1 - 8.
 - [ADMIN-FRONTEND-STATUS.md](06-design/ADMIN-FRONTEND-STATUS.md): Các màn hình Admin, thao tác dùng API thật và phần còn chờ backend.
+- [ADMIN-REFERENCE-INTEGRATION.md](02-ky-thuat/ADMIN-REFERENCE-INTEGRATION.md): Phần kho và tài khoản tham khảo từ QuanLyKho2221/Hrm.Web, API đã nối, migration và giới hạn dữ liệu.
 
 ---
 

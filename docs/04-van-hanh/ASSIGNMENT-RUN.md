@@ -10,11 +10,12 @@ Máy cần .NET 10 SDK, SQL Server LocalDB hoặc SQL Server, và `sqlcmd`. Tạ
 sqllocaldb start MSSQLLocalDB
 $pipe = ((sqllocaldb info MSSQLLocalDB | Select-String 'Instance pipe name').ToString() -replace '^.*?:\s*', '').Trim()
 sqlcmd -S $pipe -E -b -i 'File Lab và Dự Án cuối/Lab 1 - 8/Lab 3/Database/01-create-and-seed.sql'
+sqlcmd -S $pipe -E -b -i 'File Lab và Dự Án cuối/Lab 1 - 8/Lab 5/Database/01-password-reset.sql'
 $env:LAB3_SQL_CONNECTION = 'Server=(localdb)\MSSQLLocalDB;Database=Net108KhaiLab3;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
 dotnet build 'File Lab và Dự Án cuối/Dự án/Assignment.Net108Khai.slnx'
 ```
 
-Lệnh lấy `Instance pipe name` vì trên máy kiểm thử, `sqlcmd -S '(localdb)\MSSQLLocalDB'` không kết nối được dù LocalDB đang chạy. Script SQL tạo 5 bảng có khóa chính/ngoại và dữ liệu mẫu. Có thể chạy lại script mà không thêm trùng dòng mẫu.
+Lệnh lấy `Instance pipe name` vì trên máy kiểm thử, `sqlcmd -S '(localdb)\MSSQLLocalDB'` không kết nối được dù LocalDB đang chạy. Script Lab 3 tạo 5 bảng có khóa chính/ngoại và dữ liệu mẫu; script Lab 5 thêm bảng `password_reset_codes`. Có thể chạy lại các script mà không tạo trùng bảng hoặc dữ liệu mẫu.
 
 ## Tạo tài khoản Manager và Employee
 
@@ -37,7 +38,11 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet run --project 'File Lab và Dự Án cuối/Lab 1 - 8/Lab 4/Source/Lab4.Web' -- --urls http://localhost:5084
 ```
 
-Mở `http://localhost:5084/Login/Login`. Nên trình diễn theo thứ tự: đăng nhập Manager → thêm/sửa/xóa danh mục → thêm/sửa/xóa sản phẩm → tạo hóa đơn → xem chi tiết/tổng tiền → đổi trạng thái hóa đơn → trang thống kê → đăng xuất → đăng nhập Employee và kiểm tra quyền xem/không được sửa. Hóa đơn đã thanh toán/hủy không được xóa để giữ lịch sử; hóa đơn `new` có thể xóa. Đơn giá và tổng tiền được tính trong SQL Server, không tin giá gửi từ form.
+Mở `http://localhost:5084/Login/Login`. Nên trình diễn theo thứ tự: đăng nhập Manager → thêm/sửa/xóa danh mục → thêm/sửa/xóa sản phẩm → lọc theo danh mục và tên → quản lý nhân viên → tạo hóa đơn → xem chi tiết/tổng tiền và tên người tạo → đổi trạng thái hóa đơn → xem Top 5, doanh thu theo ngày và biểu đồ → đăng xuất → đăng nhập Employee và kiểm tra quyền xem/không được sửa. Hóa đơn đã thanh toán/hủy không được xóa để giữ lịch sử; hóa đơn `new` có thể xóa. Đơn giá và tổng tiền được tính trong SQL Server, không tin giá gửi từ form.
+
+## Quên mật khẩu qua mã xác thực
+
+Đặt `LAB5_OTP_PEPPER` là chuỗi bí mật tối thiểu 32 ký tự. Cấu hình `LAB5_SMTP_HOST`, `LAB5_SMTP_PORT`, `LAB5_SMTP_FROM`, và nếu máy chủ yêu cầu, `LAB5_SMTP_USER`, `LAB5_SMTP_PASSWORD`, `LAB5_SMTP_TLS=true`. Không ghi giá trị thật vào Git. Trang `/PasswordReset/Forgot` gửi mã 6 số, `/PasswordReset/Reset` nhận mã và mật khẩu mới. Mã có hiệu lực 10 phút, tối đa 5 lần thử, chỉ dùng một lần. Khi chưa có SMTP, màn gửi mã sẽ báo dịch vụ chưa sẵn sàng; các phần MVC còn lại vẫn chạy.
 
 `FileUtil` có kiểm tra riêng bằng `dotnet run --project 'File Lab và Dự Án cuối/Lab 1 - 8/Lab 4/Source/Lab4.Web' -- --verify-file-util`.
 
@@ -46,9 +51,10 @@ Mở `http://localhost:5084/Login/Login`. Nên trình diễn theo thứ tự: đ
 ```powershell
 dotnet run --project 'File Lab và Dự Án cuối/Lab 1 - 8/Lab 3/Source/Lab3.Console' -- --verify
 ./scripts/lab4-smoke.ps1
+python ./scripts/lab5-password-reset-smoke.py
 ```
 
-Smoke test kiểm đăng nhập/đăng xuất, quyền, CSRF, CRUD danh mục và sản phẩm, tạo/xóa hóa đơn, thống kê. Nó tạo hai tài khoản thử với mật khẩu đã băm trong LocalDB; danh mục, sản phẩm và hóa đơn thử được dọn sau khi kiểm.
+Smoke test thứ nhất kiểm đăng nhập/đăng xuất, quyền, CSRF, CRUD danh mục và sản phẩm, lọc sản phẩm, quyền màn nhân viên, trang OTP, tạo/xóa hóa đơn, thống kê và file Chart.js cục bộ. Test thứ hai chạy một SMTP nội bộ, kiểm mã sai, mã đúng, mã dùng lại và đăng nhập bằng mật khẩu mới. Đây là kiểm thử email cục bộ; nhà cung cấp email thật cần kiểm riêng khi có cấu hình. Các tài khoản thử của test thứ hai được dọn sau khi kiểm.
 
 ## Triển khai ngoài máy cá nhân
 

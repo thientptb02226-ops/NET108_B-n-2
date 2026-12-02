@@ -1,0 +1,11 @@
+@model Lab4.Web.Models.EmployeeForm
+@{ var creating = ViewContext.RouteData.Values["action"]?.ToString() == "Create"; ViewData["Title"] = creating ? "Thêm nhân viên" : "Sửa nhân viên"; }
+<h1>@ViewData["Title"]</h1>
+<form method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Email" class="form-label">Email</label><input asp-for="Email" class="form-control" /></div>
+<div class="mb-3"><label asp-for="FullName" class="form-label">Họ tên</label><input asp-for="FullName" class="form-control" /></div>
+<div class="mb-3"><label asp-for="Phone" class="form-label">Số điện thoại</label><input asp-for="Phone" class="form-control" /></div>
+<div class="mb-3"><label asp-for="NewPassword" class="form-label">@(creating ? "Mật khẩu ban đầu" : "Mật khẩu mới (bỏ trống nếu giữ nguyên)")</label><input asp-for="NewPassword" class="form-control" autocomplete="new-password" /></div>
+<div class="form-check mb-3"><input asp-for="IsManager" class="form-check-input" /><label asp-for="IsManager" class="form-check-label">Quản lý</label></div>
+<div class="form-check mb-3"><input asp-for="Active" class="form-check-input" /><label asp-for="Active" class="form-check-label">Hoạt động</label></div>
+<button class="btn btn-primary" type="submit">Lưu</button> <a asp-action="Index">Hủy</a></form>

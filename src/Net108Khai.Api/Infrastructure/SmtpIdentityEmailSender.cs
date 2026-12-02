@@ -7,23 +7,30 @@ using Net108Khai.Api.Domain;
 
 namespace Net108Khai.Api.Infrastructure;
 
-public sealed class SmtpIdentityEmailSender(IConfiguration config) : IEmailSender<CommerceUser>
+public sealed class SmtpIdentityEmailSender(IConfiguration config, EmailCodeService codes) : IEmailSender<CommerceUser>
 {
-    public Task SendConfirmationLinkAsync(CommerceUser user, string email, string confirmationLink)
+    public async Task SendConfirmationLinkAsync(CommerceUser user, string email, string confirmationLink)
     {
         var query = QueryHelpers.ParseQuery(new Uri(WebUtility.HtmlDecode(confirmationLink)).Query);
         if (!query.TryGetValue("code", out var parsedCode))
             throw new InvalidOperationException("Identity confirmation code is missing.");
-        var code = parsedCode.ToString();
+        var encodedToken = parsedCode.ToString();
+        var code = await codes.IssueAsync(user.Id, EmailCodeService.ConfirmPurpose,
+            Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(encodedToken)));
         if (string.IsNullOrWhiteSpace(code)) throw new InvalidOperationException("Identity confirmation code is missing.");
-        return SendAsync(email, "Mã xác thực Net108Khai", $"<p>Nhập mã này để xác thực email:</p><p><strong>{WebUtility.HtmlEncode(code)}</strong></p><p>Mã có hiệu lực 15 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>");
+        await SendAsync(email, "Mã xác thực Net108Khai", $"<p>Nhập mã này để xác thực email:</p><p><strong>{WebUtility.HtmlEncode(code)}</strong></p><p>Mã có hiệu lực 15 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>");
     }
 
     public Task SendPasswordResetLinkAsync(CommerceUser user, string email, string resetLink) =>
         SendAsync(email, "Đặt lại mật khẩu Net108Khai", $"<p>Liên kết đặt lại mật khẩu: <a href=\"{WebUtility.HtmlEncode(resetLink)}\">mở liên kết</a></p>");
 
-    public Task SendPasswordResetCodeAsync(CommerceUser user, string email, string resetCode) =>
-        SendAsync(email, "Mã đặt lại mật khẩu Net108Khai", $"<p>Nhập mã này để đặt lại mật khẩu:</p><p><strong>{WebUtility.HtmlEncode(resetCode)}</strong></p><p>Mã có hiệu lực 15 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>");
+    public async Task SendPasswordResetCodeAsync(CommerceUser user, string email, string resetCode)
+    {
+        var code = await codes.IssueAsync(user.Id, EmailCodeService.ResetPurpose,
+            Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(WebUtility.HtmlDecode(resetCode))));
+        await SendAsync(email, "Mã đặt lại mật khẩu Net108Khai",
+            $"<p>Nhập mã này để đặt lại mật khẩu:</p><p><strong>{code}</strong></p><p>Mã có hiệu lực 15 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>");
+    }
 
     private async Task SendAsync(string email, string subject, string html)
     {

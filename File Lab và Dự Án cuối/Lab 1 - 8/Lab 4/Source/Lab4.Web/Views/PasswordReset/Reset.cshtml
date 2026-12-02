@@ -1,0 +1,9 @@
+@model Lab4.Web.Models.ResetPasswordForm
+@{ ViewData["Title"] = "Đặt lại mật khẩu"; }
+<h1>Đặt lại mật khẩu</h1>
+@if (TempData["Notice"] is string notice) { <div class="alert alert-info">@notice</div> }
+<form method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All" class="text-danger"></div>
+<label asp-for="Email" class="form-label">Email</label><input asp-for="Email" class="form-control mb-3" />
+<label asp-for="Code" class="form-label">Mã 6 chữ số</label><input asp-for="Code" class="form-control mb-3" inputmode="numeric" autocomplete="one-time-code" />
+<label asp-for="NewPassword" class="form-label">Mật khẩu mới</label><input asp-for="NewPassword" class="form-control mb-3" autocomplete="new-password" />
+<button class="btn btn-primary" type="submit">Đặt lại mật khẩu</button></form>

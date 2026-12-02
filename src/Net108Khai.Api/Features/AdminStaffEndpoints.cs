@@ -90,6 +90,8 @@ public static class AdminStaffEndpoints
         if (!result.Succeeded) return Results.Problem("Could not update staff role.");
         var stamp = await users.UpdateSecurityStampAsync(user);
         if (!stamp.Succeeded) return Results.Problem("Could not update account security stamp.");
+        if (request.Role == "InventoryManager" && !request.Enabled)
+            await db.WarehouseUserGrants.Where(x => x.UserId == id).ExecuteDeleteAsync(ct);
         db.AdminAuditEvents.Add(new AdminAuditEvent
         {
             ActorUserId = actor.FindFirstValue(ClaimTypes.NameIdentifier)!, TargetUserId = id,

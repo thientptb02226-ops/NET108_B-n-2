@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -104,11 +105,16 @@ builder.Services.AddIdentityCore<CommerceUser>(options =>
     .AddEntityFrameworkStores<CommerceDbContext>()
     .AddApiEndpoints();
 builder.Services.AddTransient<IEmailSender<CommerceUser>, SmtpIdentityEmailSender>();
+builder.Services.AddSingleton<EmailCodeService>();
 builder.Services.Configure<Microsoft.AspNetCore.Identity.DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromMinutes(15));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-builder.Services.AddHttpClient("ai", client => client.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddHttpClient("ai", client => client.Timeout = Timeout.InfiniteTimeSpan)
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddTransient<AiSelectionGateway>();
+builder.Logging.AddFilter("System.Net.Http.HttpClient.ai", LogLevel.Warning);
 builder.Services.AddHostedService<OrderExpiryWorker>();
+builder.Services.AddHostedService<CommerceOutboxWorker>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -179,6 +185,26 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 if (trustedProxies.Length > 0) app.UseForwardedHeaders();
 if (origins.Length > 0) app.UseCors("frontend");
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var identityOptions = context.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<IdentityOptions>>().Value;
+        var userId = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var stamp = context.User.FindFirst(identityOptions.ClaimsIdentity.SecurityStampClaimType)?.Value;
+        var db = context.RequestServices.GetRequiredService<CommerceDbContext>();
+        var user = userId is null ? null : await db.Users.AsNoTracking().Where(x => x.Id == userId)
+            .Select(x => new { x.SecurityStamp, x.EmailConfirmed, x.LockoutEnabled, x.LockoutEnd }).SingleOrDefaultAsync();
+        if (user is null || stamp is null || !user.EmailConfirmed ||
+            (user.LockoutEnabled && user.LockoutEnd > DateTimeOffset.UtcNow) ||
+            !string.Equals(stamp, user.SecurityStamp, StringComparison.Ordinal))
+        {
+            await context.ChallengeAsync();
+            return;
+        }
+    }
+    await next(context);
+});
 app.UseRateLimiter();
 app.UseAuthorization();
 
@@ -200,15 +226,47 @@ identityRoutes.AddEndpointFilter(async (invocation, next) =>
     var query = invocation.HttpContext.Request.Query;
     if (query.ContainsKey("useCookies") || query.ContainsKey("useSessionCookies"))
         return Results.BadRequest(new { error = "cookie_mode_unsupported" });
+    var authPath = invocation.HttpContext.Request.Path.Value?.TrimEnd('/');
+    if (string.Equals(authPath, "/api/v1/auth/refresh", StringComparison.OrdinalIgnoreCase))
+    {
+        var refresh = invocation.Arguments.OfType<Microsoft.AspNetCore.Identity.Data.RefreshRequest>().Single();
+        if (string.IsNullOrEmpty(refresh.RefreshToken) || refresh.RefreshToken.Length > 16384) return Results.Unauthorized();
+        var options = invocation.HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<
+            Microsoft.AspNetCore.Authentication.BearerToken.BearerTokenOptions>>().Get(IdentityConstants.BearerScheme);
+        var ticket = options.RefreshTokenProtector.Unprotect(refresh.RefreshToken);
+        var users = invocation.HttpContext.RequestServices.GetRequiredService<UserManager<CommerceUser>>();
+        var user = ticket is null ? null : await users.GetUserAsync(ticket.Principal);
+        if (user is null || !await users.IsEmailConfirmedAsync(user) || await users.IsLockedOutAsync(user))
+            return Results.Unauthorized();
+    }
+    if (string.Equals(authPath, "/api/v1/auth/resetPassword", StringComparison.OrdinalIgnoreCase))
+    {
+        var reset = invocation.Arguments.OfType<Microsoft.AspNetCore.Identity.Data.ResetPasswordRequest>().Single();
+        return await invocation.HttpContext.RequestServices.GetRequiredService<EmailCodeService>()
+            .RedeemAsync(reset.Email, reset.ResetCode, EmailCodeService.ResetPurpose, reset.NewPassword,
+                invocation.HttpContext.RequestAborted);
+    }
     return await next(invocation);
 });
 identityRoutes.MapIdentityApi<CommerceUser>();
 app.MapAccountEndpoints();
 app.MapAddressEndpoints();
 app.MapCommerceEndpoints();
+app.MapCheckoutQuoteEndpoints();
+app.MapCheckoutBatchEndpoints();
+app.MapReadingSampleEndpoints();
+app.MapShipmentEndpoints();
+app.MapNotificationEndpoints();
+app.MapReturnEndpoints();
+app.MapKnowledgeEndpoints();
 app.MapAdminStaffEndpoints();
 app.MapAdminOverviewEndpoints();
+app.MapWarehouseEndpoints();
+app.MapInventoryReconciliationEndpoints();
+app.MapStockDocumentEndpoints();
+app.MapSellerApplicationEndpoints();
 app.MapAssistantEndpoints();
+app.MapAiInvocationEndpoints();
 
 app.Run();
 

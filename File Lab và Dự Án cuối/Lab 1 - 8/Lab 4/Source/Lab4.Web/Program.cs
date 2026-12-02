@@ -2,9 +2,11 @@ using System.Threading.RateLimiting;
 using Lab3.Data;
 using Lab3.Entities;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Lab4.Web.Utilities;
+using System.Security.Claims;
 
 if (args.Contains("--verify-file-util"))
 {
@@ -22,6 +24,7 @@ builder.Services.AddScoped<DrinkDal>();
 builder.Services.AddScoped<BillDal>();
 builder.Services.AddScoped<BillDetailDal>();
 builder.Services.AddScoped<UserDal>();
+builder.Services.AddScoped<PasswordResetDal>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -34,6 +37,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var idText = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = int.TryParse(idText, out var id)
+                ? context.HttpContext.RequestServices.GetRequiredService<UserDal>().GetById(id) : null;
+            var expectedRole = user?.Role == true ? "Manager" : "Employee";
+            if (user is not { Active: true } || !context.Principal!.IsInRole(expectedRole))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 builder.Services.AddAuthorization(options =>
 {

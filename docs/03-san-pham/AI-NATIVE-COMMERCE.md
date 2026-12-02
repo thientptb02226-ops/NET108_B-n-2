@@ -10,6 +10,8 @@ Net108Khai được giả định là nền tảng bán hàng tại Việt Nam, 
 
 **Yêu cầu bổ sung 19/11/2026:** người mua lưu địa chỉ trong tài khoản, chọn hoặc sửa địa chỉ ở checkout và theo dõi các mốc xử lý đơn. Chưa có GPS/tọa độ giao hàng thật, vì vậy không hiện điểm đang giao hoặc khoảng cách bưu tá giả; bản đồ Google là tích hợp sau khi có API key và nguồn vị trí phù hợp. Người mua chọn chuyển khoản ngân hàng, tiền mặt khi nhận hoặc thẻ nhưng bản hiện tại **không thu tiền thật**; sau đặt hàng hiện “Đã đặt hàng; thanh toán chưa xác nhận”. Không nhập số thẻ/OTP ngân hàng hoặc đánh dấu giao dịch đã thanh toán. Giao diện không đặt nhãn “DEMO” theo yêu cầu mới nhất.
 
+**Quyết định phí giao bản chạy trên máy nhóm 30/11/2026:** chủ dự án giao Codex chọn cách tính khi chưa có hãng vận chuyển. Chọn miễn phí giao hàng (`0 ₫`) cho từng kiện trong giai đoạn này; báo giá phải hiện rõ phí `0 ₫` theo kiện và tổng phí `0 ₫`. Không gọi đây là báo phí từ hãng hoặc suy ra chính sách giao hàng khi phát hành bán thật. Khi tích hợp hãng, phải thay bằng phí được hãng trả trước lúc khách xác nhận đơn.
+
 **Quy tắc mốc đơn xác nhận 19/11/2026:** sau khi đặt, đơn đi qua “đang chuẩn bị” → “đang giao” → “đã giao” khi người có quyền xác nhận thao tác tương ứng. Admin có thể cập nhật các mốc; nhân viên cửa hàng/người bán hoặc shipper chỉ được cấp quyền khi có quan hệ với seller/đơn và quy tắc gán việc. Mỗi mốc ghi người thực hiện và thời điểm; không tự chuyển mốc theo đồng hồ hoặc hiện vị trí người giao không có nguồn thật.
 
 Bản demo chạy trên máy nhóm khi trình bày. Địa chỉ khách hàng được lưu trong SQL Server và giữ sau khi đóng/mở lại web; không tự xóa sau buổi trình bày. Quyền xem/sửa/xóa địa chỉ thuộc chủ tài khoản; địa chỉ giao của đơn là snapshot độc lập với sổ địa chỉ.
