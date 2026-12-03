@@ -24,8 +24,11 @@ public static class CommerceEndpoints
         catalogAdmin.MapGet("/{id:guid}", GetAdminProduct);
         catalogAdmin.MapPost("/", CreateProduct);
         catalogAdmin.MapPut("/{id:guid}", UpdateProduct);
+        catalogAdmin.MapDelete("/{id:guid}", DeleteProduct);
         catalogAdmin.MapPost("/{id:guid}/publish", PublishProduct);
         catalogAdmin.MapPost("/{id:guid}/unpublish", UnpublishProduct);
+        api.MapPut("/admin/variants/{id:guid}", UpdateVariant)
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "CatalogManager"));
         api.MapPost("/admin/variants/{id:guid}/stock-adjustments", AdjustStock)
             .RequireAuthorization(policy => policy.RequireRole("Admin", "InventoryManager"));
         var inventoryAdmin = api.MapGroup("/admin/inventory").RequireAuthorization(policy => policy.RequireRole("Admin"));
@@ -53,7 +56,7 @@ public static class CommerceEndpoints
         if (page is < 1 or > 10000) return Error(400, "invalid_page", "Page must be between 1 and 10000.");
         var p = page ?? 1;
         var size = Math.Clamp(pageSize ?? 20, 1, 50);
-        var query = db.Products.AsNoTracking().Where(x => x.IsPublished);
+        var query = db.Products.AsNoTracking().Where(x => x.IsPublished && x.DeletedAt == null);
         if (category is not null) query = query.Where(x => x.Category == category);
         if (sellerId.HasValue) query = query.Where(x => x.SellerId == sellerId.Value);
         if (!string.IsNullOrWhiteSpace(q))
@@ -78,7 +81,7 @@ public static class CommerceEndpoints
     private static async Task<IResult> GetProduct(Guid id, CommerceDbContext db, CancellationToken ct)
     {
         var product = await db.Products.AsNoTracking().Include(x => x.Variants).ThenInclude(x => x.Attributes)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsPublished, ct);
+            .SingleOrDefaultAsync(x => x.Id == id && x.IsPublished && x.DeletedAt == null, ct);
         if (product is null) return Results.NotFound();
         var readingSlug = await db.ReadingSamples.AsNoTracking()
             .Where(x => x.ProductId == id && x.Status == "published")
@@ -103,7 +106,7 @@ public static class CommerceEndpoints
         if (page is < 1 or > 10000 || pageSize is < 1 or > 50) return Error(400, "invalid_pagination", "Page must be 1..10000 and pageSize 1..50.");
         var p = page ?? 1;
         var size = pageSize ?? 20;
-        var query = db.Products.AsNoTracking().AsQueryable();
+        var query = db.Products.AsNoTracking().Where(x => x.DeletedAt == null);
         if (category is not null) query = query.Where(x => x.Category == category);
         if (sellerId.HasValue) query = query.Where(x => x.SellerId == sellerId.Value);
         if (published.HasValue) query = query.Where(x => x.IsPublished == published.Value);
@@ -123,7 +126,7 @@ public static class CommerceEndpoints
     private static async Task<IResult> GetAdminProduct(Guid id, CommerceDbContext db, CancellationToken ct)
     {
         var product = await db.Products.AsNoTracking().Include(x => x.Variants).ThenInclude(x => x.Attributes)
-            .SingleOrDefaultAsync(x => x.Id == id, ct);
+            .SingleOrDefaultAsync(x => x.Id == id && x.DeletedAt == null, ct);
         return product is null ? Results.NotFound() : Results.Ok(ToAdminProductView(product));
     }
 
@@ -254,22 +257,26 @@ public static class CommerceEndpoints
 
     private static async Task<IResult> CreateProduct(CreateProductRequest request, CommerceDbContext db, CancellationToken ct)
     {
-        if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl) || request.Variants is null || request.Variants.Count is < 1 or > 100 ||
-            request.Variants.Any(v => string.IsNullOrWhiteSpace(v.Sku) || v.Sku.Length > 80 || string.IsNullOrWhiteSpace(v.Name) || v.Name.Length > 150 || v.PriceVnd is < 0 or > 1_000_000_000_000 || v.Stock < 0 || !ValidAttributes(v.Attributes)))
+        if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl) || (request.ImageUrl is { Length: > 0 } && !CommerceAssetUrl.ValidImage(request.ImageUrl)) || request.Variants is null || request.Variants.Count is < 1 or > 100 ||
+            request.Variants.Any(v => string.IsNullOrWhiteSpace(v.Sku) || v.Sku.Length > 80 || string.IsNullOrWhiteSpace(v.Name) || v.Name.Length > 150 || v.PriceVnd is < 0 or > 1_000_000_000_000 || v.Stock < 0 || (v.TracksExpiry && v.Stock != 0) || !ValidAttributes(v.Attributes)))
             return Error(400, "invalid_product", "Product or variant data is invalid.");
         var defaultSeller = request.SellerId is { } chosenSeller
             ? await db.Sellers.AsNoTracking().SingleOrDefaultAsync(x => x.Id == chosenSeller && x.IsActive, ct)
             : await db.Sellers.AsNoTracking().SingleOrDefaultAsync(x => x.Name == "Net108Khai" && x.IsActive, ct);
         if (defaultSeller is null) return Error(400, "invalid_seller", "Choose an active seller.");
+        var skus = request.Variants.Select(x => x.Sku.Trim().ToUpperInvariant()).ToArray();
+        if (skus.Distinct(StringComparer.Ordinal).Count() != skus.Length ||
+            await db.Variants.AnyAsync(x => x.SellerId == defaultSeller.Id && skus.Contains(x.Sku), ct))
+            return Error(409, "sku_conflict", "SKU already exists for this seller.");
         var defaultWarehouse = await db.Warehouses.AsNoTracking().SingleOrDefaultAsync(x => x.SellerId == defaultSeller.Id && x.IsDefault && x.IsActive, ct);
         if (defaultWarehouse is null) return Error(400, "invalid_warehouse", "Seller has no active default warehouse.");
         var product = new Product { Name = request.Name.Trim(), Description = request.Description.Trim(), Category = request.Category,
-            Model3dUrl = request.Model3dUrl, SellerId = defaultSeller.Id, SellerName = defaultSeller.Name,
+            Model3dUrl = request.Model3dUrl, ImageUrl = string.IsNullOrEmpty(request.ImageUrl) ? null : request.ImageUrl, SellerId = defaultSeller.Id, SellerName = defaultSeller.Name,
             WarehouseName = defaultWarehouse.Name };
         product.Variants = request.Variants.Select(v => new ProductVariant
         {
             SellerId = defaultSeller.Id, Sku = v.Sku.Trim().ToUpperInvariant(), Name = v.Name.Trim(),
-            PriceVnd = v.PriceVnd, Stock = v.Stock,
+            PriceVnd = v.PriceVnd, Stock = v.Stock, TracksExpiry = v.TracksExpiry,
             Attributes = v.Attributes?.Select(a => new ProductVariantAttribute
             {
                 Key = a.Key, Value = a.Value.Trim()
@@ -292,34 +299,63 @@ public static class CommerceEndpoints
 
     private static async Task<IResult> UpdateProduct(Guid id, UpdateProductRequest request, CommerceDbContext db, CancellationToken ct)
     {
-        if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl)) return Error(400, "invalid_product", "Product data is invalid.");
+        if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl) || (request.ImageUrl is { Length: > 0 } && !CommerceAssetUrl.ValidImage(request.ImageUrl))) return Error(400, "invalid_product", "Product data is invalid.");
         var product = await db.Products.FindAsync([id], ct);
-        if (product is null) return Results.NotFound();
+        if (product is null || product.DeletedAt is not null) return Results.NotFound();
         product.Name = request.Name.Trim();
         product.Description = request.Description.Trim();
         if (request.Category is not null) product.Category = request.Category;
         if (request.Model3dUrl is not null)
             product.Model3dUrl = request.Model3dUrl.Length == 0 ? null : request.Model3dUrl;
+        if (request.ImageUrl is not null) product.ImageUrl = request.ImageUrl.Length == 0 ? null : request.ImageUrl;
         await db.SaveChangesAsync(ct);
         return Results.NoContent();
     }
 
     private static async Task<IResult> PublishProduct(Guid id, CommerceDbContext db, CancellationToken ct)
     {
-        var product = await db.Products.Include(x => x.Variants).SingleOrDefaultAsync(x => x.Id == id, ct);
-        if (product is null) return Results.NotFound();
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var product = await db.Products.FromSqlInterpolated(
+            $"SELECT * FROM [commerce].[Products] WITH(UPDLOCK,HOLDLOCK) WHERE [Id]={id}")
+            .Include(x => x.Variants).SingleOrDefaultAsync(ct);
+        if (product is null || product.DeletedAt is not null) return Results.NotFound();
+        if (!await db.Sellers.AnyAsync(x => x.Id == product.SellerId && x.IsActive, ct))
+            return Error(409, "seller_inactive", "Seller is not active.");
         if (!product.Variants.Any(x => x.IsActive && x.PriceVnd > 0))
             return Error(409, "not_sellable", "A published product needs an active priced variant.");
         product.IsPublished = true;
         await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return Results.NoContent();
     }
 
     private static async Task<IResult> UnpublishProduct(Guid id, CommerceDbContext db, CancellationToken ct)
     {
-        var changed = await db.Products.Where(x => x.Id == id)
+        var changed = await db.Products.Where(x => x.Id == id && x.DeletedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsPublished, false), ct);
         return changed == 0 ? Results.NotFound() : Results.NoContent();
+    }
+
+    private static async Task<IResult> DeleteProduct(Guid id, CommerceDbContext db, CancellationToken ct)
+    {
+        var changed = await db.Products.Where(x => x.Id == id && x.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsPublished, false)
+                .SetProperty(x => x.DeletedAt, DateTimeOffset.UtcNow), ct);
+        return changed == 0 ? Results.NotFound() : Results.NoContent();
+    }
+
+    private static async Task<IResult> UpdateVariant(Guid id, UpdateVariantRequest request, CommerceDbContext db, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 150 || request.PriceVnd is < 0 or > 1_000_000_000_000 ||
+            (request.IsActive && request.PriceVnd == 0)) return Error(400, "invalid_variant", "An active variant needs a name and positive price.");
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var variant = await db.Variants.FromSqlInterpolated(
+            $"SELECT * FROM [commerce].[ProductVariants] WITH(UPDLOCK,HOLDLOCK) WHERE [Id]={id}").SingleOrDefaultAsync(ct);
+        if (variant is null || !await db.Products.AnyAsync(x => x.Id == variant.ProductId && x.DeletedAt == null, ct)) return Results.NotFound();
+        variant.Name = request.Name.Trim(); variant.PriceVnd = request.PriceVnd; variant.IsActive = request.IsActive;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return Results.NoContent();
     }
 
     private static async Task<IResult> AdjustStock(Guid id, StockAdjustmentRequest request, ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
@@ -677,10 +713,12 @@ public static class CommerceEndpoints
         Results.Problem(statusCode: status, title: code, detail: detail);
 }
 
-public sealed record CreateVariantRequest(string Sku, string Name, long PriceVnd, int Stock, Dictionary<string, string>? Attributes = null);
-public sealed record CreateProductRequest(string Name, string Description, List<CreateVariantRequest> Variants, string? Category = null, string? Model3dUrl = null, Guid? SellerId = null);
-public sealed record UpdateProductRequest(string Name, string Description, string? Category = null, string? Model3dUrl = null);
+public sealed record CreateVariantRequest(string Sku, string Name, long PriceVnd, int Stock, Dictionary<string, string>? Attributes = null, bool TracksExpiry = false);
+public sealed record CreateProductRequest(string Name, string Description, List<CreateVariantRequest> Variants, string? Category = null, string? Model3dUrl = null, Guid? SellerId = null, string? ImageUrl = null);
+public sealed record UpdateProductRequest(string Name, string Description, string? Category = null, string? Model3dUrl = null, string? ImageUrl = null);
 public sealed record SetCartItemRequest(int Quantity);
 public sealed record StockAdjustmentRequest(int Delta, string Reason, Guid? WarehouseId = null);
 public sealed record CheckoutAddressRequest(Guid? AddressId, AddressRequest? DeliveryAddress, string? PaymentMethod);
 public sealed record OrderStatusRequest(string ToStatus);
+
+public sealed record UpdateVariantRequest(string Name, long PriceVnd, bool IsActive);

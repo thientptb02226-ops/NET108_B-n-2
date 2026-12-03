@@ -24,6 +24,7 @@ docs/
 ## 2. Mục Lục Chi Tiết Theo Phân Nhóm
 
 ### 📁 `01-tong-quan/` — Tổng Quan & Định Hướng
+- [COMMERCE-DEMO-ANTIGRAVITY.md](01-tong-quan/COMMERCE-DEMO-ANTIGRAVITY.md): Lệnh bàn giao frontend và hợp đồng CRUD/quảng cáo cho demo ngày 04/12/2026.
 - [AI-COMMERCE-WATERFALL.md](01-tong-quan/AI-COMMERCE-WATERFALL.md): Quy trình 6 cổng Waterfall (`W01`–`W06`) nghiệm thu hệ thống AI-Native Commerce.
 - [AI-COMMERCE-PHASE1-DESIGN-PACK.md](01-tong-quan/AI-COMMERCE-PHASE1-DESIGN-PACK.md): Kiểm kê, use case, DFD, trạng thái, contract và các quyết định còn mở ở giai đoạn phân tích thiết kế.
 - [AI-COMMERCE-TASK-BOARD.md](01-tong-quan/AI-COMMERCE-TASK-BOARD.md): Bảng tick việc nhỏ (Atomic Task Board) nguồn trạng thái duy nhất của dự án.

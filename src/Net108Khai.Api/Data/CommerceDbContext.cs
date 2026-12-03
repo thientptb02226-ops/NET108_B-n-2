@@ -13,6 +13,7 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<StockDocument> StockDocuments => Set<StockDocument>();
     public DbSet<KnowledgeRevision> KnowledgeRevisions => Set<KnowledgeRevision>();
     public DbSet<KnowledgeChunk> KnowledgeChunks => Set<KnowledgeChunk>();
+    public DbSet<Advertisement> Advertisements => Set<Advertisement>();
     public DbSet<KnowledgeChunkTerm> KnowledgeChunkTerms => Set<KnowledgeChunkTerm>();
     public DbSet<ProductVariantAttribute> ProductVariantAttributes => Set<ProductVariantAttribute>();
     public DbSet<Seller> Sellers => Set<Seller>();
@@ -51,6 +52,23 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     {
         base.OnModelCreating(model);
         model.HasDefaultSchema("commerce");
+        model.Entity<Advertisement>(b =>
+        {
+            b.ToTable("Advertisements", t =>
+            {
+                t.HasCheckConstraint("CK_Advertisements_Placement", "[Placement] IN ('left','right')");
+                t.HasCheckConstraint("CK_Advertisements_Values", "[EndsAt]>[StartsAt] AND [FeeVnd]>=0 AND [Version]>0");
+            });
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            b.Property(x => x.AdvertiserName).HasMaxLength(200).IsRequired();
+            b.Property(x => x.ContactInfo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Placement).HasMaxLength(10).IsRequired();
+            b.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired();
+            b.Property(x => x.TargetUrl).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.Placement, x.StartsAt, x.EndsAt });
+        });
         model.Entity<CommerceUser>().Property(x => x.Id).HasMaxLength(128);
         model.Entity<IdentityRole>().Property(x => x.Id).HasMaxLength(128);
         model.Entity<IdentityUserLogin<string>>().Property(x => x.LoginProvider).HasMaxLength(128);

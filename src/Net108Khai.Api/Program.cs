@@ -259,6 +259,7 @@ app.MapShipmentEndpoints();
 app.MapNotificationEndpoints();
 app.MapReturnEndpoints();
 app.MapKnowledgeEndpoints();
+app.MapAdvertisementEndpoints();
 app.MapAdminStaffEndpoints();
 app.MapAdminOverviewEndpoints();
 app.MapWarehouseEndpoints();
