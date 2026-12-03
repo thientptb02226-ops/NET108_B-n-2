@@ -1,4 +1,4 @@
-import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket, AdminInventoryRow, AdminInventoryMovement, AdminStaffAccount, AdminAuditEvent, AdminOverview, AdminOrderSummary, AdminOrderDetail, WmsSeller, WmsWarehouse, WmsWarehouseStock, WmsMovement, WmsSupplier, WmsGrant } from "./types";
+import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket, AdminInventoryRow, AdminInventoryMovement, AdminStaffAccount, AdminAuditEvent, AdminOverview, AdminOrderSummary, AdminOrderDetail, WmsSeller, WmsWarehouse, WmsWarehouseStock, WmsMovement, WmsSupplier, WmsGrant, PublicAdvertisement, AdminAdvertisement, AdvertisementFormInput } from "./types";
 
 const API_BASE = "/api/v1";
 
@@ -174,14 +174,66 @@ export const api = {
         await handleResponse(res);
     },
 
-    async createAdminProduct(input: { name: string; description: string; category: NonNullable<Product['category']>; model3dUrl?: string | null; sellerId?: string | null; variants: { sku: string; name: string; priceVnd: number; stock: number }[] }): Promise<{ id: string; isPublished: boolean }> {
+    async createAdminProduct(input: { name: string; description: string; category: NonNullable<Product['category']>; imageUrl?: string | null; model3dUrl?: string | null; sellerId?: string | null; variants: { sku: string; name: string; priceVnd: number; stock: number }[] }): Promise<{ id: string; isPublished: boolean }> {
         const res = await fetch(`${API_BASE}/admin/products/`, { method: "POST", headers: getHeaders(), body: JSON.stringify(input) });
         return handleResponse(res);
     },
 
-    async updateAdminProduct(id: string, input: { name: string; description: string; category?: Product['category']; model3dUrl?: string | null }): Promise<void> {
+    async updateAdminProduct(id: string, input: { name: string; description: string; category?: Product['category']; imageUrl?: string | null; model3dUrl?: string | null }): Promise<void> {
         const res = await fetch(`${API_BASE}/admin/products/${encodeURIComponent(id)}`, {
             method: "PUT", headers: getHeaders(), body: JSON.stringify(input),
+        });
+        await handleResponse(res);
+    },
+
+    async deleteAdminProduct(id: string): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/products/${encodeURIComponent(id)}`, {
+            method: "DELETE", headers: getHeaders(),
+        });
+        await handleResponse(res);
+    },
+
+    async updateAdminVariant(id: string, input: { name: string; priceVnd: number; isActive: boolean }): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/variants/${encodeURIComponent(id)}`, {
+            method: "PUT", headers: getHeaders(), body: JSON.stringify(input),
+        });
+        await handleResponse(res);
+    },
+
+    async getPublicAdvertisements(): Promise<{ items: PublicAdvertisement[] }> {
+        const res = await fetch(`${API_BASE}/advertisements`, { headers: getHeaders() });
+        return handleResponse<{ items: PublicAdvertisement[] }>(res);
+    },
+
+    async getAdminAdvertisements(q = "", page = 1, pageSize = 20): Promise<{ items: AdminAdvertisement[]; total: number; page: number; pageSize: number }> {
+        const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+        if (q.trim()) params.set("q", q.trim());
+        const res = await fetch(`${API_BASE}/admin/advertisements/?${params.toString()}`, { headers: getHeaders() });
+        return handleResponse<{ items: AdminAdvertisement[]; total: number; page: number; pageSize: number }>(res);
+    },
+
+    async getAdminAdvertisement(id: string): Promise<AdminAdvertisement> {
+        const res = await fetch(`${API_BASE}/admin/advertisements/${encodeURIComponent(id)}`, { headers: getHeaders() });
+        return handleResponse<AdminAdvertisement>(res);
+    },
+
+    async createAdminAdvertisement(input: AdvertisementFormInput): Promise<AdminAdvertisement> {
+        const res = await fetch(`${API_BASE}/admin/advertisements/`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify(input),
+        });
+        return handleResponse<AdminAdvertisement>(res);
+    },
+
+    async updateAdminAdvertisement(id: string, input: AdvertisementFormInput & { version: number }): Promise<AdminAdvertisement> {
+        const res = await fetch(`${API_BASE}/admin/advertisements/${encodeURIComponent(id)}`, {
+            method: "PUT", headers: getHeaders(), body: JSON.stringify(input),
+        });
+        return handleResponse<AdminAdvertisement>(res);
+    },
+
+    async deleteAdminAdvertisement(id: string): Promise<void> {
+        const res = await fetch(`${API_BASE}/admin/advertisements/${encodeURIComponent(id)}`, {
+            method: "DELETE", headers: getHeaders(),
         });
         await handleResponse(res);
     },
@@ -385,11 +437,109 @@ export const api = {
         return handleResponse<CheckoutBatchResponse>(res);
     },
 
-    async requestOrderReturn(orderId: string, reason: string): Promise<{ returnId: string; status: string }> {
-        const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/return`, {
-            method: "POST", headers: getHeaders(), body: JSON.stringify({ reason }),
+    async requestOrderReturn(
+        orderId: string,
+        reason: string,
+        lines?: { orderItemId: string; quantity: number }[]
+    ): Promise<{ id?: string; returnId?: string; status: string }> {
+        const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/returns`, {
+            method: "POST",
+            headers: getHeaders(),
+            body: JSON.stringify(lines && lines.length > 0 ? { reason, lines } : { reason }),
         });
-        return handleResponse<{ returnId: string; status: string }>(res);
+        return handleResponse<{ id?: string; returnId?: string; status: string }>(res);
+    },
+
+    async getOrderShipments(orderId: string): Promise<{
+        items: {
+            id: string;
+            warehouseCode?: string;
+            warehouseName?: string;
+            status: string;
+            trackingCode?: string | null;
+            updatedAt?: string;
+            history?: { fromStatus?: string | null; toStatus: string; changedAt: string; note?: string | null }[];
+        }[];
+    }> {
+        const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/shipments`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async getOrderReturns(orderId: string): Promise<{
+        items: {
+            id: string;
+            status: "pending" | "approved" | "rejected" | string;
+            reason: string;
+            createdAt: string;
+            decidedAt?: string | null;
+            decisionNote?: string | null;
+        }[];
+    }> {
+        const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/returns`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async getAdminReturns(status = ""): Promise<{
+        items: { id: string; orderId: string; status: string; reason: string; createdAt: string; decidedAt?: string | null }[];
+    }> {
+        const params = new URLSearchParams();
+        if (status) params.set("status", status);
+        const qs = params.toString() ? `?${params.toString()}` : "";
+        const res = await fetch(`${API_BASE}/admin/returns${qs}`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async decideAdminReturn(id: string, approve: boolean, note?: string): Promise<{ id: string; status: string }> {
+        const res = await fetch(`${API_BASE}/admin/returns/${encodeURIComponent(id)}/decision`, {
+            method: "POST",
+            headers: getHeaders(),
+            body: JSON.stringify({ approve, note }),
+        });
+        return handleResponse(res);
+    },
+
+    async getAdminKnowledge(q = ""): Promise<{
+        items: {
+            id: string;
+            slug?: string;
+            title: string;
+            audience?: string;
+            locale?: string;
+            status: "draft" | "approved" | "withdrawn" | string;
+            version: number;
+            effectiveFrom?: string | null;
+            effectiveTo?: string | null;
+            updatedAt?: string;
+        }[];
+    }> {
+        const params = new URLSearchParams();
+        if (q.trim()) params.set("q", q.trim());
+        const qs = params.toString() ? `?${params.toString()}` : "";
+        const res = await fetch(`${API_BASE}/admin/knowledge${qs}`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async getAdminKnowledgeRevisions(id: string): Promise<{
+        items: { id: string; version: number; status: string; createdAt: string; title?: string }[];
+    }> {
+        const res = await fetch(`${API_BASE}/admin/knowledge/${encodeURIComponent(id)}/revisions`, { headers: getHeaders() });
+        return handleResponse(res);
+    },
+
+    async approveAdminKnowledge(id: string): Promise<{ id: string; status: string; version?: number }> {
+        const res = await fetch(`${API_BASE}/admin/knowledge/${encodeURIComponent(id)}/approve`, {
+            method: "POST",
+            headers: getHeaders(),
+        });
+        return handleResponse(res);
+    },
+
+    async withdrawAdminKnowledge(id: string): Promise<{ id: string; status: string; version?: number }> {
+        const res = await fetch(`${API_BASE}/admin/knowledge/${encodeURIComponent(id)}/withdraw`, {
+            method: "POST",
+            headers: getHeaders(),
+        });
+        return handleResponse(res);
     },
 
     async getSellerMembershipsMe(): Promise<SellerMembership[]> {
@@ -397,11 +547,39 @@ export const api = {
         return handleResponse<SellerMembership[]>(res);
     },
 
-    async confirmAgentAction(actionId: string, confirmationToken: string): Promise<{ success: boolean; resultSummary: string }> {
-        const res = await fetch(`${API_BASE}/agent-actions/${encodeURIComponent(actionId)}/confirm`, {
+    async confirmAgentAction(actionId: string, confirmationToken: string): Promise<{ success?: boolean; resultSummary?: string; id?: string; status?: string }> {
+        const res = await fetch(`${API_BASE}/assistant/actions/${encodeURIComponent(actionId)}/confirm`, {
             method: "POST", headers: getHeaders(), body: JSON.stringify({ confirmationToken }),
         });
-        return handleResponse<{ success: boolean; resultSummary: string }>(res);
+        return handleResponse<{ success?: boolean; resultSummary?: string; id?: string; status?: string }>(res);
+    },
+
+    async rejectAgentAction(actionId: string): Promise<{ id?: string; status?: string }> {
+        const res = await fetch(`${API_BASE}/assistant/actions/${encodeURIComponent(actionId)}/reject`, {
+            method: "POST", headers: getHeaders(),
+        });
+        return handleResponse<{ id?: string; status?: string }>(res);
+    },
+
+    async previewAssistantCartAction(cartId: string, variantId: string, quantity: number): Promise<{ id: string; confirmationToken: string; expiresAt: string }> {
+        const res = await fetch(`${API_BASE}/assistant/actions/cart/preview`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ cartId, variantId, quantity }),
+        });
+        return handleResponse(res);
+    },
+
+    async confirmAssistantCartAction(actionId: string, confirmationToken: string): Promise<{ id: string; status: string }> {
+        const res = await fetch(`${API_BASE}/assistant/actions/${encodeURIComponent(actionId)}/cart/confirm`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ confirmationToken }),
+        });
+        return handleResponse(res);
+    },
+
+    async undoAssistantCartAction(actionId: string): Promise<{ id: string; status: string }> {
+        const res = await fetch(`${API_BASE}/assistant/actions/${encodeURIComponent(actionId)}/cart/undo`, {
+            method: "POST", headers: getHeaders(),
+        });
+        return handleResponse(res);
     },
 
     async createSupportHandoff(conversationId: string, subject: string, summary: string): Promise<SupportTicket> {

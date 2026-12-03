@@ -4,6 +4,40 @@ export interface Variant {
     name: string;
     priceVnd: number;
     stock: number;
+    isActive?: boolean;
+}
+
+export interface PublicAdvertisement {
+    id: string;
+    title: string;
+    placement: "left" | "right";
+    imageUrl: string;
+    targetUrl: string;
+    startsAt: string;
+    endsAt: string;
+}
+
+export interface AdminAdvertisement extends PublicAdvertisement {
+    advertiserName: string;
+    contactInfo: string;
+    feeVnd: number;
+    enabled: boolean;
+    version: number;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
+export interface AdvertisementFormInput {
+    title: string;
+    advertiserName: string;
+    contactInfo: string;
+    placement: "left" | "right";
+    imageUrl: string;
+    targetUrl: string;
+    startsAt: string;
+    endsAt: string;
+    feeVnd: number;
+    enabled: boolean;
 }
 
 export interface Seller {
@@ -209,6 +243,8 @@ export interface CheckoutQuote {
     version: number;
     expiresAt: string; // ISO 8601 UTC
     sellerGroups: SellerQuoteGroup[];
+    subtotalVnd?: number;
+    shippingFeeVnd?: number;
     totalVnd: number;
     canCheckout: boolean;
     unavailableReasons: string[];

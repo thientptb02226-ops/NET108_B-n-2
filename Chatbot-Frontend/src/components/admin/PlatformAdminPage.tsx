@@ -23,6 +23,7 @@ import {
     LayoutDashboard,
     Loader2,
     LogOut,
+    Megaphone,
     Package,
     PenTool,
     QrCode,
@@ -103,6 +104,7 @@ const nav: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "warehouses", label: "Nghiệp vụ kho", icon: Warehouse },
     { id: "sellers", label: "Người bán & Gian hàng", icon: Store },
     { id: "support", label: "Đổi trả & CSKH", icon: Headphones },
+    { id: "advertisements", label: "Quảng cáo", icon: Megaphone },
     { id: "knowledge", label: "Trợ lý AI & Tri thức", icon: Sparkles },
     { id: "reports", label: "Báo cáo & Phân tích", icon: BarChart3 },
     { id: "settings", label: "Quản trị hệ thống", icon: Settings2 },
@@ -361,6 +363,8 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         }
     };
 
+    const [deleteProductTarget, setDeleteProductTarget] = useState<Product | null>(null);
+
     const removeOrHideProduct = async (product: Product) => {
         setBusyId(product.id);
         try {
@@ -369,6 +373,25 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
             setNotice(`Đã ẩn mặt hàng "${product.name}" khỏi cửa hàng.`);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Không ẩn được sản phẩm.");
+        } finally {
+            setBusyId("");
+        }
+    };
+
+    const confirmDeleteProduct = async () => {
+        if (!deleteProductTarget) return;
+        setBusyId(deleteProductTarget.id);
+        setError("");
+        try {
+            await api.deleteAdminProduct(deleteProductTarget.id);
+            const nextPage = products.length <= 1 && page > 1 ? page - 1 : page;
+            setPage(nextPage);
+            await loadProducts(search, nextPage);
+            await loadOverview();
+            setNotice(`Đã xóa mềm sản phẩm "${deleteProductTarget.name}" (lịch sử đơn hàng cũ vẫn được giữ nguyên).`);
+            setDeleteProductTarget(null);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không thể xóa sản phẩm.");
         } finally {
             setBusyId("");
         }
@@ -1258,9 +1281,19 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                                     e.stopPropagation();
                                                                     void removeOrHideProduct(product);
                                                                 }}
-                                                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50 cursor-pointer"
                                                             >
                                                                 Ẩn
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setDeleteProductTarget(product);
+                                                                }}
+                                                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                                            >
+                                                                Xóa
                                                             </button>
                                                         </td>
                                                     </tr>
@@ -1443,6 +1476,34 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         )}
                 </main>
             </div>
+
+            {deleteProductTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+                    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+                        <h3 className="text-base font-bold text-slate-900">Xác nhận xóa mềm sản phẩm</h3>
+                        <p className="mt-2 text-sm text-slate-600">
+                            Sản phẩm "{deleteProductTarget.name}" sẽ bị xóa mềm khỏi danh mục và không thể xuất bản lại. Lịch sử đơn hàng cũ vẫn được giữ nguyên.
+                        </p>
+                        <div className="mt-5 flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setDeleteProductTarget(null)}
+                                className="min-h-[40px] rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                                Hủy
+                            </button>
+                            <button
+                                type="button"
+                                disabled={busyId !== ""}
+                                onClick={() => void confirmDeleteProduct()}
+                                className="min-h-[40px] rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                            >
+                                {busyId ? "Đang xóa..." : "Xác nhận xóa"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Package,
@@ -7,9 +7,12 @@ import {
   Headphones,
   MessageSquare,
   Check,
+  Truck,
+  RotateCcw,
 } from 'lucide-react';
 import { DarkGreenHeader } from '../common/DarkGreenHeader';
 import { UserProfile } from '../../types';
+import { api, getAuthToken } from '../../api';
 
 interface OrderDetailViewProps {
   orderId?: string;
@@ -32,6 +35,71 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
   const [orderStatus, setOrderStatus] = useState<'Đang xử lý' | 'Đã hủy' | 'Yêu cầu đổi trả'>('Đang xử lý');
   const [returnReason, setReturnReason] = useState('Sản phẩm lỗi / sai kích cỡ');
   const [showReturnBox, setShowReturnBox] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [shipments, setShipments] = useState<
+    { id: string; warehouseCode?: string; warehouseName?: string; status: string; trackingCode?: string | null; history?: { toStatus: string; changedAt: string }[] }[]
+  >([]);
+  const [returnCases, setReturnCases] = useState<
+    { id: string; status: string; reason: string; createdAt: string; decisionNote?: string | null }[]
+  >([]);
+
+  const isGuidOrder = /^[0-9a-f-]{36}$/i.test(orderId);
+
+  useEffect(() => {
+    if (!isGuidOrder || !getAuthToken()) return;
+    let active = true;
+    Promise.allSettled([api.getOrderShipments(orderId), api.getOrderReturns(orderId)]).then(([sRes, rRes]) => {
+      if (!active) return;
+      if (sRes.status === 'fulfilled') setShipments(sRes.value.items ?? []);
+      if (rRes.status === 'fulfilled') setReturnCases(rRes.value.items ?? []);
+    });
+    return () => { active = false; };
+  }, [orderId, isGuidOrder]);
+
+  const handleCancelOrder = async () => {
+    if (actionBusy) return;
+    setActionError(null);
+    if (isGuidOrder && getAuthToken()) {
+      setActionBusy(true);
+      try {
+        await api.cancelOrder(orderId);
+        setOrderStatus('Đã hủy');
+        showToast(`Đã hủy đơn hàng #${orderId}`);
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : 'Không thể hủy đơn hàng ở trạng thái hiện tại.');
+      } finally {
+        setActionBusy(false);
+      }
+      return;
+    }
+    setOrderStatus('Đã hủy');
+    showToast(`Đã hủy đơn hàng #${orderId}`);
+  };
+
+  const handleSubmitReturn = async () => {
+    if (actionBusy) return;
+    setActionError(null);
+    if (isGuidOrder && getAuthToken()) {
+      setActionBusy(true);
+      try {
+        await api.requestOrderReturn(orderId, returnReason);
+        const updated = await api.getOrderReturns(orderId);
+        setReturnCases(updated.items ?? []);
+        setOrderStatus('Yêu cầu đổi trả');
+        setShowReturnBox(false);
+        showToast(`Đã gửi yêu cầu đổi trả (${returnReason})`);
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : 'Không thể gửi yêu cầu đổi trả.');
+      } finally {
+        setActionBusy(false);
+      }
+      return;
+    }
+    setOrderStatus('Yêu cầu đổi trả');
+    setShowReturnBox(false);
+    showToast(`Đã gửi yêu cầu đổi trả (${returnReason})`);
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -321,23 +389,73 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
                   <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
                 </button>
 
+                {/* F05.2 & F05.3: Kiện hàng API & Trạng thái yêu cầu đổi trả */}
+                {shipments.length > 0 && (
+                  <div className="pt-2 border-t border-black/8 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#141414]">
+                      <Truck className="w-3.5 h-3.5 text-[#0A3824]" />
+                      <span>Kiện hàng giao vận ({shipments.length})</span>
+                    </div>
+                    {shipments.map((s) => (
+                      <div key={s.id} className="rounded-xl border border-black/8 bg-[#FAF7F0] p-2.5 text-xs space-y-1">
+                        <div className="flex items-center justify-between font-semibold">
+                          <span>{s.warehouseName || s.warehouseCode || 'Kho xuất hàng'}</span>
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] text-emerald-800">{s.status}</span>
+                        </div>
+                        {s.trackingCode && <div className="text-[11px] text-zinc-500">Mã vận đơn: {s.trackingCode}</div>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {returnCases.length > 0 && (
+                  <div className="pt-2 border-t border-black/8 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#141414]">
+                      <RotateCcw className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Yêu cầu đổi trả ({returnCases.length})</span>
+                    </div>
+                    {returnCases.map((rc) => {
+                      const badge =
+                        rc.status === 'approved'
+                          ? { label: 'Đã chấp thuận', cls: 'bg-emerald-100 text-emerald-800' }
+                          : rc.status === 'rejected'
+                          ? { label: 'Bị từ chối', cls: 'bg-rose-100 text-rose-800' }
+                          : { label: 'Đã yêu cầu (Chờ duyệt)', cls: 'bg-amber-100 text-amber-800' };
+                      return (
+                        <div key={rc.id} className="rounded-xl border border-black/8 bg-[#FAF7F0] p-2.5 text-xs space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-[#141414]">{rc.reason}</span>
+                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}>{badge.label}</span>
+                          </div>
+                          {rc.decisionNote && <div className="text-[11px] text-zinc-600">Ghi chú: {rc.decisionNote}</div>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {actionError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                    {actionError}
+                  </div>
+                )}
+
                 {/* F05.3: Hủy đơn & Yêu cầu đổi trả / hoàn tiền theo trạng thái */}
                 {orderStatus === 'Đang xử lý' && (
                   <div className="pt-2 border-t border-black/8 space-y-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setOrderStatus('Đã hủy');
-                        showToast(`Đã hủy đơn hàng #${orderId}`);
-                      }}
-                      className="w-full border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer"
+                      disabled={actionBusy}
+                      onClick={() => void handleCancelOrder()}
+                      className="w-full border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer disabled:opacity-50"
                     >
-                      Hủy đơn hàng
+                      {actionBusy ? 'Đang xử lý...' : 'Hủy đơn hàng'}
                     </button>
                     <button
                       type="button"
+                      disabled={actionBusy}
                       onClick={() => setShowReturnBox((prev) => !prev)}
-                      className="w-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer"
+                      className="w-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer disabled:opacity-50"
                     >
                       Yêu cầu đổi trả / hoàn tiền
                     </button>
@@ -357,14 +475,11 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
                         </select>
                         <button
                           type="button"
-                          onClick={() => {
-                            setOrderStatus('Yêu cầu đổi trả');
-                            setShowReturnBox(false);
-                            showToast(`Đã gửi yêu cầu đổi trả (${returnReason})`);
-                          }}
-                          className="w-full rounded-lg bg-[#0A3824] text-white py-1.5 text-xs font-bold cursor-pointer"
+                          disabled={actionBusy}
+                          onClick={() => void handleSubmitReturn()}
+                          className="w-full rounded-lg bg-[#0A3824] text-white py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
-                          Xác nhận gửi yêu cầu
+                          {actionBusy ? 'Đang gửi...' : 'Xác nhận gửi yêu cầu'}
                         </button>
                       </div>
                     )}

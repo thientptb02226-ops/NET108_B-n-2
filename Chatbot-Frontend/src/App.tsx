@@ -6,6 +6,7 @@ import { ProductCard } from "./components/catalog/ProductCard";
 import { ProductDetailModal } from "./components/catalog/ProductDetailModal";
 import { ProductDetailPage } from "./components/catalog/ProductDetailPage";
 import { CartDrawer } from "./components/cart/CartDrawer";
+import { AdvertisementRails } from "./components/common/AdvertisementRails";
 import { MultiSellerQuoteModal } from "./components/checkout/MultiSellerQuoteModal";
 import { ShopeeCheckoutPage } from "./components/checkout/ShopeeCheckoutPage";
 import { AuthModal } from "./components/auth/AuthModal";
@@ -417,7 +418,7 @@ export const App: React.FC = () => {
         wishlist: () => { closeShoppingPages(); setActiveTab("wishlist"); },
         cart: () => { setSelectedProduct(null); setIsMultiSellerQuoteOpen(false); setIsCartOpen(true); },
         account: () => { closeShoppingPages(); if (currentUser) setActiveTab("account"); else setIsAuthModalOpen(true); },
-        admin: () => { closeShoppingPages(); navigateTo('/admin'); },
+        admin: () => { closeShoppingPages(); navigateTo('/admin/overview'); },
         orders: () => { closeShoppingPages(); setActiveTab("orders"); navigateTo('/orders'); },
         flash: () => {
             closeShoppingPages();
@@ -628,7 +629,7 @@ export const App: React.FC = () => {
                     wishlistCount={wishlistCount}
                     currentUser={currentUser}
                     onOpenAuth={() => setIsAuthModalOpen(true)}
-                    onOpenAdmin={() => navigateTo("/admin")}
+                    onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { closeShoppingPages(); navigateTo("/account"); }}
                     onOpenFlashSale={() => storeNavigation.category("flash")}
                 />
@@ -680,7 +681,9 @@ export const App: React.FC = () => {
                             navigateTo(`/product/${p.id}`);
                         }}
                     />
-                    <CartDrawer
+                    <AdvertisementRails />
+
+            <CartDrawer
                         isOpen={isCartOpen}
                         onClose={() => setIsCartOpen(false)}
                         lines={cartLines}
@@ -728,7 +731,7 @@ export const App: React.FC = () => {
                     wishlistCount={wishlistCount}
                     currentUser={currentUser}
                     onOpenAuth={() => setIsAuthModalOpen(true)}
-                    onOpenAdmin={() => navigateTo("/admin")}
+                    onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                     onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
                     onOpenImageSearch={() => setIsImageSearchOpen(true)}
@@ -896,7 +899,9 @@ export const App: React.FC = () => {
                         cartCount={totalCartItems}
                     />
                 )}
-                <CartDrawer
+                <AdvertisementRails />
+
+            <CartDrawer
                     isOpen={isCartOpen}
                     onClose={() => setIsCartOpen(false)}
                     lines={cartLines}
@@ -947,7 +952,7 @@ export const App: React.FC = () => {
                     wishlistCount={wishlistCount}
                     currentUser={currentUser}
                     onOpenAuth={() => setIsAuthModalOpen(true)}
-                    onOpenAdmin={() => navigateTo("/admin")}
+                    onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                     onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
                     onOpenImageSearch={() => setIsImageSearchOpen(true)}
@@ -1048,7 +1053,9 @@ export const App: React.FC = () => {
                         cartCount={totalCartItems}
                     />
                 )}
-                <CartDrawer
+                <AdvertisementRails />
+
+            <CartDrawer
                     isOpen={isCartOpen}
                     onClose={() => setIsCartOpen(false)}
                     lines={cartLines}
@@ -1102,7 +1109,11 @@ export const App: React.FC = () => {
         return <OAuthCallbackPage onSuccess={(user) => { setCurrentUser(user); navigateTo("/"); }} onBack={() => navigateTo("/")} />;
     }
 
-    if (currentPath === "/admin") {
+    if (currentPath === "/admin" || currentPath === "/admin/" || currentPath === "/admin/overview") {
+        if (currentPath !== "/admin/overview") {
+            const target = `/admin/overview${window.location.search}`;
+            window.history.replaceState({}, "", target);
+        }
         return (
             <div className="min-h-screen flex flex-col bg-[#F9FAFB] dark:bg-[#121212]">
                 <StoreOverlayHeader
@@ -1112,7 +1123,7 @@ export const App: React.FC = () => {
                     wishlistCount={wishlistCount}
                     currentUser={currentUser}
                     onOpenAuth={() => setIsAuthModalOpen(true)}
-                    onOpenAdmin={() => navigateTo("/admin")}
+                    onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                     onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
                     onOpenImageSearch={() => setIsImageSearchOpen(true)}
@@ -1152,7 +1163,9 @@ export const App: React.FC = () => {
                     cartCount={totalCartItems}
                     wishlistCount={wishlistCount}
                 />
-                <CartDrawer
+                <AdvertisementRails />
+
+            <CartDrawer
                     isOpen={isCartOpen}
                     onClose={() => setIsCartOpen(false)}
                     lines={cartLines}
@@ -1612,6 +1625,8 @@ export const App: React.FC = () => {
                 onReadSample={(slug) => navigateTo(`/read/${slug}`)}
                 onOpenRunway={(look) => setActiveRunwayLook(look ?? 0)}
             />
+
+            <AdvertisementRails />
 
             <CartDrawer
                 navigation={storeNavigation}
