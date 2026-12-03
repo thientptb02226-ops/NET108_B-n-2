@@ -12,6 +12,8 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<EmailCodeChallenge> EmailCodeChallenges => Set<EmailCodeChallenge>();
     public DbSet<StockDocument> StockDocuments => Set<StockDocument>();
     public DbSet<KnowledgeRevision> KnowledgeRevisions => Set<KnowledgeRevision>();
+    public DbSet<KnowledgeChunk> KnowledgeChunks => Set<KnowledgeChunk>();
+    public DbSet<KnowledgeChunkTerm> KnowledgeChunkTerms => Set<KnowledgeChunkTerm>();
     public DbSet<ProductVariantAttribute> ProductVariantAttributes => Set<ProductVariantAttribute>();
     public DbSet<Seller> Sellers => Set<Seller>();
     public DbSet<SellerApplication> SellerApplications => Set<SellerApplication>();
@@ -140,12 +142,35 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
         {
             b.ToTable("KnowledgeRevisions", t => t.HasCheckConstraint("CK_KnowledgeRevisions_Json", "ISJSON([SnapshotJson]) = 1"));
             b.HasKey(x => x.Id);
+            b.HasAlternateKey(x => new { x.Id, x.DocumentId, x.Version });
             b.Property(x => x.Action).HasMaxLength(20).IsRequired();
             b.Property(x => x.SnapshotJson).IsRequired();
             b.Property(x => x.ActorUserId).HasMaxLength(128);
             b.HasOne<KnowledgeDocument>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne<CommerceUser>().WithMany().HasForeignKey(x => x.ActorUserId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.DocumentId, x.RecordedAt, x.Id });
+        });
+        model.Entity<KnowledgeChunk>(b =>
+        {
+            b.ToTable("KnowledgeChunks", t =>
+            {
+                t.HasCheckConstraint("CK_KnowledgeChunks_Position", "[Ordinal]>0 AND [StartOffset]>=0 AND DATALENGTH([Text])>0");
+            });
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Text).HasMaxLength(20000).IsRequired();
+            b.Property(x => x.TextHash).HasMaxLength(64).IsFixedLength().IsRequired();
+            b.Property(x => x.PipelineVersion).HasMaxLength(30).IsRequired();
+            b.HasOne<KnowledgeDocument>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<KnowledgeRevision>().WithMany().HasForeignKey(x => new { x.RevisionId, x.DocumentId, x.Version })
+                .HasPrincipalKey(x => new { x.Id, x.DocumentId, x.Version }).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.DocumentId, x.Version, x.Ordinal }).IsUnique();
+            b.HasMany(x => x.Terms).WithOne().HasForeignKey(x => x.ChunkId).OnDelete(DeleteBehavior.Cascade);
+        });
+        model.Entity<KnowledgeChunkTerm>(b =>
+        {
+            b.ToTable("KnowledgeChunkTerms"); b.HasKey(x => new { x.ChunkId, x.Term });
+            b.Property(x => x.Term).HasMaxLength(80).UseCollation("Latin1_General_100_BIN2");
+            b.HasIndex(x => new { x.Term, x.ChunkId });
         });
 
         model.Entity<EmailCodeChallenge>(b =>
