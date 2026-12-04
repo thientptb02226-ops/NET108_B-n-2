@@ -81,6 +81,15 @@ public static class AccountEndpoints
                 return RedirectError(callbackUrl, "account_exists_use_password");
             }
         }
+        if (!string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+            return RedirectError(callbackUrl, "provider_email_mismatch");
+        if (await users.IsLockedOutAsync(user)) return RedirectError(callbackUrl, "account_locked");
+        if (!await users.IsEmailConfirmedAsync(user) && GoogleEmailTrust.CanConfirm(scheme, external.Principal, user.Email))
+        {
+            var confirmation = await users.GenerateEmailConfirmationTokenAsync(user);
+            if (!(await users.ConfirmEmailAsync(user, confirmation)).Succeeded)
+                return RedirectError(callbackUrl, "account_confirmation_failed");
+        }
         if (!await users.IsEmailConfirmedAsync(user))
         {
             var token = await users.GenerateEmailConfirmationTokenAsync(user);
@@ -90,7 +99,6 @@ public static class AccountEndpoints
             catch (SmtpException) { return RedirectError(callbackUrl, "email_delivery_failed"); }
             return Results.Redirect(AppendQuery(callbackUrl, "status", "verify_email"));
         }
-        if (await users.IsLockedOutAsync(user)) return RedirectError(callbackUrl, "account_locked");
 
         var code = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         db.ExternalLoginTickets.Add(new ExternalLoginTicket

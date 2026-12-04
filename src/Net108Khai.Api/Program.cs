@@ -78,6 +78,7 @@ foreach (var provider in new[] { "Google", "Facebook" })
         options.ClientSecret = clientSecret;
         options.SignInScheme = "ExternalCookie";
         options.CallbackPath = "/signin-google";
+        GoogleEmailTrust.Configure(options);
     });
     else authentication.AddFacebook("Facebook", options =>
     {

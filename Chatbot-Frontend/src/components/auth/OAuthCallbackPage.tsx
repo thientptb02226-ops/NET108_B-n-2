@@ -6,6 +6,8 @@ import type { UserProfile } from '../../types';
 const messages: Record<string, string> = {
   account_exists_use_password: 'Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu; liên kết Google với tài khoản hiện có chưa được hỗ trợ.',
   provider_email_required: 'Google không trả về email. Hãy kiểm tra quyền chia sẻ email của tài khoản Google.',
+  provider_email_mismatch: 'Email từ Google đã thay đổi so với tài khoản được liên kết. Hãy dùng phương thức đăng nhập khác hoặc liên hệ hỗ trợ.',
+  account_confirmation_failed: 'Chưa xác nhận được tài khoản từ Google. Hãy thử đăng nhập lại.',
   account_locked: 'Tài khoản đang bị khóa tạm thời. Hãy thử lại sau.',
   account_creation_failed: 'Không tạo được tài khoản. Hãy thử lại hoặc dùng đăng ký bằng email.',
   account_link_failed: 'Không liên kết được Google với tài khoản vừa tạo. Hãy thử lại.',
