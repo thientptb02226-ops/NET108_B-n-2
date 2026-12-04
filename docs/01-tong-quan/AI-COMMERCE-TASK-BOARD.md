@@ -1,5 +1,10 @@
 # Bảng tick việc nhỏ — Net108Khai Commerce
 
+| Nhóm bổ sung | Mã | Phụ trách | Điều kiện tick | Cần trước | Tick | Ngày | Bằng chứng |
+| --- | --- | --- | --- | --- | :---: | --- | --- |
+| Tài nguyên 3D | C16.models.assets | Codex | Gói GLB/PNG và mapping phủ snapshot catalog; kiểm toàn bộ file và variant | Yêu cầu người dùng 2026-12-04 | ☑ | 2026-12-04 | `assets/commerce-models/manifest.json`: 106 sản phẩm, 183 variant, 186 GLB gồm 3 file bút gốc; `scripts/verification/store-model-pack-checks.mjs` PASS; nạp lại 186 GLB bằng trimesh có geometry hữu hạn/bounds dương. Đây là tài nguyên minh họa, chưa chứng minh UI. |
+| Tích hợp 3D | F03.models.integration | Antigravity | Gắn mapping vào tất cả luồng mở sản phẩm, đổi mẫu/variant đúng và kiểm trình duyệt/mobile | C16.models.assets | ☐ | — | Làm theo `docs/06-design/STORE-MODELS-ANTIGRAVITY-HANDOFF.md`; bắt buộc kiểm `sb-02` ở `/categories/stationery`, không chỉ `DEMO-STAT-02`. |
+
 Đây là **nơi duy nhất ghi trạng thái hoàn thành**. Mỗi dòng là một đầu ra có thể kiểm chứng. `☐` = chưa nghiệm thu; `☑` = đã nghiệm thu. Agent đổi ô tick, điền ngày `YYYY-MM-DD` theo giờ Việt Nam và dẫn bằng chứng (file, kết quả test hoặc commit) sau khi điều kiện ở dòng đó và [checklist cấp chức năng](AI-COMMERCE-EXECUTION-CHECKLIST.md) liên quan đã được đối chiếu. Có code hoặc tài liệu mà chưa chạy kiểm tra thì vẫn giữ `☐`.
 
 Các mã `Cxx` là luồng backend Codex hỗ trợ và được phân cho 5 thành viên phụ trách theo [bảng phân công nhóm](AI-COMMERCE-PHAN-CONG-5-THANH-VIEN.md); `Fxx` thuộc Antigravity; `C01` do chủ dự án chốt, `C16`/`C18` nghiệm thu chung. Cột **Phụ trách** giữ tên agent/luồng thực thi, còn người chịu trách nhiệm rà và nghiệm thu từng `Cxx` xem bảng phân công nhóm. Mã cha hoàn thành khi **mọi mã con** của nó được tick và điều kiện cấp chức năng trong checklist đã đạt. Nếu một dòng vẫn mất hơn khoảng hai ngày hoặc cắt qua nhiều module, agent chia tiếp thành `.a`, `.b` trước khi code và thêm dòng vào bảng. Không tick mã cha thay cho mã con.
