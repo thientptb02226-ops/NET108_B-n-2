@@ -11,6 +11,8 @@ function appHarness(startPath, user = { id: 'admin', email: 'admin@example.test'
   let cursor = 0;
   const storage = { getItem: () => null, setItem() {}, removeItem() {} };
   const location = new URL(startPath, 'http://localhost:3000');
+  const logoutCalls = [];
+  location.assign = value => { logoutCalls.push('redirect'); location.href = new URL(value, location).href; };
   const window = { location, localStorage: storage, sessionStorage: storage, scrollTo() {},
     addEventListener() {}, removeEventListener() {},
     history: { pushState(_state, _title, value) { location.href = new URL(value, location).href; } } };
@@ -36,7 +38,10 @@ function appHarness(startPath, user = { id: 'admin', email: 'admin@example.test'
     const exports = {};
     const require = spec => {
       if (spec === 'react') return react;
-      if (spec === './api') return { api: { getMe: () => Promise.resolve(user) } };
+      if (spec === './api' || spec === '../../api') return { api: {
+        getMe: () => Promise.resolve(user),
+        logout: async () => { logoutCalls.push('logout'); },
+      } };
       if (spec === './wishlist') return { getWishlist: () => [] };
       if (spec === './data/storeCatalogData') return { STORE_CATALOG_PRODUCTS: [] };
       if (spec === 'motion/react') return { motion: new Proxy({}, { get: (_, name) => component(`motion.${String(name)}`) }) };
@@ -54,7 +59,7 @@ function appHarness(startPath, user = { id: 'admin', email: 'admin@example.test'
     if (!tree || typeof tree !== 'object') return [];
     return [tree, ...nodes(tree.props?.children)];
   };
-  return { render, nodes, location, effects, StoreOverlayHeader,
+  return { render, nodes, location, effects, StoreOverlayHeader, logoutCalls,
     async signIn() {
       render();
       const effect = effects.find(effect => effect.toString().includes('.getMe('));
@@ -63,6 +68,46 @@ function appHarness(startPath, user = { id: 'admin', email: 'admin@example.test'
     },
   };
 }
+
+for (const [action, tab] of [['account', 'account'], ['orders', 'orders']]) {
+  test(`account dropdown ${action} action opens its page from a category`, async () => {
+    const h = appHarness('/categories/stationery'); await h.signIn();
+    const header = h.nodes(h.render()).find(node => node.type?.name === 'StoreOverlayHeader');
+    header.props.navigation[action]();
+    const page = h.nodes(h.render()).find(node => node.type?.name === 'CustomerAccountView');
+    assert.equal(page?.props.initialTab, tab);
+  });
+}
+
+test('signed-in account disclosure contains exactly the three requested actions', () => {
+  const h = appHarness('/categories/stationery');
+  let account = 0, orders = 0;
+  const tree = h.StoreOverlayHeader({ currentUser: {email: 'buyer@example.test', roles: ['Customer']},
+    navigation: {account: () => account++, orders: () => orders++} });
+  const menu = h.nodes(tree).find(node => node.type === 'details' && 'data-account-menu' in node.props);
+  assert.ok(menu);
+  const buttons = h.nodes(menu).filter(node => node.type === 'button');
+  assert.deepEqual(buttons.map(node => node.props.children.join('')), ['Thông tin cá nhân', 'Đơn hàng', 'Đăng xuất']);
+  const event = { currentTarget: {closest: () => ({removeAttribute() {}})} };
+  buttons[0].props.onClick(event); buttons[1].props.onClick(event);
+  assert.equal(account, 1); assert.equal(orders, 1);
+  const summary = {focused: false, focus() {this.focused = true;}};
+  const details = {open: true, querySelector: () => summary};
+  menu.props.onKeyDown({key: 'Escape', currentTarget: details});
+  assert.equal(details.open, false); assert.equal(summary.focused, true);
+});
+
+test('account menu logs out before returning to the storefront', async () => {
+  const h = appHarness('/categories/stationery');
+  const tree = h.StoreOverlayHeader({navigation: {}, currentUser: {email: 'buyer@example.test', roles: []}});
+  const menu = h.nodes(tree).find(node => node.type === 'details');
+  const logout = h.nodes(menu).filter(node => node.type === 'button').at(-1);
+  const button = {disabled: false};
+  await logout.props.onClick({currentTarget: button});
+  assert.equal(button.disabled, true);
+  assert.deepEqual(h.logoutCalls, ['logout', 'redirect']);
+  assert.equal(h.location.pathname, '/');
+});
 
 for (const route of ['/categories/stationery', '/categories/fashion', '/product/example', '/admin/overview']) {
   test(`seller button opens on the actual ${route} route and closes back to it`, async () => {

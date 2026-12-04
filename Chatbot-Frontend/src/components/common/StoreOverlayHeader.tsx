@@ -20,6 +20,7 @@ import {
 import { motion } from 'motion/react';
 import { GlassSideDock } from './GlassSideDock';
 import type { UserProfile } from '../../types';
+import { api } from '../../api';
 
 export interface StoreNavigation {
   home: () => void;
@@ -77,6 +78,16 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
       setInternalQuery(searchQuery);
     }
   }, [searchQuery]);
+
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-account-menu]')) {
+        document.querySelectorAll<HTMLDetailsElement>('[data-account-menu]').forEach(menu => { menu.open = false; });
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -300,23 +311,44 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
 
             {/* Login / Register / Account */}
             {currentUser ? (
-              <button
-                type="button"
-                onClick={navigation.account}
-                className="flex items-center gap-2 hover:text-[#0A5C36] dark:hover:text-emerald-300 transition-colors cursor-pointer group text-left"
-              >
-                <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900 border border-emerald-300 dark:border-emerald-600 flex items-center justify-center font-bold text-xs text-emerald-800 dark:text-emerald-200">
-                  {currentUser.email.charAt(0).toUpperCase()}
-                </div>
-                <div className="text-left text-[11px] leading-tight">
-                  <div className="font-bold text-slate-900 dark:text-white truncate max-w-[100px]">
-                    {currentUser.email.split('@')[0]}
+              <details data-account-menu className="relative" onKeyDown={event => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector('summary')?.focus();
+                }
+              }}>
+                <summary
+                  className="flex min-h-11 list-none items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-700 [&::-webkit-details-marker]:hidden hover:text-[#0A5C36] dark:hover:text-emerald-300 transition-colors cursor-pointer group text-left"
+                >
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900 border border-emerald-300 dark:border-emerald-600 flex items-center justify-center font-bold text-xs text-emerald-800 dark:text-emerald-200">
+                    {currentUser.email.charAt(0).toUpperCase()}
                   </div>
-                  <div className="text-emerald-700 dark:text-emerald-300 text-[10px] font-medium flex items-center gap-0.5">
-                    <ShieldCheck className="w-2.5 h-2.5" /> {currentUser.roles[0]}
+                  <div className="text-left text-[11px] leading-tight">
+                    <div className="font-bold text-slate-900 dark:text-white truncate max-w-[100px]">
+                      {currentUser.email.split('@')[0]}
+                    </div>
+                    <div className="text-emerald-700 dark:text-emerald-300 text-[10px] font-medium flex items-center gap-0.5">
+                      <ShieldCheck className="w-2.5 h-2.5" /> {currentUser.roles[0]}
+                    </div>
                   </div>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </summary>
+                <div className="absolute right-0 top-full z-[70] mt-2 w-52 rounded-xl border border-emerald-100 bg-white p-1.5 text-sm text-slate-800 shadow-lg dark:border-emerald-900 dark:bg-zinc-900 dark:text-zinc-100">
+                  <button type="button" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left hover:bg-emerald-50 focus-visible:bg-emerald-50 dark:hover:bg-emerald-950 dark:focus-visible:bg-emerald-950" onClick={event => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    navigation.account();
+                  }}>Thông tin cá nhân</button>
+                  <button type="button" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left hover:bg-emerald-50 focus-visible:bg-emerald-50 dark:hover:bg-emerald-950 dark:focus-visible:bg-emerald-950" onClick={event => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    (onOpenOrders ?? navigation.orders ?? (() => window.location.assign('/orders')))();
+                  }}>Đơn hàng</button>
+                  <button type="button" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-rose-700 hover:bg-rose-50 focus-visible:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950 dark:focus-visible:bg-rose-950" onClick={async event => {
+                    event.currentTarget.disabled = true;
+                    await api.logout();
+                    window.location.assign('/');
+                  }}>Đăng xuất</button>
                 </div>
-              </button>
+              </details>
             ) : (
               <button
                 type="button"

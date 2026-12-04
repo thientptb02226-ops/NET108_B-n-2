@@ -421,7 +421,7 @@ export const App: React.FC = () => {
         assistant: () => { closeShoppingPages(); setActiveTab("assistant"); },
         wishlist: () => { closeShoppingPages(); setActiveTab("wishlist"); },
         cart: () => { setSelectedProduct(null); setIsMultiSellerQuoteOpen(false); setIsCartOpen(true); },
-        account: () => { closeShoppingPages(); if (currentUser) setActiveTab("account"); else setIsAuthModalOpen(true); },
+        account: () => { closeShoppingPages(); if (currentUser) navigateTo("/account"); else setIsAuthModalOpen(true); },
         admin: () => { closeShoppingPages(); navigateTo('/admin/overview'); },
         seller: openSellerPortal,
         orders: () => { closeShoppingPages(); setActiveTab("orders"); navigateTo('/orders'); },
