@@ -1,5 +1,7 @@
 import { Product, Cart, Order, CustomerAddress, RecommendationResponse, ProblemDetails, SampleBook, UserProfile, AuthTokens, CheckoutQuote, CheckoutBatchResponse, SellerMembership, SupportTicket, AdminInventoryRow, AdminInventoryMovement, AdminStaffAccount, AdminAuditEvent, AdminOverview, AdminOrderSummary, AdminOrderDetail, WmsSeller, WmsWarehouse, WmsWarehouseStock, WmsMovement, WmsSupplier, WmsGrant, PublicAdvertisement, AdminAdvertisement, AdvertisementFormInput } from "./types";
 
+import { withStationeryModel } from './data/stationeryModels';
+
 const API_BASE = "/api/v1";
 
 // Token storage in memory / session (never expose in URL or persist insecurely)
@@ -260,12 +262,12 @@ export const api = {
         const url = `${API_BASE}/products?q=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}${category ? `&category=${encodeURIComponent(category)}` : ''}`;
         const res = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(8000) });
         const data = await handleResponse<{ items: Product[]; total: number }>(res);
-        return { items: data.items, total: data.total, isFixture: false };
+        return { items: data.items.map(withStationeryModel), total: data.total, isFixture: false };
     },
 
     async getProduct(id: string): Promise<Product> {
         const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, { headers: getHeaders() });
-        return handleResponse<Product>(res);
+        return withStationeryModel(await handleResponse<Product>(res));
     },
 
     // Cart
