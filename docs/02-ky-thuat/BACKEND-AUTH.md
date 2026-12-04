@@ -26,6 +26,8 @@ Từ migration `20261202014548_EmailCodeChallenges`, SQL Server lưu HMAC mã c�
 
 ## Đăng nhập Google/Facebook
 
+**SMTP local trên Windows:** nếu OAuth trả `email_delivery_failed`, kiểm SMTP `localhost:1025`. Chạy `./scripts/start-mailpit.ps1` để khởi động hộp thư bắt email tại `http://localhost:8025` mà không cần Docker. Helper tải Mailpit Windows x64 v1.34.1 từ release chính thức, kiểm SHA-256 trước khi chạy, chỉ bind loopback và tái sử dụng instance đã sẵn sàng. Binary/log nằm trong `.artifacts/tools/mailpit/` được ignore; đây là capture Development, không gửi thư ra Gmail và không dùng cho Production. `start-commerce.ps1` gọi helper trước API. Sau khi SMTP sẵn sàng, khởi động lại luồng OAuth để phát mã mới; không cần bỏ bước xác thực email hoặc sửa cờ EmailConfirmed trong DB. Kiểm chứng 2026-12-04: SMTP .NET gửi fixture tới địa chỉ `.example.test`, thư xuất hiện trong API hộp thư; chạy helper lần hai không tạo thêm tiến trình.
+
 Chỉ bật provider khi đã cấu hình cả client ID và secret. Frontend mở trình duyệt tới `GET /api/v1/auth/external/google/start` hoặc `/facebook/start`. Backend chuyển tới provider; callback phía backend là `/signin-google` hoặc `/signin-facebook`. Cần khai báo chính xác URI công khai này trong Google Console và Facebook Developers. [Hướng dẫn OAuth của Microsoft](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/social/?view=aspnetcore-10.0) mô tả cấu hình provider.
 
 Backend chuyển về `Frontend:AuthCallbackUrl` cố định:

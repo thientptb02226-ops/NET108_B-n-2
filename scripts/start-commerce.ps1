@@ -16,6 +16,8 @@ foreach ($command in @('sqllocaldb', 'dotnet', 'npm.cmd')) {
 & sqllocaldb start MSSQLLocalDB | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Khong khoi dong duoc SQL Server LocalDB.' }
 
+& (Join-Path $PSScriptRoot 'start-mailpit.ps1')
+
 try {
     $apiReady = try { (Invoke-RestMethod 'http://localhost:5274/health/ready' -TimeoutSec 2).status -eq 'ready' } catch { $false }
     if (-not $apiReady) {
