@@ -83,5 +83,6 @@ docs/
 
 - [STORE-MODELS-ANTIGRAVITY-HANDOFF.md](06-design/STORE-MODELS-ANTIGRAVITY-HANDOFF.md): Gói model minh họa cho 106 sản phẩm, mapping ID/SKU và lệnh tích hợp frontend dành cho Antigravity.
 - [PRODUCT-ASSET-UPLOAD.md](02-ky-thuat/PRODUCT-ASSET-UPLOAD.md): Upload ảnh/GLB trong form thêm/sửa sản phẩm, API, lưu trữ và kiểm tra.
+- [ADMIN-AI-AGENT-PLAN.md](02-ky-thuat/ADMIN-AI-AGENT-PLAN.md): Thiết kế đề xuất trợ lý công việc trong Admin dùng Gemini, danh sách nghiệp vụ, contract và tiêu chí nghiệm thu.
 1. Khi thêm tài liệu `.md` mới, luôn phân loại vào đúng 1 trong các nhóm từ `01-` đến `06-` (hoặc `99-` nếu là nháp).
 2. Sau khi tạo file mới, bắt buộc cập nhật liên kết và mô tả ngắn 1 dòng vào danh mục trên.
