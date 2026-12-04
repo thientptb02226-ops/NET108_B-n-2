@@ -30,6 +30,7 @@ export interface StoreNavigation {
   cart: () => void;
   account: () => void;
   admin?: () => void;
+  seller?: () => void;
   orders?: () => void;
   flash?: () => void;
   contact?: () => void;
@@ -288,7 +289,7 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
             {currentUser && currentUser.roles.some((r) => ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent'].includes(r)) && (
               <button
                 type="button"
-                onClick={onOpenSellerPortal}
+                onClick={onOpenSellerPortal ?? navigation.seller ?? (() => window.location.assign('/seller'))}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-700 text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
                 title="Mở cổng quản trị người bán & kho hàng"
               >

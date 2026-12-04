@@ -280,7 +280,7 @@ export const App: React.FC = () => {
     }, []);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
-    const [isSellerBackOfficeOpen, setIsSellerBackOfficeOpen] = useState(false);
+    const [sellerReturnPath, setSellerReturnPath] = useState('/');
 
     // Listen to postMessage from Runway Lookbook iframe
     useEffect(() => {
@@ -402,6 +402,10 @@ export const App: React.FC = () => {
         setIsCartOpen(false);
         setIsMultiSellerQuoteOpen(false);
     };
+    const openSellerPortal = () => {
+        setSellerReturnPath(currentPath === '/seller' ? '/' : currentPath);
+        navigateTo('/seller');
+    };
     const storeNavigation: StoreNavigation = {
         home: () => { closeShoppingPages(); setCatalogFilter("all"); navigateTo('/'); },
         contact: () => { closeShoppingPages(); navigateTo('/contact'); },
@@ -419,6 +423,7 @@ export const App: React.FC = () => {
         cart: () => { setSelectedProduct(null); setIsMultiSellerQuoteOpen(false); setIsCartOpen(true); },
         account: () => { closeShoppingPages(); if (currentUser) setActiveTab("account"); else setIsAuthModalOpen(true); },
         admin: () => { closeShoppingPages(); navigateTo('/admin/overview'); },
+        seller: openSellerPortal,
         orders: () => { closeShoppingPages(); setActiveTab("orders"); navigateTo('/orders'); },
         flash: () => {
             closeShoppingPages();
@@ -427,6 +432,15 @@ export const App: React.FC = () => {
             window.scrollTo({ top: 0 });
         },
     };
+
+    if (currentPath === '/seller') {
+        const closeSellerPortal = () => navigateTo(sellerReturnPath);
+        return currentUser ? (
+            <SellerBackOfficeModal isOpen onClose={closeSellerPortal} currentUser={currentUser} />
+        ) : (
+            <AuthModal isOpen onClose={closeSellerPortal} onAuthSuccess={setCurrentUser} />
+        );
+    }
 
     // ROUTE 1: LOGIN PAGE (Ảnh 1)
     if (currentPath === "/login") {
@@ -739,7 +753,7 @@ export const App: React.FC = () => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                         setStudy3DProduct(penProd);
                     }}
-                    onOpenSellerPortal={() => setIsSellerBackOfficeOpen(true)}
+                    onOpenSellerPortal={openSellerPortal}
                     searchQuery={searchQuery}
                     onSearchChange={(q) => setSearchQuery(q)}
                     onSearchSubmit={(q) => {
@@ -960,7 +974,7 @@ export const App: React.FC = () => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                         setStudy3DProduct(penProd);
                     }}
-                    onOpenSellerPortal={() => setIsSellerBackOfficeOpen(true)}
+                    onOpenSellerPortal={openSellerPortal}
                     searchQuery={searchQuery}
                     onSearchChange={(q) => setSearchQuery(q)}
                     onSearchSubmit={(q) => {
@@ -1131,7 +1145,7 @@ export const App: React.FC = () => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                         setStudy3DProduct(penProd);
                     }}
-                    onOpenSellerPortal={() => setIsSellerBackOfficeOpen(true)}
+                    onOpenSellerPortal={openSellerPortal}
                     searchQuery={searchQuery}
                     onSearchChange={(q) => setSearchQuery(q)}
                     onSearchSubmit={(q) => {
@@ -1222,7 +1236,7 @@ export const App: React.FC = () => {
                     const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                     setStudy3DProduct(penProd);
                 }}
-                onOpenSellerPortal={() => setIsSellerBackOfficeOpen(true)}
+                onOpenSellerPortal={openSellerPortal}
                 searchQuery={searchQuery}
                 onSearchChange={(q) => setSearchQuery(q)}
                 onSearchSubmit={(q) => {
@@ -1673,11 +1687,10 @@ export const App: React.FC = () => {
                         setIsAccountModalOpen(false);
                     }}
                     onOpenOrders={() => setActiveTab("orders")}
-                    onOpenSellerBackOffice={() => setIsSellerBackOfficeOpen(true)}
+                    onOpenSellerBackOffice={openSellerPortal}
                 />
             )}
 
-            {currentUser && <SellerBackOfficeModal isOpen={isSellerBackOfficeOpen} onClose={() => setIsSellerBackOfficeOpen(false)} currentUser={currentUser} />}
 
             {tryOnFashionProduct && (
                 <FashionTryOnModal
