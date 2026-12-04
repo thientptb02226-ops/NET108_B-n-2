@@ -60,11 +60,14 @@ async function handleResponse<T>(res: Response): Promise<T> {
         } catch {
             errorInfo = { status: res.status, detail: res.statusText };
         }
+        const detail = errorInfo.detail === 'LockedOut'
+            ? 'Tài khoản đang bị khóa đăng nhập. Nếu vừa nhập sai mật khẩu nhiều lần, hãy chờ 15 phút rồi thử lại; nếu vẫn bị khóa, liên hệ quản trị viên.'
+            : errorInfo.detail;
         const message = res.status === 429
             ? 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi khoảng một phút rồi thử lại.'
             : res.status >= 500
                 ? 'Dịch vụ đang tạm gián đoạn. Vui lòng thử lại sau.'
-                : errorInfo.detail || errorInfo.error || errorInfo.title || `Yêu cầu thất bại (${res.status})`;
+                : detail || errorInfo.error || errorInfo.title || `Yêu cầu thất bại (${res.status})`;
         const err = new Error(message) as Error & { status?: number; traceId?: string; problem?: ProblemDetails };
         err.status = res.status;
         err.traceId = errorInfo.traceId;

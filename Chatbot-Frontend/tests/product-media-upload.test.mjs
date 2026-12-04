@@ -28,6 +28,21 @@ test('API uploads FormData with bearer token and lets the browser set multipart 
   assert.equal(request.body.get('file').name, 'pen.glb');
 });
 
+test('locked-out login gives a recovery message and does not store a token', async () => {
+  let stored = false;
+  const {api} = compile('api.ts', () => ({}), {
+    sessionStorage: {getItem: () => null, setItem() {stored = true;}, removeItem() {}},
+    fetch: async () => ({ok: false,status: 401,json: async () => ({detail: 'LockedOut'})}),
+  });
+  await assert.rejects(api.login('admin@example.test','incorrect'), error => {
+    assert.match(error.message, /15 phút/);
+    assert.notEqual(error.message, 'LockedOut');
+    assert.equal(error.status, 401);
+    return true;
+  });
+  assert.equal(stored, false);
+});
+
 test('media fields validate type, upload image and model, show errors and release the save guard', async () => {
   const state = []; let cursor = 0, requestCount = 0, fail = false;
   const changed = {}, busy = [];
