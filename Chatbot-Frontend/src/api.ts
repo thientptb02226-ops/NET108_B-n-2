@@ -188,6 +188,15 @@ export const api = {
         await handleResponse(res);
     },
 
+    async uploadProductAsset(file: File, signal?: AbortSignal): Promise<{ url: string; kind: 'image' | 'model'; size: number }> {
+        const body = new FormData();
+        body.append('file', file);
+        const headers = getHeaders();
+        delete headers['Content-Type'];
+        const res = await fetch(`${API_BASE}/admin/product-assets`, { method: 'POST', headers, body, signal });
+        return handleResponse(res);
+    },
+
     async deleteAdminProduct(id: string): Promise<void> {
         const res = await fetch(`${API_BASE}/admin/products/${encodeURIComponent(id)}`, {
             method: "DELETE", headers: getHeaders(),

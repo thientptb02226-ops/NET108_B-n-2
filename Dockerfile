@@ -8,7 +8,7 @@ RUN dotnet publish src/Net108Khai.Api/Net108Khai.Api.csproj -c Release -o /app -
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
-RUN mkdir -p /app/keys && chown $APP_UID:$APP_UID /app/keys
+RUN mkdir -p /app/keys /app/App_Data/product-assets && chown -R $APP_UID:$APP_UID /app/keys /app/App_Data
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 USER $APP_UID

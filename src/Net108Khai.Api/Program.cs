@@ -253,6 +253,7 @@ identityRoutes.MapIdentityApi<CommerceUser>();
 app.MapAccountEndpoints();
 app.MapAddressEndpoints();
 app.MapCommerceEndpoints();
+app.MapProductAssetEndpoints();
 app.MapCheckoutQuoteEndpoints();
 app.MapCheckoutBatchEndpoints();
 app.MapReadingSampleEndpoints();

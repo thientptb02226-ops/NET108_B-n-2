@@ -26,7 +26,7 @@ test('three pen samples have embedded GLBs and actual thumbnail files, preservin
   assert.equal(JSON.stringify(product), before);
   assert.deepEqual(getProductModelGallery({...product, category: 'books'}), []);
   assert.deepEqual(getProductModelGallery({...product, model3dUrl: '/assets/models/custom.glb'}), []);
-  assert.deepEqual(getProductModelGallery({...product, variants: [{sku: 'UNKNOWN'}]}), []);
+  assert.deepEqual(getProductModelGallery({...product, name: 'Unknown item', variants: [{sku: 'UNKNOWN'}]}), []);
 });
 
 test('actual detail page switches each 3D sample and image while buying the real catalog variant', () => {

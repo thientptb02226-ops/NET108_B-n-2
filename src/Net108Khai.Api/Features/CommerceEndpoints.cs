@@ -397,13 +397,11 @@ public static class CommerceEndpoints
         !string.IsNullOrWhiteSpace(name) && name.Length <= 200 &&
         !string.IsNullOrWhiteSpace(description) && description.Length <= 4000;
 
-    private static bool ValidCategory(string category) =>
+    internal static bool ValidCategory(string category) =>
         category is "books" or "fashion" or "stationery" or "tools" or "gifts";
 
     private static bool ValidModelUrl(string? url) =>
-        string.IsNullOrEmpty(url) || (!url.StartsWith("/assets/models/demo-", StringComparison.OrdinalIgnoreCase) &&
-            System.Text.RegularExpressions.Regex.IsMatch(
-                url, @"\A/assets/models/[A-Za-z0-9_-]+\.glb\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+        CommerceAssetUrl.ValidModel(url);
 
     private static async Task<IResult> CreateCart(ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
     {

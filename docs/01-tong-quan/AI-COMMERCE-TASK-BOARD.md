@@ -2,6 +2,8 @@
 
 | Nhóm bổ sung | Mã | Phụ trách | Điều kiện tick | Cần trước | Tick | Ngày | Bằng chứng |
 | --- | --- | --- | --- | --- | :---: | --- | --- |
+| Upload sản phẩm | C05.media.upload | Codex | API nhận ảnh/GLB có phân quyền, giới hạn, lưu/đọc file và validator URL sản phẩm | Yêu cầu người dùng 2026-12-04 | ☑ | 2026-12-04 | `ProductAssetChecks` PASS HTTP 401/403, Admin/CatalogManager, MIME/Range/nosniff, byte round-trip, duplicate, file sai/quá cỡ/GLB external; Release build 0 lỗi. Phạm vi kỹ thuật API/file, chưa nghiệm thu lưu sản phẩm qua UI/DB. |
+| Upload sản phẩm | F03.media.upload | Codex theo yêu cầu trực tiếp + Antigravity nghiệm thu | Form thêm/sửa nhận file, xem trước, lưu sản phẩm rồi mở trang bán hàng đúng ảnh/model | C05.media.upload | ☐ | — | Đã có `ProductMediaFields`, API client, khóa save khi upload; build và test component/client PASS. Cần restart API đang chạy, kiểm UI/DB và trình duyệt. |
 | Tài nguyên 3D | C16.models.assets | Codex | Gói GLB/PNG và mapping phủ snapshot catalog; kiểm toàn bộ file và variant | Yêu cầu người dùng 2026-12-04 | ☑ | 2026-12-04 | `assets/commerce-models/manifest.json`: 106 sản phẩm, 183 variant, 186 GLB gồm 3 file bút gốc; `scripts/verification/store-model-pack-checks.mjs` PASS; nạp lại 186 GLB bằng trimesh có geometry hữu hạn/bounds dương. Đây là tài nguyên minh họa, chưa chứng minh UI. |
 | Tích hợp 3D | F03.models.integration | Antigravity | Gắn mapping vào tất cả luồng mở sản phẩm, đổi mẫu/variant đúng và kiểm trình duyệt/mobile | C16.models.assets | ☐ | — | Làm theo `docs/06-design/STORE-MODELS-ANTIGRAVITY-HANDOFF.md`; bắt buộc kiểm `sb-02` ở `/categories/stationery`, không chỉ `DEMO-STAT-02`. |
 

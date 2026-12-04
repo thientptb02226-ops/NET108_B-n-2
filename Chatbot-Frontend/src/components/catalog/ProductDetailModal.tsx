@@ -39,7 +39,7 @@ function Detail({ product, onClose, onAddToCart, onReadSample, onOpenRunway, nav
   const variant = product.variants.find(item => item.id === variantId);
   const canBuy = !!variant && variant.stock > 0 && !product.isIllustrationOnly;
   const categoryLabel = product.category === 'books' ? 'Sách' : product.category === 'fashion' ? 'Quần áo' : product.category === 'stationery' ? 'Văn phòng phẩm' : product.category === 'tools' ? 'Đồ dùng' : product.category === 'gifts' ? 'Quà tặng' : 'Sản phẩm';
-  const modelUrl = product.model3dUrl && /^\/assets\/models\/[A-Za-z0-9_-]+\.glb$/i.test(product.model3dUrl) ? product.model3dUrl : null;
+  const modelUrl = product.model3dUrl && /^(?:\/assets\/(?:models|store-models\/models)\/[A-Za-z0-9_-]+|\/api\/v1\/product-assets\/[a-f0-9]{64})\.glb$/i.test(product.model3dUrl) ? product.model3dUrl : null;
   const canPreviewDepth = !modelUrl && !!product.imageUrl && ['fashion', 'stationery', 'tools'].includes(product.category ?? '');
 
   const add = () => {

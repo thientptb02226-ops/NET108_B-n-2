@@ -67,6 +67,7 @@ coverage/
 .artifacts/
 .tmp/
 *.tmp
+src/Net108Khai.Api/App_Data/product-assets/
 
 
 # IDE / Editor settings
