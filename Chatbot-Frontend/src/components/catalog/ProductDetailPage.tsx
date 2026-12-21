@@ -22,9 +22,11 @@ import { formatVnd } from '../../api';
 import { ProductModelViewer } from './ProductModelViewer';
 import { Camera3DExperience } from './Camera3DExperience';
 import { FashionTryOnModal } from './FashionTryOnModal';
+import { SizeAdvisorWidget } from './SizeAdvisorWidget';
 import { getWishlist, toggleWishlist } from '../../wishlist';
 import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
-import { getProductModelGallery } from '../../data/productModelGallery';
+import { getProductModelGallery, resolveProduct3dModelUrl } from '../../data/productModelGallery';
+import { supportsSizeAdvisor } from '../../data/sizeGuideEngine';
 
 const RECENT_FASHION_KEY = 'net108_recent_fashion_v1';
 
@@ -136,21 +138,23 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onSelectRelated,
   onOpen3DRoom,
 }) => {
-  const variants = product.variants && product.variants.length > 0
+  const modelGallery = getProductModelGallery(product);
+  const isLibraryOnly = !product.variants || product.variants.length === 0;
+  const rawVariants = !isLibraryOnly
     ? product.variants
     : [
         {
           id: `${product.id}-default`,
           sku: product.id.toUpperCase(),
-          name: 'Tiêu chuẩn',
-          priceVnd: product.originalPriceVnd ? Math.round(product.originalPriceVnd * 0.8) : 149000,
-          stock: 25,
+          name: 'Bản đọc trực tuyến',
+          priceVnd: 0,
+          stock: 0,
         },
       ];
+  const variants: Variant[] = rawVariants;
 
   const [selectedVariant, setSelectedVariant] = useState<Variant>(variants[0]);
-  const modelGallery = getProductModelGallery(product);
-  const [selectedModelId, setSelectedModelId] = useState('blue');
+  const [selectedModelId, setSelectedModelId] = useState(modelGallery[0]?.id ?? 'blue');
   const selectedModel = modelGallery.find(model => model.id === selectedModelId) ?? modelGallery[0];
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
@@ -208,13 +212,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       : 0;
 
   const resolved3dModelUrl =
-    selectedModel?.src ||
-    product.model3dUrl ||
-    (product.category === 'fashion'
-      ? '/assets/models/demo-shirt.glb'
-      : product.category === 'tools' || product.category === 'stationery'
-      ? '/assets/models/demo-study-set.glb'
-      : null);
+    selectedModel?.src || resolveProduct3dModelUrl(product);
 
   const galleryImages =
     product.category === 'fashion'
@@ -236,6 +234,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   };
 
   return (
+    <div
+      className={`w-full ${
+        product.category === 'fashion'
+          ? 'pdp-fashion-theme min-h-screen bg-[#FAF3E8] text-[#2F1E16]'
+          : product.category === 'stationery' || product.category === 'tools'
+          ? 'pdp-stationery-theme min-h-screen bg-[#F7F1E7] text-[#1D3549]'
+          : product.category === 'gifts'
+          ? 'pdp-gifts-theme min-h-screen bg-[#F8F4EC] text-[#1D3528]'
+          : ''
+      }`}
+    >
     <div className="pdp-page mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-5">
       {/* Breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -260,7 +269,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-[440px_minmax(0,1fr)] gap-6 lg:gap-8">
           {/* LEFT: 3D Interactive Stage + Thumbnails */}
           <div className="space-y-3">
-            <div className="relative aspect-square rounded-2xl border border-white/15 bg-gradient-to-br from-[#14291d]/80 via-[#0d1912]/90 to-[#09110c] overflow-hidden flex items-center justify-center">
+            <div className="relative aspect-square rounded-2xl border border-slate-200/80 bg-gradient-to-br from-[#FAF9F6] via-[#F3F4F6] to-[#E8ECEF] overflow-hidden flex items-center justify-center shadow-inner">
               {/* Top-left 3D badge */}
               <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#0A5C36] px-3 py-1 text-[11px] font-bold text-white shadow-md">
@@ -270,12 +279,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
 
               {/* Mode toggle */}
-              <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full bg-black/50 p-1 border border-white/15 backdrop-blur-md">
+              <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full bg-white/90 p-1 border border-slate-200/90 shadow-sm backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => setViewMode('3d')}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
-                    viewMode === '3d' ? 'bg-[#0A5C36] text-white' : 'text-white/75 hover:text-white'
+                    viewMode === '3d' ? 'bg-[#0A5C36] text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   3D
@@ -284,7 +293,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   type="button"
                   onClick={() => setViewMode('image')}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
-                    viewMode === 'image' ? 'bg-[#0A5C36] text-white' : 'text-white/75 hover:text-white'
+                    viewMode === 'image' ? 'bg-[#0A5C36] text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Ảnh
@@ -485,9 +494,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               {/* Price Box */}
               <div className="rounded-2xl bg-white/8 border border-white/10 p-4 flex flex-wrap items-baseline gap-3">
-                <span className="font-serif text-3xl font-bold text-emerald-300">
-                  {formatVnd(selectedVariant.priceVnd)}
-                </span>
+                {isLibraryOnly ? (
+                  <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-300">
+                    Sách thư viện · Đọc miễn phí
+                  </span>
+                ) : (
+                  <span className="font-serif text-3xl font-bold text-white">
+                    {formatVnd(selectedVariant.priceVnd)}
+                  </span>
+                )}
                 {product.originalPriceVnd && product.originalPriceVnd > selectedVariant.priceVnd && (
                   <span className="text-sm text-white/50 line-through">
                     {formatVnd(product.originalPriceVnd)}
@@ -524,13 +539,18 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   Phân loại sản phẩm
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {variants.map((v) => {
+                  {variants.map((v, idx) => {
                     const active = selectedVariant.id === v.id;
                     return (
                       <button
                         key={v.id}
                         type="button"
-                        onClick={() => setSelectedVariant(v)}
+                        onClick={() => {
+                          setSelectedVariant(v);
+                          if (modelGallery.length > 0) {
+                            setSelectedModelId(modelGallery[idx % modelGallery.length].id);
+                          }
+                        }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           active
                             ? 'border-[#0A5C36] bg-[#0A5C36] text-white shadow-sm'
@@ -543,6 +563,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   })}
                 </div>
               </div>
+
+              {supportsSizeAdvisor(product) && (
+                <SizeAdvisorWidget
+                  product={product}
+                  variants={variants}
+                  selectedVariantId={selectedVariant.id}
+                  onSelectVariant={(v) => {
+                    setSelectedVariant(v);
+                    const idx = variants.findIndex((item) => item.id === v.id);
+                    if (idx >= 0 && modelGallery.length > 0) {
+                      setSelectedModelId(modelGallery[idx % modelGallery.length].id);
+                    }
+                  }}
+                />
+              )}
 
               {/* Quantity */}
               <div className="flex items-center gap-4">
@@ -574,22 +609,44 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* Action Buttons */}
             <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="flex-1 min-w-[180px] h-12 rounded-xl border-2 border-[#0A5C36] bg-[#0A5C36]/15 hover:bg-[#0A5C36]/25 text-emerald-300 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                {addedToast ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
-                <span>{addedToast ? 'Đã thêm vào giỏ!' : 'Thêm vào giỏ hàng'}</span>
-              </button>
+              {isLibraryOnly ? (
+                <>
+                  <a
+                    href={`/sach3d/index.html?book=${encodeURIComponent(product.name)}&read=1`}
+                    className="flex-1 min-w-[200px] h-12 rounded-xl bg-[#0A5C36] hover:bg-[#074327] !text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+                  >
+                    <Rotate3D className="w-4 h-4" />
+                    <span>Đọc sách online 3D</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAssistant()}
+                    className="flex-1 min-w-[180px] h-12 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Hỏi AI về cuốn sách</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleAdd}
+                    className="flex-1 min-w-[180px] h-12 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    {addedToast ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+                    <span>{addedToast ? 'Đã thêm vào giỏ!' : 'Thêm vào giỏ hàng'}</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => onBuyNow(product, selectedVariant, qty)}
-                className="flex-1 min-w-[180px] h-12 rounded-xl bg-[#0A5C36] hover:bg-[#074327] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
-              >
-                <span>Mua ngay</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => onBuyNow(product, selectedVariant, qty)}
+                    className="flex-1 min-w-[180px] h-12 rounded-xl bg-[#0A5C36] hover:bg-[#074327] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+                  >
+                    <span>Mua ngay</span>
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -617,11 +674,25 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={onOpenAssistant}
-            className="px-4 py-2 rounded-xl border border-[#0A5C36] bg-[#0A5C36]/20 hover:bg-[#0A5C36] text-emerald-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            onClick={() => {
+              if (product.sellerId) {
+                window.dispatchEvent(
+                  new CustomEvent('net108:open-shop-chat', {
+                    detail: {
+                      sellerId: product.sellerId,
+                      productId: product.id,
+                      productName: product.name,
+                    },
+                  })
+                );
+              } else {
+                onOpenAssistant();
+              }
+            }}
+            className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Chat ngay</span>
+            <span>{product.sellerId ? 'Chat với Shop' : 'Chat ngay'}</span>
           </button>
           <button
             type="button"
@@ -801,6 +872,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         ) : (
           <Camera3DExperience product={product} relatedProducts={relatedProducts} onClose={() => setCameraOpen(false)} />
         ))}
+    </div>
     </div>
   );
 };

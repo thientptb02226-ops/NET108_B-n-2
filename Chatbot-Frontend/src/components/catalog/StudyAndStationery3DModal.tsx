@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import type { Product, Variant } from '../../types';
 import { formatVnd } from '../../api';
+import { ProductModelViewer } from './ProductModelViewer';
+import { getProductModelGallery, resolveProduct3dModelUrl } from '../../data/productModelGallery';
 
 interface StudyAndStationery3DModalProps {
   initialProduct: Product;
@@ -151,6 +153,8 @@ export const StudyAndStationery3DModal: React.FC<StudyAndStationery3DModalProps>
 }) => {
   const [currentProduct, setCurrentProduct] = useState<Product>(initialProduct);
   const visualVariants = buildVisualVariants(currentProduct);
+  const modelGallery = getProductModelGallery(currentProduct);
+  const fallbackGlbSrc = resolveProduct3dModelUrl(currentProduct);
   const [activeIndex, setActiveIndex] = useState(0);
 
   // 360° Drag-to-Rotate state for the center active 3D object
@@ -636,6 +640,14 @@ export const StudyAndStationery3DModal: React.FC<StudyAndStationery3DModalProps>
               const opacity = isCenter ? 1 : Math.max(0.25, 0.68 - (absOff - 1) * 0.25);
               const zIndex = isCenter ? 30 : 20 - absOff;
 
+              const glbModel =
+                modelGallery.length > 0
+                  ? modelGallery[idx % modelGallery.length]
+                  : fallbackGlbSrc
+                  ? { src: fallbackGlbSrc, name: currentProduct.name }
+                  : null;
+              const useGlbViewer = Boolean(glbModel);
+
               return (
                 <div
                   key={vis.variant.id}
@@ -646,10 +658,10 @@ export const StudyAndStationery3DModal: React.FC<StudyAndStationery3DModalProps>
                       setRotX(14);
                     }
                   }}
-                  onPointerDown={isCenter ? handlePointerDown : undefined}
-                  onPointerMove={isCenter ? handlePointerMove : undefined}
-                  onPointerUp={isCenter ? handlePointerUp : undefined}
-                  onPointerCancel={isCenter ? handlePointerUp : undefined}
+                  onPointerDown={isCenter && !useGlbViewer ? handlePointerDown : undefined}
+                  onPointerMove={isCenter && !useGlbViewer ? handlePointerMove : undefined}
+                  onPointerUp={isCenter && !useGlbViewer ? handlePointerUp : undefined}
+                  onPointerCancel={isCenter && !useGlbViewer ? handlePointerUp : undefined}
                   style={{
                     position: 'absolute',
                     transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
@@ -671,7 +683,20 @@ export const StudyAndStationery3DModal: React.FC<StudyAndStationery3DModalProps>
                   )}
 
                   {/* The 3D Rotatable Model */}
-                  {render3DObjectBox(vis, isCenter)}
+                  {glbModel ? (
+                    <div
+                      className={`${
+                        isCenter ? 'w-[300px] h-[300px] sm:w-[340px] sm:h-[340px]' : 'w-[220px] h-[220px] pointer-events-none'
+                      } relative z-10`}
+                    >
+                      <ProductModelViewer
+                        src={glbModel.src}
+                        name={`${currentProduct.name} - ${glbModel.name}`}
+                      />
+                    </div>
+                  ) : (
+                    render3DObjectBox(vis, isCenter)
+                  )}
 
                   {/* Soft Green Floor Shadow Ellipse (Matching VELOUR Image 1) */}
                   <div

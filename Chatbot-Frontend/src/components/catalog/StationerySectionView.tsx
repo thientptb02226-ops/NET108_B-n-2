@@ -149,10 +149,17 @@ export const StationerySectionView: React.FC<StationerySectionViewProps> = ({
       sellerName: 'Seabreeze Stationery',
       rating: 4.9,
       salesCount: 960,
-      variants: [
-        { id: `${id}-v1`, sku: `${id.toUpperCase()}-01`, name: 'Phiên bản Biển Xanh', priceVnd, stock: 45 },
-        { id: `${id}-v2`, sku: `${id.toUpperCase()}-02`, name: 'Phiên bản Cát Ấm', priceVnd, stock: 32 },
-      ],
+      variants:
+        id === 'sb-02'
+          ? [
+              { id: `${id}-v1`, sku: `${id.toUpperCase()}-BLU`, name: 'Xanh pastel', priceVnd, stock: 45 },
+              { id: `${id}-v2`, sku: `${id.toUpperCase()}-IVR`, name: 'Kem ngà', priceVnd, stock: 38 },
+              { id: `${id}-v3`, sku: `${id.toUpperCase()}-PCH`, name: 'Hồng đào', priceVnd, stock: 32 },
+            ]
+          : [
+              { id: `${id}-v1`, sku: `${id.toUpperCase()}-01`, name: 'Phiên bản Biển Xanh', priceVnd, stock: 45 },
+              { id: `${id}-v2`, sku: `${id.toUpperCase()}-02`, name: 'Phiên bản Cát Ấm', priceVnd, stock: 32 },
+            ],
     };
   };
 
