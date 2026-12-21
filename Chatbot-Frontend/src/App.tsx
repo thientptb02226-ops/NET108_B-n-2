@@ -11,6 +11,8 @@ import { MultiSellerQuoteModal } from "./components/checkout/MultiSellerQuoteMod
 import { ShopeeCheckoutPage } from "./components/checkout/ShopeeCheckoutPage";
 import { AuthModal } from "./components/auth/AuthModal";
 import { OAuthCallbackPage } from "./components/auth/OAuthCallbackPage";
+import { QrLoginApprovePage } from "./components/auth/QrLoginApprovePage";
+import { QrTreeWidget } from "./components/auth/QrTreeWidget";
 import { AccountModal } from "./components/auth/AccountModal";
 import { SellerBackOfficeModal } from "./components/seller/SellerBackOfficeModal";
 import { PlatformAdminPage } from "./components/admin/PlatformAdminPage";
@@ -21,13 +23,11 @@ import {
     Sparkles,
     HeartHandshake,
     BookOpen,
-    Camera,
     ArrowUp,
     Heart,
 } from "lucide-react";
 import { UserProfile, CheckoutBatchResponse } from "./types";
 import { KhoaverseLibraryView } from "./components/reader/KhoaverseLibraryView";
-import { ReadingLibraryView } from "./components/reader/ReadingLibraryView";
 import { BookReaderView } from "./components/reader/BookReaderView";
 import { LoginPageView } from "./components/auth/LoginPageView";
 import { MallHeroShowcase } from "./components/hero/MallHeroShowcase";
@@ -52,7 +52,20 @@ import { ForgotPasswordPageView } from "./components/auth/ForgotPasswordPageView
 import { ErrorStatusGalleryView } from "./components/common/ErrorStatusGalleryView";
 import { ContactPageView } from "./components/contact/ContactPageView";
 import { StoreOverlayHeader, type StoreNavigation } from "./components/common/StoreOverlayHeader";
+import { StoreFooter } from "./components/common/StoreFooter";
+import { HandVoucherEventPage } from "./components/events/HandVoucherEventPage";
+import { SeasonalSpotlightSection } from "./components/catalog/SeasonalSpotlightSection";
+import { SkinToneStyleModal } from "./components/catalog/SkinToneStyleModal";
+import { DynamicIntentStudio } from "./components/catalog/DynamicIntentStudio";
+import { TryOn2DPosePage } from "./components/catalog/TryOn2DPosePage";
+import { AgentNegotiationSection } from "./components/catalog/AgentNegotiationSection";
+import type { SkinToneKey } from "./data/skinToneStyleEngine";
 import { motion } from "motion/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { scrollToElementSmooth } from "./components/motion/SmoothScrollProvider";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const CATEGORY_PAGES = {
     fashion: '1. Quần áo',
@@ -75,6 +88,20 @@ export const App: React.FC = () => {
     const [heroMode, setHeroMode] = useState<"banner" | "reel">("reel");
     // Path-based routing: '/' (Commerce) vs '/read' or '/read/:slug' (Reading Space)
     const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || "/");
+    // Chỉ hiện trang chọn 5 chuyên mục (Gateway) lần đầu; khi đã chọn rồi thì ấn Trang chủ sẽ vào thẳng Trang chủ cửa hàng
+    const [hasPassedGateway, setHasPassedGateway] = useState<boolean>(() => {
+        try {
+            if (sessionStorage.getItem("net108_gateway_passed") === "1") return true;
+        } catch (_) {}
+        const p = window.location.pathname || "/";
+        return p !== "/" && p !== "";
+    });
+    const markGatewayPassed = () => {
+        setHasPassedGateway(true);
+        try {
+            sessionStorage.setItem("net108_gateway_passed", "1");
+        } catch (_) {}
+    };
 
     // Navigation tabs inside Commerce (Matching Concept Boards 01 - 06)
     const [activeTab, setActiveTab] = useState<
@@ -94,14 +121,22 @@ export const App: React.FC = () => {
 
     // Handle URL change without full page reload
     const navigateTo = (path: string) => {
-        window.history.pushState({}, "", path);
-        if (path === '/categories/all') {
+        if (path === '/read' || path === '/read/') {
+            path = '/categories/books';
+        }
+        if (path === '/categories/all' || path === '/store') {
+            markGatewayPassed();
+        }
+        if (path === '/' || path === '/categories/all' || path === '/store') {
+            window.history.pushState({}, "", "/");
             setActiveTab('catalog');
             setCatalogFilter('all');
-            setCurrentPath('/categories/all');
+            setCurrentPath('/');
             window.scrollTo(0, 0);
             return;
         }
+        markGatewayPassed();
+        window.history.pushState({}, "", path);
         const category = categoryFromPath(path);
         if (category) {
             setSelectedCategoryName(CATEGORY_PAGES[category]);
@@ -235,7 +270,6 @@ export const App: React.FC = () => {
 
     // Search state
     const [searchQuery, setSearchQuery] = useState("");
-    const [isImageSearchOpen, setIsImageSearchOpen] = useState(false);
 
     const [products, setProducts] = useState<Product[]>(STORE_CATALOG_PRODUCTS);
     const [isLoadingProducts, setIsLoadingProducts] = useState(false);
@@ -267,11 +301,61 @@ export const App: React.FC = () => {
 
     // Modals & User state
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+    const [routeProductEntry, setRouteProductEntry] = useState<{ key: string; product: Product | null } | null>(null);
+    const [routeProductLoading, setRouteProductLoading] = useState(false);
     const [shopeeCheckoutItems, setShopeeCheckoutItems] = useState<CartLine[] | null>(null);
     const [tryOnFashionProduct, setTryOnFashionProduct] = useState<{ product: Product | null; mode: TryOnStudioMode } | null>(null);
     const [study3DProduct, setStudy3DProduct] = useState<Product | null>(null);
     const [isMultiSellerQuoteOpen, setIsMultiSellerQuoteOpen] = useState(false);
     const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+
+    useEffect(() => {
+        if (!currentPath.startsWith("/product/")) {
+            setRouteProductLoading(false);
+            return;
+        }
+        const rawId = decodeURIComponent(currentPath.replace("/product/", "").replace("/product", "").trim());
+        if (!rawId) {
+            setRouteProductEntry(null);
+            setRouteProductLoading(false);
+            return;
+        }
+        if (selectedProduct?.id === rawId || products.some((p) => p.id === rawId)) {
+            setRouteProductEntry(null);
+            setRouteProductLoading(false);
+            return;
+        }
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawId);
+        let active = true;
+        setRouteProductLoading(true);
+        if (isUuid) {
+            api.getProduct(rawId)
+                .then((p) => { if (active) setRouteProductEntry({ key: rawId, product: p }); })
+                .catch(() => { if (active) setRouteProductEntry({ key: rawId, product: null }); })
+                .finally(() => { if (active) setRouteProductLoading(false); });
+        } else {
+            const fallback = STORE_CATALOG_PRODUCTS.find((p) => p.id === rawId) || null;
+            if (!fallback) {
+                setRouteProductEntry({ key: rawId, product: null });
+                setRouteProductLoading(false);
+                return;
+            }
+            api.getProducts(fallback.name, 1, 5)
+                .then((res) => {
+                    if (!active) return;
+                    const normalizedTarget = fallback.name.trim().toLowerCase();
+                    const skuSet = new Set((fallback.variants || []).map((v) => v.sku.toLowerCase()));
+                    const matched =
+                        res.items.find((p) => p.name.trim().toLowerCase() === normalizedTarget) ||
+                        res.items.find((p) => (p.variants || []).some((v) => skuSet.has(v.sku.toLowerCase()))) ||
+                        null;
+                    setRouteProductEntry({ key: rawId, product: matched || fallback });
+                })
+                .catch(() => { if (active) setRouteProductEntry({ key: rawId, product: fallback }); })
+                .finally(() => { if (active) setRouteProductLoading(false); });
+        }
+        return () => { active = false; };
+    }, [currentPath, selectedProduct, products]);
 
     useEffect(() => {
         api.getMe()
@@ -280,6 +364,8 @@ export const App: React.FC = () => {
     }, []);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+    const [isSkinAdvisorOpen, setIsSkinAdvisorOpen] = useState(false);
+    const [skinAdvisorInitialTone, setSkinAdvisorInitialTone] = useState<SkinToneKey | undefined>(undefined);
     const [sellerReturnPath, setSellerReturnPath] = useState('/');
 
     // Listen to postMessage from Runway Lookbook iframe
@@ -341,6 +427,7 @@ export const App: React.FC = () => {
             return [
                 ...prev,
                 {
+                    productId: targetProduct?.id,
                     variantId: variant.id,
                     sku: variant.sku,
                     name: `${targetProduct?.name || "Sản phẩm"} - ${variant.name}`,
@@ -399,6 +486,7 @@ export const App: React.FC = () => {
 
     const closeShoppingPages = () => {
         setSelectedProduct(null);
+        setShopeeCheckoutItems(null);
         setIsCartOpen(false);
         setIsMultiSellerQuoteOpen(false);
     };
@@ -407,7 +495,7 @@ export const App: React.FC = () => {
         navigateTo('/seller');
     };
     const storeNavigation: StoreNavigation = {
-        home: () => { closeShoppingPages(); setCatalogFilter("all"); navigateTo('/'); },
+        home: () => { markGatewayPassed(); closeShoppingPages(); setCatalogFilter("all"); navigateTo('/'); },
         contact: () => { closeShoppingPages(); navigateTo('/contact'); },
         search: (query) => { closeShoppingPages(); setSearchQuery(query); setSelectedCategoryName(`Tìm kiếm: "${query}"`); setSelectedCategorySlug("search"); navigateTo('/category'); void fetchProducts(query); },
         category: (key) => {
@@ -420,7 +508,7 @@ export const App: React.FC = () => {
         },
         assistant: () => { closeShoppingPages(); setActiveTab("assistant"); },
         wishlist: () => { closeShoppingPages(); setActiveTab("wishlist"); },
-        cart: () => { setSelectedProduct(null); setIsMultiSellerQuoteOpen(false); setIsCartOpen(true); },
+        cart: () => { setIsMultiSellerQuoteOpen(false); setIsCartOpen(true); },
         account: () => { closeShoppingPages(); if (currentUser) navigateTo("/account"); else setIsAuthModalOpen(true); },
         admin: () => { closeShoppingPages(); navigateTo('/admin/overview'); },
         seller: openSellerPortal,
@@ -430,6 +518,10 @@ export const App: React.FC = () => {
             setCatalogFilter("flash");
             navigateTo('/categories/flash');
             window.scrollTo({ top: 0 });
+        },
+        events: () => {
+            closeShoppingPages();
+            navigateTo('/events/voucher-hunt');
         },
     };
 
@@ -467,7 +559,7 @@ export const App: React.FC = () => {
                 currentUser={currentUser}
                 onNavigate={navigateTo}
                 onOpenAuth={() => navigateTo("/login")}
-                onBackToLibrary={() => navigateTo("/read")}
+                onBackToLibrary={() => navigateTo("/categories/books")}
                 onBuyPhysicalBook={(bookTitle) => {
                     navigateTo("/");
                     const found = products.find((prod) => prod.name.toLowerCase().includes(bookTitle.toLowerCase()));
@@ -477,16 +569,14 @@ export const App: React.FC = () => {
         );
     }
 
-    // ROUTE 3: READING LIBRARY (Ảnh 4)
-    if (currentPath === "/read") {
-        return (
-            <ReadingLibraryView
-                currentUser={currentUser}
-                onNavigate={navigateTo}
-                onOpenAuth={() => navigateTo("/login")}
-                onOpenBook={(slug) => navigateTo(`/read/${slug}`)}
-            />
-        );
+    // Redirect legacy /read directly to /categories/books
+    if (currentPath === "/read" || currentPath === "/read/") {
+        window.history.replaceState({}, "", "/categories/books");
+        setSelectedCategoryName(CATEGORY_PAGES.books);
+        setSelectedCategorySlug("books");
+        setActiveTab("category");
+        setCurrentPath("/categories/books");
+        return null;
     }
 
     // ROUTE 4: 3D KHOAVERSE READING EXPERIENCE
@@ -567,8 +657,22 @@ export const App: React.FC = () => {
 
     // UTILITY ROUTE 1: TÌM KIẾM SẢN PHẨM (Ảnh 1 - Mockup 19)
     if (currentPath === "/search" || (currentPath === "/" && activeTab === "search")) {
+        const initialSearchParam = (() => {
+            try {
+                return new URLSearchParams(window.location.search).get("q") || searchQuery || "";
+            } catch {
+                return searchQuery || "";
+            }
+        })();
         return (
             <SearchProductView
+                initialQuery={initialSearchParam}
+                products={products}
+                onSelectProduct={(p) => {
+                    setSelectedProduct(p);
+                    navigateTo(`/product/${p.id}`);
+                }}
+                onAddToCart={handleAddToCart}
                 onNavigate={navigateTo}
                 currentUser={currentUser}
                 onOpenAuth={() => navigateTo("/login")}
@@ -655,6 +759,134 @@ export const App: React.FC = () => {
         );
     }
 
+    if (
+        currentPath === "/events/voucher-hunt" ||
+        currentPath === "/san-voucher" ||
+        currentPath === "/su-kien/san-voucher"
+    ) {
+        return (
+            <div className="commerce-store min-h-screen flex flex-col bg-[#f8f4eb] text-[#1d2b20] font-sans">
+                <StoreOverlayHeader
+                    navigation={storeNavigation}
+                    activeNav="events"
+                    cartCount={totalCartItems}
+                    wishlistCount={wishlistCount}
+                    currentUser={currentUser}
+                    onOpenAuth={() => setIsAuthModalOpen(true)}
+                    onOpenAdmin={() => navigateTo("/admin/overview")}
+                    onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
+                    onOpenFlashSale={() => storeNavigation.category("flash")}
+                    products={products}
+                    onOpenPen3D={() => {
+                        const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
+                        setStudy3DProduct(penProd);
+                    }}
+                    onOpenSellerPortal={openSellerPortal}
+                    searchQuery={searchQuery}
+                    onSearchChange={(q) => setSearchQuery(q)}
+                    onSearchSubmit={(q) => {
+                        if (q.trim()) {
+                            storeNavigation.search(q.trim());
+                        } else {
+                            fetchProducts("");
+                        }
+                    }}
+                />
+                <div className="flex-1">
+                    <HandVoucherEventPage
+                        currentUser={currentUser}
+                        onGoHome={() => navigateTo("/")}
+                        onGoCheckout={() => {
+                            if (cartLines.length > 0) {
+                                setShopeeCheckoutItems(cartLines);
+                                navigateTo("/");
+                            } else {
+                                navigateTo("/categories/all");
+                            }
+                        }}
+                    />
+                </div>
+                <StoreFooter onNavigate={navigateTo} />
+                <CartDrawer
+                    isOpen={isCartOpen}
+                    onClose={() => setIsCartOpen(false)}
+                    lines={cartLines}
+                    totalVnd={totalCartVnd}
+                    navigation={storeNavigation}
+                    onUpdateQuantity={handleUpdateQuantity}
+                    onRemoveItem={handleRemoveItem}
+                    onCheckout={() => {
+                        setIsCartOpen(false);
+                        setIsMultiSellerQuoteOpen(true);
+                    }}
+                />
+                <MultiSellerQuoteModal
+                    navigation={storeNavigation}
+                    isOpen={isMultiSellerQuoteOpen}
+                    onClose={() => setIsMultiSellerQuoteOpen(false)}
+                    lines={cartLines}
+                    totalVnd={totalCartVnd}
+                    onOrderBatchSuccess={handleOrderBatchSuccess}
+                    onUpdateQuantity={handleUpdateQuantity}
+                    onRemoveItem={handleRemoveItem}
+                />
+                <AuthModal
+                    isOpen={isAuthModalOpen}
+                    onClose={() => setIsAuthModalOpen(false)}
+                    onAuthSuccess={(user) => {
+                        setCurrentUser(user);
+                        setIsAuthModalOpen(false);
+                    }}
+                />
+            </div>
+        );
+    }
+
+    if (currentPath === "/tryon-2d" || currentPath === "/thu-do-2d") {
+        return (
+            <div className="commerce-store min-h-screen flex flex-col bg-[#FAF8F3] text-[#1D2B20] font-sans">
+                <StoreOverlayHeader
+                    navigation={storeNavigation}
+                    activeNav="fashion"
+                    cartCount={totalCartItems}
+                    wishlistCount={wishlistCount}
+                    currentUser={currentUser}
+                    onOpenAuth={() => setIsAuthModalOpen(true)}
+                    onOpenAdmin={() => navigateTo("/admin/overview")}
+                    onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
+                    onOpenFlashSale={() => storeNavigation.category("flash")}
+                    products={products}
+                    onOpenPen3D={() => {
+                        const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
+                        setStudy3DProduct(penProd);
+                    }}
+                    onOpenSellerPortal={openSellerPortal}
+                    searchQuery={searchQuery}
+                    onSearchChange={(q) => setSearchQuery(q)}
+                    onSearchSubmit={(q) => {
+                        if (q.trim()) {
+                            storeNavigation.search(q.trim());
+                        } else {
+                            fetchProducts("");
+                        }
+                    }}
+                />
+                <TryOn2DPosePage
+                    products={products}
+                    onBack={() => navigateTo("/categories/fashion")}
+                    onSelectProduct={(p) => {
+                        setSelectedProduct(p);
+                        navigateTo(`/product/${p.id}`);
+                    }}
+                    onAddToCart={(variant, qty, prod) => {
+                        setSelectedProduct(prod);
+                        handleAddToCart(variant, qty, prod);
+                    }}
+                />
+            </div>
+        );
+    }
+
     if (currentPath === "/errors" || (currentPath === "/" && activeTab === "errors")) {
         return (
             <ErrorStatusGalleryView
@@ -690,6 +922,11 @@ export const App: React.FC = () => {
                         onOpenCart={() => setIsCartOpen(true)}
                         navigation={storeNavigation}
                         cartCount={totalCartItems}
+                        wishlistCount={wishlistCount}
+                        currentUser={currentUser}
+                        onOpenAuth={() => setIsAuthModalOpen(true)}
+                        onOpenAdmin={() => navigateTo("/admin/overview")}
+                        onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                         onOpenProduct={(p) => {
                             setSelectedProduct(p);
                             navigateTo(`/product/${p.id}`);
@@ -748,7 +985,7 @@ export const App: React.FC = () => {
                     onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                     onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
-                    onOpenImageSearch={() => setIsImageSearchOpen(true)}
+                    products={products}
                     onOpenPen3D={() => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                         setStudy3DProduct(penProd);
@@ -758,11 +995,10 @@ export const App: React.FC = () => {
                     onSearchChange={(q) => setSearchQuery(q)}
                     onSearchSubmit={(q) => {
                         if (q.trim()) {
-                            setSelectedCategoryName(`Tìm kiếm: "${q}"`);
-                            setSelectedCategorySlug("search");
-                            setActiveTab("category");
+                            storeNavigation.search(q.trim());
+                        } else {
+                            fetchProducts("");
                         }
-                        fetchProducts(q);
                     }}
                 />
                 {activeCatSlug === "fashion" ? (
@@ -789,6 +1025,11 @@ export const App: React.FC = () => {
                         }
                         onOpenCart={() => setIsCartOpen(true)}
                         onOpenWishlist={() => navigateTo("/wishlist")}
+                        onOpenSkinAdvisor={(tone) => {
+                            setSkinAdvisorInitialTone(tone);
+                            setIsSkinAdvisorOpen(true);
+                        }}
+                        onOpenTryOn2D={() => navigateTo('/tryon-2d')}
                         cartCount={totalCartItems}
                         wishlistCount={wishlistCount}
                     />
@@ -843,6 +1084,7 @@ export const App: React.FC = () => {
                             navigateTo("/");
                         }}
                         onNavigateCategory={(slug) => navigateTo(`/categories/${slug}`)}
+                        onOpenVoucherEvent={storeNavigation.events}
                     />
                 ) : (
                     <CatalogCategoryView
@@ -877,6 +1119,21 @@ export const App: React.FC = () => {
                         }}
                     />
                 )}
+                <SkinToneStyleModal
+                    isOpen={isSkinAdvisorOpen}
+                    onClose={() => setIsSkinAdvisorOpen(false)}
+                    products={products}
+                    initialTone={skinAdvisorInitialTone}
+                    onSelectProduct={(p) => {
+                        setSelectedProduct(p);
+                        setIsSkinAdvisorOpen(false);
+                        navigateTo(`/product/${p.id}`);
+                    }}
+                    onAddToCart={(variant, qty, prod) => {
+                        setSelectedProduct(prod);
+                        handleAddToCart(variant, qty, prod);
+                    }}
+                />
                 {tryOnFashionProduct && (
                     <FashionTryOnModal
                         product={tryOnFashionProduct.product}
@@ -954,8 +1211,10 @@ export const App: React.FC = () => {
     if (currentPath === "/product" || currentPath.startsWith("/product/")) {
         const pathId = decodeURIComponent(currentPath.replace("/product/", "").replace("/product", "").trim());
         const detailProduct =
-            selectedProduct ||
-            (products.length > 0 ? products : STORE_CATALOG_PRODUCTS).find((p) => p.id === pathId) ||
+            (selectedProduct && selectedProduct.id === pathId ? selectedProduct : null) ||
+            products.find((p) => p.id === pathId) ||
+            (routeProductEntry && routeProductEntry.key === pathId ? routeProductEntry.product : null) ||
+            STORE_CATALOG_PRODUCTS.find((p) => p.id === pathId) ||
             null;
         return (
             <div className="min-h-screen flex flex-col">
@@ -969,7 +1228,7 @@ export const App: React.FC = () => {
                     onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                     onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
-                    onOpenImageSearch={() => setIsImageSearchOpen(true)}
+                    products={products}
                     onOpenPen3D={() => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                         setStudy3DProduct(penProd);
@@ -979,32 +1238,31 @@ export const App: React.FC = () => {
                     onSearchChange={(q) => setSearchQuery(q)}
                     onSearchSubmit={(q) => {
                         if (q.trim()) {
-                            setSelectedCategoryName(`Tìm kiếm: "${q}"`);
-                            setSelectedCategorySlug("search");
-                            setActiveTab("category");
+                            storeNavigation.search(q.trim());
+                        } else {
+                            fetchProducts("");
                         }
-                        fetchProducts(q);
                     }}
                 />
                 {shopeeCheckoutItems ? (
                     <ShopeeCheckoutPage
                         items={shopeeCheckoutItems}
+                        recipientName={currentUser?.email ? currentUser.email.split("@")[0] : ""}
                         onBack={() => setShopeeCheckoutItems(null)}
+                        onRequireAuth={() => setIsAuthModalOpen(true)}
                         onPlaceOrder={(payload) => {
-                            const newOrder: Order = {
-                                id: `ORD-${Date.now().toString().slice(-6)}`,
-                                status: "pending_payment",
-                                totalVnd: payload.totalVnd,
-                                currency: "VND",
-                                shippingAddress: payload.shippingAddress,
-                                createdAt: new Date().toISOString(),
-                            };
-                            setOrders((prev) => [newOrder, ...prev]);
+                            const created = payload.orders?.length ? payload.orders : [payload.order];
+                            const ids = new Set(created.map((o) => o.id));
+                            setOrders((prev) => [...created, ...prev.filter((o) => !ids.has(o.id))]);
+                            void api.getOrders().then(setOrders).catch(() => {});
                             setShopeeCheckoutItems(null);
+                            setSelectedProduct(null);
                             setActiveTab("orders");
                             navigateTo("/orders");
                         }}
                     />
+                ) : routeProductLoading && !detailProduct ? (
+                    <main className="mx-auto max-w-3xl p-10 text-center text-white/85">Đang tải sản phẩm...</main>
                 ) : detailProduct ? (
                     <ProductDetailPage
                         product={detailProduct}
@@ -1123,6 +1381,10 @@ export const App: React.FC = () => {
         return <OAuthCallbackPage onSuccess={(user) => { setCurrentUser(user); navigateTo("/"); }} onBack={() => navigateTo("/")} />;
     }
 
+    if (currentPath === "/qr-login") {
+        return <QrLoginApprovePage onGoHome={() => navigateTo("/")} />;
+    }
+
     if (currentPath === "/admin" || currentPath === "/admin/" || currentPath === "/admin/overview") {
         if (currentPath !== "/admin/overview") {
             const target = `/admin/overview${window.location.search}`;
@@ -1140,7 +1402,7 @@ export const App: React.FC = () => {
                     onOpenAdmin={() => navigateTo("/admin/overview")}
                     onOpenOrders={() => { setActiveTab("orders"); navigateTo("/orders"); }}
                     onOpenFlashSale={() => { setCatalogFilter("flash"); navigateTo('/categories/flash'); }}
-                    onOpenImageSearch={() => setIsImageSearchOpen(true)}
+                    products={products}
                     onOpenPen3D={() => {
                         const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                         setStudy3DProduct(penProd);
@@ -1150,11 +1412,10 @@ export const App: React.FC = () => {
                     onSearchChange={(q) => setSearchQuery(q)}
                     onSearchSubmit={(q) => {
                         if (q.trim()) {
-                            setSelectedCategoryName(`Tìm kiếm: "${q}"`);
-                            setSelectedCategorySlug("search");
-                            setActiveTab("category");
+                            storeNavigation.search(q.trim());
+                        } else {
+                            fetchProducts("");
                         }
-                        fetchProducts(q);
                     }}
                 />
                 <div className="flex-1">
@@ -1165,12 +1426,22 @@ export const App: React.FC = () => {
     }
 
     // ENTRY GATEWAY ROUTE: KHI MỚI VÀO TRANG WEB (5 LỰA CHỌN ĐỂ KHÁCH HÀNG ẤN VÀO)
-    if (currentPath === "/" && activeTab === "catalog") {
+    if (!hasPassedGateway && (currentPath === "/" || currentPath === "/categories/all" || currentPath === "/store") && activeTab === "catalog") {
         return (
             <>
                 <CategoryGatewayLanding
-                    onSelectGateway={(selection) => navigateTo(`/categories/${selection}`)}
-                    onNavigate={navigateTo}
+                    onSelectGateway={(selection) => {
+                        markGatewayPassed();
+                        navigateTo(`/categories/${selection}`);
+                    }}
+                    onNavigate={(path) => {
+                        markGatewayPassed();
+                        navigateTo(path);
+                    }}
+                    onSearch={(q) => {
+                        markGatewayPassed();
+                        storeNavigation.search(q);
+                    }}
                     onOpenCart={() => setIsCartOpen(true)}
                     onOpenAuth={() => (currentUser ? setActiveTab("account") : setIsAuthModalOpen(true))}
                     currentUser={currentUser}
@@ -1210,6 +1481,10 @@ export const App: React.FC = () => {
                         setIsAuthModalOpen(false);
                     }}
                 />
+                <QrTreeWidget
+                    currentUser={currentUser}
+                    onAuthSuccess={(user) => setCurrentUser(user)}
+                />
             </>
         );
     }
@@ -1231,7 +1506,7 @@ export const App: React.FC = () => {
                     navigateTo('/categories/flash');
                     window.scrollTo({ top: 0 });
                 }}
-                onOpenImageSearch={() => setIsImageSearchOpen(true)}
+                products={products}
                 onOpenPen3D={() => {
                     const penProd = products.find((p) => p.id === 'tool-pen-01') || STORE_CATALOG_PRODUCTS.find((p) => p.id === 'tool-pen-01') || null;
                     setStudy3DProduct(penProd);
@@ -1241,11 +1516,10 @@ export const App: React.FC = () => {
                 onSearchChange={(q) => setSearchQuery(q)}
                 onSearchSubmit={(q) => {
                     if (q.trim()) {
-                        setSelectedCategoryName(`Tìm kiếm: "${q}"`);
-                        setSelectedCategorySlug("search");
-                        setActiveTab("category");
+                        storeNavigation.search(q.trim());
+                    } else {
+                        fetchProducts("");
                     }
-                    fetchProducts(q);
                 }}
             />
 
@@ -1265,10 +1539,7 @@ export const App: React.FC = () => {
                     <section className="mx-auto w-full max-w-7xl px-4 pb-6 pt-2 sm:px-6 lg:px-8">
                         <MallHeroShowcase
                             showBanner={heroMode === "banner"}
-                            onExploreClick={() => {
-                                const target = document.getElementById("waterfall-feed");
-                                if (target) target.scrollIntoView({ behavior: "smooth" });
-                            }}
+                            onExploreClick={() => scrollToElementSmooth("#waterfall-feed")}
                             onCategoryClick={(cat) => storeNavigation.category(cat === "pens" ? "stationery" : cat === "gift" ? "gifts" : cat)}
                         />
                     </section>
@@ -1280,20 +1551,17 @@ export const App: React.FC = () => {
                 {shopeeCheckoutItems ? (
                     <ShopeeCheckoutPage
                         items={shopeeCheckoutItems}
-                        recipientName={currentUser?.email ? currentUser.email.split("@")[0] : "Trần Phúc Thiên"}
+                        recipientName={currentUser?.email ? currentUser.email.split("@")[0] : ""}
                         onBack={() => setShopeeCheckoutItems(null)}
+                        onRequireAuth={() => setIsAuthModalOpen(true)}
                         onPlaceOrder={(payload) => {
-                            const newOrder: Order = {
-                                id: `ORD-${Date.now().toString().slice(-6)}`,
-                                status: "pending_payment",
-                                totalVnd: payload.totalVnd,
-                                currency: "VND",
-                                shippingAddress: payload.shippingAddress,
-                                createdAt: new Date().toISOString(),
-                            };
-                            setOrders((prev) => [newOrder, ...prev]);
+                            const created = payload.orders?.length ? payload.orders : [payload.order];
+                            const ids = new Set(created.map((o) => o.id));
+                            setOrders((prev) => [...created, ...prev.filter((o) => !ids.has(o.id))]);
+                            void api.getOrders().then(setOrders).catch(() => {});
                             setShopeeCheckoutItems(null);
                             setSelectedProduct(null);
+                            setActiveTab("orders");
                             navigateTo("/orders");
                         }}
                     />
@@ -1309,22 +1577,30 @@ export const App: React.FC = () => {
                                     return prev.map((l) => l.variantId === variant.id ? { ...l, quantity: l.quantity + qty } : l);
                                 }
                                 return [...prev, {
+                                    productId: prod.id,
                                     variantId: variant.id,
                                     sku: variant.sku,
                                     name: `${prod.name} (${variant.name})`,
                                     priceVnd: variant.priceVnd,
                                     quantity: qty,
+                                    sellerId: prod.sellerId,
+                                    sellerName: prod.sellerName,
+                                    warehouseId: prod.warehouseId,
                                 }];
                             });
                         }}
                         onBuyNow={(prod, variant, qty) => {
                             setShopeeCheckoutItems([
                                 {
+                                    productId: prod.id,
                                     variantId: variant.id,
                                     sku: variant.sku,
                                     name: `${prod.name} (${variant.name})`,
                                     priceVnd: variant.priceVnd,
                                     quantity: qty,
+                                    sellerId: prod.sellerId,
+                                    sellerName: prod.sellerName,
+                                    warehouseId: prod.warehouseId,
                                 },
                             ]);
                         }}
@@ -1347,7 +1623,70 @@ export const App: React.FC = () => {
                 <>
                 {/* TAB 1: CATALOG / WATERFALL FEED */}
                 {activeTab === "catalog" && (
-                    <div className="space-y-6">
+                    <div
+                        ref={(el) => {
+                            if (!el || el.dataset.gsapBound === "1" || typeof window === "undefined") return;
+                            const reduced =
+                                window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+                                Boolean(window.navigator?.webdriver);
+                            el.dataset.gsapBound = "1";
+                            if (reduced) return;
+                            const blocks = el.querySelectorAll(":scope > section, :scope > div");
+                            blocks.forEach((blk) => {
+                                gsap.from(blk, {
+                                    y: 16,
+                                    duration: 0.55,
+                                    ease: "power2.out",
+                                    clearProps: "transform",
+                                    scrollTrigger: {
+                                        trigger: blk,
+                                        start: "top 90%",
+                                        once: true,
+                                    },
+                                });
+                            });
+                        }}
+                        className="space-y-6"
+                    >
+                        <DynamicIntentStudio
+                            products={products}
+                            onSelectProduct={(p) => {
+                                setSelectedProduct(p);
+                                navigateTo(`/product/${p.id}`);
+                            }}
+                            onAddToCart={(variant, qty, prod) => {
+                                setSelectedProduct(prod);
+                                handleAddToCart(variant, qty, prod);
+                            }}
+                            onOpenSampleRead={(slug) => navigateTo(`/read/${slug}`)}
+                        />
+                        <SeasonalSpotlightSection
+                            products={products}
+                            onSelectProduct={(p) => {
+                                setSelectedProduct(p);
+                                navigateTo(`/product/${p.id}`);
+                            }}
+                            onAddToCart={(variant, qty, prod) => {
+                                setSelectedProduct(prod);
+                                handleAddToCart(variant, qty, prod);
+                            }}
+                            onNavigateCategory={(slug) => navigateTo(`/categories/${slug}`)}
+                            onOpenSkinAdvisor={() => {
+                                setSkinAdvisorInitialTone(undefined);
+                                setIsSkinAdvisorOpen(true);
+                            }}
+                        />
+                        <AgentNegotiationSection
+                            products={products}
+                            onSelectProduct={(p) => {
+                                setSelectedProduct(p);
+                                navigateTo(`/product/${p.id}`);
+                            }}
+                            onAddToCart={(variant, qty, prod) => {
+                                setSelectedProduct(prod);
+                                handleAddToCart(variant, qty, prod);
+                            }}
+                        />
                         {/* Feed Header with Recommendation Segmented Tabs */}
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-black/8 pb-3">
                             <div className="flex items-center gap-2">
@@ -1549,9 +1888,9 @@ export const App: React.FC = () => {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                    onClick={() => navigateTo("/read")}
+                    onClick={() => navigateTo("/categories/books")}
                     className="w-11 h-11 rounded-2xl bg-[#141414] text-white flex items-center justify-center shadow-lg shadow-black/10 hover:bg-[#08482D] transition-colors"
-                    title="Không gian đọc sách 3D KhoaVerse"
+                    title="Thư viện sách 3D Net108Khai"
                     aria-label="Đọc sách 3D"
                 >
                     <BookOpen className="w-5 h-5" />
@@ -1570,49 +1909,6 @@ export const App: React.FC = () => {
                     <ArrowUp className="w-4 h-4" />
                 </motion.button>
             </aside>
-
-            {/* 7. MODAL TÌM KIẾM BẰNG HÌNH ẢNH (Snap-to-Search / 拍立淘 Modal) */}
-            {isImageSearchOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-                    <div className="bg-[#F4F2ED] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-black/10 space-y-4 animate-in fade-in zoom-in-95">
-                        <div className="flex items-center justify-between pb-3 border-b border-black/10">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-xl bg-white text-[#1F3FB0] flex items-center justify-center border border-black/10">
-                                    <Camera className="w-4 h-4" />
-                                </div>
-                                <h4 className="font-serif font-bold text-base text-[#141414]">Tìm kiếm bằng hình ảnh</h4>
-                            </div>
-                            <button
-                                onClick={() => setIsImageSearchOpen(false)}
-                                className="w-7 h-7 rounded-full bg-white hover:bg-zinc-200 flex items-center justify-center text-[#6D6A63] text-xs border border-black/10"
-                            >
-                                ✕
-                            </button>
-                        </div>
-
-                        <div className="border-2 border-dashed border-black/20 rounded-2xl p-8 text-center space-y-2 bg-white hover:border-[#1F3FB0] transition-colors cursor-pointer">
-                            <Camera className="w-10 h-10 text-[#1F3FB0] mx-auto" />
-                            <div className="font-bold text-sm text-[#141414]">Tải ảnh hoặc dán ảnh vào đây</div>
-                            <p className="text-xs text-[#6D6A63]">AI sẽ nhận diện và tìm các loại bút, sách hoặc balo tương tự trong chớp mắt!</p>
-                        </div>
-
-                        <div className="flex justify-end gap-2 pt-2">
-                            <button onClick={() => setIsImageSearchOpen(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-[#6D6A63] bg-white border border-black/10 hover:bg-zinc-100">
-                                Đóng
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setSearchQuery("pastel");
-                                    setIsImageSearchOpen(false);
-                                }}
-                                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#1F3FB0] hover:bg-[#18328C] shadow-md shadow-[#1F3FB0]/20"
-                            >
-                                Thử ảnh mẫu (Bút Pastel)
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* 8. FOOTER (Soft Mint Harmonized E-Commerce Style) */}
             <footer className="border-t border-[#ded7c9] bg-[#f3eee3] py-10 mt-auto">
@@ -1750,6 +2046,30 @@ export const App: React.FC = () => {
                     </div>
                 </div>
             )}
+
+            {/* Cây mùa thu QR Đăng nhập ở góc dưới bên trái */}
+            <QrTreeWidget
+                currentUser={currentUser}
+                onAuthSuccess={(user) => {
+                    setCurrentUser(user);
+                }}
+            />
+
+            <SkinToneStyleModal
+                isOpen={isSkinAdvisorOpen}
+                onClose={() => setIsSkinAdvisorOpen(false)}
+                products={products}
+                initialTone={skinAdvisorInitialTone}
+                onSelectProduct={(p) => {
+                    setSelectedProduct(p);
+                    setIsSkinAdvisorOpen(false);
+                    navigateTo(`/product/${p.id}`);
+                }}
+                onAddToCart={(variant, qty, prod) => {
+                    setSelectedProduct(prod);
+                    handleAddToCart(variant, qty, prod);
+                }}
+            />
         </div>
     );
 };

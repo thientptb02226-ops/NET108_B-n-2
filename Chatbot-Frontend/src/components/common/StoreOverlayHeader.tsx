@@ -16,11 +16,14 @@ import {
   Sparkles,
   Store,
   MessageSquare,
+  Hand,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GlassSideDock } from './GlassSideDock';
-import type { UserProfile } from '../../types';
+import type { Product, UserProfile } from '../../types';
 import { api } from '../../api';
+import { VoiceSearchButton } from './VoiceSearchButton';
+import { VisualSearchModal } from '../catalog/VisualSearchModal';
 
 export interface StoreNavigation {
   home: () => void;
@@ -35,6 +38,7 @@ export interface StoreNavigation {
   orders?: () => void;
   flash?: () => void;
   contact?: () => void;
+  events?: () => void;
 }
 
 export interface StoreOverlayHeaderProps {
@@ -53,6 +57,8 @@ export interface StoreOverlayHeaderProps {
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
   onSearchSubmit?: (q: string) => void;
+  products?: Product[];
+  onSelectProduct?: (product: Product) => void;
 }
 
 export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
@@ -70,8 +76,22 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
   searchQuery,
   onSearchChange,
   onSearchSubmit,
+  products,
+  onSelectProduct,
 }) => {
   const [internalQuery, setInternalQuery] = useState(searchQuery || '');
+  const [isVisualSearchOpen, setIsVisualSearchOpen] = useState(false);
+
+  const triggerQuerySearch = (rawQuery: string) => {
+    const cleaned = rawQuery.trim();
+    setInternalQuery(cleaned);
+    if (onSearchChange) onSearchChange(cleaned);
+    if (onSearchSubmit) {
+      onSearchSubmit(cleaned);
+    } else if (cleaned) {
+      navigation.search(cleaned);
+    }
+  };
 
   useEffect(() => {
     if (searchQuery !== undefined) {
@@ -256,16 +276,25 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
                   if (onSearchChange) onSearchChange(e.target.value);
                 }}
                 placeholder="Tìm sách, bút viết, sổ tay, đồ dùng học tập, quà tặng..."
-                className="w-full bg-[#F7F9F8] dark:bg-white/10 focus:bg-white dark:focus:bg-[#072417] border border-[#C6D2CB] dark:border-white/20 focus:border-[#0A5C36] dark:focus:border-emerald-400 rounded-full pl-10 pr-12 py-2.5 text-xs sm:text-sm text-[#141414] dark:text-white focus:outline-none transition-all placeholder-[#4B5E53] dark:placeholder-zinc-300 shadow-[0_1px_3px_rgba(20,41,29,0.06)]"
+                className="w-full bg-[#F7F9F8] dark:bg-white/10 focus:bg-white dark:focus:bg-[#072417] border border-[#C6D2CB] dark:border-white/20 focus:border-[#0A5C36] dark:focus:border-emerald-400 rounded-full pl-10 pr-20 py-2.5 text-xs sm:text-sm text-[#141414] dark:text-white focus:outline-none transition-all placeholder-[#4B5E53] dark:placeholder-zinc-300 shadow-[0_1px_3px_rgba(20,41,29,0.06)]"
               />
-              <button
-                type="button"
-                onClick={onOpenImageSearch}
-                className="absolute right-3.5 text-[#3F5347] dark:text-zinc-300 hover:text-[#0A5C36] dark:hover:text-emerald-400 transition-colors p-1 cursor-pointer"
-                title="Tìm kiếm bằng hình ảnh (Snap to search)"
-              >
-                <Camera className="w-4 h-4" />
-              </button>
+              <div className="absolute right-2 flex items-center gap-0.5">
+                <VoiceSearchButton
+                  size="sm"
+                  onTranscript={(cleaned) => {
+                    if (cleaned) triggerQuerySearch(cleaned);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => (onOpenImageSearch ? onOpenImageSearch() : setIsVisualSearchOpen(true))}
+                  aria-label="Tìm kiếm bằng hình ảnh"
+                  className="text-[#3F5347] dark:text-zinc-300 hover:text-[#0A5C36] dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-white/10 rounded-full transition-colors p-1.5 min-h-[32px] min-w-[32px] inline-flex items-center justify-center cursor-pointer"
+                  title="Tìm kiếm bằng hình ảnh (Chụp ảnh / Tải ảnh)"
+                >
+                  <Camera className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <motion.button
@@ -290,9 +319,9 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
                   else if (navigation.admin) navigation.admin();
                   else window.history.pushState({}, '', '/admin');
                 }}
-                className="flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-3 text-xs font-bold text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900 cursor-pointer transition-colors"
+                className="flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-3 text-xs font-bold !text-emerald-950 dark:!text-emerald-100 hover:bg-emerald-100 dark:hover:bg-emerald-900 cursor-pointer transition-colors"
               >
-                <ShieldCheck className="h-4 w-4" />
+                <ShieldCheck className="h-4 w-4 !text-emerald-800 dark:!text-emerald-200" />
                 Quản trị Admin
               </button>
             )}
@@ -301,10 +330,10 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenSellerPortal ?? navigation.seller ?? (() => window.location.assign('/seller'))}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-700 text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 !text-teal-950 dark:!text-teal-100 border border-teal-200 dark:border-teal-700 text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
                 title="Mở cổng quản trị người bán & kho hàng"
               >
-                <Store className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                <Store className="w-3.5 h-3.5 !text-teal-800 dark:!text-teal-200" />
                 <span>Cổng Seller</span>
               </button>
             )}
@@ -324,10 +353,10 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
                     {currentUser.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="text-left text-[11px] leading-tight">
-                    <div className="font-bold text-slate-900 dark:text-white truncate max-w-[100px]">
+                    <div className="font-bold !text-white truncate max-w-[100px]">
                       {currentUser.email.split('@')[0]}
                     </div>
-                    <div className="text-emerald-700 dark:text-emerald-300 text-[10px] font-medium flex items-center gap-0.5">
+                    <div className="!text-emerald-200 text-[10px] font-medium flex items-center gap-0.5">
                       <ShieldCheck className="w-2.5 h-2.5" /> {currentUser.roles[0]}
                     </div>
                   </div>
@@ -480,9 +509,53 @@ export const StoreOverlayHeader: React.FC<StoreOverlayHeaderProps> = ({
               <Tag className="w-3.5 h-3.5 text-[#C2410C]" />
               <span>Khuyến mãi</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (navigation.events) navigation.events();
+                else window.location.assign('/events/voucher-hunt');
+              }}
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                activeNav === 'events'
+                  ? 'border-[#0A5C36] bg-[#0A5C36] !text-white shadow-xs'
+                  : 'border-[#0A5C36]/25 bg-emerald-50 text-[#0A5C36] hover:bg-emerald-100'
+              }`}
+            >
+              <Hand className={`w-3.5 h-3.5 ${activeNav === 'events' ? '!text-emerald-200' : 'text-[#0A5C36]'}`} />
+              <span>Săn Voucher</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('net108:open-ai-chat'));
+              }}
+              className="flex items-center gap-1.5 rounded-full bg-[#0A5C36] px-3 py-1 text-xs font-bold !text-white hover:bg-[#08492A] transition-colors cursor-pointer shadow-xs"
+            >
+              <Sparkles className="w-3.5 h-3.5 !text-emerald-200" />
+              <span>Chat với AI</span>
+            </button>
           </div>
         </div>
       </nav>
+
+      <VisualSearchModal
+        isOpen={isVisualSearchOpen}
+        onClose={() => setIsVisualSearchOpen(false)}
+        products={products}
+        onSelectProduct={(id, fallbackProd) => {
+          if (onSelectProduct && fallbackProd) {
+            onSelectProduct(fallbackProd);
+          } else {
+            window.history.pushState({}, '', `/product/${encodeURIComponent(id)}`);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          }
+        }}
+        onApplyQuery={(q) => {
+          if (q.trim()) triggerQuerySearch(q.trim());
+        }}
+      />
     </>
   );
 };
