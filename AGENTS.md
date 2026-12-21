@@ -8,7 +8,7 @@ Chào mừng AI Agent (Claude Code, Codex, Antigravity, Gemini). Đây là tài 
 
 **Agent mới nhận việc Commerce hoặc Lab 1:** Đọc [bản bàn giao cho Codex và Antigravity](docs/01-tong-quan/AI-COMMERCE-AGENT-HANDOFF.md) để tìm nguồn trạng thái, phần sở hữu và bước tiếp theo; kiểm tra lại bằng bảng tick và code hiện tại.
 
-**Phân công Commerce:** Antigravity sở hữu frontend (`F01–F08`); Codex sở hữu backend, AI service và Docker (`C00`, `C02–C15`, `C17`). Quyết định nghiệp vụ `C01` thuộc người phụ trách dự án; tích hợp và nghiệm thu `C16`, `C18` là việc chung. Dùng hợp đồng API trong checklist để bàn giao, không tự sửa phần sở hữu của agent còn lại.
+**Phân công Commerce:** Antigravity có quyền làm cả frontend (`F01–F08`) và backend (`C00`, `C02–C15`, `C17`); Codex cùng phối hợp backend, AI service và Docker. Quyết định nghiệp vụ `C01` thuộc người phụ trách dự án; tích hợp và nghiệm thu `C16`, `C18` là việc chung. Dùng hợp đồng API trong checklist để đồng bộ khi làm việc chung.
 
 **Theo dõi tiến độ Commerce:** Cập nhật ô tick theo mã việc nhỏ (`Cxx.y`, `Fxx.y`) trong [bảng công việc AI](docs/01-tong-quan/AI-COMMERCE-TASK-BOARD.md) khi có bằng chứng nghiệm thu. Đây là nơi duy nhất ghi trạng thái hoàn thành; mã cha chỉ xong khi mọi mã con và điều kiện cấp chức năng đều đạt.
 
@@ -72,6 +72,7 @@ Các kỹ năng đã được tích hợp sẵn tại `.agent/skills/`, `.claude
 - **`tdd` (Test-Driven Development)**: Viết test cho interface trước khi triển khai, kiểm thử biên (edge cases).
 - **`diagnosing-bugs`**: Phân tích lỗi 4 pha (Tái hiện -> Cô lập -> Xác định nguyên nhân gốc -> Vá & hồi quy).
 - **`code-review`**: Rà soát bảo mật (OWASP), hiệu năng, SQL injection, memory leak trước khi hoàn thành task.
+- **`security-audit`** *(Cloudflare Security Audit Skill)*: Kiểm toán bảo mật theo phương pháp source-first (Reconnaissance -> Coverage-Led Hunting -> Independent Candidate Validation -> Schema Report `report-schema.json` & `validate-findings.cjs`), rà soát trust boundary, auth/session/RBAC, AI/LLM prompt injection & tool guardrails, client-side XSS/open redirect và race condition.
 
 ### B. Thiết Kế Giao Diện, Động Lực Học & Thẩm Mỹ (Frontend Design Trinity & Apple Foundation)
 Áp dụng cho toàn bộ phần Frontend (`Chatbot-Frontend`, `Trello-Clone-Frontend`, `Desktop`, `Mobile`):
