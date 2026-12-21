@@ -11,10 +11,15 @@ import {
   Check,
   Plus,
   Eye,
+  Palette,
+  Upload,
+  Camera,
 } from 'lucide-react';
 import type { Product, Variant } from '../../types';
 import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
 import { getWishlist, toggleWishlist } from '../../wishlist';
+import { SKIN_TONE_PROFILES, type SkinToneKey } from '../../data/skinToneStyleEngine';
+import { SkinToneStyleModal } from './SkinToneStyleModal';
 
 interface FashionSectionViewProps {
   products?: Product[];
@@ -24,6 +29,8 @@ interface FashionSectionViewProps {
   onOpenTryOnStudio?: (product?: Product) => void;
   onOpenCart?: () => void;
   onOpenWishlist?: () => void;
+  onOpenSkinAdvisor?: (tone?: SkinToneKey) => void;
+  onOpenTryOn2D?: () => void;
   cartCount?: number;
   wishlistCount?: number;
 }
@@ -83,7 +90,19 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
   onSelectProduct,
   onAddToCart,
   onBackToHome,
+  onOpenSkinAdvisor,
+  onOpenTryOn2D,
 }) => {
+  const [internalSkinOpen, setInternalSkinOpen] = useState(false);
+  const [internalTone, setInternalTone] = useState<SkinToneKey | undefined>(undefined);
+  const openSkinModal = (tone?: SkinToneKey) => {
+    if (onOpenSkinAdvisor) {
+      onOpenSkinAdvisor(tone);
+      return;
+    }
+    setInternalTone(tone);
+    setInternalSkinOpen(true);
+  };
   const [activeCollectionTab, setActiveCollectionTab] = useState<CollectionTabKey>('women');
   const [activeSubCategory, setActiveSubCategory] = useState<SubCategoryKey>('all');
   const [selectedSizes, setSelectedSizes] = useState<SizeKey[]>([]);
@@ -491,7 +510,70 @@ export const FashionSectionView: React.FC<FashionSectionViewProps> = ({
       </section>
 
       {/* 3. MAIN 2-COLUMN CONTENT: LEFT SIDEBAR FILTERS + RIGHT 4-COLUMN PRODUCT GRID */}
-      <main className="mx-auto max-w-[1280px] px-4 sm:px-8 py-8 sm:py-10">
+      <main className="mx-auto max-w-[1280px] px-4 sm:px-8 py-8 sm:py-10 space-y-6">
+        {/* AI Skin-Tone & Self Photo Advisor Banner */}
+        <div className="rounded-2xl border border-[#DFCFBE] bg-gradient-to-r from-[#3A241B] via-[#513427] to-[#0A5C36] px-5 py-4 !text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+          <div className="space-y-1 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider !text-amber-200">
+              <Palette className="w-3 h-3" />
+              AI Personal Stylist · Theo Tông Da &amp; Hình Ảnh
+            </div>
+            <h2 className="font-serif text-lg sm:text-xl font-bold !text-white">
+              Chưa biết màu nào tôn da? Chọn tông da hoặc gửi ảnh bản thân lên
+            </h2>
+            <p className="text-xs !text-white/85">
+              Hệ thống tự đề xuất bảng màu hợp sắc da, màu nên tránh và phối set đồ vừa size sẵn có ngay trong bộ sưu tập.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 rounded-full bg-black/25 border border-white/15 px-2.5 py-1.5">
+              {(Object.keys(SKIN_TONE_PROFILES) as SkinToneKey[]).map((key) => {
+                const prof = SKIN_TONE_PROFILES[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    title={prof.label}
+                    aria-label={prof.label}
+                    onClick={() => openSkinModal(key)}
+                    className="h-6 w-6 rounded-full border-2 border-white/80 hover:scale-110 transition-transform cursor-pointer"
+                    style={{ backgroundColor: prof.sampleHex }}
+                  />
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => openSkinModal()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2 text-xs font-extrabold !text-[#2F1E16] shadow-xs cursor-pointer transition-colors"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Gửi ảnh / Chọn tông da</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenTryOn2D) onOpenTryOn2D();
+                else window.location.assign('/tryon-2d');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold !text-white shadow-xs cursor-pointer transition-colors"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Thử áo 2D AR</span>
+            </button>
+          </div>
+        </div>
+
+        <SkinToneStyleModal
+          isOpen={internalSkinOpen}
+          onClose={() => setInternalSkinOpen(false)}
+          products={products}
+          initialTone={internalTone}
+          onSelectProduct={onSelectProduct}
+          onAddToCart={(variant, qty, prod) => onAddToCart(variant, qty, prod)}
+        />
+
         <div className="flex flex-col lg:flex-row gap-8 xl:gap-10 items-start">
           {/* LEFT SIDEBAR (Categories, Size, Color, Price, Material — Unified Card Style) */}
           <aside className="w-full lg:w-[250px] shrink-0 rounded-2xl border border-[#E4D9C8] bg-[#FCF9F3] p-5 space-y-5 select-none shadow-2xs">
