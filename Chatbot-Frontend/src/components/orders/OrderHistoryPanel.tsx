@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, formatVnd } from '../../api';
+import { OrderProductSnapshotsView } from './OrderProductSnapshotsView';
 import type { Order } from '../../types';
 
 type Filter = 'all' | 'processing' | 'shipping' | 'delivered' | 'cancelled';
@@ -114,6 +115,7 @@ export function OrderHistoryPanel({ initialOrders, initialLoading, initialError,
                 </ol>
               </div>
               {detail.deliveryAddress && <p>Giao tới: {detail.deliveryAddress.recipientName}, {detail.deliveryAddress.addressLine}, {detail.deliveryAddress.district}, {detail.deliveryAddress.city}</p>}
+              <OrderProductSnapshotsView orderId={detail.id} scope="buyer" />
               {detail.lines?.map((line) => <p key={line.variantId}>{line.productName} · {line.variantName} × {line.quantity} — {formatVnd(line.unitPriceVnd * line.quantity)}</p>)}
               {detail.status === 'pending_payment' && (
                 <button type="button" onClick={() => void cancel(detail.id)} disabled={busy}
