@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Net108Khai — AI Native Commerce | Slide Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #0B2A1E;
+      --emerald: #0A5C36;
+      --emerald-soft: #E6F2EC;
+      --ivory: #F8F4EC;
+      --cream: #FFFDF8;
+      --gold: #C8963E;
+      --ink: #172B21;
+      --muted: #52675B;
+      --border: #E2DACB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #081E15;
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .deck-viewport {
+      width: min(96vw, 1280px);
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 88px);
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.45);
+      background: var(--ivory);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 48px 60px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--ivory);
+      animation: fadeIn 0.3s ease;
+    }
+    .slide.active { display: flex; }
+    .slide.dark {
+      background: radial-gradient(circle at 85% 20%, #154934 0%, #0B2A1E 55%, #071D14 100%);
+      color: #F8F4EC;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slide.dark .eyebrow { color: #F2C97D; }
+    h1, h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    h1 { font-size: clamp(40px, 4.6vw, 64px); font-weight: 800; }
+    h2 { font-size: clamp(28px, 3vw, 42px); font-weight: 700; color: var(--forest); }
+    .slide.dark h2 { color: #FFFDF8; }
+    .lead { font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 720px; }
+    .slide.dark .lead { color: rgba(248,244,236,0.82); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 6px 20px rgba(11,42,30,0.05);
+    }
+    .slide.dark .card {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.14);
+      color: #F8F4EC;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--forest);
+    }
+    .slide.dark .card h3 { color: #F2C97D; }
+    .card p, .card li { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+    .slide.dark .card p, .slide.dark .card li { color: rgba(248,244,236,0.85); }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .slide.dark .pill {
+      background: rgba(242,201,125,0.16);
+      color: #F2C97D;
+      border: 1px solid rgba(242,201,125,0.35);
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--emerald);
+      line-height: 1;
+    }
+    .slide.dark .stat-num { color: #F2C97D; }
+
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .arch-box {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--emerald);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .arch-box .step {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .arch-box h3 { font-size: 15px; color: var(--forest); }
+    .arch-box p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .slide.dark .slide-foot {
+      border-color: rgba(255,255,255,0.14);
+      color: rgba(248,244,236,0.65);
+    }
+
+    /* Controls Bar */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 8px 16px;
+      border-radius: 999px;
+      color: #F8F4EC;
+      backdrop-filter: blur(12px);
+    }
+    .controls button {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .controls button:hover { background: var(--emerald); }
+    .controls .counter { font-size: 13px; font-weight: 700; min-width: 64px; text-align: center; }
+
+    @media print {
+      body { background: #fff; height: auto; overflow: visible; display: block; }
+      .controls { display: none !important; }
+      .deck-viewport { width: 100%; max-height: none; aspect-ratio: auto; box-shadow: none; border-radius: 0; }
+      .slide { position: relative; display: flex !important; width: 100%; height: 100vh; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide dark active">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="pill">NET108 · ĐỒ ÁN THƯƠNG MẠI ĐIỆN TỬ THẾ HỆ MỚI</span>
+        <span style="font-size:13px; opacity:.75;">Năm học 2026</span>
+      </div>
+      <div style="margin:auto 0; max-width:860px;">
+        <div class="eyebrow" style="margin-bottom:14px;">AI NATIVE COMMERCE · 3D 360° · READING STUDIO</div>
+        <h1>Net108Khai<br /><span style="color:#F2C97D; font-style:italic;">Mua sắm thông minh cùng AI & 3D</span></h1>
+        <p class="lead" style="margin-top:20px;">
+          Sàn thương mại điện tử đa ngành hàng (Thời trang, Văn phòng phẩm, Quà tặng cá nhân hóa, Sách 3D) tích hợp Trợ lý Gemini, xem sản phẩm 3D `.glb` trực tiếp trên trình duyệt và hệ thống quản trị Back Office toàn diện.
+        </p>
+        <div style="display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;">
+          <span class="pill">React 19 + TypeScript</span>
+          <span class="pill">.NET 10 Minimal API + SQL Server</span>
+          <span class="pill">Google Gemini 3.5 Flash Lite</span>
+          <span class="pill">Three.js / Model Viewer 3D</span>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai Ecosystem</span>
+        <span>Slide 01 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM & SOLUTION -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">01 · BÀI TOÁN & GIẢI PHÁP</div>
+        <h2 style="margin-top:8px;">Vì sao cần AI Native Commerce + 3D?</h2>
+      </div>
+      <div class="grid-2" style="margin:auto 0;">
+        <div class="card">
+          <h3>Hạn chế của TMĐT truyền thống</h3>
+          <ul>
+            <li>Khách hàng chỉ xem được ảnh tĩnh 2D, khó hình dung chất liệu và kiểu dáng thực tế.</li>
+            <li>Tìm kiếm theo từ khóa cứng nhắc, không tư vấn được theo ngân sách hay nhu cầu (VD: "set đồ đi chơi dưới 2 triệu").</li>
+            <li>Quản trị viên phải kiểm tra thủ công nhiều bảng để biết tồn kho sắp hết hay tình hình đơn hàng.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: var(--emerald); background: #F2F9F5;">
+          <h3>Giải pháp của Net108Khai</h3>
+          <ul>
+            <li><strong>Trải nghiệm 3D 360° thực tế:</strong> Xoay, phóng to mô hình `.glb` cho bút gel, văn phòng phẩm, quà tặng và kệ sách 3D lật trang.</li>
+            <li><strong>Trợ lý mua sắm AI (Gemini):</strong> Hiểu ngôn ngữ tự nhiên tiếng Việt, gợi ý thẻ sản phẩm kèm ảnh, giá VNĐ và nút <em>Mua ngay</em>.</li>
+            <li><strong>AI Copilot cho Admin:</strong> Tra cứu tồn kho, đơn hàng, nguồn tri thức ngay trong khung chat quản trị.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · Bài toán & Giải pháp</span>
+        <span>Slide 02 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARCHITECTURE -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">02 · KIẾN TRÚC HỆ THỐNG</div>
+        <h2 style="margin-top:8px;">Kiến trúc 4 tầng hiện đại & bảo mật</h2>
+      </div>
+      <div class="arch-flow" style="margin:auto 0;">
+        <div class="arch-box">
+          <span class="step">Tầng 1 · Frontend</span>
+          <h3>React 19 + Vite + Tailwind</h3>
+          <p>Storefront đa chủ đề, 3D Model Viewer (`.glb`), Kệ sách 3D lật trang, Chat AI nổi & Back Office Admin/Seller.</p>
+        </div>
+        <div class="arch-box">
+          <span class="step">Tầng 2 · Core API</span>
+          <h3>ASP.NET Core .NET 10</h3>
+          <p>Minimal API chuẩn REST `/api/v1/*`, phân quyền RBAC, Rate Limiting, Telemetry & kiểm soát đơn hàng/kho.</p>
+        </div>
+        <div class="arch-box">
+          <span class="step">Tầng 3 · Cơ sở dữ liệu</span>
+          <h3>SQL Server + EF Core</h3>
+          <p>Code First Migrations, lưu trữ Products, Variants, InventoryLots, Orders, Advertisements, Knowledge & Identity.</p>
+        </div>
+        <div class="arch-box">
+          <span class="step">Tầng 4 · Dịch vụ ngoài</span>
+          <h3>Gemini · OAuth · SMTP</h3>
+          <p>Google Gemini 3.5 Flash Lite, đăng nhập Google & Facebook OAuth, gửi mã OTP thật qua Gmail SMTP.</p>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · Kiến trúc hệ thống</span>
+        <span>Slide 03 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: 4 CATEGORIES -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">03 · TRẢI NGHIỆM MUA SẮM</div>
+        <h2 style="margin-top:8px;">4 Ngành hàng với bản sắc thiết kế riêng</h2>
+      </div>
+      <div class="grid-4" style="margin:auto 0;">
+        <div class="card">
+          <span class="pill">1. Thời trang</span>
+          <h3 style="margin-top:12px;">Mimosa Joy</h3>
+          <p>Tông kem ấm & nâu đất, hỗ trợ xem 3D áo thời trang và bộ lọc phong cách, màu sắc, kích cỡ.</p>
+        </div>
+        <div class="card">
+          <span class="pill">2. Văn phòng phẩm</span>
+          <h3 style="margin-top:12px;">Seabreeze Studio</h3>
+          <p>Tông xanh biển & cát ấm, tích hợp bộ 3 bút gel pastel 3D và 7 mô hình Ocean Stationery `.glb`.</p>
+        </div>
+        <div class="card">
+          <span class="pill">3. Quà tặng</span>
+          <h3 style="margin-top:12px;">Balloon & Bloom</h3>
+          <p>8 sản phẩm cá nhân hóa khắc tên/thêu tên kèm mô hình 3D riêng: cốc sứ, hộp quà, túi tote, khung ảnh…</p>
+        </div>
+        <div class="card">
+          <span class="pill">4. Sách & Đọc 3D</span>
+          <h3 style="margin-top:12px;">Thư viện Net108Khai</h3>
+          <p>Kệ sách 3D lật trang sống động, nhạc nền piano, đọc mẫu trực tuyến và chuyển nhanh sang mua sách giấy.</p>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · 4 Ngành hàng chủ lực</span>
+        <span>Slide 04 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 3D SHOWCASE -->
+    <section class="slide dark">
+      <div>
+        <div class="eyebrow">04 · ĐIỂM NHẤN CÔNG NGHỆ</div>
+        <h2 style="margin-top:8px;">Trải nghiệm 3D 360° trực tiếp trên web</h2>
+      </div>
+      <div class="grid-3" style="margin:auto 0;">
+        <div class="card">
+          <div class="stat-num">18+</div>
+          <h3 style="margin-top:10px;">Mô hình 3D `.glb` thực tế</h3>
+          <p>Chuyển đổi màu sắc trực tiếp trên trang chi tiết sản phẩm (Xanh pastel / Kem ngà / Hồng đào) và phòng xem 3D Studio.</p>
+        </div>
+        <div class="card">
+          <div class="stat-num">360°</div>
+          <h3 style="margin-top:10px;">Xoay & Zoom mượt mà</h3>
+          <p>Hỗ trợ kéo chuột xoay 360°, phóng to chi tiết, chuyển đổi linh hoạt giữa chế độ xem 3D và ảnh chụp sản phẩm.</p>
+        </div>
+        <div class="card">
+          <div class="stat-num">24+</div>
+          <h3 style="margin-top:10px;">Đầu sách trên Kệ Sách 3D</h3>
+          <p>Đồng bộ danh mục sách, lật trang 3D, mục lục thông minh và cho phép người dùng tải lên sách cá nhân (.txt/.pdf/.epub).</p>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · 3D Interactive Showcase</span>
+        <span>Slide 05 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: AI COPILOT -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">05 · TRÍ TUỆ NHÂN TẠO (GEMINI)</div>
+        <h2 style="margin-top:8px;">Hai trợ lý AI chuyên biệt cho Khách hàng & Admin</h2>
+      </div>
+      <div class="grid-2" style="margin:auto 0;">
+        <div class="card">
+          <span class="pill">Dành cho Khách hàng</span>
+          <h3 style="margin-top:12px;">Trợ lý mua sắm AI (Storefront Chat)</h3>
+          <ul>
+            <li>Nút <strong>Chat với AI</strong> ngay trên thanh menu và góc dưới phải mọi trang.</li>
+            <li>Kết nối <strong>Gemini 3.5 Flash Lite</strong> với dữ liệu danh mục sản phẩm thực.</li>
+            <li>Tự động hiển thị <strong>thẻ sản phẩm kèm ảnh, giá VNĐ và nút Mua ngay</strong> dẫn thẳng tới trang sản phẩm.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill">Dành cho Quản trị viên</span>
+          <h3 style="margin-top:12px;">Admin Copilot & Nguồn tri thức AI</h3>
+          <ul>
+            <li>Tích hợp ngay trong mục <strong>Trợ lý AI & Tri thức</strong> của Back Office.</li>
+            <li>Trả lời tức thì kèm thẻ số liệu thực: tổng sản phẩm, SKU tồn thấp, đơn hàng, doanh thu.</li>
+            <li>Hỗ trợ duyệt/thu hồi nguồn tri thức AI và xác nhận thao tác quản trị.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · Google Gemini Integration</span>
+        <span>Slide 06 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: BACK OFFICE -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">06 · QUẢN TRỊ VẬN HÀNH</div>
+        <h2 style="margin-top:8px;">Back Office Admin & Cổng Người bán</h2>
+      </div>
+      <div class="grid-3" style="margin:auto 0;">
+        <div class="card">
+          <h3>Phân quyền RBAC chặt chẽ</h3>
+          <p>Quản lý tài khoản, khóa/mở khóa và cấp vai trò chi tiết: <strong>Admin</strong>, <strong>CatalogManager</strong>, <strong>InventoryManager</strong>, <strong>SupportAgent</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Quản lý Quảng cáo Trái / Phải</h3>
+          <p>4 thẻ KPI tổng quan, xem trước trực quan 2 vị trí Rail Trái/Phải ngoài cửa hàng, kiểm soát lịch chạy theo giờ Việt Nam (GMT+7).</p>
+        </div>
+        <div class="card">
+          <h3>Cổng Người bán (Seller Portal)</h3>
+          <p>Theo dõi sản phẩm, tồn kho SKU, xử lý đơn hàng, quản lý sách đọc mẫu, tri thức AI và hàng đợi hỗ trợ khách hàng.</p>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · Back Office & Seller Portal</span>
+        <span>Slide 07 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: AUTH & SECURITY -->
+    <section class="slide">
+      <div>
+        <div class="eyebrow">07 · BẢO MẬT & XÁC THỰC</div>
+        <h2 style="margin-top:8px;">Đăng nhập đa phương thức & Bảo mật dữ liệu</h2>
+      </div>
+      <div class="grid-2" style="margin:auto 0;">
+        <div class="card">
+          <h3>Xác thực người dùng hoàn chỉnh</h3>
+          <ul>
+            <li>Đăng ký tài khoản mới + gửi <strong>mã xác thực OTP thật qua Gmail SMTP</strong>.</li>
+            <li>Đăng nhập một chạm bằng <strong>Google OAuth</strong> và <strong>Facebook OAuth</strong> (hỗ trợ tự động liên kết tài khoản trùng email).</li>
+            <li>Quên mật khẩu & đặt lại mật khẩu an toàn qua mã xác thực.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Nguyên tắc bảo mật hệ thống</h3>
+          <ul>
+            <li>Toàn bộ API Key (Gemini, Google, Facebook, Gmail App Password) lưu trong <strong>dotnet user-secrets</strong>, tuyệt đối không commit lên Git.</li>
+            <li>Áp dụng <strong>Rate Limiting</strong> cho API AI và xác thực, chống spam request.</li>
+            <li>Tách biệt quyền truy cập giữa Khách hàng, Nhân sự vận hành và Quản trị viên.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · Auth & Security</span>
+        <span>Slide 08 / 09</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: LIVE DEMO CHECKLIST -->
+    <section class="slide dark">
+      <div class="eyebrow">08 · KỊCH BẢN DEMO TRỰC TIẾP</div>
+      <div style="margin:auto 0;">
+        <h2 style="margin-bottom:24px;">5 bước trải nghiệm nhanh trên <span style="color:#F2C97D;">localhost:3000</span></h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Trang chủ & Tìm kiếm</h3>
+            <p>Khám phá 4 ngành hàng, thử tìm kiếm trực tiếp trên thanh header và xem quảng cáo 2 bên rail.</p>
+          </div>
+          <div class="card">
+            <h3>2. Xem sản phẩm 3D 360°</h3>
+            <p>Mở Bút gel (`sb-02`) đổi 3 màu 3D, xem Khay Ocean (`sb-06`), Hộp quà 3D (`bb-06`) và Kệ Sách 3D.</p>
+          </div>
+          <div class="card">
+            <h3>3. Chat AI & Back Office</h3>
+            <p>Bấm <strong>Chat với AI</strong> gợi ý sản phẩm kèm nút Mua ngay, sau đó vào <strong>Admin / Cổng Seller</strong> xem KPI & AI Copilot.</p>
+          </div>
+        </div>
+        <div style="margin-top:32px; text-align:center;">
+          <h1 style="font-size:40px; color:#F2C97D;">Cảm ơn Thầy/Cô và các bạn đã lắng nghe!</h1>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Net108Khai · AI Native Commerce</span>
+        <span>Slide 09 / 09</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button type="button" onclick="step(-1)">← Trước</button>
+    <span class="counter" id="counter">1 / 9</span>
+    <button type="button" onclick="step(1)">Tiếp →</button>
+    <button type="button" onclick="toggleFs()">Toàn màn hình (F)</button>
+    <button type="button" onclick="window.print()">Xuất PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let idx = 0;
+
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function step(d) { show(idx + d); }
+    function toggleFs() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      else if (e.key.toLowerCase() === 'f') toggleFs();
+    });
+  </script>
+</body>
+</html>
