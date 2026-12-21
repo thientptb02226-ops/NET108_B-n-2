@@ -222,3 +222,11 @@ Các thư mục `Trello-Clone-*` và `Chatbot-Frontend` là khung trống khi b�
 5. Mục tiêu tải, SLO, RPO/RTO và hệ thống quản trị hiện có cần tích hợp?
 
 Các câu trả lời này sẽ thay đổi hợp đồng API và mô hình dữ liệu của giai đoạn 1–3; bản demo giai đoạn 0 vẫn chạy độc lập.
+
+## Phạm vi demo ngày 04/12/2026
+
+Ngày 03/12/2026, chủ dự án ưu tiên CRUD, tìm kiếm, mua hàng và quảng cáo; AI chỉ trình diễn phần đã chạy được. Đây là bản demo nội bộ, không tự chấp nhận các cổng Waterfall hoặc phát hành bán hàng thật.
+
+CRUD bổ sung xóa mềm sản phẩm (không xóa lịch sử đơn/tồn), ảnh sản phẩm và sửa tên/giá/trạng thái biến thể. Quảng cáo có hai vị trí trái/phải; Admin quản lý nội dung, người thuê/liên hệ, thời gian, phí hợp đồng VNĐ, bật/tắt và xóa mềm. Mỗi vị trí tối đa một hợp đồng enabled trong một thời điểm; phí chỉ được ghi nhận, chưa có thu tiền hoặc mạng quảng cáo bên ngoài. Nội dung công khai không có liên hệ/phí thuê; bên thuê không tự đăng qua tài khoản thường trong phạm vi này. Giới hạn đó giữ quyền duyệt và đăng ở Admin.
+
+Contract, màn hình và kịch bản bàn giao trong [lệnh cho Antigravity](../01-tong-quan/COMMERCE-DEMO-ANTIGRAVITY.md). Đối chiếu trạng thái ở bảng công việc. Các ý tưởng so sánh xuyên sàn, tự mua theo lịch, dự báo/định giá tự động, quản trị bằng hội thoại và tự chạy ngân sách marketing chưa thuộc phạm vi demo đã chốt.

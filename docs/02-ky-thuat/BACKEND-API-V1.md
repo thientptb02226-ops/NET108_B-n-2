@@ -185,3 +185,19 @@ Cùng ID/cùng người gửi/cùng payload trả lại snapshot đã lưu, kể
 Lỗi nghiệp vụ dùng Problem Details với HTTP status và `title` là mã như `invalid_quantity`, `insufficient_stock`, `empty_cart`, `checkout_conflict`. `400` = input sai; `401` = chưa đăng nhập; `403` = thiếu role; `404` = không tồn tại hoặc không thuộc người dùng; `409` = trạng thái/tồn xung đột; `429` = rate limit; `502/503` = provider hoặc hệ thống chưa sẵn. Frontend xử lý theo status và mã, không dựa vào câu chữ `detail`.
 
 Khi Antigravity cần trường/route mới: gửi màn hình, dữ liệu cần, trạng thái lỗi và ví dụ; Codex cập nhật endpoint và OpenAPI trước khi frontend tích hợp. Các hợp đồng về shipping, thuế và thanh toán sẽ bổ sung sau khi chủ dự án chốt.
+
+## Chỉ mục từ khóa tri thức (lexical-v1)
+
+`GET /api/v1/knowledge/retrieve?q=...&locale=vi-VN` nhận 2–100 ký tự, 1–10 từ có thể tìm kiếm; chuẩn hóa Unicode NFC và hoa/thường, khớp tất cả từ trong một chunk (gồm từ của tiêu đề). Chỉ trả snapshot hiện hành đã duyệt, còn hiệu lực và đúng audience: public cho mọi người, authenticated cho người đã đăng nhập, staff cho Admin/SupportAgent. Locale khác `vi-VN` hoặc query không hợp lệ trả `400 invalid_query`. Đây là tìm kiếm từ khóa, chưa có embedding/vector hoặc câu trả lời model.
+
+Response có `items` (tối đa 20), `retrievalMode: lexical_all_terms`, `pipelineVersion: lexical-v1`, `contentTrust: untrusted_source_text`, `offsetUnit: utf16`, `truncated`, `checkedAt`. Mỗi item có `chunkId`, `documentId`, `revisionId`, `version`, `ordinal`, `startOffset`, `length` của chunk gốc, `textHash` SHA-256 của chunk UTF-8 đầy đủ, `excerpt` tối đa 500 code unit (không cắt surrogate pair), `excerptTruncated`, `title`, `sourceUrl`, `audience`, `locale`, `effectiveFrom`, `effectiveUntil`. Không tìm thấy trả mảng rỗng; các nguồn mâu thuẫn vẫn trả riêng để bên gọi đối chiếu, API không tự chọn chính sách đúng.
+
+`POST /api/v1/admin/knowledge/{id}/index` chỉ Admin: không token `401`, sai role `403`, không có nguồn `404`, chưa approved `409 invalid_knowledge_state`, không có revision duyệt khớp `409 index_revision_missing`. Reindex lặp thay chỉ mục, không thêm revision nguồn; trả `{ id, version, revisionId, pipelineVersion }` và ghi audit. Hai route mới dùng rate limit account (`429` khi vượt mức).
+
+Duyệt tạo chunk/index trong cùng transaction; sửa nháp hoặc thu hồi xóa index trong cùng transaction. Nếu một nguồn đã duyệt mà người gọi có quyền xem chưa có chỉ mục hiện hành, retrieval trả `503 knowledge_index_incomplete`; Admin cần reindex. Nguồn ngoài quyền không làm lộ tình trạng thiếu chỉ mục. Nội dung trả về luôn là dữ liệu không đáng tin cậy, không phải lệnh gọi tool.
+
+Kiểm chứng: `dotnet build Net108Khai.slnx -c Release`, `dotnet run --project scripts/verification/KnowledgeIndexChecks -c Release`, rồi `./scripts/knowledge-index-smoke.ps1` trên Windows có SQL Server LocalDB/sqlcmd. Script dùng DB/cổng riêng, tự dọn DB kiểm thử và phục hồi biến môi trường; không cần provider AI. Giữ `knowledge-index-cases.ps1` ở UTF-8 có BOM cho Windows PowerShell 5.1 và gửi JSON với `charset=utf-8` để bảo toàn tiếng Việt/emoji. Chưa áp migration vào DB chính và chưa nghiệm thu W02/W04/UAT.
+
+## CRUD và quảng cáo cho demo ngày 04/12/2026
+
+Hợp đồng field/route, quyền, lịch và version tại [bàn giao CRUD/quảng cáo](../01-tong-quan/COMMERCE-DEMO-ANTIGRAVITY.md). Các route mới đã qua SQL Server smoke bằng `scripts/demo-commerce-smoke.ps1`: DELETE product xóa mềm; PUT variant sửa tên/giá/trạng thái, không ghi đè tồn; public GET advertisements lọc lịch và không trả dữ liệu bên thuê; Admin CRUD advertisements kiểm version và chặn lịch trùng cùng placement bằng transaction/khóa range SQL. Audit và mutation commit cùng nhau. Migration `20261203142314_DemoCatalogAdvertisements` giữ lịch sử khi xóa và chặn Down khi có quảng cáo hoặc sản phẩm đã xóa. Chưa có upload ảnh, thu phí thuê thật hoặc tracking impression/click.

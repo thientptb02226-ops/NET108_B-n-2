@@ -1,3 +1,4 @@
+import { ProductMediaFields } from "./ProductMediaFields";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
     Activity,
@@ -23,6 +24,7 @@ import {
     LayoutDashboard,
     Loader2,
     LogOut,
+    Megaphone,
     Package,
     PenTool,
     QrCode,
@@ -103,6 +105,7 @@ const nav: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "warehouses", label: "Nghiệp vụ kho", icon: Warehouse },
     { id: "sellers", label: "Người bán & Gian hàng", icon: Store },
     { id: "support", label: "Đổi trả & CSKH", icon: Headphones },
+    { id: "advertisements", label: "Quảng cáo", icon: Megaphone },
     { id: "knowledge", label: "Trợ lý AI & Tri thức", icon: Sparkles },
     { id: "reports", label: "Báo cáo & Phân tích", icon: BarChart3 },
     { id: "settings", label: "Quản trị hệ thống", icon: Settings2 },
@@ -188,6 +191,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         priceVnd: string;
         stock: string;
         category: NonNullable<Product["category"]>;
+        imageUrl: string;
         model3dUrl: string;
         sellerId: string;
     }>({
@@ -198,6 +202,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         priceVnd: "",
         stock: "20",
         category: "fashion",
+        imageUrl: "",
         model3dUrl: "",
         sellerId: "",
     });
@@ -206,8 +211,10 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         name: string;
         description: string;
         category?: Product["category"];
+        imageUrl: string;
         model3dUrl: string;
     } | null>(null);
+    const [mediaBusy, setMediaBusy] = useState(false);
     const [showCreateProduct, setShowCreateProduct] = useState(false);
     const [selectedProductId, setSelectedProductId] = useState("");
 
@@ -295,6 +302,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
 
     const createProduct = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (mediaBusy) return;
         const price = Number(newProduct.priceVnd);
         const stock = Number(newProduct.stock);
         if (!Number.isSafeInteger(price) || price <= 0 || !Number.isSafeInteger(stock) || stock < 0) {
@@ -309,6 +317,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 name: newProduct.name.trim(),
                 description: newProduct.description.trim(),
                 category: newProduct.category,
+                imageUrl: newProduct.imageUrl.trim() || null,
                 model3dUrl: newProduct.model3dUrl.trim() || null,
                 sellerId: newProduct.sellerId || null,
                 variants: [{ sku: newProduct.sku.trim(), name: newProduct.variantName.trim(), priceVnd: price, stock }],
@@ -324,6 +333,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 priceVnd: "",
                 stock: "20",
                 category: newProduct.category,
+                imageUrl: "",
                 model3dUrl: "",
                 sellerId: newProduct.sellerId,
             });
@@ -337,7 +347,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
 
     const updateProduct = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!editingProduct) return;
+        if (!editingProduct || mediaBusy) return;
         if (!editingProduct.name.trim() || !editingProduct.description.trim()) {
             setError("Tên và mô tả sản phẩm không được để trống.");
             return;
@@ -348,6 +358,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 name: editingProduct.name.trim(),
                 description: editingProduct.description.trim(),
                 category: editingProduct.category || undefined,
+                imageUrl: editingProduct.imageUrl.trim(),
                 model3dUrl: editingProduct.model3dUrl.trim(),
             });
             await loadProducts(search, page);
@@ -361,6 +372,8 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         }
     };
 
+    const [deleteProductTarget, setDeleteProductTarget] = useState<Product | null>(null);
+
     const removeOrHideProduct = async (product: Product) => {
         setBusyId(product.id);
         try {
@@ -369,6 +382,25 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
             setNotice(`Đã ẩn mặt hàng "${product.name}" khỏi cửa hàng.`);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Không ẩn được sản phẩm.");
+        } finally {
+            setBusyId("");
+        }
+    };
+
+    const confirmDeleteProduct = async () => {
+        if (!deleteProductTarget) return;
+        setBusyId(deleteProductTarget.id);
+        setError("");
+        try {
+            await api.deleteAdminProduct(deleteProductTarget.id);
+            const nextPage = products.length <= 1 && page > 1 ? page - 1 : page;
+            setPage(nextPage);
+            await loadProducts(search, nextPage);
+            await loadOverview();
+            setNotice(`Đã xóa mềm sản phẩm "${deleteProductTarget.name}" (lịch sử đơn hàng cũ vẫn được giữ nguyên).`);
+            setDeleteProductTarget(null);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không thể xóa sản phẩm.");
         } finally {
             setBusyId("");
         }
@@ -1104,16 +1136,12 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                 className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
                                             />
                                         </label>
-                                        <label className="grid gap-1 text-xs font-semibold sm:col-span-2">
-                                            Đường dẫn mô hình 3D (.glb) khi xem sản phẩm / xem sách (tùy chọn)
-                                            <input
-                                                maxLength={500}
-                                                value={newProduct.model3dUrl}
-                                                onChange={(event) => setNewProduct({ ...newProduct, model3dUrl: event.target.value })}
-                                                placeholder="/assets/models/ten-san-pham.glb"
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            />
-                                        </label>
+                                        <div className="sm:col-span-2">
+                                            <ProductMediaFields key="new-product-media" imageUrl={newProduct.imageUrl} model3dUrl={newProduct.model3dUrl}
+                                                onImageChange={url => setNewProduct(previous => ({ ...previous, imageUrl: url }))}
+                                                onModelChange={url => setNewProduct(previous => ({ ...previous, model3dUrl: url }))}
+                                                onBusyChange={setMediaBusy} />
+                                        </div>
                                         <label className="grid gap-1 text-xs font-semibold sm:col-span-2">
                                             Mô tả chi tiết sản phẩm *
                                             <textarea
@@ -1128,7 +1156,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                         </label>
                                         <div className="sm:col-span-2 flex gap-2.5">
                                             <button
-                                                disabled={busyId === "create"}
+                                                disabled={busyId === "create" || mediaBusy}
                                                 className="min-h-10 rounded-xl bg-[#0D4A2E] px-5 text-xs font-semibold text-white hover:bg-[#093822] disabled:opacity-50 cursor-pointer"
                                             >
                                                 {busyId === "create" ? "Đang lưu…" : "Lưu & Xuất bản sản phẩm"}
@@ -1185,8 +1213,14 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                             />
                                         </label>
                                     </div>
+                                    <div className="mt-4">
+                                        <ProductMediaFields key={editingProduct.id} imageUrl={editingProduct.imageUrl} model3dUrl={editingProduct.model3dUrl}
+                                            onImageChange={url => setEditingProduct(previous => previous ? { ...previous, imageUrl: url } : null)}
+                                            onModelChange={url => setEditingProduct(previous => previous ? { ...previous, model3dUrl: url } : null)}
+                                            onBusyChange={setMediaBusy} />
+                                    </div>
                                     <div className="mt-4 flex gap-2">
-                                        <button disabled={busyId === editingProduct.id} className="min-h-10 rounded-xl bg-[#0D4A2E] px-5 text-xs font-semibold text-white cursor-pointer">
+                                        <button disabled={busyId === editingProduct.id || mediaBusy} className="min-h-10 rounded-xl bg-[#0D4A2E] px-5 text-xs font-semibold text-white cursor-pointer">
                                             Lưu thay đổi
                                         </button>
                                         <button type="button" onClick={() => setEditingProduct(null)} className="min-h-10 rounded-xl border border-[#D4DDD0] px-4 text-xs font-medium cursor-pointer">
@@ -1245,6 +1279,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                                         name: product.name,
                                                                         description: product.description,
                                                                         category: product.category,
+                                                                        imageUrl: product.imageUrl ?? "",
                                                                         model3dUrl: product.model3dUrl ?? "",
                                                                     });
                                                                 }}
@@ -1258,9 +1293,19 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                                     e.stopPropagation();
                                                                     void removeOrHideProduct(product);
                                                                 }}
-                                                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50 cursor-pointer"
                                                             >
                                                                 Ẩn
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setDeleteProductTarget(product);
+                                                                }}
+                                                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                                            >
+                                                                Xóa
                                                             </button>
                                                         </td>
                                                     </tr>
@@ -1389,6 +1434,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                             name: selectedProduct.name,
                                                             description: selectedProduct.description,
                                                             category: selectedProduct.category,
+                                                            imageUrl: selectedProduct.imageUrl ?? "",
                                                             model3dUrl: selectedProduct.model3dUrl ?? "",
                                                         })
                                                     }
@@ -1443,6 +1489,34 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         )}
                 </main>
             </div>
+
+            {deleteProductTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+                    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+                        <h3 className="text-base font-bold text-slate-900">Xác nhận xóa mềm sản phẩm</h3>
+                        <p className="mt-2 text-sm text-slate-600">
+                            Sản phẩm "{deleteProductTarget.name}" sẽ bị xóa mềm khỏi danh mục và không thể xuất bản lại. Lịch sử đơn hàng cũ vẫn được giữ nguyên.
+                        </p>
+                        <div className="mt-5 flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setDeleteProductTarget(null)}
+                                className="min-h-[40px] rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                                Hủy
+                            </button>
+                            <button
+                                type="button"
+                                disabled={busyId !== ""}
+                                onClick={() => void confirmDeleteProduct()}
+                                className="min-h-[40px] rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                            >
+                                {busyId ? "Đang xóa..." : "Xác nhận xóa"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

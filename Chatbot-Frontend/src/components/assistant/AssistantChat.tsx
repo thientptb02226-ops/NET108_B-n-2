@@ -91,10 +91,15 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
     }
   };
 
+  const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+
   const handleConfirmAction = async (msgId: string, actionId: string, token: string) => {
+    if (actionBusyId) return;
+    setActionBusyId(actionId);
     try {
       const result = await api.confirmAgentAction(actionId, token);
-      if (!result.success) throw new Error(result.resultSummary || 'Hành động chưa được xác nhận.');
+      const ok = result.success === true || result.status === 'confirmed' || Boolean(result.id);
+      if (!ok) throw new Error(result.resultSummary || 'Hành động chưa được xác nhận.');
       setMessages(prev => prev.map(m => {
         if (m.id === msgId && m.proposedAction) {
           return {
@@ -109,6 +114,32 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
       }));
     } catch (err) {
       setHandoffNotice(err instanceof Error ? err.message : 'Không xác nhận được hành động.');
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleRejectAction = async (msgId: string, actionId: string) => {
+    if (actionBusyId) return;
+    setActionBusyId(actionId);
+    try {
+      await api.rejectAgentAction(actionId);
+      setMessages(prev => prev.map(m => {
+        if (m.id === msgId && m.proposedAction) {
+          return {
+            ...m,
+            proposedAction: {
+              ...m.proposedAction,
+              status: 'cancelled'
+            }
+          };
+        }
+        return m;
+      }));
+    } catch (err) {
+      setHandoffNotice(err instanceof Error ? err.message : 'Không thể từ chối hành động.');
+    } finally {
+      setActionBusyId(null);
     }
   };
 
@@ -229,14 +260,31 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
                   <p className="text-[11px] text-amber-800">{msg.proposedAction.summary}</p>
                   
                   {msg.proposedAction.status === 'pending' ? (
-                    <div className="pt-1 flex items-center justify-between">
+                    <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[10px] text-amber-700 font-mono">Hết hạn trong 5 phút</span>
-                      <button
-                        onClick={() => handleConfirmAction(msg.id, msg.proposedAction!.actionId, msg.proposedAction!.confirmationToken)}
-                        className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors"
-                      >
-                        Đồng ý thực hiện
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={actionBusyId === msg.proposedAction.actionId}
+                          onClick={() => void handleRejectAction(msg.id, msg.proposedAction!.actionId)}
+                          className="px-2.5 py-1 border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+                        >
+                          Từ chối
+                        </button>
+                        <button
+                          type="button"
+                          disabled={actionBusyId === msg.proposedAction.actionId}
+                          onClick={() => void handleConfirmAction(msg.id, msg.proposedAction!.actionId, msg.proposedAction!.confirmationToken)}
+                          className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+                        >
+                          {actionBusyId === msg.proposedAction.actionId ? 'Đang xử lý...' : 'Đồng ý thực hiện'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : msg.proposedAction.status === 'cancelled' ? (
+                    <div className="inline-flex items-center gap-1 text-rose-700 font-semibold text-[11px] bg-rose-100 px-2.5 py-0.5 rounded-md">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      Đã từ chối — Không thực thi tác vụ
                     </div>
                   ) : (
                     <div className="inline-flex items-center gap-1 text-emerald-700 font-semibold text-[11px] bg-emerald-100 px-2.5 py-0.5 rounded-md">

@@ -1,0 +1,3515 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2026-12-04",
+  "products": [
+    {
+      "productId": "mimosa-01",
+      "name": "Puff-Sleeve Blouse (Áo Blouse Tay Phồng Kem Mimosa)",
+      "category": "fashion",
+      "kind": "blouse",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-BLOUSE-S",
+        "MJ-BLOUSE-M",
+        "MJ-BLOUSE-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-01-s",
+          "variantId": "v-mim-01-s",
+          "sku": "MJ-BLOUSE-S",
+          "name": "Kem Ấm (Cream) · Size S",
+          "src": "/assets/store-models/models/mimosa-01-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-01-1.png",
+          "sha256": "a9a4f7a08ad6ec16786d6744f70b76bb48027dec336640be132d041763903df7"
+        },
+        {
+          "id": "v-mim-01-m",
+          "variantId": "v-mim-01-m",
+          "sku": "MJ-BLOUSE-M",
+          "name": "Nâu Caramel · Size M",
+          "src": "/assets/store-models/models/mimosa-01-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-01-2.png",
+          "sha256": "ccbfd56b995cb380873282bc859d4613dcc4128478d960f01c2db9b0e49a8eb0"
+        },
+        {
+          "id": "v-mim-01-l",
+          "variantId": "v-mim-01-l",
+          "sku": "MJ-BLOUSE-L",
+          "name": "Xanh Olive · Size L",
+          "src": "/assets/store-models/models/mimosa-01-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-01-3.png",
+          "sha256": "c99c88efec3d76074bad2192b25f745d96ca4339500304484d361b508ef63633"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-02",
+      "name": "Tailored Blazer (Áo Khoác Blazer Nâu Caramel Chuẩn Phom)",
+      "category": "fashion",
+      "kind": "blazer",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-BLAZER-S",
+        "MJ-BLAZER-M",
+        "MJ-BLAZER-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-02-s",
+          "variantId": "v-mim-02-s",
+          "sku": "MJ-BLAZER-S",
+          "name": "Nâu Caramel · Size S",
+          "src": "/assets/store-models/models/mimosa-02-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-02-1.png",
+          "sha256": "f3762424ac5a5985fd3da77b73d8555cc3ac6784086398d81851d5436e7cb003"
+        },
+        {
+          "id": "v-mim-02-m",
+          "variantId": "v-mim-02-m",
+          "sku": "MJ-BLAZER-M",
+          "name": "Nâu Espresso · Size M",
+          "src": "/assets/store-models/models/mimosa-02-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-02-2.png",
+          "sha256": "a08de628bb6b2e7214e26976601c40f08dfd700324a82a5b690f704df67d1443"
+        },
+        {
+          "id": "v-mim-02-l",
+          "variantId": "v-mim-02-l",
+          "sku": "MJ-BLAZER-L",
+          "name": "Kem Cát (Sand) · Size L",
+          "src": "/assets/store-models/models/mimosa-02-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-02-3.png",
+          "sha256": "5834fcbd0bb7344d6da9eafd1ce89fb45b6d21f8535eaa91540c81779ca669a8"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-03",
+      "name": "Midi Flare Dress (Đầm Midi Xòe Dáng Dài Thanh Lịch)",
+      "category": "fashion",
+      "kind": "dress",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-DRESS-S",
+        "MJ-DRESS-M",
+        "MJ-DRESS-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-03-s",
+          "variantId": "v-mim-03-s",
+          "sku": "MJ-DRESS-S",
+          "name": "Kem Sáng · Size S",
+          "src": "/assets/store-models/models/mimosa-03-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-03-1.png",
+          "sha256": "dbb65a5e957c17337ccf818cf55a02edc5b1e91626df86a4dcff298ebdb96ec2"
+        },
+        {
+          "id": "v-mim-03-m",
+          "variantId": "v-mim-03-m",
+          "sku": "MJ-DRESS-M",
+          "name": "Be Cát · Size M",
+          "src": "/assets/store-models/models/mimosa-03-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-03-2.png",
+          "sha256": "5afd39f9fdecf9bd481337f87cfc0d94764684b78147eba5ac3a45cd067176f4"
+        },
+        {
+          "id": "v-mim-03-l",
+          "variantId": "v-mim-03-l",
+          "sku": "MJ-DRESS-L",
+          "name": "Xanh Rừng · Size L",
+          "src": "/assets/store-models/models/mimosa-03-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-03-3.png",
+          "sha256": "9d609cd1a48e3567102de101750d746a3033396f2143d0d5022a7c8b19248c34"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-04",
+      "name": "Wide-Leg Trousers (Quần Ống Rộng Cạp Cao Nâu Espresso)",
+      "category": "fashion",
+      "kind": "pants",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-TROUSER-S",
+        "MJ-TROUSER-M",
+        "MJ-TROUSER-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-04-s",
+          "variantId": "v-mim-04-s",
+          "sku": "MJ-TROUSER-S",
+          "name": "Nâu Espresso · Size S",
+          "src": "/assets/store-models/models/mimosa-04-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-04-1.png",
+          "sha256": "903744cbb31fdb82f5dc3903d94d4c0b86212f147ee06a5795ab608abb94525b"
+        },
+        {
+          "id": "v-mim-04-m",
+          "variantId": "v-mim-04-m",
+          "sku": "MJ-TROUSER-M",
+          "name": "Kem Cát · Size M",
+          "src": "/assets/store-models/models/mimosa-04-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-04-2.png",
+          "sha256": "dea118fad3a4232c52d5231bb8520f02e6abfa8dc03bffcb99c53f7033708a21"
+        },
+        {
+          "id": "v-mim-04-l",
+          "variantId": "v-mim-04-l",
+          "sku": "MJ-TROUSER-L",
+          "name": "Đen Tuyền · Size L",
+          "src": "/assets/store-models/models/mimosa-04-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-04-3.png",
+          "sha256": "0a87928f59bacf3eae1fd2f98c94172128f1c4cdc88993b3c26120bc8dc24df5"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-05",
+      "name": "Knit Cardigan (Áo Cardigan Len Dệt Vàng Hoa Mimosa)",
+      "category": "fashion",
+      "kind": "cardigan",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-CARD-S",
+        "MJ-CARD-M",
+        "MJ-CARD-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-05-s",
+          "variantId": "v-mim-05-s",
+          "sku": "MJ-CARD-S",
+          "name": "Vàng Mimosa · Freesize S-M",
+          "src": "/assets/store-models/models/mimosa-05-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-05-1.png",
+          "sha256": "b500e037c2705e97b2a72b7ff12fd002a2be3b3bb105ca4a8e32f92e731b4379"
+        },
+        {
+          "id": "v-mim-05-m",
+          "variantId": "v-mim-05-m",
+          "sku": "MJ-CARD-M",
+          "name": "Kem Vani · Freesize M-L",
+          "src": "/assets/store-models/models/mimosa-05-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-05-2.png",
+          "sha256": "fad1b7055060c1b582ba6b1eb9e1f674b1e25faccf5541b2f6ff9bb2b98a5b89"
+        },
+        {
+          "id": "v-mim-05-l",
+          "variantId": "v-mim-05-l",
+          "sku": "MJ-CARD-L",
+          "name": "Nâu Caramel · Freesize L",
+          "src": "/assets/store-models/models/mimosa-05-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-05-3.png",
+          "sha256": "d0171d14509825559d8d24a0c3b2f4031dd5f2bb63d7b6c0001e70b8a7a2841e"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-06",
+      "name": "Striped Shirt (Áo Sơ Mi Kẻ Sọc Tinh Tế Everyday)",
+      "category": "fashion",
+      "kind": "shirt",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-SHIRT-S",
+        "MJ-SHIRT-M",
+        "MJ-SHIRT-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-06-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-06-s",
+          "variantId": "v-mim-06-s",
+          "sku": "MJ-SHIRT-S",
+          "name": "Sọc Kem Cát · Size S",
+          "src": "/assets/store-models/models/mimosa-06-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-06-1.png",
+          "sha256": "05ace0cefea5580a1b0efa14c41e5a67e0c96a428a912ad79e2aec56d211f07a"
+        },
+        {
+          "id": "v-mim-06-m",
+          "variantId": "v-mim-06-m",
+          "sku": "MJ-SHIRT-M",
+          "name": "Sọc Xanh Lam Nhạt · Size M",
+          "src": "/assets/store-models/models/mimosa-06-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-06-2.png",
+          "sha256": "cd668d2df6044fd9e351100867a61c2998fc194b4e61eebc2aa5c64ffd2c6978"
+        },
+        {
+          "id": "v-mim-06-l",
+          "variantId": "v-mim-06-l",
+          "sku": "MJ-SHIRT-L",
+          "name": "Sọc Nâu Nhạt · Size L",
+          "src": "/assets/store-models/models/mimosa-06-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-06-3.png",
+          "sha256": "4d7e2226707ffb2bc58ced901ee15dceeb07d45c1889596a4372dbdb3d0998f5"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-07",
+      "name": "A-Line Skirt (Chân Váy Chữ A Midi Kèm Đai Nâu Trầm)",
+      "category": "fashion",
+      "kind": "skirt",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-SKIRT-S",
+        "MJ-SKIRT-M",
+        "MJ-SKIRT-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-07-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-07-s",
+          "variantId": "v-mim-07-s",
+          "sku": "MJ-SKIRT-S",
+          "name": "Nâu Espresso · Size S",
+          "src": "/assets/store-models/models/mimosa-07-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-07-1.png",
+          "sha256": "b9ec310bdb20764eecab7ef4936f542d16f873e37cd213e041986a82e057a92e"
+        },
+        {
+          "id": "v-mim-07-m",
+          "variantId": "v-mim-07-m",
+          "sku": "MJ-SKIRT-M",
+          "name": "Nâu Espresso · Size M",
+          "src": "/assets/store-models/models/mimosa-07-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-07-2.png",
+          "sha256": "1f196a7fe8083c4526c16c99ad424984e9b81f71904255dff0f4b5fe0f451c30"
+        },
+        {
+          "id": "v-mim-07-l",
+          "variantId": "v-mim-07-l",
+          "sku": "MJ-SKIRT-L",
+          "name": "Đen Cổ Điển · Size L",
+          "src": "/assets/store-models/models/mimosa-07-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-07-3.png",
+          "sha256": "02e34ecb68fd85bfdf6fec1ca5eb0a0183307a538f948faee7e8375d6fb71af7"
+        }
+      ]
+    },
+    {
+      "productId": "mimosa-08",
+      "name": "Linen Co-ord Set (Set Áo Gile & Quần Short Linen Kem)",
+      "category": "fashion",
+      "kind": "coord",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts",
+        "Chatbot-Frontend/src/components/catalog/FashionSectionView.tsx"
+      ],
+      "skus": [
+        "MJ-SET-S",
+        "MJ-SET-M",
+        "MJ-SET-L"
+      ],
+      "defaultModel": "/assets/store-models/models/mimosa-08-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-mim-08-s",
+          "variantId": "v-mim-08-s",
+          "sku": "MJ-SET-S",
+          "name": "Kem Linen · Size S",
+          "src": "/assets/store-models/models/mimosa-08-1.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-08-1.png",
+          "sha256": "d8defb38f8401afb4cfccfaa6f180bf51259d7f4bd2065e01b44aa6021dd2a1b"
+        },
+        {
+          "id": "v-mim-08-m",
+          "variantId": "v-mim-08-m",
+          "sku": "MJ-SET-M",
+          "name": "Be Cát · Size M",
+          "src": "/assets/store-models/models/mimosa-08-2.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-08-2.png",
+          "sha256": "63011631186aa45c90bffea1c0c7faad6f9e23535884482941f65d12231b59a7"
+        },
+        {
+          "id": "v-mim-08-l",
+          "variantId": "v-mim-08-l",
+          "sku": "MJ-SET-L",
+          "name": "Xanh Rêu · Size L",
+          "src": "/assets/store-models/models/mimosa-08-3.glb",
+          "image": "/assets/store-models/thumbnails/mimosa-08-3.png",
+          "sha256": "f318e7d0bdf24bcc742f4994f2b693cb5e32c416eb3483d916ab470220ab9be6"
+        }
+      ]
+    },
+    {
+      "productId": "fash-01",
+      "name": "Áo Hoodie Nỉ Bông Net108 Studio Form Rộng Unisex",
+      "category": "fashion",
+      "kind": "hoodie",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "FS-101-M",
+        "FS-101-L",
+        "FS-101-XL"
+      ],
+      "defaultModel": "/assets/store-models/models/fash-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-fash-01-m",
+          "variantId": "v-fash-01-m",
+          "sku": "FS-101-M",
+          "name": "Xanh Rừng · Size M",
+          "src": "/assets/store-models/models/fash-01-1.glb",
+          "image": "/assets/store-models/thumbnails/fash-01-1.png",
+          "sha256": "527953c5ede2d256e900e7beffdc7dbc1412e05251b35e020a338b353f940d54"
+        },
+        {
+          "id": "v-fash-01-l",
+          "variantId": "v-fash-01-l",
+          "sku": "FS-101-L",
+          "name": "Xanh Rừng · Size L",
+          "src": "/assets/store-models/models/fash-01-2.glb",
+          "image": "/assets/store-models/thumbnails/fash-01-2.png",
+          "sha256": "51d5d18ffda99b5988835da19e6f5eb91b38d960eb9a9eb8ba9e0240dc2e4ca0"
+        },
+        {
+          "id": "v-fash-01-xl",
+          "variantId": "v-fash-01-xl",
+          "sku": "FS-101-XL",
+          "name": "Kem Ấm · Size XL",
+          "src": "/assets/store-models/models/fash-01-3.glb",
+          "image": "/assets/store-models/thumbnails/fash-01-3.png",
+          "sha256": "1e3c2446656603eee81d84e7b7d635276697a4a7d02431f2d64ae8a9df348fd6"
+        }
+      ]
+    },
+    {
+      "productId": "fash-02",
+      "name": "Áo Thun Cotton 2 Chiều Reader Club 250gsm",
+      "category": "fashion",
+      "kind": "tee",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "FS-102-M",
+        "FS-102-L",
+        "FS-102-XL"
+      ],
+      "defaultModel": "/assets/store-models/models/fash-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-fash-02-m",
+          "variantId": "v-fash-02-m",
+          "sku": "FS-102-M",
+          "name": "Trắng Kem · Size M",
+          "src": "/assets/store-models/models/fash-02-1.glb",
+          "image": "/assets/store-models/thumbnails/fash-02-1.png",
+          "sha256": "8b3ef3755c28a51de93758084a23b8ed3ff53e524de70d5771cac4b629470435"
+        },
+        {
+          "id": "v-fash-02-l",
+          "variantId": "v-fash-02-l",
+          "sku": "FS-102-L",
+          "name": "Đen Than · Size L",
+          "src": "/assets/store-models/models/fash-02-2.glb",
+          "image": "/assets/store-models/thumbnails/fash-02-2.png",
+          "sha256": "66b306ed8cefa0dd8783478b33e7ac1271507d60e3346aecde1f6614d55e4af6"
+        },
+        {
+          "id": "v-fash-02-xl",
+          "variantId": "v-fash-02-xl",
+          "sku": "FS-102-XL",
+          "name": "Xanh Sage · Size XL",
+          "src": "/assets/store-models/models/fash-02-3.glb",
+          "image": "/assets/store-models/thumbnails/fash-02-3.png",
+          "sha256": "48fb5e4ee7dc4869f6fa466939107883dfff430fb09fcd7444f60e96495e659f"
+        }
+      ]
+    },
+    {
+      "productId": "fash-03",
+      "name": "Áo Khoác Cardigan Len Mềm Phong Cách Hàn Quốc",
+      "category": "fashion",
+      "kind": "cardigan",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "FS-103-1",
+        "FS-103-2",
+        "FS-103-3"
+      ],
+      "defaultModel": "/assets/store-models/models/fash-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-fash-03-1",
+          "variantId": "v-fash-03-1",
+          "sku": "FS-103-1",
+          "name": "Nâu Latte · Freesize",
+          "src": "/assets/store-models/models/fash-03-1.glb",
+          "image": "/assets/store-models/thumbnails/fash-03-1.png",
+          "sha256": "b1e22cd879624177c255bf3048f70b65d37cd2c53026b6537dcd11b2c00b7703"
+        },
+        {
+          "id": "v-fash-03-2",
+          "variantId": "v-fash-03-2",
+          "sku": "FS-103-2",
+          "name": "Đỏ Burgundy · Freesize",
+          "src": "/assets/store-models/models/fash-03-2.glb",
+          "image": "/assets/store-models/thumbnails/fash-03-2.png",
+          "sha256": "c9507cc97ff1c608ddffebed823b54bad47b4758bfbf8199df6553c44ded5f3b"
+        },
+        {
+          "id": "v-fash-03-3",
+          "variantId": "v-fash-03-3",
+          "sku": "FS-103-3",
+          "name": "Kem Vani · Freesize",
+          "src": "/assets/store-models/models/fash-03-3.glb",
+          "image": "/assets/store-models/thumbnails/fash-03-3.png",
+          "sha256": "f201084609c3225d310e313834cdf43ae63e39c16004c84b89f196136374c9d6"
+        }
+      ]
+    },
+    {
+      "productId": "fash-04",
+      "name": "Áo Sơ Mi Oxford Dài Tay Nam Nữ Form Chuẩn",
+      "category": "fashion",
+      "kind": "shirt",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "FS-104-M",
+        "FS-104-L",
+        "FS-104-XL"
+      ],
+      "defaultModel": "/assets/store-models/models/fash-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-fash-04-m",
+          "variantId": "v-fash-04-m",
+          "sku": "FS-104-M",
+          "name": "Xanh Pastel · Size M",
+          "src": "/assets/store-models/models/fash-04-1.glb",
+          "image": "/assets/store-models/thumbnails/fash-04-1.png",
+          "sha256": "468e7e7bdf6d014859abde28eb247144a95c31e0d29cc18cea04c80180adf3a0"
+        },
+        {
+          "id": "v-fash-04-l",
+          "variantId": "v-fash-04-l",
+          "sku": "FS-104-L",
+          "name": "Trắng Tinh · Size L",
+          "src": "/assets/store-models/models/fash-04-2.glb",
+          "image": "/assets/store-models/thumbnails/fash-04-2.png",
+          "sha256": "180f3f68471f5160b95de28792c3bb3cc529b5302b1d58498b3860a9bd29683f"
+        },
+        {
+          "id": "v-fash-04-xl",
+          "variantId": "v-fash-04-xl",
+          "sku": "FS-104-XL",
+          "name": "Be Cát · Size XL",
+          "src": "/assets/store-models/models/fash-04-3.glb",
+          "image": "/assets/store-models/thumbnails/fash-04-3.png",
+          "sha256": "b073427c4e2b92542b4a15c9cf0c412caef336b24939acebde6f4120b32b5ce9"
+        }
+      ]
+    },
+    {
+      "productId": "fash-05",
+      "name": "Túi Tote Canvas Dày Đựng Vừa Laptop 15.6 Inch & Sách",
+      "category": "fashion",
+      "kind": "tote",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "FS-105-1",
+        "FS-105-2",
+        "FS-105-3"
+      ],
+      "defaultModel": "/assets/store-models/models/fash-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-fash-05-1",
+          "variantId": "v-fash-05-1",
+          "sku": "FS-105-1",
+          "name": "Kem Mộc Thêu Chữ",
+          "src": "/assets/store-models/models/fash-05-1.glb",
+          "image": "/assets/store-models/thumbnails/fash-05-1.png",
+          "sha256": "de4ba06034d171e790a715b9d550a21c6255a3abe92077e64b223b163df0a544"
+        },
+        {
+          "id": "v-fash-05-2",
+          "variantId": "v-fash-05-2",
+          "sku": "FS-105-2",
+          "name": "Xanh Rừng Botanical",
+          "src": "/assets/store-models/models/fash-05-2.glb",
+          "image": "/assets/store-models/thumbnails/fash-05-2.png",
+          "sha256": "491b859d71fb08b3e4c470ca69aa1a4592a43ca7f8fca1ef9819504eae9e607c"
+        },
+        {
+          "id": "v-fash-05-3",
+          "variantId": "v-fash-05-3",
+          "sku": "FS-105-3",
+          "name": "Đen Minimalist",
+          "src": "/assets/store-models/models/fash-05-3.glb",
+          "image": "/assets/store-models/thumbnails/fash-05-3.png",
+          "sha256": "4250f9157fca49c5e414cf94e74a87d78c270565c1c550aabf2d015c2838d6e6"
+        }
+      ]
+    },
+    {
+      "productId": "fash-06",
+      "name": "Áo Sweater Nỉ Cổ Tròn Minimalist Botanical",
+      "category": "fashion",
+      "kind": "sweater",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "FS-106-M",
+        "FS-106-L",
+        "FS-106-XL"
+      ],
+      "defaultModel": "/assets/store-models/models/fash-06-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-fash-06-m",
+          "variantId": "v-fash-06-m",
+          "sku": "FS-106-M",
+          "name": "Xanh Rêu · Size M",
+          "src": "/assets/store-models/models/fash-06-1.glb",
+          "image": "/assets/store-models/thumbnails/fash-06-1.png",
+          "sha256": "23f1b33065a26402b121e71933182ba9279ecd0158a5758280904a979c6414c1"
+        },
+        {
+          "id": "v-fash-06-l",
+          "variantId": "v-fash-06-l",
+          "sku": "FS-106-L",
+          "name": "Xanh Rêu · Size L",
+          "src": "/assets/store-models/models/fash-06-2.glb",
+          "image": "/assets/store-models/thumbnails/fash-06-2.png",
+          "sha256": "69e1e1514931ed74d535a860e0127037659ef878a68e49d01957292342f461f0"
+        },
+        {
+          "id": "v-fash-06-xl",
+          "variantId": "v-fash-06-xl",
+          "sku": "FS-106-XL",
+          "name": "Xám Tro · Size XL",
+          "src": "/assets/store-models/models/fash-06-3.glb",
+          "image": "/assets/store-models/thumbnails/fash-06-3.png",
+          "sha256": "5ad30ae4d2e936ac743bea7ad71efd9896c16db32aad3c3ecff35319b6721c64"
+        }
+      ]
+    },
+    {
+      "productId": "book-01",
+      "name": "Ngày Xưa Có Một Chuyện Tình (Bản In & Đọc Online)",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "BK-001"
+      ],
+      "defaultModel": "/assets/store-models/models/book-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-bk-01",
+          "variantId": "v-bk-01",
+          "sku": "BK-001",
+          "name": "Bìa mềm + Đọc thử 3D",
+          "src": "/assets/store-models/models/book-01-1.glb",
+          "image": "/assets/store-models/thumbnails/book-01-1.png",
+          "sha256": "348602d1dc874b4d7f1c1cd3b2ad216514c9f5ac3dbdea960014d7b4e733368c"
+        }
+      ]
+    },
+    {
+      "productId": "book-02",
+      "name": "Dế Mèn Phiêu Lưu Ký (Ấn Bản Minh Họa Màu)",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "BK-002"
+      ],
+      "defaultModel": "/assets/store-models/models/book-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-bk-02",
+          "variantId": "v-bk-02",
+          "sku": "BK-002",
+          "name": "Bìa cứng minh họa",
+          "src": "/assets/store-models/models/book-02-1.glb",
+          "image": "/assets/store-models/thumbnails/book-02-1.png",
+          "sha256": "c0705717899e024393838c2804c086159b69efb424574ba253190469b45784ce"
+        }
+      ]
+    },
+    {
+      "productId": "book-03",
+      "name": "Nhà Giả Kim (Tái Bản Đặc Biệt)",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "BK-003"
+      ],
+      "defaultModel": "/assets/store-models/models/book-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-bk-03",
+          "variantId": "v-bk-03",
+          "sku": "BK-003",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/book-03-1.glb",
+          "image": "/assets/store-models/thumbnails/book-03-1.png",
+          "sha256": "e833ae5bdcb8c85de22747fa7c91bf22ee452477d2bc972fd890fd4f2f9c1f1f"
+        }
+      ]
+    },
+    {
+      "productId": "book-04",
+      "name": "Bước Chậm Lại Giữa Thế Gian Vội Vã",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "BK-004"
+      ],
+      "defaultModel": "/assets/store-models/models/book-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-bk-04",
+          "variantId": "v-bk-04",
+          "sku": "BK-004",
+          "name": "Bìa mềm kèm Bookmark",
+          "src": "/assets/store-models/models/book-04-1.glb",
+          "image": "/assets/store-models/thumbnails/book-04-1.png",
+          "sha256": "315c7b100b943ff19867a327e36108d54f443acac73a3dab2c22d2f7be1922a7"
+        }
+      ]
+    },
+    {
+      "productId": "book-05",
+      "name": "Tuổi Thơ Dữ Dội (Trọn Bộ 2 Tập)",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "BK-005"
+      ],
+      "defaultModel": "/assets/store-models/models/book-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-bk-05",
+          "variantId": "v-bk-05",
+          "sku": "BK-005",
+          "name": "Bộ 2 tập bìa mềm",
+          "src": "/assets/store-models/models/book-05-1.glb",
+          "image": "/assets/store-models/thumbnails/book-05-1.png",
+          "sha256": "472bed4aae3ccab0c6aca144e555d3cc9cb3cbf3009c9fbe883b56cc4e7a1318"
+        }
+      ]
+    },
+    {
+      "productId": "book-06",
+      "name": "Đồi Gió Hú (Văn Học Kinh Điển Thế Giới)",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "BK-006"
+      ],
+      "defaultModel": "/assets/store-models/models/book-06-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-bk-06",
+          "variantId": "v-bk-06",
+          "sku": "BK-006",
+          "name": "Bìa cứng bọc màng",
+          "src": "/assets/store-models/models/book-06-1.glb",
+          "image": "/assets/store-models/thumbnails/book-06-1.png",
+          "sha256": "af35f099862af61e4c3490333618e00d63816946954ebcd17c2d62131905984c"
+        }
+      ]
+    },
+    {
+      "productId": "tool-pen-01",
+      "name": "Cây Viết Máy & Bút Kỹ Thuật Hợp Kim Luyện Chữ (3 Cây 3 Màu)",
+      "category": "tools",
+      "kind": "pen",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "TL-PEN-GOLD",
+        "TL-PEN-FOREST",
+        "TL-PEN-ONYX"
+      ],
+      "defaultModel": "/assets/store-models/models/tool-pen-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-tl-pen-1",
+          "variantId": "v-tl-pen-1",
+          "sku": "TL-PEN-GOLD",
+          "name": "Cây Viết Vàng Hổ Phách · Ngòi 0.5mm",
+          "src": "/assets/store-models/models/tool-pen-01-1.glb",
+          "image": "/assets/store-models/thumbnails/tool-pen-01-1.png",
+          "sha256": "3b3ab40508f3a2a672e693aaaa097b5256767caa7643caa72a5bd11fd39e7394"
+        },
+        {
+          "id": "v-tl-pen-2",
+          "variantId": "v-tl-pen-2",
+          "sku": "TL-PEN-FOREST",
+          "name": "Cây Viết Xanh Rừng Thông · Ngòi 0.38mm",
+          "src": "/assets/store-models/models/tool-pen-01-2.glb",
+          "image": "/assets/store-models/thumbnails/tool-pen-01-2.png",
+          "sha256": "cea2e9c5ce59b8fe3596a6ed09d772c0b21677d1ed4d0aaf4b3176d38b0c046d"
+        },
+        {
+          "id": "v-tl-pen-3",
+          "variantId": "v-tl-pen-3",
+          "sku": "TL-PEN-ONYX",
+          "name": "Cây Viết Đen Nhám Onyx · Ngòi 0.7mm",
+          "src": "/assets/store-models/models/tool-pen-01-3.glb",
+          "image": "/assets/store-models/thumbnails/tool-pen-01-3.png",
+          "sha256": "82b2e19a0a09974d4eb7ba3433ab612d42d7b7492b10d17d08912f8e0972e86a"
+        }
+      ]
+    },
+    {
+      "productId": "tool-01",
+      "name": "Giá Đỡ Đọc Sách Gỗ Tự Nhiên Điều Chỉnh 6 Góc Độ",
+      "category": "tools",
+      "kind": "book-stand",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "TL-301-OAK",
+        "TL-301-WAL",
+        "TL-301-BAM"
+      ],
+      "defaultModel": "/assets/store-models/models/tool-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-tl-01-a",
+          "variantId": "v-tl-01-a",
+          "sku": "TL-301-OAK",
+          "name": "Gỗ Sồi Sáng Tự Nhiên (34x24cm)",
+          "src": "/assets/store-models/models/tool-01-1.glb",
+          "image": "/assets/store-models/thumbnails/tool-01-1.png",
+          "sha256": "d84f7fbe1d98a36121a15fa04df85abe3f09bb6fada19001ca5f1a9224e7dd34"
+        },
+        {
+          "id": "v-tl-01-b",
+          "variantId": "v-tl-01-b",
+          "sku": "TL-301-WAL",
+          "name": "Gỗ Óc Chó Nâu Trầm (34x24cm)",
+          "src": "/assets/store-models/models/tool-01-2.glb",
+          "image": "/assets/store-models/thumbnails/tool-01-2.png",
+          "sha256": "2bc6dd1e8f61fe2510ea9bcf17628636eccb3bd8364f74f7129d5a36a5b1178f"
+        },
+        {
+          "id": "v-tl-01-c",
+          "variantId": "v-tl-01-c",
+          "sku": "TL-301-BAM",
+          "name": "Tre Ép Phủ Xanh Sage (30x21cm)",
+          "src": "/assets/store-models/models/tool-01-3.glb",
+          "image": "/assets/store-models/thumbnails/tool-01-3.png",
+          "sha256": "955005b8e0611df630ff5799184f273e67fffa12d40b4ca0bbf38c7779b2ed87"
+        }
+      ]
+    },
+    {
+      "productId": "tool-02",
+      "name": "Đèn Bàn Học Chống Cận Ánh Sáng Tự Nhiên 3 Chế Độ",
+      "category": "tools",
+      "kind": "lamp",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "TL-302-CRM",
+        "TL-302-GRN",
+        "TL-302-BLK"
+      ],
+      "defaultModel": "/assets/store-models/models/tool-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-tl-02-a",
+          "variantId": "v-tl-02-a",
+          "sku": "TL-302-CRM",
+          "name": "Trắng Kem Warm White · Cảm ứng",
+          "src": "/assets/store-models/models/tool-02-1.glb",
+          "image": "/assets/store-models/thumbnails/tool-02-1.png",
+          "sha256": "b3b7e9f0cb2c8f2abc14f20ac458af6cad0a8390f7f529fc9132d400a548eeb5"
+        },
+        {
+          "id": "v-tl-02-b",
+          "variantId": "v-tl-02-b",
+          "sku": "TL-302-GRN",
+          "name": "Xanh Rêu Forest · Pin sạc 4000mAh",
+          "src": "/assets/store-models/models/tool-02-2.glb",
+          "image": "/assets/store-models/thumbnails/tool-02-2.png",
+          "sha256": "4c9414af1d076522d4ec05611e057d4b1b8f5e24f126cb422ef5505223628f68"
+        },
+        {
+          "id": "v-tl-02-c",
+          "variantId": "v-tl-02-c",
+          "sku": "TL-302-BLK",
+          "name": "Đen Nhám Studio · Kẹp bàn",
+          "src": "/assets/store-models/models/tool-02-3.glb",
+          "image": "/assets/store-models/thumbnails/tool-02-3.png",
+          "sha256": "523ad5c5b6d92a67d45e414a9c4cb369d9d216b2524df435a62960af5a95e408"
+        }
+      ]
+    },
+    {
+      "productId": "tool-03",
+      "name": "Kệ Gỗ Để Bàn Học Đa Năng Chia Ngăn Đựng Sách & Bút",
+      "category": "tools",
+      "kind": "shelf",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "TL-303-1",
+        "TL-303-2",
+        "TL-303-3"
+      ],
+      "defaultModel": "/assets/store-models/models/tool-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-tl-03-a",
+          "variantId": "v-tl-03-a",
+          "sku": "TL-303-1",
+          "name": "Kệ Gỗ Thông 3 Ngăn Nguyên Bản",
+          "src": "/assets/store-models/models/tool-03-1.glb",
+          "image": "/assets/store-models/thumbnails/tool-03-1.png",
+          "sha256": "b6eea447287ddcec451222e217805ded9a38009bc5d01e4e40f8eb2d24298b6d"
+        },
+        {
+          "id": "v-tl-03-b",
+          "variantId": "v-tl-03-b",
+          "sku": "TL-303-2",
+          "name": "Kệ Gỗ Phủ Màu Nâu Cà Phê",
+          "src": "/assets/store-models/models/tool-03-2.glb",
+          "image": "/assets/store-models/thumbnails/tool-03-2.png",
+          "sha256": "ad1d7d9d4dfc16dfe4800a48d9107d766b6dedb95b3821b9c6486f8f0d6da9e5"
+        },
+        {
+          "id": "v-tl-03-c",
+          "variantId": "v-tl-03-c",
+          "sku": "TL-303-3",
+          "name": "Kệ Gỗ Trắng Bắc Âu Kèm Ngăn Kéo",
+          "src": "/assets/store-models/models/tool-03-3.glb",
+          "image": "/assets/store-models/thumbnails/tool-03-3.png",
+          "sha256": "0060ab924d5734c9693e7f485cfadcf4a889550703005177316e284248f6cb1c"
+        }
+      ]
+    },
+    {
+      "productId": "tool-04",
+      "name": "Bộ Thước Kẻ Kỹ Thuật & Compa Hợp Kim Nhôm Chính Xác",
+      "category": "tools",
+      "kind": "ruler",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "TL-304-SLV",
+        "TL-304-GRN",
+        "TL-304-GLD"
+      ],
+      "defaultModel": "/assets/store-models/models/tool-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-tl-04-a",
+          "variantId": "v-tl-04-a",
+          "sku": "TL-304-SLV",
+          "name": "Bạc Titan Khắc Laser (Hộp 5 món)",
+          "src": "/assets/store-models/models/tool-04-1.glb",
+          "image": "/assets/store-models/thumbnails/tool-04-1.png",
+          "sha256": "8482d4ae5747580fc7069367f63a56b28938baa2ca4d24c46389a9ae90f73d00"
+        },
+        {
+          "id": "v-tl-04-b",
+          "variantId": "v-tl-04-b",
+          "sku": "TL-304-GRN",
+          "name": "Xanh Emerald Anod (Hộp 5 món)",
+          "src": "/assets/store-models/models/tool-04-2.glb",
+          "image": "/assets/store-models/thumbnails/tool-04-2.png",
+          "sha256": "73516253335f17c409482ec5c5740a69198e0cfb54e45f64958906e629cbb787"
+        },
+        {
+          "id": "v-tl-04-c",
+          "variantId": "v-tl-04-c",
+          "sku": "TL-304-GLD",
+          "name": "Đồng Cổ Điển Brass (Hộp 5 món)",
+          "src": "/assets/store-models/models/tool-04-3.glb",
+          "image": "/assets/store-models/thumbnails/tool-04-3.png",
+          "sha256": "ec2f2b9a9754fb3bf04ed107fe6fa675893d3d1be999cb5238061e7cf0313afd"
+        }
+      ]
+    },
+    {
+      "productId": "tool-05",
+      "name": "Đồng Hồ Bấm Giờ Pomodoro Quản Lý Thời Gian Học Tập",
+      "category": "tools",
+      "kind": "clock",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "TL-305-MNT",
+        "TL-305-SND",
+        "TL-305-CHR"
+      ],
+      "defaultModel": "/assets/store-models/models/tool-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-tl-05-a",
+          "variantId": "v-tl-05-a",
+          "sku": "TL-305-MNT",
+          "name": "Xanh Mint Forest",
+          "src": "/assets/store-models/models/tool-05-1.glb",
+          "image": "/assets/store-models/thumbnails/tool-05-1.png",
+          "sha256": "093da1b7c43f59c55dd8e89ffc5397a2ab98406ef7ae4a90fd9814d9621655dd"
+        },
+        {
+          "id": "v-tl-05-b",
+          "variantId": "v-tl-05-b",
+          "sku": "TL-305-SND",
+          "name": "Vàng Cát Amber",
+          "src": "/assets/store-models/models/tool-05-2.glb",
+          "image": "/assets/store-models/thumbnails/tool-05-2.png",
+          "sha256": "f2a6015efcac88f455f499ea671ccc60fafeac3516fc9ea2b02645114780955e"
+        },
+        {
+          "id": "v-tl-05-c",
+          "variantId": "v-tl-05-c",
+          "sku": "TL-305-CHR",
+          "name": "Xám Than Charcoal",
+          "src": "/assets/store-models/models/tool-05-3.glb",
+          "image": "/assets/store-models/thumbnails/tool-05-3.png",
+          "sha256": "8af8fdc58008a89c0a5c329db43337a3118c92f439ad502f4b6b3cb712c0f3ea"
+        }
+      ]
+    },
+    {
+      "productId": "stat-01",
+      "name": "Sổ Tay Chấm Dot Grid A5 Định Lượng 120gsm Chống Thấm",
+      "category": "stationery",
+      "kind": "notebook",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "ST-201-GRN",
+        "ST-201-BRN",
+        "ST-201-CRM"
+      ],
+      "defaultModel": "/assets/store-models/models/stat-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-st-01-a",
+          "variantId": "v-st-01-a",
+          "sku": "ST-201-GRN",
+          "name": "Bìa Xanh Rêu Forest · 200 trang",
+          "src": "/assets/store-models/models/stat-01-1.glb",
+          "image": "/assets/store-models/thumbnails/stat-01-1.png",
+          "sha256": "8a876bbfb66e78fe7a69c5f16be8faee86989ecbedaee2c03c573118b04c5f57"
+        },
+        {
+          "id": "v-st-01-b",
+          "variantId": "v-st-01-b",
+          "sku": "ST-201-BRN",
+          "name": "Bìa Nâu Đất Terracotta · 200 trang",
+          "src": "/assets/store-models/models/stat-01-2.glb",
+          "image": "/assets/store-models/thumbnails/stat-01-2.png",
+          "sha256": "900e30ae7867edc7d8f40ba09a3c75bc7e07722e46cbdcba06ebbc1d97e22f44"
+        },
+        {
+          "id": "v-st-01-c",
+          "variantId": "v-st-01-c",
+          "sku": "ST-201-CRM",
+          "name": "Bìa Kem Vải Linen · 240 trang",
+          "src": "/assets/store-models/models/stat-01-3.glb",
+          "image": "/assets/store-models/thumbnails/stat-01-3.png",
+          "sha256": "35bb9d5618ad02772962da2b7ec7a6795602a8bebd663372a2637bb8370eb0ce"
+        }
+      ]
+    },
+    {
+      "productId": "stat-02",
+      "name": "Bộ 5 Bút Gel Mực Đen Êm Tay Ngòi 0.5mm Nhanh Khô",
+      "category": "stationery",
+      "kind": "pen",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "ST-202-BLK",
+        "ST-202-BLU",
+        "ST-202-GRN"
+      ],
+      "defaultModel": "/assets/store-models/models/stat-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-st-02-a",
+          "variantId": "v-st-02-a",
+          "sku": "ST-202-BLK",
+          "name": "Mực Đen Carbon · Ngòi 0.5mm",
+          "src": "/assets/store-models/models/stat-02-1.glb",
+          "image": "/assets/store-models/thumbnails/stat-02-1.png",
+          "sha256": "8bd9552415e81fb5d4831f6128b6ff6c9307fe3fa9d4987c7b6e5d16ae2e42e4"
+        },
+        {
+          "id": "v-st-02-b",
+          "variantId": "v-st-02-b",
+          "sku": "ST-202-BLU",
+          "name": "Mực Xanh Navy · Ngòi 0.5mm",
+          "src": "/assets/store-models/models/stat-02-2.glb",
+          "image": "/assets/store-models/thumbnails/stat-02-2.png",
+          "sha256": "e828d88313057d91ae1901cfc54de12af11e904cf376ed440eb85e2e35d1287b"
+        },
+        {
+          "id": "v-st-02-c",
+          "variantId": "v-st-02-c",
+          "sku": "ST-202-GRN",
+          "name": "Mực Xanh Rừng Vintage · Ngòi 0.38mm",
+          "src": "/assets/store-models/models/stat-02-3.glb",
+          "image": "/assets/store-models/thumbnails/stat-02-3.png",
+          "sha256": "465bdb336aceb532d86010c3eb8af6e6a3f3098696565af338c42296266003b6"
+        },
+        {
+          "id": "pastel_pen_blue",
+          "variantId": null,
+          "sku": null,
+          "name": "Xanh pastel",
+          "src": "/assets/store-models/models/pastel_pen_blue.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_blue.png",
+          "sha256": "c84ff34d0a829a7139a1445efcbdca1d617f4b3048cceec775f46a75daa72d45"
+        },
+        {
+          "id": "pastel_pen_ivory",
+          "variantId": null,
+          "sku": null,
+          "name": "Kem ngà",
+          "src": "/assets/store-models/models/pastel_pen_ivory.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_ivory.png",
+          "sha256": "8c3afdcecdb95a2309316d9eee76d3e6022ab6d1ea9dac773b5fe37ba595f9c4"
+        },
+        {
+          "id": "pastel_pen_peach",
+          "variantId": null,
+          "sku": null,
+          "name": "Hồng đào",
+          "src": "/assets/store-models/models/pastel_pen_peach.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_peach.png",
+          "sha256": "68c5a27152eef6fae5f4d6b4e8b7f58628331c416ae5033a0c92fd32bf2b2ed0"
+        }
+      ]
+    },
+    {
+      "productId": "stat-03",
+      "name": "Sổ Lập Kế Hoạch Daily Planner A5 Bìa Da Mềm",
+      "category": "stationery",
+      "kind": "planner",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "ST-203-BRN",
+        "ST-203-OLV",
+        "ST-203-SND"
+      ],
+      "defaultModel": "/assets/store-models/models/stat-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-st-03-a",
+          "variantId": "v-st-03-a",
+          "sku": "ST-203-BRN",
+          "name": "Da Nâu Cổ Điển Espresso",
+          "src": "/assets/store-models/models/stat-03-1.glb",
+          "image": "/assets/store-models/thumbnails/stat-03-1.png",
+          "sha256": "893bed5c1c524df04df677cdb7b22133697b215048343b3c09be3fd3bbb9a631"
+        },
+        {
+          "id": "v-st-03-b",
+          "variantId": "v-st-03-b",
+          "sku": "ST-203-OLV",
+          "name": "Da Xanh Olive Botanical",
+          "src": "/assets/store-models/models/stat-03-2.glb",
+          "image": "/assets/store-models/thumbnails/stat-03-2.png",
+          "sha256": "df5eea67052e0c20c72a341fd6ebf97a2e7d090c314c54380190ea2fcb3dd7da"
+        },
+        {
+          "id": "v-st-03-c",
+          "variantId": "v-st-03-c",
+          "sku": "ST-203-SND",
+          "name": "Da Kem Cát Sand",
+          "src": "/assets/store-models/models/stat-03-3.glb",
+          "image": "/assets/store-models/thumbnails/stat-03-3.png",
+          "sha256": "fd31bb0fd2b87fde2ccdc9ca0f7d7e8859dea0120ecfe023c098e978ae57880d"
+        }
+      ]
+    },
+    {
+      "productId": "stat-04",
+      "name": "Bộ 6 Bút Highlight Dạ Quang Pastel Dịu Mắt",
+      "category": "stationery",
+      "kind": "highlighters",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "ST-204-PST",
+        "ST-204-ERS",
+        "ST-204-WRM"
+      ],
+      "defaultModel": "/assets/store-models/models/stat-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-st-04-a",
+          "variantId": "v-st-04-a",
+          "sku": "ST-204-PST",
+          "name": "Set 6 Màu Vintage Pastel",
+          "src": "/assets/store-models/models/stat-04-1.glb",
+          "image": "/assets/store-models/thumbnails/stat-04-1.png",
+          "sha256": "b5f5f9dbfb3d74a6db7748eae2d22fa5e9447eaa04eff8a31af61b01a3c02aff"
+        },
+        {
+          "id": "v-st-04-b",
+          "variantId": "v-st-04-b",
+          "sku": "ST-204-ERS",
+          "name": "Set 6 Màu Earthy Botanical",
+          "src": "/assets/store-models/models/stat-04-2.glb",
+          "image": "/assets/store-models/thumbnails/stat-04-2.png",
+          "sha256": "dc54d856f1751ba2ab10f1d481737c383ff127b54f783d5c86999b82aa9fa669"
+        },
+        {
+          "id": "v-st-04-c",
+          "variantId": "v-st-04-c",
+          "sku": "ST-204-WRM",
+          "name": "Set 6 Màu Sunset Warm",
+          "src": "/assets/store-models/models/stat-04-3.glb",
+          "image": "/assets/store-models/thumbnails/stat-04-3.png",
+          "sha256": "dc7fd5b5fb143ac07d0144f8a91e018b4031a12da1ee21e9716800aa81b182c4"
+        }
+      ]
+    },
+    {
+      "productId": "stat-05",
+      "name": "Bìa Hồ Sơ Phân Ngăn A4 Đựng Tài Liệu & Đề Cương",
+      "category": "stationery",
+      "kind": "folder",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "ST-205-GRN",
+        "ST-205-CRM",
+        "ST-205-GRY"
+      ],
+      "defaultModel": "/assets/store-models/models/stat-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-st-05-a",
+          "variantId": "v-st-05-a",
+          "sku": "ST-205-GRN",
+          "name": "Xanh Lá Sage · 12 ngăn",
+          "src": "/assets/store-models/models/stat-05-1.glb",
+          "image": "/assets/store-models/thumbnails/stat-05-1.png",
+          "sha256": "b4f63b98915a0718bdf435105b97c9390965f51da99becb8d0f87be42d70a35f"
+        },
+        {
+          "id": "v-st-05-b",
+          "variantId": "v-st-05-b",
+          "sku": "ST-205-CRM",
+          "name": "Kem Mộc Minimal · 12 ngăn",
+          "src": "/assets/store-models/models/stat-05-2.glb",
+          "image": "/assets/store-models/thumbnails/stat-05-2.png",
+          "sha256": "f15b425c8cd9489c3543f06e6c553d14f800ad1137fc8f3f5625c24b2b56a6dd"
+        },
+        {
+          "id": "v-st-05-c",
+          "variantId": "v-st-05-c",
+          "sku": "ST-205-GRY",
+          "name": "Xám Đá Slate · 24 ngăn",
+          "src": "/assets/store-models/models/stat-05-3.glb",
+          "image": "/assets/store-models/thumbnails/stat-05-3.png",
+          "sha256": "8dbc3cff0182247f38bd56daad248033ecfb73d6d28d5c014c73d2e009e6ff1c"
+        }
+      ]
+    },
+    {
+      "productId": "stat-06",
+      "name": "Tập Giấy Ghi Chú Sticky Notes & Index Tab Đánh Dấu Trang",
+      "category": "stationery",
+      "kind": "sticky-notes",
+      "sources": [
+        "Chatbot-Frontend/src/data/storeCatalogData.ts"
+      ],
+      "skus": [
+        "ST-206-MRD",
+        "ST-206-FRS",
+        "ST-206-TRN"
+      ],
+      "defaultModel": "/assets/store-models/models/stat-06-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "v-st-06-a",
+          "variantId": "v-st-06-a",
+          "sku": "ST-206-MRD",
+          "name": "Set 400 Miếng Tone Morandi",
+          "src": "/assets/store-models/models/stat-06-1.glb",
+          "image": "/assets/store-models/thumbnails/stat-06-1.png",
+          "sha256": "2fb083437fe6a5b3a8815c28130952bf47d5d3edb9b919b6b8680ae449e49c66"
+        },
+        {
+          "id": "v-st-06-b",
+          "variantId": "v-st-06-b",
+          "sku": "ST-206-FRS",
+          "name": "Set 400 Miếng Tone Rừng Xanh",
+          "src": "/assets/store-models/models/stat-06-2.glb",
+          "image": "/assets/store-models/thumbnails/stat-06-2.png",
+          "sha256": "1ddb9221d6b1913cca80a5b9323c2ea82327becb8a7a2d0d4882b88ad0675bef"
+        },
+        {
+          "id": "v-st-06-c",
+          "variantId": "v-st-06-c",
+          "sku": "ST-206-TRN",
+          "name": "Set 400 Miếng Trong Suốt Pastel",
+          "src": "/assets/store-models/models/stat-06-3.glb",
+          "image": "/assets/store-models/thumbnails/stat-06-3.png",
+          "sha256": "395018a736be674edb55a99534a748e3961976bb72320766a94fd2aaed6d9369"
+        }
+      ]
+    },
+    {
+      "productId": "sb-01",
+      "name": "Sổ tay bìa cứng Seaside",
+      "category": "stationery",
+      "kind": "notebook",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-01-01",
+        "SB-01-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-01-v1",
+          "variantId": "sb-01-v1",
+          "sku": "SB-01-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-01-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-01-1.png",
+          "sha256": "15974c2583a1f9cc0317e380fa58744bc4342ac3dd939ad19c0431123ed7cd9e"
+        },
+        {
+          "id": "sb-01-v2",
+          "variantId": "sb-01-v2",
+          "sku": "SB-01-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-01-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-01-2.png",
+          "sha256": "008cd4f4843dbf6c6db3e538ea5b1ba6630492beb2789320c92e3380386221d0"
+        }
+      ]
+    },
+    {
+      "productId": "sb-02",
+      "name": "Bút gel mực êm Sailor 0.5mm",
+      "category": "stationery",
+      "kind": "pen",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-02-01",
+        "SB-02-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-02-v1",
+          "variantId": "sb-02-v1",
+          "sku": "SB-02-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-02-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-02-1.png",
+          "sha256": "ba27da9b2e9e3cb2500f8b87dd048d5ea1f38cedcf1e4c1ae56060bb14897dcb"
+        },
+        {
+          "id": "sb-02-v2",
+          "variantId": "sb-02-v2",
+          "sku": "SB-02-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-02-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-02-2.png",
+          "sha256": "bf0af3ef16ce587432367a9c5cd0c0b862258e4d485a9356280c8630513dddb5"
+        },
+        {
+          "id": "pastel_pen_blue",
+          "variantId": null,
+          "sku": null,
+          "name": "Xanh pastel",
+          "src": "/assets/store-models/models/pastel_pen_blue.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_blue.png",
+          "sha256": "c84ff34d0a829a7139a1445efcbdca1d617f4b3048cceec775f46a75daa72d45"
+        },
+        {
+          "id": "pastel_pen_ivory",
+          "variantId": null,
+          "sku": null,
+          "name": "Kem ngà",
+          "src": "/assets/store-models/models/pastel_pen_ivory.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_ivory.png",
+          "sha256": "8c3afdcecdb95a2309316d9eee76d3e6022ab6d1ea9dac773b5fe37ba595f9c4"
+        },
+        {
+          "id": "pastel_pen_peach",
+          "variantId": null,
+          "sku": null,
+          "name": "Hồng đào",
+          "src": "/assets/store-models/models/pastel_pen_peach.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_peach.png",
+          "sha256": "68c5a27152eef6fae5f4d6b4e8b7f58628331c416ae5033a0c92fd32bf2b2ed0"
+        }
+      ]
+    },
+    {
+      "productId": "sb-03",
+      "name": "Giấy ghi chú dán (Sticky Notes) – Bộ Biển Xanh",
+      "category": "stationery",
+      "kind": "sticky-notes",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-03-01",
+        "SB-03-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-03-v1",
+          "variantId": "sb-03-v1",
+          "sku": "SB-03-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-03-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-03-1.png",
+          "sha256": "2856fa352834251608fc146fbd8db27b050bace29fd0c674a380d0d4083c4c92"
+        },
+        {
+          "id": "sb-03-v2",
+          "variantId": "sb-03-v2",
+          "sku": "SB-03-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-03-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-03-2.png",
+          "sha256": "679b70e6bf0cb1d4ee64038582c7f064c846801e9ecc81d85bc77bb9766643c1"
+        }
+      ]
+    },
+    {
+      "productId": "sb-04",
+      "name": "Sổ kế hoạch (Planner) – Lighthouse",
+      "category": "stationery",
+      "kind": "planner",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-04-01",
+        "SB-04-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-04-v1",
+          "variantId": "sb-04-v1",
+          "sku": "SB-04-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-04-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-04-1.png",
+          "sha256": "417744d8f0690d576b5c49ff9f9de2bf550b2a84499bb51462ead0fb206cdc86"
+        },
+        {
+          "id": "sb-04-v2",
+          "variantId": "sb-04-v2",
+          "sku": "SB-04-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-04-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-04-2.png",
+          "sha256": "ba91d54095887d62330d02db65a4b637ce3964f9c8716de994b2c9747c266e42"
+        }
+      ]
+    },
+    {
+      "productId": "sb-05",
+      "name": "Bìa hồ sơ A4 – Bộ Sóng Biển (3 cái)",
+      "category": "stationery",
+      "kind": "folder",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-05-01",
+        "SB-05-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-05-v1",
+          "variantId": "sb-05-v1",
+          "sku": "SB-05-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-05-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-05-1.png",
+          "sha256": "f383e53d68d6177d17fb47fe7a789c51ec693dde4b72bf21f2c164c07774bf46"
+        },
+        {
+          "id": "sb-05-v2",
+          "variantId": "sb-05-v2",
+          "sku": "SB-05-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-05-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-05-2.png",
+          "sha256": "d2bad033b42726be75994848302a80637bb6772ff0e8d700f09a820fc27f6857"
+        }
+      ]
+    },
+    {
+      "productId": "sb-06",
+      "name": "Khay tổ chức bàn làm việc – Ocean",
+      "category": "stationery",
+      "kind": "organizer",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-06-01",
+        "SB-06-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-06-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-06-v1",
+          "variantId": "sb-06-v1",
+          "sku": "SB-06-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-06-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-06-1.png",
+          "sha256": "b7541078146e2f38ed4d9ca8da231a848020448349c78e071756b5450fa82bc7"
+        },
+        {
+          "id": "sb-06-v2",
+          "variantId": "sb-06-v2",
+          "sku": "SB-06-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-06-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-06-2.png",
+          "sha256": "945004776c99a3accc9168ab102ca345d80c0d35bcf54addb52e0eeb41c2eee8"
+        }
+      ]
+    },
+    {
+      "productId": "sb-07",
+      "name": "Phong bì & Giấy viết thư – Sea Letter (10 bộ)",
+      "category": "stationery",
+      "kind": "letter",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-07-01",
+        "SB-07-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-07-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-07-v1",
+          "variantId": "sb-07-v1",
+          "sku": "SB-07-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-07-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-07-1.png",
+          "sha256": "57d32f6aa5bb6f112b87325c37233fdc7d1f1569758b567c528a44f5e0c2c345"
+        },
+        {
+          "id": "sb-07-v2",
+          "variantId": "sb-07-v2",
+          "sku": "SB-07-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-07-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-07-2.png",
+          "sha256": "3d8bf179ffd6b27b8156ac22886d469a3f204d7c04406dbd5cfb9ffbf3d542d4"
+        }
+      ]
+    },
+    {
+      "productId": "sb-08",
+      "name": "Hộp bút vải – Seagull",
+      "category": "stationery",
+      "kind": "pouch",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/StationerySectionView.tsx"
+      ],
+      "skus": [
+        "SB-08-01",
+        "SB-08-02"
+      ],
+      "defaultModel": "/assets/store-models/models/sb-08-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "sb-08-v1",
+          "variantId": "sb-08-v1",
+          "sku": "SB-08-01",
+          "name": "Phiên bản Biển Xanh",
+          "src": "/assets/store-models/models/sb-08-1.glb",
+          "image": "/assets/store-models/thumbnails/sb-08-1.png",
+          "sha256": "baaf0991dba3890593f9862af85c6835d765403b7638c4e0b376d35d8070c5a2"
+        },
+        {
+          "id": "sb-08-v2",
+          "variantId": "sb-08-v2",
+          "sku": "SB-08-02",
+          "name": "Phiên bản Cát Ấm",
+          "src": "/assets/store-models/models/sb-08-2.glb",
+          "image": "/assets/store-models/thumbnails/sb-08-2.png",
+          "sha256": "7b71c7dc783075043a69883ce6f8d25b300a5a5948f37956a0c9ebb925fc9b4f"
+        }
+      ]
+    },
+    {
+      "productId": "bb-01",
+      "name": "Cốc sứ in tên cá nhân hóa",
+      "category": "gifts",
+      "kind": "mug",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-01-01",
+        "BB-01-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-01-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-01-v1",
+          "variantId": "bb-01-v1",
+          "sku": "BB-01-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-01-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-01-1.png",
+          "sha256": "58b7e57e1bf29af8737d86b71279f7c827ed13eb2b478197b179013f9fb9b273"
+        },
+        {
+          "id": "bb-01-v2",
+          "variantId": "bb-01-v2",
+          "sku": "BB-01-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-01-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-01-2.png",
+          "sha256": "fee52e18831fd95e4a5399b3c6b0268224028a3728382d4560af7631090ff33a"
+        }
+      ]
+    },
+    {
+      "productId": "bb-02",
+      "name": "Túi tote thêu tên theo yêu cầu",
+      "category": "gifts",
+      "kind": "tote",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-02-01",
+        "BB-02-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-02-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-02-v1",
+          "variantId": "bb-02-v1",
+          "sku": "BB-02-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-02-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-02-1.png",
+          "sha256": "6707a001c11be450a9bc186a1e6a9ef781e5adf67a3af6dcf0a36c77006d769e"
+        },
+        {
+          "id": "bb-02-v2",
+          "variantId": "bb-02-v2",
+          "sku": "BB-02-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-02-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-02-2.png",
+          "sha256": "38a896bbb56b59865f10ab11e43b993cb9c9dc8c8270a96eb65f5ec32597c750"
+        }
+      ]
+    },
+    {
+      "productId": "bb-03",
+      "name": "Khung ảnh khắc tên / thông điệp",
+      "category": "gifts",
+      "kind": "frame",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-03-01",
+        "BB-03-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-03-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-03-v1",
+          "variantId": "bb-03-v1",
+          "sku": "BB-03-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-03-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-03-1.png",
+          "sha256": "91183b38a10bf7a466ec41ca5648a1fb824f57c9557029ed7ed9f1c43bbb1b40"
+        },
+        {
+          "id": "bb-03-v2",
+          "variantId": "bb-03-v2",
+          "sku": "BB-03-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-03-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-03-2.png",
+          "sha256": "74972db1554c2f99a8f359fd6ab781825a07a8e174acc74d4fea6aebbe98f839"
+        }
+      ]
+    },
+    {
+      "productId": "bb-04",
+      "name": "Sổ tay khắc tên cá nhân hóa",
+      "category": "gifts",
+      "kind": "notebook",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-04-01",
+        "BB-04-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-04-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-04-v1",
+          "variantId": "bb-04-v1",
+          "sku": "BB-04-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-04-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-04-1.png",
+          "sha256": "ecc996399fea8b6581d441d09045f2767746066e4ef30f12e9174f634773752e"
+        },
+        {
+          "id": "bb-04-v2",
+          "variantId": "bb-04-v2",
+          "sku": "BB-04-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-04-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-04-2.png",
+          "sha256": "90a3416705125a7ad3a4e5d5b0ac8f48fbb4fb01004a873aea0f233dc0b81fe1"
+        }
+      ]
+    },
+    {
+      "productId": "bb-05",
+      "name": "Móc khóa khắc chữ / tên",
+      "category": "gifts",
+      "kind": "keychain",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-05-01",
+        "BB-05-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-05-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-05-v1",
+          "variantId": "bb-05-v1",
+          "sku": "BB-05-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-05-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-05-1.png",
+          "sha256": "eab426e818a72d8dd5463b0f86e9d221cef86f4865e02e37c67d8b07a71fdb27"
+        },
+        {
+          "id": "bb-05-v2",
+          "variantId": "bb-05-v2",
+          "sku": "BB-05-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-05-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-05-2.png",
+          "sha256": "0c84df35f1249ebfbcbc109713be927ef81ad97134c1442b38ae5773b1386fb9"
+        }
+      ]
+    },
+    {
+      "productId": "bb-06",
+      "name": "Hộp quà mini cá nhân hóa",
+      "category": "gifts",
+      "kind": "giftbox",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-06-01",
+        "BB-06-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-06-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-06-v1",
+          "variantId": "bb-06-v1",
+          "sku": "BB-06-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-06-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-06-1.png",
+          "sha256": "997351aca9ec6fd2fb577ba65f8a8364d622ee6f2943b8c0b2a4d2c8161f5857"
+        },
+        {
+          "id": "bb-06-v2",
+          "variantId": "bb-06-v2",
+          "sku": "BB-06-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-06-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-06-2.png",
+          "sha256": "c9116e069e2457e059ffc71b79fda55f5056a4d9920f2019bd9edd9258cb6401"
+        }
+      ]
+    },
+    {
+      "productId": "bb-07",
+      "name": "Sticker tên cá nhân hóa",
+      "category": "gifts",
+      "kind": "sticker",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-07-01",
+        "BB-07-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-07-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-07-v1",
+          "variantId": "bb-07-v1",
+          "sku": "BB-07-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-07-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-07-1.png",
+          "sha256": "9410108a9cbbc109085aa07a137568c62af525d14ced4cbafd889896b84fae0d"
+        },
+        {
+          "id": "bb-07-v2",
+          "variantId": "bb-07-v2",
+          "sku": "BB-07-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-07-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-07-2.png",
+          "sha256": "ad2dee400dbee9d1eb785df00d86807691646e3a5dc569729a9f4cf124b33ddb"
+        }
+      ]
+    },
+    {
+      "productId": "bb-08",
+      "name": "Ví / Pouch cá nhân hóa",
+      "category": "gifts",
+      "kind": "pouch",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/GiftsSectionView.tsx"
+      ],
+      "skus": [
+        "BB-08-01",
+        "BB-08-02"
+      ],
+      "defaultModel": "/assets/store-models/models/bb-08-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bb-08-v1",
+          "variantId": "bb-08-v1",
+          "sku": "BB-08-01",
+          "name": "Gói tiêu chuẩn + In/Khắc tên",
+          "src": "/assets/store-models/models/bb-08-1.glb",
+          "image": "/assets/store-models/thumbnails/bb-08-1.png",
+          "sha256": "a77edf1529b8c95401b4e17152a142a6ffbb194ff93b2b0c9e230c56c17c73ce"
+        },
+        {
+          "id": "bb-08-v2",
+          "variantId": "bb-08-v2",
+          "sku": "BB-08-02",
+          "name": "Kèm hộp quà ruy-băng đỏ",
+          "src": "/assets/store-models/models/bb-08-2.glb",
+          "image": "/assets/store-models/thumbnails/bb-08-2.png",
+          "sha256": "32fb7c8374a2101c938d1052cf95b7d6d73aabde6213f05887f0f1ec68979e13"
+        }
+      ]
+    },
+    {
+      "productId": "bk-starless",
+      "name": "The Starless Archive",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-STAR-01-HC",
+        "BK-STAR-01-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-starless-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-starless-HC",
+          "variantId": "bk-starless-HC",
+          "sku": "BK-STAR-01-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-starless-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-starless-1.png",
+          "sha256": "78b82af07d4cf1872b86bb90105a45dcf976e63d0b25809cab76be9bd44b8f2b"
+        },
+        {
+          "id": "bk-starless-PB",
+          "variantId": "bk-starless-PB",
+          "sku": "BK-STAR-01-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-starless-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-starless-2.png",
+          "sha256": "3366871709c4ae4e384792064f526de00a64ef538b83f3b1defe09157c0ee5b7"
+        }
+      ]
+    },
+    {
+      "productId": "bk-dune",
+      "name": "Dune — Xứ Cát",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-DUNE-02-HC",
+        "BK-DUNE-02-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-dune-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-dune-HC",
+          "variantId": "bk-dune-HC",
+          "sku": "BK-DUNE-02-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-dune-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-dune-1.png",
+          "sha256": "e2fb344cec8005ca51e9346c755d4edd953d8d8adbf884639eda59948eea264e"
+        },
+        {
+          "id": "bk-dune-PB",
+          "variantId": "bk-dune-PB",
+          "sku": "BK-DUNE-02-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-dune-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-dune-2.png",
+          "sha256": "aba279c5a3e816b17931c94374b8d893b86b100bd1dbbc3c494bb9ff29a9bfcd"
+        }
+      ]
+    },
+    {
+      "productId": "bk-hobbit",
+      "name": "The Hobbit",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-HOB-03-HC",
+        "BK-HOB-03-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-hobbit-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-hobbit-HC",
+          "variantId": "bk-hobbit-HC",
+          "sku": "BK-HOB-03-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-hobbit-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-hobbit-1.png",
+          "sha256": "416cd26737809e115e8c90f39eb11b889e3cc445fc33973f672992d6b98e03d3"
+        },
+        {
+          "id": "bk-hobbit-PB",
+          "variantId": "bk-hobbit-PB",
+          "sku": "BK-HOB-03-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-hobbit-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-hobbit-2.png",
+          "sha256": "fdf747ec5a030b1ef8c03f431dd6f4ecdf64748350512a80cfb2f1613111bc2d"
+        }
+      ]
+    },
+    {
+      "productId": "bk-silent",
+      "name": "The Silent Patient",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-SIL-04-HC",
+        "BK-SIL-04-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-silent-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-silent-HC",
+          "variantId": "bk-silent-HC",
+          "sku": "BK-SIL-04-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-silent-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-silent-1.png",
+          "sha256": "5f875c217e61f93776df50b3c31330e7dce33f009631acc5067dc1f6e0477175"
+        },
+        {
+          "id": "bk-silent-PB",
+          "variantId": "bk-silent-PB",
+          "sku": "BK-SIL-04-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-silent-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-silent-2.png",
+          "sha256": "03f50983e5b6a945a3e02a866a7a473ac5193256823f5a6623cc8e7607695bad"
+        }
+      ]
+    },
+    {
+      "productId": "bk-chemistry",
+      "name": "Lessons in Chemistry",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-CHEM-05-HC",
+        "BK-CHEM-05-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-chemistry-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-chemistry-HC",
+          "variantId": "bk-chemistry-HC",
+          "sku": "BK-CHEM-05-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-chemistry-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-chemistry-1.png",
+          "sha256": "8ae69fb5dfa1266f000e1ff66f8c97a706b6b0465a6139fa56bf891b24c11ba3"
+        },
+        {
+          "id": "bk-chemistry-PB",
+          "variantId": "bk-chemistry-PB",
+          "sku": "BK-CHEM-05-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-chemistry-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-chemistry-2.png",
+          "sha256": "a294c321c483c9f0493066b5c671ec16c655f09b9e5b59c511680b00094a7631"
+        }
+      ]
+    },
+    {
+      "productId": "bk-thief",
+      "name": "The Book Thief",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-THF-06-HC",
+        "BK-THF-06-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-thief-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-thief-HC",
+          "variantId": "bk-thief-HC",
+          "sku": "BK-THF-06-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-thief-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-thief-1.png",
+          "sha256": "94d7ddf31040eb23b75b0aada82d3b3b5d1f1474f67cfbf84abf5900868f94a5"
+        },
+        {
+          "id": "bk-thief-PB",
+          "variantId": "bk-thief-PB",
+          "sku": "BK-THF-06-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-thief-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-thief-2.png",
+          "sha256": "8e8f25d423f295519d71d8a02fc434c4ff5d27414f1411521092c17cd8cf8ad4"
+        }
+      ]
+    },
+    {
+      "productId": "bk-fourth-wing",
+      "name": "Ngày Xưa Có Một Chuyện Tình",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-VN-01-HC",
+        "BK-VN-01-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-fourth-wing-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-fourth-wing-HC",
+          "variantId": "bk-fourth-wing-HC",
+          "sku": "BK-VN-01-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-fourth-wing-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-fourth-wing-1.png",
+          "sha256": "aa074b2c93c65baac1f059b7fff051bfc19c2ba8dde5899c126de8124f522b15"
+        },
+        {
+          "id": "bk-fourth-wing-PB",
+          "variantId": "bk-fourth-wing-PB",
+          "sku": "BK-VN-01-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-fourth-wing-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-fourth-wing-2.png",
+          "sha256": "5d10cc73e8de32f92111afa6b4a0434d7baf177051beebdfaaac82687a198cb0"
+        }
+      ]
+    },
+    {
+      "productId": "bk-iron-flame",
+      "name": "Dế Mèn Phiêu Lưu Ký",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-VN-02-HC",
+        "BK-VN-02-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-iron-flame-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-iron-flame-HC",
+          "variantId": "bk-iron-flame-HC",
+          "sku": "BK-VN-02-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-iron-flame-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-iron-flame-1.png",
+          "sha256": "98fec062ba3dd734847331305aadb7b3792f04807867616afb5d3b66b692eb0d"
+        },
+        {
+          "id": "bk-iron-flame-PB",
+          "variantId": "bk-iron-flame-PB",
+          "sku": "BK-VN-02-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-iron-flame-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-iron-flame-2.png",
+          "sha256": "a68a1a2135d509064870605d0d604aae85520bf9eb37bcce81c00a1d0f763165"
+        }
+      ]
+    },
+    {
+      "productId": "bk-atomic",
+      "name": "Atomic Habits — Thói Quen Nguyên Tử",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "Chatbot-Frontend/src/components/catalog/BooksSectionView.tsx"
+      ],
+      "skus": [
+        "BK-NF-01-HC",
+        "BK-NF-01-PB"
+      ],
+      "defaultModel": "/assets/store-models/models/bk-atomic-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bk-atomic-HC",
+          "variantId": "bk-atomic-HC",
+          "sku": "BK-NF-01-HC",
+          "name": "Bìa cứng cao cấp",
+          "src": "/assets/store-models/models/bk-atomic-1.glb",
+          "image": "/assets/store-models/thumbnails/bk-atomic-1.png",
+          "sha256": "e1f91e228bfccef5968d8add410bee91b590292e4676835e85e5399b3a515593"
+        },
+        {
+          "id": "bk-atomic-PB",
+          "variantId": "bk-atomic-PB",
+          "sku": "BK-NF-01-PB",
+          "name": "Bìa mềm tiêu chuẩn",
+          "src": "/assets/store-models/models/bk-atomic-2.glb",
+          "image": "/assets/store-models/thumbnails/bk-atomic-2.png",
+          "sha256": "0d9db7c33623057fb6f597b00fbdba6bf36a644a8fa575443f3c970376752d01"
+        }
+      ]
+    },
+    {
+      "productId": "70bc5a63-3858-44e2-8b09-7c14922cd76d",
+      "name": "Áo hoodie trơn",
+      "category": "fashion",
+      "kind": "hoodie",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-04"
+      ],
+      "defaultModel": "/assets/store-models/models/70bc5a63-3858-44e2-8b09-7c14922cd76d-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "5ffd73ca-9bdc-4d4f-b31c-dbbc274ad1cf",
+          "variantId": "5ffd73ca-9bdc-4d4f-b31c-dbbc274ad1cf",
+          "sku": "DEMO-FASH-04",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/70bc5a63-3858-44e2-8b09-7c14922cd76d-1.glb",
+          "image": "/assets/store-models/thumbnails/70bc5a63-3858-44e2-8b09-7c14922cd76d-1.png",
+          "sha256": "b9ace20c540cf0f4da6d5d27f163fa5183c862819d0a82f5bfea633af87ce870"
+        }
+      ]
+    },
+    {
+      "productId": "7f1d8374-76cd-460c-bd2c-5da80942b80d",
+      "name": "Áo khoác nhẹ có khóa",
+      "category": "fashion",
+      "kind": "blazer",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-03"
+      ],
+      "defaultModel": "/assets/store-models/models/7f1d8374-76cd-460c-bd2c-5da80942b80d-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "f0ab9242-9e9f-4c3a-b5f5-4961faaceda1",
+          "variantId": "f0ab9242-9e9f-4c3a-b5f5-4961faaceda1",
+          "sku": "DEMO-FASH-03",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/7f1d8374-76cd-460c-bd2c-5da80942b80d-1.glb",
+          "image": "/assets/store-models/thumbnails/7f1d8374-76cd-460c-bd2c-5da80942b80d-1.png",
+          "sha256": "8783fb058cdee3f87a0bd2ab6b17526db88a66255cd976a8ef4a9432a6bde79a"
+        }
+      ]
+    },
+    {
+      "productId": "d45e804c-8410-44b6-ba9d-2e072105f229",
+      "name": "Áo sơ mi tay ngắn",
+      "category": "fashion",
+      "kind": "shirt",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-02"
+      ],
+      "defaultModel": "/assets/store-models/models/d45e804c-8410-44b6-ba9d-2e072105f229-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "a51f0cc9-dded-466d-aa95-978725777664",
+          "variantId": "a51f0cc9-dded-466d-aa95-978725777664",
+          "sku": "DEMO-FASH-02",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/d45e804c-8410-44b6-ba9d-2e072105f229-1.glb",
+          "image": "/assets/store-models/thumbnails/d45e804c-8410-44b6-ba9d-2e072105f229-1.png",
+          "sha256": "3e23cbbd69ba438d0047bbb85f8590e70c7b0bb3fede71ed6fe09d1b45b47771"
+        }
+      ]
+    },
+    {
+      "productId": "a5375165-b470-44e1-a6ba-9a5060ab6233",
+      "name": "Áo thun cotton cổ tròn",
+      "category": "fashion",
+      "kind": "tee",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-01"
+      ],
+      "defaultModel": "/assets/store-models/models/a5375165-b470-44e1-a6ba-9a5060ab6233-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "64bb9a9b-8bf6-4589-aaf3-118a4e3e98cf",
+          "variantId": "64bb9a9b-8bf6-4589-aaf3-118a4e3e98cf",
+          "sku": "DEMO-FASH-01",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/a5375165-b470-44e1-a6ba-9a5060ab6233-1.glb",
+          "image": "/assets/store-models/thumbnails/a5375165-b470-44e1-a6ba-9a5060ab6233-1.png",
+          "sha256": "1414becc6d24f5214331fd1d9aaf91f4282af3159112b2f3daa05d59b836e5e5"
+        }
+      ]
+    },
+    {
+      "productId": "58204306-0ec3-4159-8148-3a5a5582a9e8",
+      "name": "Bài học từ thiên nhiên",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-08"
+      ],
+      "defaultModel": "/assets/store-models/models/58204306-0ec3-4159-8148-3a5a5582a9e8-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "3c4c162a-a81c-461e-ba06-ad49995b717f",
+          "variantId": "3c4c162a-a81c-461e-ba06-ad49995b717f",
+          "sku": "DEMO-BOOK-08",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/58204306-0ec3-4159-8148-3a5a5582a9e8-1.glb",
+          "image": "/assets/store-models/thumbnails/58204306-0ec3-4159-8148-3a5a5582a9e8-1.png",
+          "sha256": "f7d3533e5a0345db78ee108214230f25d2d853a5be039492f8d88d413807f201"
+        }
+      ]
+    },
+    {
+      "productId": "30596201-788d-411e-8832-bc4fc9f9c559",
+      "name": "Bảng kế hoạch để bàn",
+      "category": "tools",
+      "kind": "calendar",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-05"
+      ],
+      "defaultModel": "/assets/store-models/models/30596201-788d-411e-8832-bc4fc9f9c559-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "46c06f1f-4837-4f73-8254-1f88520935bf",
+          "variantId": "46c06f1f-4837-4f73-8254-1f88520935bf",
+          "sku": "DEMO-TOOL-05",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/30596201-788d-411e-8832-bc4fc9f9c559-1.glb",
+          "image": "/assets/store-models/thumbnails/30596201-788d-411e-8832-bc4fc9f9c559-1.png",
+          "sha256": "c49181f428751b254e3df013c3314c38ce617b0d17f3e93c34f8c94121a226b8"
+        }
+      ]
+    },
+    {
+      "productId": "08a3302d-e541-43ab-ae77-8ced6a0686ad",
+      "name": "Băng keo giấy trang trí",
+      "category": "stationery",
+      "kind": "tape",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-10"
+      ],
+      "defaultModel": "/assets/store-models/models/08a3302d-e541-43ab-ae77-8ced6a0686ad-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "8c20860b-814e-4d94-bae7-f5fd1ec07172",
+          "variantId": "8c20860b-814e-4d94-bae7-f5fd1ec07172",
+          "sku": "DEMO-STAT-10",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/08a3302d-e541-43ab-ae77-8ced6a0686ad-1.glb",
+          "image": "/assets/store-models/thumbnails/08a3302d-e541-43ab-ae77-8ced6a0686ad-1.png",
+          "sha256": "07d4ff8569b9cc7623fa78b292e31d29ba1fcf8c2efd4e3c53a2af4f90cec263"
+        }
+      ]
+    },
+    {
+      "productId": "9bd64e21-0e85-4ff1-95ee-e00a2250c4b8",
+      "name": "Bìa hồ sơ học tập",
+      "category": "stationery",
+      "kind": "folder",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-06"
+      ],
+      "defaultModel": "/assets/store-models/models/9bd64e21-0e85-4ff1-95ee-e00a2250c4b8-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "305550fc-c003-41ca-91b3-58b59b5e8cba",
+          "variantId": "305550fc-c003-41ca-91b3-58b59b5e8cba",
+          "sku": "DEMO-STAT-06",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/9bd64e21-0e85-4ff1-95ee-e00a2250c4b8-1.glb",
+          "image": "/assets/store-models/thumbnails/9bd64e21-0e85-4ff1-95ee-e00a2250c4b8-1.png",
+          "sha256": "0968c0efad6cb8f833b912a37743736f516d69b6fa72a92acb754124043e0752"
+        }
+      ]
+    },
+    {
+      "productId": "488e6313-5110-48ce-98eb-40331e94bfba",
+      "name": "Bình nước mang đi học",
+      "category": "tools",
+      "kind": "bottle",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-07"
+      ],
+      "defaultModel": "/assets/store-models/models/488e6313-5110-48ce-98eb-40331e94bfba-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "13b46894-3674-41a0-9bbe-d5c251d4c9f3",
+          "variantId": "13b46894-3674-41a0-9bbe-d5c251d4c9f3",
+          "sku": "DEMO-TOOL-07",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/488e6313-5110-48ce-98eb-40331e94bfba-1.glb",
+          "image": "/assets/store-models/thumbnails/488e6313-5110-48ce-98eb-40331e94bfba-1.png",
+          "sha256": "67d1781d09831b234f01a49de71eea1abc53d6f7402348e344b234f8df500295"
+        }
+      ]
+    },
+    {
+      "productId": "eee80e0d-ea64-4960-ba87-0ee8c93a1e5a",
+      "name": "Bộ bookmark chủ đề thiên nhiên",
+      "category": "gifts",
+      "kind": "bookmark",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-04"
+      ],
+      "defaultModel": "/assets/store-models/models/eee80e0d-ea64-4960-ba87-0ee8c93a1e5a-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "26f3ecf8-da5b-4cf4-9be8-e6a10b572cef",
+          "variantId": "26f3ecf8-da5b-4cf4-9be8-e6a10b572cef",
+          "sku": "DEMO-GIFT-04",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/eee80e0d-ea64-4960-ba87-0ee8c93a1e5a-1.glb",
+          "image": "/assets/store-models/thumbnails/eee80e0d-ea64-4960-ba87-0ee8c93a1e5a-1.png",
+          "sha256": "3201b4d666e4049465f715e4623d1ba38e6ce6783af7b77938ecf9bbea5a92a2"
+        }
+      ]
+    },
+    {
+      "productId": "0ff6575b-69bc-44f9-bd40-8e0c21992404",
+      "name": "Bộ bút đánh dấu nhiều màu",
+      "category": "stationery",
+      "kind": "highlighters",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-03"
+      ],
+      "defaultModel": "/assets/store-models/models/0ff6575b-69bc-44f9-bd40-8e0c21992404-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "19761d29-79bb-43b5-9c4c-8335d679d95c",
+          "variantId": "19761d29-79bb-43b5-9c4c-8335d679d95c",
+          "sku": "DEMO-STAT-03",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/0ff6575b-69bc-44f9-bd40-8e0c21992404-1.glb",
+          "image": "/assets/store-models/thumbnails/0ff6575b-69bc-44f9-bd40-8e0c21992404-1.png",
+          "sha256": "70513de1812c01c245400925c456ebdbfa1f6467e81513a26c637ad805ae3615"
+        }
+      ]
+    },
+    {
+      "productId": "a9e9b505-907e-4efb-aa75-cc32b44d5c70",
+      "name": "Bộ bút gel nhiều màu",
+      "category": "stationery",
+      "kind": "pen",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-02"
+      ],
+      "defaultModel": "/assets/store-models/models/a9e9b505-907e-4efb-aa75-cc32b44d5c70-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "fcc08fcc-526b-4615-8b10-b15641c448d8",
+          "variantId": "fcc08fcc-526b-4615-8b10-b15641c448d8",
+          "sku": "DEMO-STAT-02",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/a9e9b505-907e-4efb-aa75-cc32b44d5c70-1.glb",
+          "image": "/assets/store-models/thumbnails/a9e9b505-907e-4efb-aa75-cc32b44d5c70-1.png",
+          "sha256": "390221120541d4bea5e399e56fbb821ab896d28e6a810205521c69c077b32301"
+        },
+        {
+          "id": "pastel_pen_blue",
+          "variantId": null,
+          "sku": null,
+          "name": "Xanh pastel",
+          "src": "/assets/store-models/models/pastel_pen_blue.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_blue.png",
+          "sha256": "c84ff34d0a829a7139a1445efcbdca1d617f4b3048cceec775f46a75daa72d45"
+        },
+        {
+          "id": "pastel_pen_ivory",
+          "variantId": null,
+          "sku": null,
+          "name": "Kem ngà",
+          "src": "/assets/store-models/models/pastel_pen_ivory.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_ivory.png",
+          "sha256": "8c3afdcecdb95a2309316d9eee76d3e6022ab6d1ea9dac773b5fe37ba595f9c4"
+        },
+        {
+          "id": "pastel_pen_peach",
+          "variantId": null,
+          "sku": null,
+          "name": "Hồng đào",
+          "src": "/assets/store-models/models/pastel_pen_peach.glb",
+          "image": "/assets/store-models/thumbnails/pastel_pen_peach.png",
+          "sha256": "68c5a27152eef6fae5f4d6b4e8b7f58628331c416ae5033a0c92fd32bf2b2ed0"
+        }
+      ]
+    },
+    {
+      "productId": "a7a8978b-bb50-4834-8ae4-170c23c3b911",
+      "name": "Bộ bút viết tặng bạn",
+      "category": "gifts",
+      "kind": "pen",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-06"
+      ],
+      "defaultModel": "/assets/store-models/models/a7a8978b-bb50-4834-8ae4-170c23c3b911-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "766d436a-d6c4-484a-895c-1fe33f42f7df",
+          "variantId": "766d436a-d6c4-484a-895c-1fe33f42f7df",
+          "sku": "DEMO-GIFT-06",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/a7a8978b-bb50-4834-8ae4-170c23c3b911-1.glb",
+          "image": "/assets/store-models/thumbnails/a7a8978b-bb50-4834-8ae4-170c23c3b911-1.png",
+          "sha256": "edbd335912d1e38bc1b29be216a7905179cfddd564c9dba6413359bcb97261d3"
+        }
+      ]
+    },
+    {
+      "productId": "91b3f24d-a327-406f-85bb-e402191a71dc",
+      "name": "Bộ giấy ghi chú quà tặng",
+      "category": "gifts",
+      "kind": "sticky-notes",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-09"
+      ],
+      "defaultModel": "/assets/store-models/models/91b3f24d-a327-406f-85bb-e402191a71dc-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "6f76047f-9a9e-4ac7-b644-8a3a2ad8f435",
+          "variantId": "6f76047f-9a9e-4ac7-b644-8a3a2ad8f435",
+          "sku": "DEMO-GIFT-09",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/91b3f24d-a327-406f-85bb-e402191a71dc-1.glb",
+          "image": "/assets/store-models/thumbnails/91b3f24d-a327-406f-85bb-e402191a71dc-1.png",
+          "sha256": "7da2110c9ada5a4696dfe225b08da90104f5c42360b5c684baac6a2cfe360056"
+        }
+      ]
+    },
+    {
+      "productId": "1af214ed-02ff-4691-bc71-4977fcdf9521",
+      "name": "Bộ quà đọc sách",
+      "category": "gifts",
+      "kind": "giftbox",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-02"
+      ],
+      "defaultModel": "/assets/store-models/models/1af214ed-02ff-4691-bc71-4977fcdf9521-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "4942b0bb-cc05-48ee-a182-804005977410",
+          "variantId": "4942b0bb-cc05-48ee-a182-804005977410",
+          "sku": "DEMO-GIFT-02",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/1af214ed-02ff-4691-bc71-4977fcdf9521-1.glb",
+          "image": "/assets/store-models/thumbnails/1af214ed-02ff-4691-bc71-4977fcdf9521-1.png",
+          "sha256": "19cfe780a6086e8a62277a50150ce76dba94679eef28850ab3022ce830f471c8"
+        }
+      ]
+    },
+    {
+      "productId": "efa0724a-eaf8-47cd-af18-059b9e7325f9",
+      "name": "Bức tranh về thành phố",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-10"
+      ],
+      "defaultModel": "/assets/store-models/models/efa0724a-eaf8-47cd-af18-059b9e7325f9-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "2bbf8a5d-9952-46f7-9e12-e016d7cc99c8",
+          "variantId": "2bbf8a5d-9952-46f7-9e12-e016d7cc99c8",
+          "sku": "DEMO-BOOK-10",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/efa0724a-eaf8-47cd-af18-059b9e7325f9-1.glb",
+          "image": "/assets/store-models/thumbnails/efa0724a-eaf8-47cd-af18-059b9e7325f9-1.png",
+          "sha256": "281dfd55fa5cb7c96089253e3c7f6cd224833723f40c2c09ddd177b27c044dc1"
+        }
+      ]
+    },
+    {
+      "productId": "4345a280-6b9e-4671-b34c-6b42498c820b",
+      "name": "Bút chì gỗ HB",
+      "category": "stationery",
+      "kind": "pencils",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-07"
+      ],
+      "defaultModel": "/assets/store-models/models/4345a280-6b9e-4671-b34c-6b42498c820b-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "c6a64305-4dad-4484-9b89-0e926d797792",
+          "variantId": "c6a64305-4dad-4484-9b89-0e926d797792",
+          "sku": "DEMO-STAT-07",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/4345a280-6b9e-4671-b34c-6b42498c820b-1.glb",
+          "image": "/assets/store-models/thumbnails/4345a280-6b9e-4671-b34c-6b42498c820b-1.png",
+          "sha256": "eb8e21226b2e346521a0ddbe20751519fcec8c85b5af3c892351409b09a0cd84"
+        }
+      ]
+    },
+    {
+      "productId": "b889c34b-2839-4cae-81a2-82af8db74540",
+      "name": "Cẩm nang ghi chú hiệu quả",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-03"
+      ],
+      "defaultModel": "/assets/store-models/models/b889c34b-2839-4cae-81a2-82af8db74540-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "862afbaf-4681-4ad0-bfc6-39af66a07a69",
+          "variantId": "862afbaf-4681-4ad0-bfc6-39af66a07a69",
+          "sku": "DEMO-BOOK-03",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/b889c34b-2839-4cae-81a2-82af8db74540-1.glb",
+          "image": "/assets/store-models/thumbnails/b889c34b-2839-4cae-81a2-82af8db74540-1.png",
+          "sha256": "bcca7c90d6e261b47098f4ad8208108e9ef9f34580e171d8bbf2a61567b10cb6"
+        }
+      ]
+    },
+    {
+      "productId": "87239c56-4f01-4ca1-8764-25e71d5e1c79",
+      "name": "Chân váy chữ A",
+      "category": "fashion",
+      "kind": "skirt",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-07"
+      ],
+      "defaultModel": "/assets/store-models/models/87239c56-4f01-4ca1-8764-25e71d5e1c79-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "cc766dde-bba1-4a3f-b5d9-dd2d2fc00969",
+          "variantId": "cc766dde-bba1-4a3f-b5d9-dd2d2fc00969",
+          "sku": "DEMO-FASH-07",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/87239c56-4f01-4ca1-8764-25e71d5e1c79-1.glb",
+          "image": "/assets/store-models/thumbnails/87239c56-4f01-4ca1-8764-25e71d5e1c79-1.png",
+          "sha256": "24bb5d8fcf7059fe80bdce49395d8da2b4858a1ff77edc42db0242d7a3ec47c9"
+        }
+      ]
+    },
+    {
+      "productId": "bbed0a11-3369-4140-bdd0-fded7a1cd21a",
+      "name": "Đèn bàn học chống chói",
+      "category": "tools",
+      "kind": "lamp",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-01"
+      ],
+      "defaultModel": "/assets/store-models/models/bbed0a11-3369-4140-bdd0-fded7a1cd21a-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "ba95a279-d1b3-48f5-a250-c2a05c099dbc",
+          "variantId": "ba95a279-d1b3-48f5-a250-c2a05c099dbc",
+          "sku": "DEMO-TOOL-01",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/bbed0a11-3369-4140-bdd0-fded7a1cd21a-1.glb",
+          "image": "/assets/store-models/thumbnails/bbed0a11-3369-4140-bdd0-fded7a1cd21a-1.png",
+          "sha256": "5c5460b344775a4156ac9de6a7d06f323fdfcd38575723dd0efe70eabc8d2fb5"
+        }
+      ]
+    },
+    {
+      "productId": "41af1785-6340-4746-be3d-d99838dc6db6",
+      "name": "Đồng hồ báo thức để bàn",
+      "category": "tools",
+      "kind": "clock",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-06"
+      ],
+      "defaultModel": "/assets/store-models/models/41af1785-6340-4746-be3d-d99838dc6db6-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "37514bb1-ddba-40f0-979a-d6e59f594bc9",
+          "variantId": "37514bb1-ddba-40f0-979a-d6e59f594bc9",
+          "sku": "DEMO-TOOL-06",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/41af1785-6340-4746-be3d-d99838dc6db6-1.glb",
+          "image": "/assets/store-models/thumbnails/41af1785-6340-4746-be3d-d99838dc6db6-1.png",
+          "sha256": "1667714f1a5505bdf02653da21e8fb2f85e2791b5f3a67ac810e76eb0faa6f81"
+        }
+      ]
+    },
+    {
+      "productId": "7a2de680-5851-4eb3-aaca-b23903f1c96f",
+      "name": "Giá đỡ điện thoại để bàn",
+      "category": "tools",
+      "kind": "phone-stand",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-10"
+      ],
+      "defaultModel": "/assets/store-models/models/7a2de680-5851-4eb3-aaca-b23903f1c96f-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "35115fd9-a187-4764-a06b-d3b4193b8ca5",
+          "variantId": "35115fd9-a187-4764-a06b-d3b4193b8ca5",
+          "sku": "DEMO-TOOL-10",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/7a2de680-5851-4eb3-aaca-b23903f1c96f-1.glb",
+          "image": "/assets/store-models/thumbnails/7a2de680-5851-4eb3-aaca-b23903f1c96f-1.png",
+          "sha256": "421ffbd5b0e6c1311605b010063feba85490a8c112be4311fae320e873023399"
+        }
+      ]
+    },
+    {
+      "productId": "d8443d1b-8aa6-4def-a54e-631cbdfa94bc",
+      "name": "Giá đỡ sách để bàn",
+      "category": "tools",
+      "kind": "book-stand",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-02"
+      ],
+      "defaultModel": "/assets/store-models/models/d8443d1b-8aa6-4def-a54e-631cbdfa94bc-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "aa3865d6-4898-46bb-95f9-0016b4775b0d",
+          "variantId": "aa3865d6-4898-46bb-95f9-0016b4775b0d",
+          "sku": "DEMO-TOOL-02",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/d8443d1b-8aa6-4def-a54e-631cbdfa94bc-1.glb",
+          "image": "/assets/store-models/thumbnails/d8443d1b-8aa6-4def-a54e-631cbdfa94bc-1.png",
+          "sha256": "f108772e1a2b21f5e21a697cc7f08c4f7650a5ae1a253bc9a9da408a7bdb288c"
+        }
+      ]
+    },
+    {
+      "productId": "87a0c8ed-52aa-4a9c-b2a4-60c001d9cc8c",
+      "name": "Giấy ghi chú nhiều màu",
+      "category": "stationery",
+      "kind": "sticky-notes",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-09"
+      ],
+      "defaultModel": "/assets/store-models/models/87a0c8ed-52aa-4a9c-b2a4-60c001d9cc8c-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "77310d5a-824e-4a5e-b066-1d076f7299d4",
+          "variantId": "77310d5a-824e-4a5e-b066-1d076f7299d4",
+          "sku": "DEMO-STAT-09",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/87a0c8ed-52aa-4a9c-b2a4-60c001d9cc8c-1.glb",
+          "image": "/assets/store-models/thumbnails/87a0c8ed-52aa-4a9c-b2a4-60c001d9cc8c-1.png",
+          "sha256": "af0ec353925ad6c5ae7854dd6566ddb5abcd973f9ee5ea2d1535ad7345ad9350"
+        }
+      ]
+    },
+    {
+      "productId": "720604e8-b53a-44f9-97cc-4546c56a0161",
+      "name": "Hành trình của một ý tưởng",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-06"
+      ],
+      "defaultModel": "/assets/store-models/models/720604e8-b53a-44f9-97cc-4546c56a0161-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "0efed246-0a45-4e46-a2f1-38f848866e7e",
+          "variantId": "0efed246-0a45-4e46-a2f1-38f848866e7e",
+          "sku": "DEMO-BOOK-06",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/720604e8-b53a-44f9-97cc-4546c56a0161-1.glb",
+          "image": "/assets/store-models/thumbnails/720604e8-b53a-44f9-97cc-4546c56a0161-1.png",
+          "sha256": "8be21fe99f20b1a6ac33c47ed3b87abe347d1970a4527ab9c44519cf9efeda2a"
+        }
+      ]
+    },
+    {
+      "productId": "1134a7a0-b5fe-4138-b014-d9ff1e42a88d",
+      "name": "Hộp đựng bút để bàn",
+      "category": "tools",
+      "kind": "pen-cup",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-03"
+      ],
+      "defaultModel": "/assets/store-models/models/1134a7a0-b5fe-4138-b014-d9ff1e42a88d-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "78651458-7ae8-4aad-b28f-002ea6a4e58f",
+          "variantId": "78651458-7ae8-4aad-b28f-002ea6a4e58f",
+          "sku": "DEMO-TOOL-03",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/1134a7a0-b5fe-4138-b014-d9ff1e42a88d-1.glb",
+          "image": "/assets/store-models/thumbnails/1134a7a0-b5fe-4138-b014-d9ff1e42a88d-1.png",
+          "sha256": "2e3360fddcf454141a7c3516d89c3070e3a34e04978aa2d2786b174311e75b9a"
+        }
+      ]
+    },
+    {
+      "productId": "619c15ba-c186-4f11-b0c1-9912e1b2fd32",
+      "name": "Hộp quà góc học tập",
+      "category": "gifts",
+      "kind": "giftbox",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-05"
+      ],
+      "defaultModel": "/assets/store-models/models/619c15ba-c186-4f11-b0c1-9912e1b2fd32-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "4d1da724-37f6-416c-9473-3d1ebe813f23",
+          "variantId": "4d1da724-37f6-416c-9473-3d1ebe813f23",
+          "sku": "DEMO-GIFT-05",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/619c15ba-c186-4f11-b0c1-9912e1b2fd32-1.glb",
+          "image": "/assets/store-models/thumbnails/619c15ba-c186-4f11-b0c1-9912e1b2fd32-1.png",
+          "sha256": "95ff2f977ea08fbe3ce1ab23e9097839e4b3b9d1a1184c1238ef1a9c9462f460"
+        }
+      ]
+    },
+    {
+      "productId": "3c4226f0-27d3-4ff6-8558-14c1a0ce3006",
+      "name": "Hộp quà sổ tay và bút",
+      "category": "gifts",
+      "kind": "giftbox",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-01"
+      ],
+      "defaultModel": "/assets/store-models/models/3c4226f0-27d3-4ff6-8558-14c1a0ce3006-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "8d42ab40-183c-461c-81ad-599f42821c43",
+          "variantId": "8d42ab40-183c-461c-81ad-599f42821c43",
+          "sku": "DEMO-GIFT-01",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/3c4226f0-27d3-4ff6-8558-14c1a0ce3006-1.glb",
+          "image": "/assets/store-models/thumbnails/3c4226f0-27d3-4ff6-8558-14c1a0ce3006-1.png",
+          "sha256": "166be37810d754ca435ed21a9ea4635cd57d11055eec7efc177535cc370daa80"
+        }
+      ]
+    },
+    {
+      "productId": "1b576f1c-ff3e-416c-b8b3-4450960ab90f",
+      "name": "Kệ tài liệu hai tầng",
+      "category": "tools",
+      "kind": "shelf",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-04"
+      ],
+      "defaultModel": "/assets/store-models/models/1b576f1c-ff3e-416c-b8b3-4450960ab90f-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "8c3f3030-d5f7-411a-9bac-3f1f22637ce6",
+          "variantId": "8c3f3030-d5f7-411a-9bac-3f1f22637ce6",
+          "sku": "DEMO-TOOL-04",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/1b576f1c-ff3e-416c-b8b3-4450960ab90f-1.glb",
+          "image": "/assets/store-models/thumbnails/1b576f1c-ff3e-416c-b8b3-4450960ab90f-1.png",
+          "sha256": "28f3246d77af662f8b6b800c50359f7139c9893035006107a54e21214293f266"
+        }
+      ]
+    },
+    {
+      "productId": "de59ea25-7dee-4944-b14b-032a5dd94335",
+      "name": "Khay đựng tài liệu để bàn",
+      "category": "stationery",
+      "kind": "organizer",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-04"
+      ],
+      "defaultModel": "/assets/store-models/models/de59ea25-7dee-4944-b14b-032a5dd94335-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "29dd00ca-465a-4b43-b578-07b066100f36",
+          "variantId": "29dd00ca-465a-4b43-b578-07b066100f36",
+          "sku": "DEMO-STAT-04",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/de59ea25-7dee-4944-b14b-032a5dd94335-1.glb",
+          "image": "/assets/store-models/thumbnails/de59ea25-7dee-4944-b14b-032a5dd94335-1.png",
+          "sha256": "44c0f80c8dba27776ff9aabfbb4eef069127654e0f1e89e2b6a22eb2247c6868"
+        }
+      ]
+    },
+    {
+      "productId": "67fef2a3-9690-4620-bb32-786013ea1d51",
+      "name": "Lịch để bàn minh họa",
+      "category": "gifts",
+      "kind": "calendar",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-08"
+      ],
+      "defaultModel": "/assets/store-models/models/67fef2a3-9690-4620-bb32-786013ea1d51-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "6fa5361f-a18c-48d6-a7ec-5dbf97a755c3",
+          "variantId": "6fa5361f-a18c-48d6-a7ec-5dbf97a755c3",
+          "sku": "DEMO-GIFT-08",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/67fef2a3-9690-4620-bb32-786013ea1d51-1.glb",
+          "image": "/assets/store-models/thumbnails/67fef2a3-9690-4620-bb32-786013ea1d51-1.png",
+          "sha256": "624ad5e1020621a5421eb6c6fea67aa6e7a67ea397af8de9f46d67e9bb212946"
+        }
+      ]
+    },
+    {
+      "productId": "552b67ca-86c1-47d2-82f1-0b4477abb1ca",
+      "name": "Miếng lót bàn làm việc",
+      "category": "tools",
+      "kind": "mat",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-09"
+      ],
+      "defaultModel": "/assets/store-models/models/552b67ca-86c1-47d2-82f1-0b4477abb1ca-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "9b702cd9-901f-4d95-ad49-5842427467f9",
+          "variantId": "9b702cd9-901f-4d95-ad49-5842427467f9",
+          "sku": "DEMO-TOOL-09",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/552b67ca-86c1-47d2-82f1-0b4477abb1ca-1.glb",
+          "image": "/assets/store-models/thumbnails/552b67ca-86c1-47d2-82f1-0b4477abb1ca-1.png",
+          "sha256": "e2d43608d759ed9425ba05ba41bb596d18781547ae704dd2ed687fc95d5fb9d3"
+        }
+      ]
+    },
+    {
+      "productId": "ca7bed20-83a0-4a60-b396-14db5842f76a",
+      "name": "Mũ lưỡi trai vải",
+      "category": "fashion",
+      "kind": "cap",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-09"
+      ],
+      "defaultModel": "/assets/store-models/models/ca7bed20-83a0-4a60-b396-14db5842f76a-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "665ea136-cba8-467b-8db2-38bb3c0b5db2",
+          "variantId": "665ea136-cba8-467b-8db2-38bb3c0b5db2",
+          "sku": "DEMO-FASH-09",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/ca7bed20-83a0-4a60-b396-14db5842f76a-1.glb",
+          "image": "/assets/store-models/thumbnails/ca7bed20-83a0-4a60-b396-14db5842f76a-1.png",
+          "sha256": "9c51e04905e7b639f6d8bc170818c5f3a2ffd019c38cd5926023c45142d52605"
+        }
+      ]
+    },
+    {
+      "productId": "386c6d3b-519e-4b7c-83d6-12e65f457e65",
+      "name": "Những câu chuyện tuổi học trò",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-04"
+      ],
+      "defaultModel": "/assets/store-models/models/386c6d3b-519e-4b7c-83d6-12e65f457e65-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "f10650e6-ae05-4baf-a632-163267a9d600",
+          "variantId": "f10650e6-ae05-4baf-a632-163267a9d600",
+          "sku": "DEMO-BOOK-04",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/386c6d3b-519e-4b7c-83d6-12e65f457e65-1.glb",
+          "image": "/assets/store-models/thumbnails/386c6d3b-519e-4b7c-83d6-12e65f457e65-1.png",
+          "sha256": "52a61af0a096aa29431ef5b3a4a525a5c3e02ef7e768e682ca3e246270e0182b"
+        }
+      ]
+    },
+    {
+      "productId": "17b261b1-9ffc-4419-9ab7-751ebd125118",
+      "name": "Quần jeans dáng suông",
+      "category": "fashion",
+      "kind": "pants",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-05"
+      ],
+      "defaultModel": "/assets/store-models/models/17b261b1-9ffc-4419-9ab7-751ebd125118-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "f6db8519-c3bc-4ffb-bb09-76fa94cc5f37",
+          "variantId": "f6db8519-c3bc-4ffb-bb09-76fa94cc5f37",
+          "sku": "DEMO-FASH-05",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/17b261b1-9ffc-4419-9ab7-751ebd125118-1.glb",
+          "image": "/assets/store-models/thumbnails/17b261b1-9ffc-4419-9ab7-751ebd125118-1.png",
+          "sha256": "fe9c043749bef6606ac5728306467198d4fd34bd746401314c291ec15c35c515"
+        }
+      ]
+    },
+    {
+      "productId": "ca8ac10a-24b0-4bc7-9f61-ce9fcb9c4c09",
+      "name": "Quần kaki đi học",
+      "category": "fashion",
+      "kind": "pants",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-06"
+      ],
+      "defaultModel": "/assets/store-models/models/ca8ac10a-24b0-4bc7-9f61-ce9fcb9c4c09-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "f01f64e8-dfa6-4ef1-9c27-0a881b55c88b",
+          "variantId": "f01f64e8-dfa6-4ef1-9c27-0a881b55c88b",
+          "sku": "DEMO-FASH-06",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/ca8ac10a-24b0-4bc7-9f61-ce9fcb9c4c09-1.glb",
+          "image": "/assets/store-models/thumbnails/ca8ac10a-24b0-4bc7-9f61-ce9fcb9c4c09-1.png",
+          "sha256": "5d81b9af4da5155358e41e1f055b7c27d925d7322ca7755eb17c0b2ab1ec3503"
+        }
+      ]
+    },
+    {
+      "productId": "eb6c25ec-e614-4cc0-8c0d-cb05a9b93857",
+      "name": "Sách kỹ năng học tập",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-01"
+      ],
+      "defaultModel": "/assets/store-models/models/eb6c25ec-e614-4cc0-8c0d-cb05a9b93857-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "ac6bf6c1-1ff2-44ab-bb48-a569e76a7ea8",
+          "variantId": "ac6bf6c1-1ff2-44ab-bb48-a569e76a7ea8",
+          "sku": "DEMO-BOOK-01",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/eb6c25ec-e614-4cc0-8c0d-cb05a9b93857-1.glb",
+          "image": "/assets/store-models/thumbnails/eb6c25ec-e614-4cc0-8c0d-cb05a9b93857-1.png",
+          "sha256": "2c431d2bcb13b0000e42efad99222526f27433a45fa0b364469e69f2652bdfae"
+        }
+      ]
+    },
+    {
+      "productId": "a5f5acbe-24bc-4258-9c1b-cde6247510be",
+      "name": "Sổ kế hoạch Daily Planner",
+      "category": "stationery",
+      "kind": "planner",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-01"
+      ],
+      "defaultModel": "/assets/store-models/models/a5f5acbe-24bc-4258-9c1b-cde6247510be-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "4c1684bb-47be-431b-a8af-0829d8f943b6",
+          "variantId": "4c1684bb-47be-431b-a8af-0829d8f943b6",
+          "sku": "DEMO-STAT-01",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/a5f5acbe-24bc-4258-9c1b-cde6247510be-1.glb",
+          "image": "/assets/store-models/thumbnails/a5f5acbe-24bc-4258-9c1b-cde6247510be-1.png",
+          "sha256": "ef2363b0d154394d8e9c5f67e317ef06c1e3865aa4302f9cfc4a4149e0916fd6"
+        }
+      ]
+    },
+    {
+      "productId": "d47b5316-4958-4bbc-979b-66b03dce936a",
+      "name": "Sổ tay ghi chép",
+      "category": "stationery",
+      "kind": "notebook",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-05"
+      ],
+      "defaultModel": "/assets/store-models/models/d47b5316-4958-4bbc-979b-66b03dce936a-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "b7507b4a-fa99-4459-92c3-446f2328278d",
+          "variantId": "b7507b4a-fa99-4459-92c3-446f2328278d",
+          "sku": "DEMO-STAT-05",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/d47b5316-4958-4bbc-979b-66b03dce936a-1.glb",
+          "image": "/assets/store-models/thumbnails/d47b5316-4958-4bbc-979b-66b03dce936a-1.png",
+          "sha256": "5890d09d525a5d5eccd6c686859290323a46cdb9b734570f53e656514e2cb8cd"
+        }
+      ]
+    },
+    {
+      "productId": "882d5fdf-7e01-4af8-befd-fa57ce680e7d",
+      "name": "Sổ tay khám phá khoa học",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-05"
+      ],
+      "defaultModel": "/assets/store-models/models/882d5fdf-7e01-4af8-befd-fa57ce680e7d-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "8f0f50ad-7089-463f-be57-06f2b5d64cfe",
+          "variantId": "8f0f50ad-7089-463f-be57-06f2b5d64cfe",
+          "sku": "DEMO-BOOK-05",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/882d5fdf-7e01-4af8-befd-fa57ce680e7d-1.glb",
+          "image": "/assets/store-models/thumbnails/882d5fdf-7e01-4af8-befd-fa57ce680e7d-1.png",
+          "sha256": "1c5141ea6db672e0e16ff1a10576b8aa9b731462d1c619926e95f5adda56c2d6"
+        }
+      ]
+    },
+    {
+      "productId": "6a4df0c8-0b44-4bf7-a1e5-bf4dee0e1d0d",
+      "name": "Thiệp chúc mừng giấy mỹ thuật",
+      "category": "gifts",
+      "kind": "card",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-03"
+      ],
+      "defaultModel": "/assets/store-models/models/6a4df0c8-0b44-4bf7-a1e5-bf4dee0e1d0d-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "9f9b0142-b96f-48d2-8b2e-c8695f92499a",
+          "variantId": "9f9b0142-b96f-48d2-8b2e-c8695f92499a",
+          "sku": "DEMO-GIFT-03",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/6a4df0c8-0b44-4bf7-a1e5-bf4dee0e1d0d-1.glb",
+          "image": "/assets/store-models/thumbnails/6a4df0c8-0b44-4bf7-a1e5-bf4dee0e1d0d-1.png",
+          "sha256": "46c4a0da59ecb866193fb4f46e86b9eadcbfed3307b1bdc3d8a732d67c54b60d"
+        }
+      ]
+    },
+    {
+      "productId": "c0378b4c-829e-41e8-beed-c4a495be07b3",
+      "name": "Thực hành quản lý thời gian",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-09"
+      ],
+      "defaultModel": "/assets/store-models/models/c0378b4c-829e-41e8-beed-c4a495be07b3-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "ce829118-26ef-436b-9d9d-daaa950b5503",
+          "variantId": "ce829118-26ef-436b-9d9d-daaa950b5503",
+          "sku": "DEMO-BOOK-09",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/c0378b4c-829e-41e8-beed-c4a495be07b3-1.glb",
+          "image": "/assets/store-models/thumbnails/c0378b4c-829e-41e8-beed-c4a495be07b3-1.png",
+          "sha256": "d46fb637c0275c2e802e0bea4759eb21f9842d0d544cbd04b9759456c5fb9b44"
+        }
+      ]
+    },
+    {
+      "productId": "09bb17d5-a2ed-4fed-82aa-4c55bfb93744",
+      "name": "Thước kẻ trong suốt 30 cm",
+      "category": "stationery",
+      "kind": "ruler",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-STAT-08"
+      ],
+      "defaultModel": "/assets/store-models/models/09bb17d5-a2ed-4fed-82aa-4c55bfb93744-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "bab426d7-81c1-4543-92a4-cae9ff1bc097",
+          "variantId": "bab426d7-81c1-4543-92a4-cae9ff1bc097",
+          "sku": "DEMO-STAT-08",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/09bb17d5-a2ed-4fed-82aa-4c55bfb93744-1.glb",
+          "image": "/assets/store-models/thumbnails/09bb17d5-a2ed-4fed-82aa-4c55bfb93744-1.png",
+          "sha256": "888e7f9c49adced12e5d3b5c6c610718b477587f77fa1adf07ed9f3c075ac73f"
+        }
+      ]
+    },
+    {
+      "productId": "9fe0237d-f99e-4420-8e50-94e450fbb9fa",
+      "name": "Túi đựng phụ kiện học tập",
+      "category": "tools",
+      "kind": "pouch",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-TOOL-08"
+      ],
+      "defaultModel": "/assets/store-models/models/9fe0237d-f99e-4420-8e50-94e450fbb9fa-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "f43eaeb3-738e-4268-8b21-a823dee86dfd",
+          "variantId": "f43eaeb3-738e-4268-8b21-a823dee86dfd",
+          "sku": "DEMO-TOOL-08",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/9fe0237d-f99e-4420-8e50-94e450fbb9fa-1.glb",
+          "image": "/assets/store-models/thumbnails/9fe0237d-f99e-4420-8e50-94e450fbb9fa-1.png",
+          "sha256": "ed368730baeb9a1cd30f62f99cb234797415601ee185bbba2fb4824f95ec3235"
+        }
+      ]
+    },
+    {
+      "productId": "6a1c0cd3-fc04-4831-97c9-31b39ba5d3c0",
+      "name": "Túi quà sách giấy",
+      "category": "gifts",
+      "kind": "tote",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-GIFT-07"
+      ],
+      "defaultModel": "/assets/store-models/models/6a1c0cd3-fc04-4831-97c9-31b39ba5d3c0-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "b10013dd-635b-473f-840c-7c79295db7c8",
+          "variantId": "b10013dd-635b-473f-840c-7c79295db7c8",
+          "sku": "DEMO-GIFT-07",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/6a1c0cd3-fc04-4831-97c9-31b39ba5d3c0-1.glb",
+          "image": "/assets/store-models/thumbnails/6a1c0cd3-fc04-4831-97c9-31b39ba5d3c0-1.png",
+          "sha256": "d931348c13ee6b42c9dfb016018e06521b0bf711b54cb30400f90934f4da5dee"
+        }
+      ]
+    },
+    {
+      "productId": "5637fa31-7c04-4553-83f1-3299663a64fb",
+      "name": "Túi tote vải canvas",
+      "category": "fashion",
+      "kind": "tote",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-10"
+      ],
+      "defaultModel": "/assets/store-models/models/5637fa31-7c04-4553-83f1-3299663a64fb-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "3934d1ab-41d4-408f-aa3a-3f5820e691a0",
+          "variantId": "3934d1ab-41d4-408f-aa3a-3f5820e691a0",
+          "sku": "DEMO-FASH-10",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/5637fa31-7c04-4553-83f1-3299663a64fb-1.glb",
+          "image": "/assets/store-models/thumbnails/5637fa31-7c04-4553-83f1-3299663a64fb-1.png",
+          "sha256": "d11d7483dc39df2355dca6e764ce4303a8ce1d4008aa6eb2531200ec1423c2bb"
+        }
+      ]
+    },
+    {
+      "productId": "9939fdd8-e666-4766-9048-288d72f7dd36",
+      "name": "Tuyển tập tản văn mùa hè",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-07"
+      ],
+      "defaultModel": "/assets/store-models/models/9939fdd8-e666-4766-9048-288d72f7dd36-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "7dc5865c-f008-43ff-9a48-0f1899552bb7",
+          "variantId": "7dc5865c-f008-43ff-9a48-0f1899552bb7",
+          "sku": "DEMO-BOOK-07",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/9939fdd8-e666-4766-9048-288d72f7dd36-1.glb",
+          "image": "/assets/store-models/thumbnails/9939fdd8-e666-4766-9048-288d72f7dd36-1.png",
+          "sha256": "d31d795d282830a0423b07d5c0c8b3986b27d6afddf092138d9a1029436f5df8"
+        }
+      ]
+    },
+    {
+      "productId": "6f1ed1c0-be61-4f38-ace9-9ff267e97cbe",
+      "name": "Tuyển tập truyện ngắn",
+      "category": "books",
+      "kind": "book",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-BOOK-02"
+      ],
+      "defaultModel": "/assets/store-models/models/6f1ed1c0-be61-4f38-ace9-9ff267e97cbe-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "f0b5959e-904d-4127-a669-3c69a739d99a",
+          "variantId": "f0b5959e-904d-4127-a669-3c69a739d99a",
+          "sku": "DEMO-BOOK-02",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/6f1ed1c0-be61-4f38-ace9-9ff267e97cbe-1.glb",
+          "image": "/assets/store-models/thumbnails/6f1ed1c0-be61-4f38-ace9-9ff267e97cbe-1.png",
+          "sha256": "4b285a64b58887652b536a380ac11e6ca801c9b7c7c5b4acf8d864b376f039f5"
+        }
+      ]
+    },
+    {
+      "productId": "58d3f2e8-badb-456c-9f09-e9929c93b1fb",
+      "name": "Váy liền thân đơn sắc",
+      "category": "fashion",
+      "kind": "dress",
+      "sources": [
+        "api/v1/products"
+      ],
+      "skus": [
+        "DEMO-FASH-08"
+      ],
+      "defaultModel": "/assets/store-models/models/58d3f2e8-badb-456c-9f09-e9929c93b1fb-1.glb",
+      "illustrative": true,
+      "samples": [
+        {
+          "id": "d7a03186-0873-4d35-8bc8-dd4d3314c3b0",
+          "variantId": "d7a03186-0873-4d35-8bc8-dd4d3314c3b0",
+          "sku": "DEMO-FASH-08",
+          "name": "Tiêu chuẩn",
+          "src": "/assets/store-models/models/58d3f2e8-badb-456c-9f09-e9929c93b1fb-1.glb",
+          "image": "/assets/store-models/thumbnails/58d3f2e8-badb-456c-9f09-e9929c93b1fb-1.png",
+          "sha256": "2de9b2b87971eb9e022cf052b3545f457a33ae354f721038e91993f742e70f26"
+        }
+      ]
+    }
+  ]
+}

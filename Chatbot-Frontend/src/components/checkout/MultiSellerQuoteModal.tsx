@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { CartLine, CheckoutBatchResponse, CustomerAddress, Order } from '../../types';
+import { CartLine, CheckoutBatchResponse, CheckoutQuote, CustomerAddress, Order } from '../../types';
 import { api, formatVnd, getAuthToken } from '../../api';
 import { StoreOverlayHeader, type StoreNavigation } from '../common/StoreOverlayHeader';
 import {
@@ -51,6 +51,8 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash_on_delivery' | 'bank_transfer' | 'card'>('cash_on_delivery');
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [quote, setQuote] = useState<CheckoutQuote | null>(null);
+  const [isQuoting, setIsQuoting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [placedLines, setPlacedLines] = useState<CartLine[]>([]);
@@ -67,6 +69,7 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setCreatedOrder(null);
+      setQuote(null);
       setSubmitError('');
       cartIdRef.current = null;
       checkoutKeyRef.current = null;
@@ -112,6 +115,30 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
   const computedTotalVnd = displayLines.reduce((sum, item) => sum + item.priceVnd * item.quantity, 0) || totalVnd;
   const totalQuantity = displayLines.reduce((sum, item) => sum + item.quantity, 0);
 
+  const handleFetchQuote = async () => {
+    if (isQuoting || isSubmitting) return;
+    setSubmitError('');
+    if (!getAuthToken()) { setSubmitError('Bạn cần đăng nhập trước khi lấy báo giá.'); return; }
+    if (displayLines.length === 0) { setSubmitError('Giỏ hàng đang trống.'); return; }
+    if (!addressLine.trim() || !district.trim() || !city.trim()) {
+      setSubmitError('Vui lòng điền địa chỉ giao hàng trước khi lấy báo giá.');
+      return;
+    }
+    setIsQuoting(true);
+    try {
+      if (!cartIdRef.current) cartIdRef.current = (await api.createCart()).id;
+      for (const line of displayLines) await api.updateCartItem(cartIdRef.current, line.variantId, line.quantity);
+      cartSyncedRef.current = true;
+      const fullAddress = `${addressLine.trim()}, ${district.trim()}, ${city.trim()}`;
+      const q = await api.getCheckoutQuote(cartIdRef.current, fullAddress);
+      setQuote(q);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Không thể lấy báo giá từ hệ thống.');
+    } finally {
+      setIsQuoting(false);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (isSubmitting) return;
     setSubmitError('');
@@ -141,6 +168,10 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
       cartSyncedRef.current = false;
       checkoutKeyRef.current = crypto.randomUUID();
     }
+    if (quote && Date.parse(quote.expiresAt) <= Date.now()) {
+      setSubmitError('Báo giá đã hết hạn. Vui lòng bấm "Cập nhật báo giá" trước khi đặt hàng.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       if (!cartIdRef.current) cartIdRef.current = (await api.createCart()).id;
@@ -148,11 +179,19 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
         for (const line of displayLines) await api.updateCartItem(cartIdRef.current, line.variantId, line.quantity);
         cartSyncedRef.current = true;
       }
-      const placed = await api.checkout(cartIdRef.current, checkoutKeyRef.current!, checkoutInput);
-      setPlacedLines([...displayLines]);
-      setCreatedOrder(placed);
-      try { setCreatedOrder(await api.getOrder(placed.id)); }
-      catch { /* Checkout already succeeded; the order list can load details later. */ }
+      if (quote) {
+        const batch = await api.createCheckoutBatch(quote.quoteId, quote.version, checkoutKeyRef.current!);
+        setPlacedLines([...displayLines]);
+        if (batch.orders && batch.orders.length > 0) {
+          setCreatedOrder(batch.orders[0]);
+        }
+      } else {
+        const placed = await api.checkout(cartIdRef.current, checkoutKeyRef.current!, checkoutInput);
+        setPlacedLines([...displayLines]);
+        setCreatedOrder(placed);
+        try { setCreatedOrder(await api.getOrder(placed.id)); }
+        catch { /* Checkout already succeeded; the order list can load details later. */ }
+      }
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Không đặt được hàng. Vui lòng thử lại.');
     } finally {
@@ -204,6 +243,17 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2.5">
+            {!hasPlacedOrder && (
+              <button
+                type="button"
+                disabled={isQuoting || isSubmitting}
+                onClick={() => void handleFetchQuote()}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <Receipt className="h-4 w-4 text-emerald-700" />
+                <span>{isQuoting ? 'Đang tính báo giá...' : quote ? 'Cập nhật báo giá' : 'Lấy báo giá chính thức'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.print()}
@@ -214,6 +264,25 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Live Server Quote Breakdown (F04.2) */}
+        {quote && !hasPlacedOrder && (
+          <div className="mb-6 rounded-2xl border border-emerald-300 bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="space-y-1">
+              <div className="font-bold text-emerald-900">
+                Báo giá chính thức từ hệ thống (Phiên bản v{quote.version})
+              </div>
+              <div className="text-zinc-600">
+                Hiệu lực đến: <span className="font-mono font-semibold text-zinc-900">{new Date(quote.expiresAt).toLocaleTimeString('vi-VN')}</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 font-semibold">
+              <span>Tạm tính: {formatVnd(quote.subtotalVnd ?? quote.totalVnd)}</span>
+              <span>Phí giao: {formatVnd(quote.shippingFeeVnd ?? 0)}</span>
+              <span className="text-sm text-emerald-800">Tổng: {formatVnd(quote.totalVnd)}</span>
+            </div>
+          </div>
+        )}
 
         {/* Order confirmation from the API */}
         {hasPlacedOrder && (

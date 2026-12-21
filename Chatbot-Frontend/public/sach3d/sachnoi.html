@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Net108Khai · Record Wall</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;800&display=swap">
+<style>
+:root{--ink:#17181c;--soft:rgba(23,24,28,.46);--e:cubic-bezier(.2,.8,.2,1);--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#e9e9ec;font-family:Manrope,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#cv{position:absolute;left:0;top:0;width:1600px;height:893px;transform-origin:0 0;background:#f1f0f3 url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090202_4d0fafbd-23da-4c57-9c79-70ab572912b6.png&w=2400&q=88") 0 0/100% 100% no-repeat}
+#ui{position:absolute}
+#hd{position:absolute;left:28px;right:28px;top:22px;display:flex;justify-content:space-between;align-items:center}
+#hd .l{display:flex;align-items:center;gap:10px}
+#av{width:34px;height:34px;border-radius:50%;background:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091142_4df1dac5-3f19-4814-8d95-b9e4deee83cf.png&w=160&q=88") center/cover}
+.nm{font-size:16px;font-weight:500;line-height:1.1}.lo{font-size:10px;color:var(--soft);margin-top:2px;white-space:pre}#kv-account-action{display:block;text-align:left;padding:0;border:0;background:transparent;cursor:pointer}#kv-account-action:hover{color:#17181c}#kv-account-action:disabled{opacity:.45;cursor:wait}
+#hd .r{display:flex;align-items:center;gap:34px}
+.wx{display:flex;align-items:center;gap:9px}.wx b{font-weight:500;font-size:16px;display:block;line-height:1.1}.wx small,.clk small{font-size:10px;color:var(--soft)}
+.clk{text-align:center}.clk b{font-weight:500;font-size:16px;display:block;line-height:1.1}
+.bell{display:flex;align-items:center;gap:34px}.bell:before{content:"";width:1px;height:26px;background:rgba(23,24,28,.2)}
+svg.ic{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+#tg{position:absolute;top:26px;left:50%;transform:translateX(-50%);display:flex;border:1px solid var(--ink);border-radius:2px;overflow:hidden}
+#tg button{font:500 9px var(--mono);text-transform:uppercase;letter-spacing:.12em;padding:6px 14px;transition:.3s}
+#tg button.on{background:var(--ink);color:#fff}
+#strip{position:absolute;left:0;right:0;top:158px;height:250px;overflow:hidden;cursor:grab;transition:opacity .5s var(--e),transform .5s var(--e)}
+#strip.drag{cursor:grabbing}
+#track{position:absolute;left:0;top:20px;display:flex;gap:9px;transition:transform .7s var(--e)}
+.c{flex:none;width:120px;height:120px;border-radius:4px;background-size:cover;margin:0;box-shadow:0 14px 26px -14px rgba(90,60,150,.55);transition:transform .6s var(--e),margin .6s var(--e);-webkit-user-drag:none}
+.c.f{transform:scale(1.3);margin:0 22px}
+#cap{position:absolute;left:50%;top:333px;transform:translateX(-50%);text-align:center;font-size:10px;line-height:1.5;transition:opacity .4s,transform .5s var(--e);white-space:nowrap}
+#cap b{font-weight:600;display:block}#cap i{font-style:normal;color:var(--soft);display:block}
+#hint{position:absolute;left:50%;transform:translateX(-50%);font:400 9px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--soft);white-space:nowrap;transition:opacity .4s}
+#ui.rowhide #strip,#ui.rowhide #cap{opacity:0;pointer-events:none}
+#ui.rowhide #strip{transform:translateY(18px)}#ui.rowhide #hint{opacity:0}
+#vw{position:absolute;width:236px;height:236px;opacity:0;transition:transform .8s var(--e),opacity .15s}
+#ui.land #vw{transform:translateX(128px);opacity:1}
+#disc{width:100%;height:100%;border-radius:50%;cursor:pointer;position:relative;background:repeating-radial-gradient(circle,#0b0b0d 0 1.2px,#19191c 1.2px 2.4px);box-shadow:0 10px 30px -8px rgba(0,0,0,.45);animation:spin 1.8s linear infinite;animation-play-state:paused}
+#disc:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.14) 16%,transparent 24% 60%,rgba(255,255,255,.1) 66%,transparent 74%)}
+#lab{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+#lab:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#e9e9ec}
+.play #disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+#arm{position:absolute;width:0;height:0;transform-origin:0 0;transform:rotate(-8deg);opacity:0;transition:transform .9s var(--e),opacity .5s;pointer-events:none}
+#ui.land #arm{opacity:1;pointer-events:auto;cursor:grab;touch-action:none}#ui.arm-on #arm{transform:rotate(var(--pa,27deg))}#arm b:before{content:"";position:absolute;left:-14px;right:-14px;top:0;bottom:-14px}#arm.dr{cursor:grabbing;transition:none}
+#arm i{position:absolute;width:16px;height:16px;left:-8px;top:-8px;border-radius:50%;background:var(--ink)}
+#arm b{position:absolute;width:3px;height:112px;left:-1.5px;top:0;background:var(--ink)}
+#arm u{position:absolute;width:10px;height:18px;left:-5px;top:104px;background:var(--ink);border-radius:1px;transform:rotate(14deg);transform-origin:50% 0}
+#sl{position:absolute;width:260px;height:260px;border-radius:3px;background-size:cover;display:none;cursor:pointer;box-shadow:0 34px 60px -18px rgba(30,20,60,.55),0 8px 18px -8px rgba(0,0,0,.3)}
+#ttl{position:absolute;left:28px;max-width:min(310px,58%);opacity:0;transform:translateY(14px);transition:opacity .5s .35s,transform .7s .35s var(--e);pointer-events:none}
+#ui.out #ttl{opacity:1;transform:none}
+#ttl small{font:400 9px var(--mono);text-transform:uppercase;letter-spacing:.14em;display:block}
+#ttl h1{font-weight:800;font-size:44px;text-transform:uppercase;line-height:.92;letter-spacing:-.04em;margin:8px 0 10px}
+#ttl em{font:400 9px var(--mono);font-style:normal;color:var(--soft);letter-spacing:.1em}
+.narrow #ttl h1{font-size:27px}.narrow .wx,.narrow .bell{display:none}
+#plr{position:absolute;right:28px;width:236px;display:flex;align-items:center;gap:9px;padding:9px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(23,24,28,.1);border-radius:9px;box-shadow:0 12px 30px -14px rgba(60,40,110,.4);opacity:0;transform:translateY(14px);transition:opacity .5s .45s,transform .7s .45s var(--e);pointer-events:none;flex-wrap:wrap}
+#ui.out #plr{opacity:1;transform:none;pointer-events:auto}
+#th{width:40px;height:40px;border-radius:3px;background-size:cover;flex:none}
+.mt{flex:1;min-width:0;font-size:10px;line-height:1.4}.mt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt i{font-style:normal;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px}.eq s{width:2px;height:4px;background:var(--ink);animation:eq .8s ease-in-out infinite alternate;animation-play-state:paused}
+.eq s:nth-child(2){animation-delay:-.3s}.eq s:nth-child(3){animation-delay:-.6s}.eq s:nth-child(4){animation-delay:-.15s}
+.play .eq s{animation-play-state:running}@keyframes eq{to{height:14px}}
+.bt{width:100%;display:flex;justify-content:center;gap:18px}.bt button{width:26px;height:26px;display:grid;place-items:center;border-radius:50%}.bt button:hover{background:rgba(23,24,28,.07)}
+.bt svg{width:16px;height:16px;fill:var(--ink)}#pp .pa{display:none}.play #pp .pa{display:block}.play #pp .pl{display:none}
+.narrow .mt,.narrow .eq,.narrow #th{display:none}.narrow #plr{width:auto;justify-content:center}
+.sp{position:absolute;width:17.4px;transform-origin:50% 100%;transform:rotate(var(--r));display:flex;flex-direction:column-reverse;align-items:center;padding:0 0 4px;border-radius:2px 2px 0 0;transition:transform .5s cubic-bezier(.34,1.56,.64,1),filter .4s;cursor:pointer;overflow:visible}
+.sp:before{content:"";position:absolute;inset:0;border-radius:2px 2px 0 0;background:linear-gradient(90deg,rgba(255,255,255,.28) 0 1.4px,transparent 3px 70%,rgba(0,0,0,.28));pointer-events:none}
+.sp .t{flex:1;min-height:0;overflow:hidden;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font:800 6.6px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding-top:2px;margin-bottom:4px}
+.sp .t span{font:400 5.2px var(--mono);opacity:.75;margin-bottom:4px;display:inline-block;letter-spacing:.02em}
+.sp .g{width:8px;height:8px;border:1px solid currentColor;border-radius:50%;position:relative;flex:none}.sp .g:after{content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px;border-radius:50%;background:currentColor}
+.sp:hover,.sp:focus-visible{transform:translateY(-30px) rotate(calc(var(--r)*-1 - 1.5deg)) scale(1.08);filter:drop-shadow(0 16px 10px rgba(30,20,60,.35));outline:0;z-index:5}
+.sp:hover+.sp{transform:translateX(5px) rotate(var(--r))}
+.sp:has(+.sp:hover){transform:translateX(-5px) rotate(var(--r))}
+.sp.pulled{transform:translateY(-34px) rotate(var(--r));filter:brightness(.8)}
+.sp .tip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);background:var(--ink);color:#fff;font-size:10px;padding:5px 8px;border-radius:3px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;line-height:1.3;text-align:left;z-index:9}
+.tip b{font-weight:600;display:block}.tip i{font-style:normal;opacity:.6}
+.sp:hover .tip,.sp:focus-visible .tip{opacity:1}
+#sh{position:absolute;left:420px;top:662px;width:806px;height:10px;background:radial-gradient(ellipse at 50% 50%,rgba(40,30,60,.38),transparent 70%);filter:blur(4px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Net108Khai: only book-cover proportions and shelf scrolling controls. */
+#av{background:#f6f1ed url("assets/khoaverse-logo.png") center/88% 88% no-repeat;box-shadow:inset 0 0 0 1px rgba(23,24,28,.08)}
+#strip .c{height:180px;background-position:center;background-size:cover;cursor:pointer}
+#sl{width:174px;background-position:center;background-size:cover}
+#th{width:27px;height:40px;background-position:center;background-size:cover}
+#ttl h1{overflow-wrap:anywhere}
+.kv-arrow{position:absolute;top:582px;width:30px;height:30px;border:1px solid rgba(23,24,28,.14);border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 5px 16px rgba(24,21,44,.11);display:grid;place-items:center;font-size:20px;z-index:8}
+.kv-arrow:hover{background:#fff;transform:translateY(-1px)}
+#kv-prev{left:383px}#kv-next{left:1260px}
+
+/* Net108Khai: chỉ đổi chất liệu tooltip, không đổi vị trí/kích thước kệ. */
+.sp .tip{
+  color:#222a3b; background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(230,240,255,.43));
+  border:1px solid rgba(255,255,255,.85); border-radius:11px;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),0 12px 30px rgba(31,43,73,.18);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  backdrop-filter:blur(22px) saturate(165%);
+  padding:8px 11px;white-space:normal;min-width:120px;max-width:260px;
+}
+.sp .tip i{opacity:.72;}
+/* Bìa giữ nguyên ảnh thật, chỉ ẩn dòng tên bị lặp ở dưới. */
+#cap{display:none;}
+/* Đĩa chỉ quay khi âm thanh thực sự bắt đầu, không quay trong lúc chờ API/model. */
+#ui #disc{animation-play-state:paused}
+#ui.play:not(.voice-pause) #disc{animation-play-state:running}
+#ui.arm-on:not(.play) #disc{animation-play-state:paused}
+/* Đĩa chỉ quay khi AudioContext thật sự chạy mẫu giọng Piper. Cần gạt vẫn gài độc lập. */
+#ui.arm-on:not(.play) #disc{animation-play-state:paused}
+#ui.voice-pause #disc{animation-play-state:paused}
+#ui.play .eq s{animation-play-state:running}
+#ui:not(.play) .eq s{animation-play-state:paused}
+/* Chỉ hiển thị thông báo khi có lỗi âm thanh, không thay đổi bố cục mặc định. */
+#kv-voice-alert{position:absolute;top:auto;bottom:calc(100% + 9px);right:0;width:315px;max-width:calc(100vw - 40px);z-index:12;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.87);background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(236,239,250,.82));box-shadow:0 14px 30px rgba(25,30,55,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:11px;line-height:1.65;white-space:normal;user-select:text;-webkit-user-select:text;pointer-events:auto}
+#kv-voice-alert[hidden]{display:none}
+#kv-voice-alert button{float:right;font-size:17px;line-height:1;padding:0 2px;margin-left:9px}
+/* Đăng nhập đúng API sách nói của Net108Khai, chỉ hiện khi phiên nghe chưa tồn tại. */
+#kv-voice-login{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(370px,calc(100vw - 30px));max-height:calc(100vh - 30px);overflow:auto;border:1px solid rgba(255,255,255,.84);border-radius:18px;padding:23px 24px 22px;background:rgba(245,246,252,.93);box-shadow:0 25px 75px rgba(20,24,38,.28);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#17181c;font-family:Manrope,Arial,sans-serif}
+#kv-voice-login::backdrop{background:rgba(20,22,32,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#kv-voice-login h2{font-size:19px;line-height:1.2;margin:0 0 6px}
+#kv-voice-login p{font-size:12px;line-height:1.55;color:#454858;margin:0 0 14px}
+#kv-voice-login label{display:block;font-size:11px;margin:10px 0 5px}
+#kv-voice-login input{width:100%;height:36px;border-radius:9px;border:1px solid rgba(23,24,28,.2);padding:0 11px;background:rgba(255,255,255,.72);color:#17181c;font:inherit;font-size:13px;user-select:text;-webkit-user-select:text}
+#kv-voice-login menu{display:flex;gap:8px;margin-top:15px;padding:0}
+#kv-voice-login menu button{flex:1;padding:9px 12px;border-radius:9px;border:1px solid rgba(23,24,28,.2);font-size:12px}
+#kv-voice-login menu button[type=submit]{background:#17181c;color:#fff}
+#kv-voice-login [data-login-message]{font-size:11px;margin-top:9px;min-height:12px;color:#a52335}
+
+
+/* Net108Khai voice adjustments: floating above original player, never moves book/disc/shelf. */
+#kv-voice-settings-toggle{position:absolute;right:8px;bottom:10px;z-index:12;width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid rgba(25,28,39,.12);background:rgba(255,255,255,.42);color:#222638;transition:background .2s,transform .2s}
+#kv-voice-settings-toggle:hover,#kv-voice-settings-toggle[aria-expanded="true"]{background:rgba(255,255,255,.9);transform:rotate(16deg)}
+#kv-voice-settings-toggle svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#kv-voice-panel{position:absolute;right:0;bottom:calc(100% + 12px);width:316px;max-height:320px;overflow-y:auto;overscroll-behavior:contain;z-index:99;border-radius:18px;border:1px solid rgba(255,255,255,.86);background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(236,240,250,.83));-webkit-backdrop-filter:blur(27px) saturate(155%);backdrop-filter:blur(27px) saturate(155%);box-shadow:0 19px 55px rgba(31,38,57,.2),inset 0 1px rgba(255,255,255,.88);color:#1c202c;padding:16px 17px 14px;font:500 11px/1.45 Manrope,Arial,sans-serif;pointer-events:auto;scrollbar-width:thin}
+#kv-voice-panel[hidden]{display:none!important}
+#kv-voice-panel .kv-voice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+#kv-voice-panel .kv-voice-head strong{font-size:13px;font-weight:800}
+#kv-voice-panel .kv-voice-head small{display:block;font:500 8px var(--mono);letter-spacing:.09em;color:#737784;margin-top:3px}
+#kv-voice-panel .kv-voice-close{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.55);font-size:18px}
+#kv-voice-panel .kv-voice-narrators{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:5px 0 12px}
+#kv-voice-panel .kv-voice-narrators button{height:34px;border:1px solid rgba(30,32,50,.17);border-radius:9px;background:rgba(255,255,255,.5);font-weight:700;font-size:11px}
+#kv-voice-panel .kv-voice-narrators button[aria-pressed="true"]{background:#252a3f;color:#fff;border-color:#252a3f}
+#kv-voice-panel label{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:10px 0 5px;font-size:10.5px;font-weight:700}
+#kv-voice-panel label output{color:#687188;font-size:10px;font-weight:600;text-align:right}
+#kv-voice-panel select{width:100%;border:1px solid rgba(30,32,50,.17);border-radius:9px;background:rgba(255,255,255,.65);height:32px;color:inherit;padding:0 8px;font:500 11px Manrope,Arial,sans-serif;user-select:auto;-webkit-user-select:auto}
+#kv-voice-panel input[type="range"]{display:block;width:100%;height:18px;accent-color:#3b476a;cursor:pointer;touch-action:auto;user-select:auto;-webkit-user-select:auto}
+#kv-voice-panel .kv-voice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#kv-voice-panel .kv-voice-grid>*{min-width:0}
+#kv-voice-panel .kv-voice-grid label{margin-top:4px}
+#kv-voice-panel .kv-voice-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:13px;padding-top:9px;border-top:1px solid rgba(31,34,47,.1)}
+#kv-voice-panel .kv-voice-foot button{font-size:10px;font-weight:700;border:1px solid rgba(40,43,59,.16);border-radius:9px;padding:7px 11px;background:rgba(255,255,255,.52)}
+#kv-voice-panel .kv-voice-foot small{font-size:9px;line-height:1.4;color:#777e8d}
+#kv-voice-panel button:focus-visible,#kv-voice-settings-toggle:focus-visible,#kv-voice-panel select:focus-visible,#kv-voice-panel input:focus-visible{outline:2px solid #7284b0;outline-offset:2px}
+
+</style><style id="kv-auth-glass-styles">
+/* The auth overlay is the ONLY visual change to Record Wall. */
+#kv-voice-login{width:min(432px,calc(100vw - 28px));max-height:min(96vh,720px);padding:0;border:1px solid rgba(255,255,255,.8);border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(239,245,255,.68) 48%,rgba(255,255,255,.66));box-shadow:0 28px 85px rgba(28,34,64,.23),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(36px) saturate(1.7);backdrop-filter:blur(36px) saturate(1.7);overscroll-behavior:contain}
+#kv-voice-login::backdrop{background:rgba(25,32,51,.28);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#kv-voice-login .kv-glass-inner{padding:24px 28px 18px;position:relative}
+#kv-voice-login .kv-glass-inner:before{content:"";position:absolute;pointer-events:none;left:9px;right:9px;top:4px;height:105px;border-radius:20px 20px 70px 70px;background:linear-gradient(145deg,rgba(255,255,255,.42),transparent 76%);z-index:-1}
+#kv-voice-login .kv-glass-header{display:flex;align-items:center;gap:9px;margin-bottom:19px}
+#kv-voice-login .kv-glass-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#415271,#21283a);color:white;box-shadow:0 4px 13px rgba(30,42,67,.18);font-size:11px;font-weight:800;letter-spacing:-.04em}
+#kv-voice-login .kv-glass-brand{font-size:10px;letter-spacing:.17em;font-weight:800;color:#596178}
+#kv-voice-login .kv-glass-brand span{padding:0 3px;color:#9ba3b9}
+#kv-voice-login .kv-glass-x{margin-left:auto;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;font-size:21px;line-height:1;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(24,35,63,.06)}
+#kv-voice-login h2{font-size:23px;line-height:1.17;letter-spacing:-.045em;margin:0 0 7px;font-weight:800}
+#kv-voice-login #kv-login-intro{font-size:12px;line-height:1.65;color:#596275;margin:0 0 17px}
+#kv-voice-login label{display:block;margin:12px 0 6px;font-size:11px;letter-spacing:.01em;font-weight:700;color:#34405a}
+#kv-voice-login input{display:block;width:100%;height:43px;border:1px solid rgba(143,154,182,.31);border-radius:12px;padding:0 13px;font-size:13px;line-height:43px;font-family:inherit;background:rgba(255,255,255,.66);box-shadow:inset 0 1px 2px rgba(48,59,84,.04),0 1px 1px rgba(255,255,255,.9);outline:0;color:#1c2635;user-select:text;-webkit-user-select:text}
+#kv-voice-login input:focus{border-color:rgba(79,111,176,.7);background:rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(90,125,191,.12)}
+#kv-voice-login input[readonly]{color:#697484;background:rgba(237,241,250,.65)}
+#kv-voice-login .kv-pass-wrap{position:relative}
+#kv-voice-login .kv-pass-wrap input{padding-right:64px}
+#kv-voice-login .kv-pass-eye{position:absolute;right:8px;top:6px;bottom:6px;min-width:48px;border-radius:8px;font-size:11px;font-weight:700;color:#465775;background:rgba(231,237,249,.7)}
+#kv-voice-login .kv-pass-eye:hover{background:rgba(206,221,245,.9)}
+#kv-voice-login .kv-primary{width:100%;min-height:43px;border:1px solid rgba(30,40,62,.3);border-radius:12px;margin-top:15px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#25334c,#101827);color:#fff;box-shadow:0 5px 15px rgba(29,44,77,.17)}
+#kv-voice-login .kv-primary span{font-size:17px}
+#kv-voice-login .kv-primary:hover{filter:brightness(1.08)}
+#kv-voice-login .kv-primary:disabled{opacity:.57;cursor:wait}
+#kv-voice-login .kv-auth-links{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+#kv-voice-login .kv-auth-links button,#kv-voice-login .kv-back{font-size:11px;color:#41587b;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:rgba(65,88,123,.25);text-underline-offset:3px}
+#kv-voice-login .kv-back{display:block;margin-top:18px;text-decoration:none}
+#kv-voice-login [data-login-message],#kv-voice-login [data-kv-form-message]{color:#a33249;min-height:15px;font-size:11px;line-height:1.5;margin-top:9px}
+#kv-voice-login [data-login-message][data-ok="1"],#kv-voice-login [data-kv-form-message][data-ok="1"]{color:#23624c}
+#kv-voice-login .kv-hint{font-size:12px;color:#5e6677;line-height:1.5;margin:8px 0 11px}
+#kv-voice-login .kv-zalo-note{margin:18px 0 0;border-top:1px solid rgba(95,113,151,.15);padding-top:12px}
+#kv-voice-login .kv-glass-bottom{text-align:center;margin-top:20px;border-top:1px solid rgba(255,255,255,.8);padding-top:11px;font:500 9px var(--mono);letter-spacing:.12em;color:#939bad}
+#kv-voice-login .kv-glass-bottom span{padding:0 5px}
+#kv-voice-login [hidden]{display:none!important}
+#hd #kv-account-password{font-size:10px;margin-left:9px;color:var(--soft);text-decoration:underline;text-underline-offset:2px}
+#hd #kv-account-password[hidden]{display:none!important}
+#kv-voice-login button:focus-visible{outline:2px solid #637bb3;outline-offset:2px}
+@media(max-width:470px){#kv-voice-login .kv-glass-inner{padding:20px 20px 15px}}
+
+/* KHOAVERSE DISCOVERY: add-only search + random roll. Original layout unchanged. */
+#kv-discovery{position:absolute;left:50%;top:77px;transform:translateX(-50%);width:440px;max-width:calc(100% - 14px);z-index:60;pointer-events:none}
+#kv-discovery button,#kv-discovery input{font-family:Manrope,"Helvetica Neue",Arial,sans-serif}
+#kv-discovery button:focus-visible,#kv-discovery input:focus-visible{outline:2px solid rgba(64,93,146,.65);outline-offset:2px}
+#kv-discovery .kv-discovery-actions{display:flex;justify-content:center;gap:9px;pointer-events:auto;white-space:nowrap}
+#kv-discovery .kv-discovery-action{min-height:34px;display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 15px;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.77),rgba(255,255,255,.36));backdrop-filter:blur(17px) saturate(145%);-webkit-backdrop-filter:blur(17px) saturate(145%);box-shadow:inset 0 1px rgba(255,255,255,.85),0 7px 21px rgba(37,40,67,.09);font-size:10px;font-weight:700;color:#262a37;transition:background .2s,box-shadow .2s,transform .2s}
+#kv-discovery .kv-discovery-action svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#kv-discovery .kv-discovery-action:hover,#kv-discovery .kv-discovery-action[aria-expanded="true"]{background:rgba(255,255,255,.92);box-shadow:inset 0 1px rgba(255,255,255,.95),0 10px 23px rgba(37,40,67,.15);transform:translateY(-1px)}
+#kv-discovery .kv-discovery-popover{position:absolute;top:43px;left:50%;transform:translateX(-50%);width:390px;max-width:100%;padding:15px;border-radius:18px;border:1px solid rgba(255,255,255,.83);background:linear-gradient(147deg,rgba(255,255,255,.86),rgba(241,243,252,.74));backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);box-shadow:inset 0 1px rgba(255,255,255,.93),0 18px 65px rgba(33,37,67,.18);pointer-events:auto}
+#kv-discovery .kv-discovery-popover[hidden]{display:none!important}
+#kv-discovery .kv-discovery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#kv-discovery .kv-discovery-heading strong{font-size:13px;font-weight:800;letter-spacing:-.02em}
+#kv-discovery .kv-discovery-heading small{display:block;margin-top:3px;font:500 9px var(--mono);letter-spacing:.05em;color:#677083}
+#kv-discovery .kv-discovery-close{width:27px;height:27px;border-radius:50%;background:rgba(255,255,255,.63);border:1px solid rgba(158,169,186,.25);font-size:19px;line-height:1;display:grid;place-items:center;color:#52596c}
+#kv-discovery .kv-discovery-close:hover{background:#fff}
+#kv-discovery .kv-search-field{position:relative;display:flex;align-items:center;gap:8px;border-radius:11px;padding:0 11px;background:rgba(248,250,255,.85);border:1px solid rgba(143,158,183,.32);height:39px}
+#kv-discovery .kv-search-field svg{width:16px;height:16px;stroke:#798397;stroke-width:1.7;fill:none;flex:none}
+#kv-discovery #kv-book-query{width:100%;height:100%;border:0;outline:0;background:transparent;font-size:12px;color:#171c2a;user-select:text;-webkit-user-select:text}
+#kv-discovery #kv-book-query::placeholder{color:#929aa9}
+#kv-discovery #kv-book-results{margin-top:10px;max-height:292px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#kv-discovery .kv-result{display:flex;align-items:center;gap:10px;width:100%;padding:7px 5px;text-align:left;border-radius:9px;transition:background .18s}
+#kv-discovery .kv-result:hover{background:rgba(255,255,255,.78)}
+#kv-discovery .kv-result img{height:49px;width:35px;object-fit:cover;border-radius:3px;background:#e3e4e9;box-shadow:0 3px 8px rgba(0,0,0,.14);flex:none}
+#kv-discovery .kv-result span{min-width:0;display:block;flex:1}
+#kv-discovery .kv-result b{display:block;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kv-discovery .kv-result small{display:block;font-size:10px;color:#6d7380;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kv-discovery .kv-result em{font:500 9px var(--mono);font-style:normal;color:#6e8493;flex:none}
+#kv-discovery .kv-discovery-empty{padding:17px 6px;text-align:center;color:#717886;font-size:11px;line-height:1.55}
+#kv-discovery .kv-roll-main{display:flex;align-items:center;gap:15px;margin:5px 0 11px;min-height:144px}
+#kv-discovery #kv-roll-cover{width:95px;height:143px;flex:none;object-fit:cover;border-radius:5px;background:linear-gradient(120deg,#d9e0ee,#eacacd);box-shadow:0 10px 25px rgba(34,36,67,.2);transition:filter .1s,transform .15s}
+#kv-discovery .kv-roll-main.is-rolling #kv-roll-cover{filter:blur(1.3px);transform:rotate(-2deg) scale(.97)}
+#kv-discovery .kv-roll-info{flex:1;min-width:0}
+#kv-discovery .kv-roll-label{font:600 9px var(--mono);color:#667c92;letter-spacing:.03em;display:block;margin-bottom:9px}
+#kv-discovery #kv-roll-title{font-weight:800;font-size:15px;line-height:1.35;display:block;overflow-wrap:anywhere}
+#kv-discovery #kv-roll-author{font-size:11px;color:#666e80;display:block;margin-top:8px}
+#kv-discovery #kv-roll-status{font-size:10px;color:#687282;margin:8px 0 10px;min-height:15px}
+#kv-discovery .kv-roll-buttons{display:flex;gap:9px}
+#kv-discovery .kv-roll-buttons button{height:36px;border-radius:10px;font-size:11px;font-weight:700;flex:1;border:1px solid rgba(150,164,183,.3);background:rgba(255,255,255,.67)}
+#kv-discovery .kv-roll-buttons button.kv-roll-primary{background:linear-gradient(135deg,#20283d,#101827);color:white;border:0}
+#kv-discovery .kv-roll-buttons button:disabled{opacity:.47;cursor:wait}
+#kv-discovery .kv-roll-buttons button:not(:disabled):hover{filter:brightness(1.08)}
+.narrow #kv-discovery{top:78px;max-width:calc(100% - 12px)}
+.narrow #kv-discovery .kv-discovery-actions{gap:6px}
+.narrow #kv-discovery .kv-discovery-action{padding:7px 9px;font-size:9px}
+
+/* Third control: book currently being listened to, using the existing glass styling. */
+#kv-discovery{width:510px}
+#kv-discovery .kv-discovery-actions{gap:8px}
+#kv-discovery .kv-discovery-action{padding-left:12px;padding-right:12px}
+#kv-discovery .kv-listening-list{max-height:326px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#kv-discovery .kv-listening-list .kv-result[aria-current="true"]{background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(116,135,170,.14)}
+#kv-discovery .kv-listening-list .kv-result em{white-space:nowrap}
+#plr.kv-listening-flash{outline:2px solid rgba(110,135,194,.72);outline-offset:4px;box-shadow:0 0 0 6px rgba(223,232,255,.24),0 12px 30px -14px rgba(60,40,110,.4)}
+.narrow #kv-discovery{width:510px;max-width:calc(100% - 12px)}
+.narrow #kv-discovery .kv-discovery-actions{gap:5px}
+.narrow #kv-discovery .kv-discovery-action{padding:7px 7px;font-size:9px;gap:5px}
+.narrow #kv-discovery .kv-discovery-action svg{width:12px;height:12px}
+</style><style id="kv-profile-styles">
+/* Net108Khai account profile - no changes to Record Wall layout */
+#hd #av,#hd #kv-account-name{cursor:pointer;appearance:none;-webkit-appearance:none;}
+#hd #av{position:relative;flex:none;outline-offset:3px;}
+#hd #av::after{content:"✎";position:absolute;right:-3px;bottom:-4px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.84);box-shadow:0 2px 8px rgba(28,36,63,.15);font:700 11px Manrope;opacity:0;transition:opacity .2s}
+#hd #av:hover::after,#hd #av:focus-visible::after{opacity:1}
+#hd #kv-account-name{display:block;text-align:left;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+#hd #kv-account-name:hover,#hd #kv-account-name:focus-visible{text-decoration-color:rgba(24,29,46,.28)}
+#hd #av:focus-visible,#hd #kv-account-name:focus-visible{outline:2px solid #526d9b;border-radius:6px}
+#kv-profile-dialog{position:fixed;inset:0;margin:auto;width:min(408px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border:1px solid rgba(255,255,255,.82);border-radius:23px;color:#1c2635;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(236,243,252,.76) 49%,rgba(255,255,255,.67));box-shadow:0 30px 86px rgba(24,34,60,.26),inset 0 1px rgba(255,255,255,.97);backdrop-filter:blur(32px) saturate(1.55);-webkit-backdrop-filter:blur(32px) saturate(1.55);font:13px Manrope,Arial,sans-serif;user-select:text;-webkit-user-select:text}
+#kv-profile-dialog::backdrop{background:rgba(19,27,43,.29);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#kv-profile-dialog [hidden]{display:none!important}
+#kv-profile-dialog .kv-profile-inner{padding:24px 26px 25px}
+#kv-profile-dialog .kv-profile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+#kv-profile-dialog .kv-profile-brand{font:700 10px var(--mono);letter-spacing:.12em;color:#667086}
+#kv-profile-dialog .kv-profile-x{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);font-size:20px;line-height:1}
+#kv-profile-dialog h2{font-size:22px;letter-spacing:-.03em;line-height:1.25;margin:0 0 6px;font-weight:800}
+#kv-profile-dialog .kv-profile-sub{font-size:11px;color:#687183;line-height:1.6;margin-bottom:17px}
+#kv-profile-dialog .kv-profile-pic-row{display:flex;align-items:center;gap:17px;margin-bottom:18px}
+#kv-profile-dialog #kv-profile-preview{width:82px;height:82px;flex:none;border-radius:50%;background:#e4ebf5;display:grid;place-items:center;border:3px solid rgba(255,255,255,.95);box-shadow:0 6px 25px rgba(38,50,77,.14);color:#485b81;font-size:19px;font-weight:800;background-position:center;background-size:cover}
+#kv-profile-dialog #kv-profile-preview.has-img span{visibility:hidden}
+#kv-profile-dialog .kv-profile-pic-buttons{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#kv-profile-dialog .kv-profile-pic-buttons button{border:1px solid rgba(112,134,170,.25);border-radius:9px;background:rgba(255,255,255,.75);padding:7px 12px;font-size:11px;font-weight:700}
+#kv-profile-dialog .kv-profile-pic-buttons button:hover{background:#eef3ff}
+#kv-profile-dialog .kv-profile-pic-buttons small{font-size:9px;line-height:1.4;color:#82899a}
+#kv-profile-dialog label[for=kv-profile-name]{font-size:11px;font-weight:750;display:block;margin-bottom:7px}
+#kv-profile-dialog #kv-profile-name{width:100%;height:43px;padding:0 13px;border-radius:12px;border:1px solid rgba(121,146,180,.35);background:rgba(255,255,255,.73);font:500 13px Manrope,Arial,sans-serif;color:#1f283c;outline:none;user-select:text;-webkit-user-select:text}
+#kv-profile-dialog #kv-profile-name:focus{border-color:#728bbb;box-shadow:0 0 0 3px rgba(104,143,201,.16)}
+#kv-profile-dialog .kv-profile-hint{font-size:10px;line-height:1.55;color:#777f91;margin-top:7px}
+#kv-profile-dialog #kv-profile-message{font-size:11px;line-height:1.45;color:#b33753;min-height:17px;margin-top:12px}
+#kv-profile-dialog #kv-profile-message.ok{color:#24664c}
+#kv-profile-dialog .kv-profile-commands{display:flex;gap:10px;margin-top:12px}
+#kv-profile-dialog .kv-profile-commands button{flex:1;min-height:40px;border-radius:11px;font-size:12px;font-weight:800;border:1px solid rgba(108,130,164,.22);background:rgba(255,255,255,.75)}
+#kv-profile-dialog .kv-profile-commands #kv-profile-save{background:linear-gradient(135deg,#2e3b59,#101827);color:white;border-color:#263247}
+#kv-profile-dialog .kv-profile-commands button:disabled{opacity:.55;cursor:wait}
+#kv-profile-dialog button:focus-visible{outline:2px solid #6282ba;outline-offset:2px}
+@media(max-width:400px){#kv-profile-dialog .kv-profile-inner{padding:20px}}
+
+/* Net108Khai: thoi tiet theo vi tri, khong thay doi layout goc. */
+.kv-weather-holder{position:relative;flex:none}
+#kv-weather-trigger{display:flex;align-items:center;gap:9px;cursor:pointer;text-align:left;min-width:130px;max-width:175px}
+#kv-weather-trigger:hover b{color:#374f78}
+#kv-weather-trigger:focus-visible{outline:2px solid #799bd1;outline-offset:4px;border-radius:6px}
+#kv-weather-trigger small{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#kv-weather-panel{position:absolute;right:-55px;top:41px;width:298px;z-index:120;padding:15px;border-radius:17px;border:1px solid rgba(255,255,255,.8);color:#233047;background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(237,245,255,.70));box-shadow:0 18px 55px rgba(32,48,80,.2),inset 0 1px 1px rgba(255,255,255,.95);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
+#kv-weather-panel[hidden]{display:none!important}
+#hd:has(#kv-weather-panel:not([hidden])){z-index:130}
+#kv-weather-panel .kv-weather-heading{display:flex;align-items:start;justify-content:space-between;margin-bottom:12px;gap:12px}
+#kv-weather-panel .kv-weather-heading b{font-size:13px;display:block;line-height:1.3}
+#kv-weather-panel .kv-weather-heading small{font-size:10px;color:#66758e;display:block;margin-top:2px}
+#kv-weather-close{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.65);font-size:21px;line-height:1;flex:none}
+#kv-weather-locate{width:100%;border:1px solid rgba(102,132,176,.24);background:rgba(245,249,255,.8);border-radius:10px;padding:10px;font-weight:700;font-size:11px;text-align:center}
+#kv-weather-search{display:flex;gap:7px;margin-top:9px}
+#kv-weather-city-input{min-width:0;flex:1;border:1px solid rgba(102,132,176,.26);background:rgba(255,255,255,.78);padding:10px 9px;border-radius:10px;outline:none;font:500 11px Manrope,Arial,sans-serif;color:#273751;user-select:text;-webkit-user-select:text}
+#kv-weather-search button{border-radius:9px;background:#283b58;color:#fff;padding:0 12px;font-size:11px;font-weight:700}
+#kv-weather-status{font-size:10px;line-height:1.55;margin-top:12px;color:#50617a;user-select:text;-webkit-user-select:text}
+#kv-weather-panel .kv-weather-privacy{display:block;margin-top:9px;font-size:9px;line-height:1.45;color:#818c9f}
+#kv-weather-panel button:focus-visible,#kv-weather-city-input:focus-visible{outline:2px solid #799bd1;outline-offset:2px}
+.narrow #kv-weather-holder{display:none}
+
+</style></head><body>
+<div id="cv">
+ <div id="ui">
+  <div id="hd"><div class="l"><button id="av" type="button" title="Đổi ảnh đại diện" aria-label="Mở chỉnh sửa hồ sơ"></button><div><button type="button" class="nm" id="kv-account-name" title="Đổi tên hiển thị">Khách</button><button class="lo" id="kv-account-action" type="button" aria-label="Đăng nhập Net108Khai">⇥  Đăng nhập</button><button id="kv-account-password" type="button" hidden>&#272;&#7893;i MK</button></div></div>
+   <div class="r"><div id="kv-weather-holder" class="kv-weather-holder">
+     <button type="button" class="wx" id="kv-weather-trigger" aria-expanded="false" aria-controls="kv-weather-panel" title="Xem thời tiết theo vị trí của bạn">
+      <svg class="ic" id="kv-weather-icon" width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><circle cx="21" cy="7" r="3.2"/><path d="M21 .8v1.4M26.8 7h-1.4M25 2.9l-1 1M17 2.9l1 1M5 20h12a3.6 3.6 0 0 0 .4-7.2A5 5 0 0 0 8 13.5 3.3 3.3 0 0 0 5 20z"/></svg>
+      <div><b id="kv-weather-temp">--°C</b><small id="kv-weather-desc">Chạm để xem thời tiết</small></div>
+     </button>
+     <section id="kv-weather-panel" hidden aria-label="Thời tiết thực tế">
+      <div class="kv-weather-heading"><div><b>Thời tiết thực tế</b><small id="kv-weather-city">Chưa chọn vị trí</small></div><button type="button" id="kv-weather-close" aria-label="Đóng bảng thời tiết">×</button></div>
+      <button type="button" id="kv-weather-locate" class="kv-weather-location">◎ &nbsp; Dùng vị trí hiện tại</button>
+      <form id="kv-weather-search" autocomplete="off">
+       <input id="kv-weather-city-input" type="search" minlength="2" maxlength="80" placeholder="Hoặc nhập thành phố..." aria-label="Tìm thành phố" required>
+       <button type="submit" aria-label="Tìm thời tiết thành phố">Tìm</button>
+      </form>
+      <p id="kv-weather-status" role="status" aria-live="polite">Cho phép định vị hoặc nhập tên thành phố để xem thời tiết.</p>
+      <small class="kv-weather-privacy">Chỉ dùng tọa độ để lấy dự báo qua Open-Meteo, không lưu vị trí GPS vào tài khoản.</small>
+     </section>
+    </div>
+    <div class="clk"><b id="tm"></b><small id="dt"></small></div>
+    <div class="bell"><svg class="ic" width="18" height="20" viewBox="0 0 18 20"><path d="M9 2a5 5 0 0 0-5 5v3l-1.6 3.4h13.2L14 10V7a5 5 0 0 0-5-5zM7.2 16.4a1.9 1.9 0 0 0 3.6 0"/></svg></div></div></div>
+  <div id="tg"><button class="on" data-v="wall">Wall</button><button data-v="shelf">Shelf</button></div>
+  <div id="kv-discovery" aria-label="Khám phá sách Net108Khai">
+   <div class="kv-discovery-actions">
+    <button id="kv-search-open" class="kv-discovery-action" type="button" aria-expanded="false" aria-controls="kv-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>Tìm sách</button>
+    <button id="kv-roll-open" class="kv-discovery-action" type="button" aria-expanded="false" aria-controls="kv-roll-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l4 5 4-5h4M4 17h4l4-5 4 5h4"/><path d="m17 4 3 3-3 3M17 14l3 3-3 3"/></svg>Roll ngẫu nhiên</button>
+    <button id="kv-listening-open" class="kv-discovery-action" type="button" aria-expanded="false" aria-controls="kv-listening-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg>Sách đang nghe</button>
+   </div>
+   <section id="kv-search-panel" class="kv-discovery-popover" aria-label="Tìm kiếm sách" hidden>
+    <div class="kv-discovery-heading"><div><strong>Tìm sách</strong><small>TÊN SÁCH · TÁC GIẢ</small></div><button type="button" class="kv-discovery-close" id="kv-search-close" aria-label="Đóng tìm kiếm">×</button></div>
+    <label class="kv-search-field" for="kv-book-query"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg><input id="kv-book-query" type="search" placeholder="Nhập tên sách hoặc tác giả..." autocomplete="off" spellcheck="false" aria-label="Tên sách hoặc tác giả"></label>
+    <div id="kv-book-results" role="listbox" aria-label="Kết quả tìm sách"></div>
+   </section>
+   <section id="kv-roll-panel" class="kv-discovery-popover" aria-label="Roll sách ngẫu nhiên" hidden>
+    <div class="kv-discovery-heading"><div><strong>Hôm nay nghe gì?</strong><small>RÚT NGẪU NHIÊN TỪ THƯ VIỆN</small></div><button type="button" class="kv-discovery-close" id="kv-roll-close" aria-label="Đóng roll">×</button></div>
+    <div class="kv-roll-main" id="kv-roll-main"><img id="kv-roll-cover" src="" alt="Bìa sách ngẫu nhiên"><div class="kv-roll-info"><small class="kv-roll-label">KHOAVERSE · RANDOM PICK</small><strong id="kv-roll-title">Đang chọn sách...</strong><span id="kv-roll-author"></span></div></div>
+    <p id="kv-roll-status" aria-live="polite">Đang roll ngẫu nhiên...</p>
+    <div class="kv-roll-buttons"><button id="kv-roll-again" type="button">↻ Roll lại</button><button class="kv-roll-primary" id="kv-roll-select" type="button" disabled>Rút cuốn này ↗</button></div>
+   </section>
+    <section id="kv-listening-panel" class="kv-discovery-popover" aria-label="Sách đang nghe" hidden>
+     <div class="kv-discovery-heading"><div><strong>Sách đang nghe</strong><small>CUỐN ĐANG MỞ · NHỮNG CUỐN GẦN ĐÂY</small></div><button type="button" class="kv-discovery-close" id="kv-listening-close" aria-label="Đóng sách đang nghe">×</button></div>
+     <div id="kv-listening-list" class="kv-listening-list" role="list" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div id="strip"><div id="track"></div></div>
+  <div id="cap"></div>
+  <div id="hint">KÉO MỘT CUỐN SÁCH TỪ KỆ</div>
+  <div id="vw"><div id="disc" role="button" aria-label="Đọc hoặc dừng sách nói"><div id="lab"></div></div></div>
+  <div id="arm"><i></i><b></b><u></u></div>
+  <button id="sl" aria-label="Đưa sách trở lại kệ"></button>
+  <div id="ttl"><small id="ta"></small><h1 id="tt"></h1><em id="tm2"></em></div>
+  <div id="plr"><div id="th"></div><div class="mt"><b id="pt"></b><i id="pk"></i></div><div class="eq"><s></s><s></s><s></s><s></s></div>
+   <div class="bt"><button id="pv" aria-label="Chương trước"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+   <button id="pp" aria-label="Phát hoặc tạm dừng sách nói"><svg class="pl" viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg><svg class="pa" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+   <button id="nx" aria-label="Chương sau"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2l8 6-8 6z"/></svg></button></div><button id="kv-voice-settings-toggle" type="button" aria-label="Mở cài đặt giọng đọc" title="Chỉnh giọng đọc" aria-expanded="false" aria-controls="kv-voice-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg></button><section id="kv-voice-panel" aria-label="Cài đặt giọng đọc Net108Khai" hidden>
+  <div class="kv-voice-head"><div><strong>Chỉnh giọng sách nói</strong><small>GIỌNG PIPER · KHOAVERSE</small></div><button class="kv-voice-close" type="button" id="kv-voice-close" aria-label="Đóng cài đặt">×</button></div>
+  <label>Chọn giọng đọc</label><div class="kv-voice-narrators"><button type="button" data-kv-narrator="male" aria-pressed="false">Giọng nam</button><button type="button" data-kv-narrator="female" aria-pressed="true">Giọng nữ</button></div>
+  <div class="kv-voice-grid"><div><label for="kv-voice-style">Kiểu đọc</label><select id="kv-voice-style"><option value="natural">Tự nhiên</option><option value="slow">Chậm rãi</option><option value="clear">Rõ lời</option><option value="custom">Tùy chỉnh</option></select></div><div><label for="kv-voice-pause">Nghỉ giữa câu</label><select id="kv-voice-pause"><option value="short">Ngắn</option><option value="medium">Vừa</option><option value="long">Dài</option></select></div></div>
+  <label for="kv-voice-speed">Tốc độ đọc <output id="kv-voice-speed-label">1×</output></label><input type="range" id="kv-voice-speed" min="0.75" max="1.5" step="0.05" value="1">
+  <label for="kv-voice-pitch">Cao độ <output id="kv-voice-pitch-label">Gốc</output></label><input type="range" id="kv-voice-pitch" min="-2" max="2" step="0.25" value="0">
+  <label for="kv-voice-warmth">Độ ấm <output id="kv-voice-warmth-label">Gốc</output></label><input type="range" id="kv-voice-warmth" min="-3" max="3" step="1" value="0">
+  <label for="kv-voice-volume">Âm lượng giọng <output id="kv-voice-volume-label">100%</output></label><input type="range" id="kv-voice-volume" min="0" max="100" step="1" value="100">
+  <div class="kv-voice-foot"><button id="kv-voice-reset" type="button">Về giọng gốc</button><small>Áp dụng khi nghe, lưu theo giọng.</small></div>
+ </section><div id="kv-voice-alert" role="alert" hidden><button type="button" aria-label="Đóng thông báo" id="kv-voice-alert-close">×</button><span id="kv-voice-alert-text"></span></div></div>
+ </div>
+ <button class="kv-arrow" id="kv-prev" title="Lướt kệ sang trái" aria-label="Lướt kệ sang trái">‹</button>
+ <button class="kv-arrow" id="kv-next" title="Lướt kệ sang phải" aria-label="Lướt kệ sang phải">›</button>
+ <div id="sh"></div>
+</div>
+<dialog id="kv-voice-login" aria-labelledby="kv-login-title">
+  <div class="kv-glass-inner">
+    <div class="kv-glass-header">
+      <div class="kv-glass-mark" aria-hidden="true">NK</div>
+      <span class="kv-glass-brand">NET108KHAI <span>&#183;</span> S&#193;CH N&#211;I</span>
+      <button type="button" class="kv-glass-x" id="kv-voice-cancel" aria-label="&#272;&#243;ng">&times;</button>
+    </div>
+    <h2 id="kv-login-title">&#272;&#259;ng nh&#7853;p Net108Khai</h2>
+    <p id="kv-login-intro">&#272;&#259;ng nh&#7853;p b&#7857;ng t&#224;i kho&#7843;n Net108Khai &#273;&#7875; nghe s&#225;ch n&#243;i.</p>
+
+    <form id="kv-voice-login-form" data-kv-screen="login">
+      <label for="kv-voice-email">Email t&#224;i kho&#7843;n Net108Khai</label>
+      <input id="kv-voice-email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="kv-voice-pass">M&#7853;t kh&#7849;u</label>
+      <div class="kv-pass-wrap">
+        <input id="kv-voice-pass" name="password" type="password" autocomplete="current-password" required>
+        <button class="kv-pass-eye" type="button" data-kv-eye="kv-voice-pass" aria-pressed="false" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">Hi&#7879;n</button>
+      </div>
+      <div data-login-message role="status" aria-live="polite"></div>
+      <button class="kv-primary" type="submit">&#272;&#259;ng nh&#7853;p <span aria-hidden="true">&#8594;</span></button>
+      <div class="kv-auth-links">
+        <button type="button" data-kv-go="forgot">Qu&#234;n m&#7853;t kh&#7849;u?</button>
+        <button type="button" data-kv-go="change">&#272;&#7893;i m&#7853;t kh&#7849;u</button>
+      </div>
+    </form>
+
+    <form id="kv-voice-change-form" data-kv-screen="change" hidden>
+      <label for="kv-change-email">Email ho&#7863;c s&#7889; Zalo</label>
+      <input id="kv-change-email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="kv-change-current">M&#7853;t kh&#7849;u hi&#7879;n t&#7841;i</label>
+      <div class="kv-pass-wrap">
+        <input id="kv-change-current" name="current" type="password" autocomplete="current-password" required>
+        <button class="kv-pass-eye" type="button" data-kv-eye="kv-change-current" aria-pressed="false" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">Hi&#7879;n</button>
+      </div>
+      <label for="kv-change-new">M&#7853;t kh&#7849;u m&#7899;i</label>
+      <div class="kv-pass-wrap">
+        <input id="kv-change-new" name="nextPass" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        <button class="kv-pass-eye" type="button" data-kv-eye="kv-change-new" aria-pressed="false" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">Hi&#7879;n</button>
+      </div>
+      <label for="kv-change-confirm">Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u m&#7899;i</label>
+      <div class="kv-pass-wrap">
+        <input id="kv-change-confirm" name="confirmPass" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        <button class="kv-pass-eye" type="button" data-kv-eye="kv-change-confirm" aria-pressed="false" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">Hi&#7879;n</button>
+      </div>
+      <div data-kv-form-message role="status" aria-live="polite"></div>
+      <button class="kv-primary" type="submit">L&#432;u m&#7853;t kh&#7849;u m&#7899;i <span aria-hidden="true">&#8594;</span></button>
+      <button class="kv-back" type="button" data-kv-go="login">&#8592; Quay l&#7841;i &#273;&#259;ng nh&#7853;p</button>
+    </form>
+
+    <form id="kv-voice-forgot-form" data-kv-screen="forgot" hidden>
+      <p class="kv-hint">Nh&#7853;p email &#273;&#227; d&#249;ng &#273;&#7875; &#273;&#259;ng k&#253; s&#225;ch n&#243;i. N&#7871;u email h&#7907;p l&#7879; v&#224; h&#7879; th&#7889;ng g&#7917;i th&#432; &#273;ang ho&#7841;t &#273;&#7897;ng, b&#7841;n s&#7869; nh&#7853;n li&#234;n k&#7871;t &#273;&#7863;t l&#7841;i m&#7853;t kh&#7849;u.</p>
+      <label for="kv-forgot-email">Email &#273;&#259;ng k&#253;</label>
+      <input id="kv-forgot-email" name="email" type="email" autocomplete="email" required>
+      <div data-kv-form-message role="status" aria-live="polite"></div>
+      <button class="kv-primary" type="submit">G&#7917;i li&#234;n k&#7871;t kh&#244;i ph&#7909;c <span aria-hidden="true">&#8594;</span></button>
+      <p class="kv-hint kv-zalo-note">T&#224;i kho&#7843;n b&#7857;ng s&#7889; Zalo kh&#244;ng c&#243; email? H&#227;y li&#234;n h&#7879; qu&#7843;n tr&#7883; Net108Khai &#273;&#7875; x&#225;c minh v&#224; kh&#244;i ph&#7909;c.</p>
+      <button class="kv-back" type="button" data-kv-go="login">&#8592; Quay l&#7841;i &#273;&#259;ng nh&#7853;p</button>
+    </form>
+
+    <form id="kv-voice-reset-form" data-kv-screen="reset" hidden>
+      <label for="kv-reset-email">Email t&#224;i kho&#7843;n</label>
+      <input id="kv-reset-email" name="email" type="email" autocomplete="email" readonly required>
+      <label for="kv-reset-new">M&#7853;t kh&#7849;u m&#7899;i (t&#7889;i thi&#7875;u 8 k&#253; t&#7921;)</label>
+      <div class="kv-pass-wrap">
+        <input id="kv-reset-new" name="nextPass" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        <button class="kv-pass-eye" type="button" data-kv-eye="kv-reset-new" aria-pressed="false" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">Hi&#7879;n</button>
+      </div>
+      <label for="kv-reset-confirm">Nh&#7853;p l&#7841;i m&#7853;t kh&#7849;u</label>
+      <div class="kv-pass-wrap">
+        <input id="kv-reset-confirm" name="confirmPass" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        <button class="kv-pass-eye" type="button" data-kv-eye="kv-reset-confirm" aria-pressed="false" aria-label="Hi&#7879;n m&#7853;t kh&#7849;u">Hi&#7879;n</button>
+      </div>
+      <div data-kv-form-message role="status" aria-live="polite"></div>
+      <button class="kv-primary" type="submit">X&#225;c nh&#7853;n m&#7853;t kh&#7849;u m&#7899;i <span aria-hidden="true">&#8594;</span></button>
+      <button class="kv-back" type="button" data-kv-go="login">&#8592; Quay l&#7841;i &#273;&#259;ng nh&#7853;p</button>
+    </form>
+    <div class="kv-glass-bottom">NET108KHAI <span>&#8226;</span> AUDIOBOOK STUDIO</div>
+  </div>
+</dialog>
+
+<dialog id="kv-profile-dialog" aria-labelledby="kv-profile-title">
+ <form id="kv-profile-form" class="kv-profile-inner" autocomplete="off">
+  <div class="kv-profile-head"><span class="kv-profile-brand">KV · HỒ SƠ THÀNH VIÊN</span><button type="button" class="kv-profile-x" id="kv-profile-close" aria-label="Đóng">×</button></div>
+  <h2 id="kv-profile-title">Chỉnh sửa hồ sơ</h2>
+  <p class="kv-profile-sub">Đổi tên hiển thị và ảnh đại diện. Lưu theo tài khoản, vẫn còn khi đăng nhập lại.</p>
+  <div class="kv-profile-pic-row">
+   <div id="kv-profile-preview" aria-label="Ảnh đại diện xem trước"><span>KV</span></div>
+   <div class="kv-profile-pic-buttons">
+    <button type="button" id="kv-profile-choose">Đổi ảnh đại diện</button>
+    <button type="button" id="kv-profile-remove">Dùng ảnh mặc định</button>
+    <small>JPG, PNG, WebP · tối đa 8 MB</small>
+   </div>
+  </div>
+  <input type="file" id="kv-profile-file" accept="image/jpeg,image/png,image/webp" hidden>
+  <label for="kv-profile-name">Tên hiển thị</label>
+  <input id="kv-profile-name" name="displayName" type="text" minlength="2" maxlength="40" spellcheck="false" required>
+  <p class="kv-profile-hint">Tên này chỉ hiển thị trên trang sách nói. Email/số Zalo và mật khẩu vẫn giữ nguyên.</p>
+  <div id="kv-profile-message" role="status" aria-live="polite"></div>
+  <div class="kv-profile-commands"><button type="button" id="kv-profile-cancel">Hủy</button><button type="submit" id="kv-profile-save">Lưu thay đổi</button></div>
+ </form>
+</dialog>
+<script>
+
+/* KV voice diagnostic: no fake playback; Piper model requires same-origin API */
+const $=s=>document.querySelector(s),cv=$('#cv'),ui=$('#ui'),R=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CATALOG=[{"id":0,"t":"Trước vòng chung kết","a":"Nguyễn Nhật Ánh","y":1985,"c":"#3ea48d","img":"assets/image-40df38442b.jpg","has":true},{"id":1,"t":"Bàn có năm chỗ ngồi","a":"Nguyễn Nhật Ánh","y":1987,"c":"#da7c70","img":"assets/image-c5c1470f67.jpg","has":true},{"id":2,"t":"Cô gái đến từ hôm qua","a":"Nguyễn Nhật Ánh","y":1989,"c":"#b9aea9","img":"assets/image-5f2924f7da.jpg","has":true},{"id":3,"t":"Nữ sinh","a":"Nguyễn Nhật Ánh","y":1989,"c":"#947fa6","img":"assets/image-a3ec02b350.jpg","has":true},{"id":4,"t":"Chú bé rắc rối","a":"Nguyễn Nhật Ánh","y":1989,"c":"#a9ab6c","img":"assets/image-c45ecd3c9d.jpg","has":true},{"id":5,"t":"Thằng quỷ nhỏ","a":"Nguyễn Nhật Ánh","y":1990,"c":"#cd9732","img":"assets/image-5ea030e4a1.jpg","has":true},{"id":6,"t":"Phòng trọ ba người","a":"Nguyễn Nhật Ánh","y":1990,"c":"#a7a287","img":"assets/image-9f9d214195.jpg","has":true},{"id":7,"t":"Đi qua hoa cúc","a":"Nguyễn Nhật Ánh","y":1995,"c":"#edbd33","img":"assets/image-159752d83b.jpg","has":true},{"id":8,"t":"Cho tôi xin một vé đi tuổi thơ","a":"Nguyễn Nhật Ánh","y":2008,"c":"#8faf91","img":"assets/image-16b3c6f5bf.jpg","has":true},{"id":9,"t":"Tôi thấy hoa vàng trên cỏ xanh","a":"Nguyễn Nhật Ánh","y":2010,"c":"#459151","img":"assets/image-304a66533d.jpg","has":true},{"id":10,"t":"Lá nằm trong lá","a":"Nguyễn Nhật Ánh","y":2011,"c":"#b8ad26","img":"assets/image-ee8ae54519.jpg","has":true},{"id":11,"t":"Ngồi khóc trên cây","a":"Nguyễn Nhật Ánh","y":2013,"c":"#669aab","img":"assets/image-74811052eb.jpg","has":true},{"id":12,"t":"Con chim xanh biếc bay về","a":"Nguyễn Nhật Ánh","y":2020,"c":"#f4f1ea","img":"assets/Conchimbienbiecbayve.jpg","has":true},{"id":13,"t":"Con chó nhỏ mang giỏ hoa hồng","a":"Nguyễn Nhật Ánh","y":2016,"c":"#f5dc65","img":"assets/Conchonhomanggiohoahong.jpg","has":true},{"id":14,"t":"Còn chút gì để nhớ","a":"Nguyễn Nhật Ánh","y":1988,"c":"#7d3687","img":"assets/conchutgidenho.jpg","has":true},{"id":15,"t":"Hạ đỏ","a":"Nguyễn Nhật Ánh","y":1991,"c":"#d7002b","img":"assets/hado.jpg","has":true},{"id":16,"t":"Hoa hồng xứ khác","a":"Nguyễn Nhật Ánh","y":1992,"c":"#087c70","img":"assets/hoahongxukhac.jpg","has":true},{"id":17,"t":"Bồ câu không đưa thư","a":"Nguyễn Nhật Ánh","y":1986,"c":"#f5ce57","img":"assets/bocaukhongduathu.jpg","has":true},{"id":18,"t":"Mắt biếc","a":"Nguyễn Nhật Ánh","y":1990,"c":"#078acb","img":"assets/matbiec.jpg","has":true},{"id":19,"t":"Có hai con mèo ngồi bên cửa sổ","a":"Nguyễn Nhật Ánh","y":2012,"c":"#e9eee7","img":"assets/cohaiconmeongoibencuaso.jpg","has":true},{"id":20,"t":"Ngày xưa có một chuyện tình","a":"Nguyễn Nhật Ánh","y":2016,"c":"#e78b70","img":"assets/Ngayxuacomotchuyentinh.jpg","has":true},{"id":21,"t":"Tôi là Bê-tô","a":"Nguyễn Nhật Ánh","y":2007,"c":"#f3f3f0","img":"assets/toilabeto.jpg","has":true},{"id":22,"t":"Kính vạn hoa","a":"Nguyễn Nhật Ánh","y":1995,"c":"#f4f8f7","img":"assets/kinhvanhoa.jpg","has":true},{"id":23,"t":"Buổi chiều Windows","a":"Nguyễn Nhật Ánh","y":1995,"c":"#f8d050","img":"assets/buoichieuwindows.jpg","has":true},{"id":24,"t":"Cây chuối non đi giày xanh","a":"Nguyễn Nhật Ánh","y":2017,"c":"#c0b840","img":"assets/caychuoinondigiayxanh.jpg","has":true},{"id":25,"t":"Quán gò đi lên","a":"Nguyễn Nhật Ánh","y":1999,"c":"#f8d050","img":"assets/quangodilen.jpg","has":true},{"id":26,"t":"Bảy bước tới mùa hè","a":"Nguyễn Nhật Ánh","y":2015,"c":"#80a030","img":"assets/baybuoctoimuahe.jpg","has":true},{"id":27,"t":"Đảo mộng mơ","a":"Nguyễn Nhật Ánh","y":2010,"c":"#90c8d8","img":"assets/daomongmo.jpg","has":true},{"id":28,"t":"Chuyện xứ LangBiang 1","a":"Nguyễn Nhật Ánh","y":2004,"c":"#d8c820","img":"assets/langbiang1.jpg","has":true},{"id":29,"t":"Chuyện xứ LangBiang 2","a":"Nguyễn Nhật Ánh","y":2004,"c":"#2a1a3a","img":"assets/langbiang2.jpg","has":true},{"id":30,"t":"Chuyện xứ LangBiang 3","a":"Nguyễn Nhật Ánh","y":2005,"c":"#d9472b","img":"assets/langbiang3.jpg","has":true},{"id":31,"t":"Chuyện xứ LangBiang 4","a":"Nguyễn Nhật Ánh","y":2006,"c":"#6a1414","img":"assets/langbiang4.jpg","has":true},{"id":32,"t":"Không gia đình","a":"Hector Malot","y":1878,"c":"#1b2a45","img":"assets/khonggiadinh.jpg","has":true},{"id":33,"t":"Nếu biết trăm năm là hữu hạn","a":"Phạm Lữ Ân","y":2011,"c":"#14120f","img":"assets/neubiettramnamlahuuhan.jpg","has":true},{"id":34,"t":"Tuyển tập truyện ngắn Thạch Lam","a":"Thạch Lam","y":1937,"c":"#c8352b","img":"assets/thachlam.jpg","has":true},{"id":35,"t":"Chúc một ngày tốt lành","a":"Nguyễn Nhật Ánh","y":2014,"c":"#f2b32a","img":"assets/cover-01.jpg","has":true},{"id":36,"t":"Thơ điên","a":"Hàn Mạc Tử","y":1938,"c":"#12222c","img":"assets/cover-02.jpg","has":true},{"id":37,"t":"Người đàn ông mang tên Ove","a":"Fredrik Backman","y":2012,"c":"#7fa36a","img":"assets/cover-03.jpg","has":true},{"id":38,"t":"Thị trấn nhỏ, giấc mơ lớn","a":"Fredrik Backman","y":2016,"c":"#647a82","img":"assets/cover-04.jpg","has":true},{"id":39,"t":"Chuyện cổ tích dành cho người lớn","a":"Nguyễn Nhật Ánh","y":1987,"c":"#647a82","img":"assets/cover-05.jpg","has":true},{"id":40,"t":"Tuổi thơ dữ dội","a":"Phùng Quán","y":1988,"c":"#647a82","img":"assets/cover-06.jpg","has":true},{"id":41,"t":"Anne tóc đỏ và Ngôi nhà Mơ Ước","a":"Lucy Maud Montgomery","y":1917,"c":"#647a82","img":"assets/cover-07.jpg","has":true},{"id":42,"t":"Chúng tôi đấu với các bạn","a":"Fredrik Backman","y":2017,"c":"#647a82","img":"assets/cover-08.jpg","has":true},{"id":43,"t":"Những người chiến thắng","a":"Fredrik Backman","y":2021,"c":"#647a82","img":"assets/cover-09.jpg","has":true},{"id":44,"t":"Britt-Marie đã ở đây","a":"Fredrik Backman","y":2014,"c":"#647a82","img":"assets/cover-10.jpg","has":true},{"id":45,"t":"Hai số phận","a":"Jeffrey Archer","y":1979,"c":"#647a82","img":"assets/cover-11.jpg","has":true},{"id":46,"t":"Bà ngoại tôi gửi lời xin lỗi","a":"Fredrik Backman","y":2013,"c":"#647a82","img":"assets/cover-12.jpg","has":true},{"id":47,"t":"Những kẻ âu lo","a":"Fredrik Backman","y":2019,"c":"#647a82","img":"assets/cover-13.jpg","has":true},{"id":48,"t":"Sương khói quê nhà","a":"Nguyễn Nhật Ánh","y":2013,"c":"#c3b76b","img":"assets/suongkhoiquenha.jpg","has":true},{"id":49,"t":"Búp sen xanh","a":"Sơn Tùng","y":1982,"c":"#369aaa","img":"assets/kv-inline-49.jpg","has":true},{"id":50,"t":"Sự im lặng của bầy cừu","a":"Thomas Harris","y":1988,"c":"#585858","img":"assets/kv-inline-50.jpg","has":true},{"id":51,"t":"Bố con cá gai","a":"Cho Chang-in","y":2000,"c":"#cfa651","img":"assets/kv-inline-51.jpg","has":true},{"id":52,"t":"Thép đã tôi thế đấy","a":"Nikolai A. Ostrovsky","y":1932,"c":"#c15330","img":"assets/thepdatoithedday.jpg","has":true},{"id":53,"t":"Thương nhớ mười hai","a":"Vũ Bằng","y":1972,"c":"#afa4a4","img":"assets/thuongnhomuoihai.jpg","has":true},{"id":54,"t":"Trại hoa vàng","a":"Nguyễn Nhật Ánh","y":1994,"c":"#fedd30","img":"assets/traihoavang.jpg","has":true},{"id":55,"t":"Hoàng tử bé","a":"Antoine de Saint-Exupéry","y":1943,"c":"#b0a8a8","img":"assets/hoangtube.jpg","has":true},{"id":56,"t":"Rừng Na Uy","a":"Haruki Murakami","y":1987,"c":"#332929","img":"assets/rungnauy.jpg","has":true},{"id":57,"t":"Harry Potter và Hòn đá Phù thủy","a":"J. K. Rowling","y":1997,"c":"#bc8054","img":"assets/harry-potter-1.jpg","has":true},{"id":58,"t":"Harry Potter và Phòng chứa Bí mật","a":"J. K. Rowling","y":1998,"c":"#9a4b65","img":"assets/harry-potter-2.jpg","has":true},{"id":59,"t":"Harry Potter và Tên tù nhân ngục Azkaban","a":"J. K. Rowling","y":1999,"c":"#59568e","img":"assets/harry-potter-3.jpg","has":true},{"id":60,"t":"Harry Potter và Chiếc cốc lửa","a":"J. K. Rowling","y":2000,"c":"#66884a","img":"assets/harry-potter-4.jpg","has":true},{"id":61,"t":"Harry Potter và Hội Phượng Hoàng","a":"J. K. Rowling","y":2003,"c":"#56639a","img":"assets/harry-potter-5.jpg","has":true},{"id":62,"t":"Harry Potter và Hoàng tử Lai","a":"J. K. Rowling","y":2005,"c":"#364c3d","img":"assets/harry-potter-6.jpg","has":true},{"id":63,"t":"Harry Potter và Bảo bối Tử thần","a":"J. K. Rowling","y":2007,"c":"#bd7950","img":"assets/harry-potter-7.jpg","has":true},{"id":64,"t":"The Adventures of Sherlock Holmes","a":"Arthur Conan Doyle","y":1887,"c":"#f4772e","img":"assets/sherlock-holmes-adventures.webp","has":true},{"id":65,"t":"Đoàn hộ nhẫn","a":"J. R. R. Tolkien","y":1954,"c":"#148e4b","img":"assets/tolkien-65.webp","has":true},{"id":66,"t":"Hai tòa tháp","a":"J. R. R. Tolkien","y":1954,"c":"#ab1834","img":"assets/tolkien-66.webp","has":true},{"id":67,"t":"Nhà vua trở về","a":"J. R. R. Tolkien","y":1955,"c":"#087c7c","img":"assets/tolkien-67.webp","has":true},{"id":68,"t":"Dế Mèn phiêu lưu ký","a":"Tô Hoài","y":1941,"c":"#8fb8bf","img":"assets/demenphieuluuky.jpg","has":true},{"id":69,"t":"Điều kỳ diệu của tiệm tạp hóa Namiya","a":"Higashino Keigo","y":2012,"c":"#0f2a78","img":"assets/namiya.jpg","has":true},{"id":70,"t":"Lão Hạc","a":"Nam Cao","y":1943,"c":"#5e4b37","img":"assets/laohac.jpg","has":true},{"id":71,"t":"Số đỏ","a":"Vũ Trọng Phụng","y":1936,"c":"#ca4f38","img":"assets/sodo.jpg","has":true},{"id":72,"t":"Tắt đèn","a":"Ngô Tất Tố","y":1937,"c":"#7b253e","img":"assets/tatden.jpg","has":true},{"id":73,"t":"Trường ca Achilles","a":"Madeline Miller","y":2011,"c":"#11b4be","img":"assets/truongcaachilles.jpg","has":true},{"id":74,"t":"Út Quyên và tôi","a":"Nguyễn Nhật Ánh","y":1997,"c":"#f0b58c","img":"assets/utquyenvatoi.jpg","has":true},{"id":75,"t":"Vợ nhặt","a":"Kim Lân","y":1962,"c":"#8a7a4a","img":"assets/vonhat.jpg","has":true},{"id":76,"t":"Cây cam ngọt của tôi","a":"José Mauro de Vasconcelos","y":1968,"c":"#d9632a","img":"assets/caycamngotcuatoi.jpg","has":true},{"id":77,"t":"Chí Phèo","a":"Nam Cao","y":1941,"c":"#86c06a","img":"assets/chipheo.jpg","has":true},{"id":78,"t":"Đất rừng phương Nam","a":"Đoàn Giỏi","y":1957,"c":"#6f9a6a","img":"assets/datrungphuongnam.jpg","has":true},{"id":79,"t":"Gọi em bằng tên anh","a":"André Aciman","y":2007,"c":"#c58a3a","img":"assets/goiembangtenanh.jpg","has":true},{"id":80,"t":"Truyện Kiều văn xuôi","a":"Thích Nhất Hạnh","y":2019,"c":"#5c3f7a","img":"assets/truyenkieuvanxuoi.jpg","has":true},{"id":81,"t":"Tuyển tập truyện ngắn Vũ Trọng Phụng","a":"Vũ Trọng Phụng","y":1933,"c":"#d9c9a8","img":"assets/vutrongphungtruyenngan.jpg","has":true},{"id":82,"t":"Ba lô màu xanh","a":"Nguyễn Nhật Ánh","y":1998,"c":"#22b04c","img":"assets/balomauxanh.jpg","has":true},{"id":83,"t":"Những chàng trai xấu tính","a":"Nguyễn Nhật Ánh","y":1993,"c":"#2f6a2f","img":"assets/nhungchangtraixautinh.jpg","has":true},{"id":84,"t":"Những cô em gái","a":"Nguyễn Nhật Ánh","y":1997,"c":"#f6b8a8","img":"assets/nhungcoemgai.jpg","has":true},{"id":85,"t":"Emil và những thám tử","a":"Erich Kästner","y":1929,"c":"#f4d84a","img":"assets/emil-va-cac-tham-tu.jpg","has":true},{"id":86,"t":"Ghi chép pháp y 1: Những cái chết bí ẩn","a":"Lưu Hiểu Huy","y":2022,"c":"#33363c","img":"assets/ghi-chep-phap-y-1.jpg","has":true},{"id":87,"t":"Ghi chép pháp y 2: Khi tử thi biết nói","a":"Liêu Tiểu Đao","y":2023,"c":"#33363c","img":"assets/ghi-chep-phap-y-2.jpg","has":true},{"id":88,"t":"Ghi chép pháp y 3: Những thi thể không hoàn chỉnh","a":"Lưu Bát Bách","y":2023,"c":"#33363c","img":"assets/ghi-chep-phap-y-3.jpg","has":true},{"id":89,"t":"Ghi chép pháp y 4: Lật lại hồ sơ tội ác","a":"Lưu Bát Bách","y":2023,"c":"#33363c","img":"assets/ghi-chep-phap-y-4.jpg","has":true},{"id":90,"t":"Thi nhân Việt Nam (1932–1941)","a":"Hoài Thanh & Hoài Chân","y":1942,"c":"#bd8757","img":"assets/khoaverse-new-90.jpg","has":true},{"id":91,"t":"Trà hoa nữ","a":"Alexandre Dumas (con)","y":1848,"c":"#91321e","img":"assets/khoaverse-new-91.jpg","has":true},{"id":92,"t":"Totto-chan bên cửa sổ","a":"Tetsuko Kuroyanagi","y":1981,"c":"#e87963","img":"assets/khoaverse-new-92.jpg","has":true},{"id":93,"t":"Thiên tài bên trái, kẻ điên bên phải","a":"Cao Minh","y":2010,"c":"#252525","img":"assets/khoaverse-new-93.jpg","has":true},{"id":94,"t":"Anh là ai, tôi là ai","a":"Carl Gustav Jung","y":1921,"c":"#a9d9ee","img":"assets/khoaverse-new-94.png","has":true},{"id":95,"t":"Ngôi nhà bên bờ biển xanh thẳm","a":"TJ Klune","y":2020,"c":"#3fb5a8","img":"assets/khoaverse-new-95.jpg","has":true},{"id":96,"t":"Phía sau nghi can X","a":"Higashino Keigo","y":2005,"c":"#e8eef2","img":"assets/khoaverse-new-96.jpg","has":true},{"id":97,"t":"Chạng vạng","a":"Stephenie Meyer","y":2005,"c":"#c0141c","img":"assets/khoaverse-new-97.jpg","has":true},{"id":98,"t":"Bạch dạ hành","a":"Higashino Keigo","y":1999,"c":"#111111","img":"assets/khoaverse-new-98.jpg","has":true},{"id":99,"t":"Chú bé mang pyjama sọc","a":"John Boyne","y":2006,"c":"#4a9fb8","img":"assets/khoaverse-new-99.jpg","has":true},{"id":100,"t":"Anne tóc đỏ dưới Chái Nhà Xanh","a":"Lucy Maud Montgomery","y":1908,"c":"#557b69","img":"assets/anne-1.jpg","has":true},{"id":101,"t":"Anne tóc đỏ làng Avonlea","a":"Lucy Maud Montgomery","y":1909,"c":"#557b69","img":"assets/anne-2.jpg","has":true},{"id":102,"t":"Anne tóc đỏ ở đảo Hoàng tử Edward","a":"Lucy Maud Montgomery","y":1915,"c":"#557b69","img":"assets/anne-3.jpg","has":true},{"id":103,"t":"Anne tóc đỏ dưới mái nhà Bạch Dương","a":"Lucy Maud Montgomery","y":1936,"c":"#557b69","img":"assets/anne-4.jpg","has":true},{"id":104,"t":"Anne dưới mái nhà bên ánh lửa","a":"Lucy Maud Montgomery","y":1939,"c":"#557b69","img":"assets/anne-6.jpg","has":true},{"id":105,"t":"Thung lũng Cầu Vồng","a":"Lucy Maud Montgomery","y":1919,"c":"#557b69","img":"assets/anne-7.jpg","has":true},{"id":106,"t":"Rilla dưới mái nhà bên ánh lửa","a":"Lucy Maud Montgomery","y":1921,"c":"#557b69","img":"assets/anne-8.jpg","has":true},{"id":107,"t":"Ác ý","a":"Higashino Keigo","y":1996,"c":"#213b59","img":"assets/khoaverse-new-107.jpg","has":true},{"id":108,"t":"Ảo dạ","a":"Higashino Keigo","y":2004,"c":"#181b26","img":"assets/khoaverse-new-108.jpg","has":true},{"id":109,"t":"Hà Nội băm sáu phố phường","a":"Thạch Lam","y":1943,"c":"#a65c31","img":"assets/khoaverse-new-109.jpg","has":true},{"id":110,"t":"Vừa nhắm mắt vừa mở cửa sổ","a":"Nguyễn Ngọc Thuần","y":2000,"c":"#2eaa83","img":"assets/khoaverse-new-110.jpg","has":true},{"id":111,"t":"Ngôi nhà kỳ quái","a":"Uketsu","y":2021,"c":"#1c292e","img":"assets/ngoi-nha-ky-quai.jpg","has":true},{"id":112,"t":"Vùng đất quỷ tha ma bắt","a":"Kevin Chen","y":2020,"c":"#263847","img":"assets/vung-dat-quy-tha-ma-bat.jpg","has":true},{"id":113,"t":"Cuốn theo chiều gió","a":"Margaret Mitchell","y":1936,"c":"#b52a2a","img":"assets/khoaverse-new-113.jpg","has":true},{"id":114,"t":"Phù thủy xứ Oz","a":"L. Frank Baum","y":1900,"c":"#e9a63a","img":"assets/khoaverse-new-114.jpg","has":true},{"id":115,"t":"Giết con chim nhại","a":"Harper Lee","y":1960,"c":"#c9bd9c","img":"assets/khoaverse-new-115.jpg","has":true},{"id":116,"t":"Mindset: Tâm lý học thành công","a":"Carol S. Dweck","y":2006,"c":"#c4161c","img":"assets/khoaverse-new-116.jpg","has":true},{"id":117,"t":"Trăng non","a":"Stephenie Meyer","y":2006,"c":"#9e1b24","img":"assets/twilight-trang-non.jpg","has":true},{"id":118,"t":"Nhật thực","a":"Stephenie Meyer","y":2007,"c":"#c0141c","img":"assets/twilight-nhat-thuc.jpg","has":true},{"id":119,"t":"Hừng đông","a":"Stephenie Meyer","y":2008,"c":"#f2f2f2","img":"assets/twilight-hung-dong.jpg","has":true},{"id":120,"t":"Người giúp việc","a":"Kathryn Stockett","y":2009,"c":"#f0b323","img":"assets/the-help.jpg","has":true},{"id":121,"t":"Bảy người chồng của Evelyn Hugo","a":"Taylor Jenkins Reid","y":2017,"c":"#1e5b2e","img":"assets/bay-nguoi-chong.jpg","has":true},{"id":122,"t":"Chiến tranh và Hòa bình","a":"Lev Tolstoy","y":1869,"c":"#c8402f","img":"assets/chien-tranh-va-hoa-binh.jpg","has":true},{"id":123,"t":"Dưới cánh cửa thầm thì","a":"TJ Klune","y":2021,"c":"#2f8fa0","img":"assets/duoi-canh-cua-tham-thi.jpg","has":true},{"id":124,"t":"Ông già và biển cả","a":"Ernest Hemingway","y":1952,"c":"#2e7c8c","img":"assets/ong-gia-va-bien-ca.jpg","has":true},{"id":125,"t":"Gatsby Vĩ Đại","a":"F. Scott Fitzgerald","y":1925,"c":"#a7bfd8","img":"assets/gatsby-vi-dai.jpg","has":true},{"id":126,"t":"Kiêu hãnh và định kiến","a":"Jane Austen","y":1813,"c":"#2a2320","img":"assets/kieu-hanh-va-dinh-kien.jpg","has":true},{"id":127,"t":"Những người khốn khổ","a":"Victor Hugo","y":1862,"c":"#a3281f","img":"assets/nhung-nguoi-khon-kho.jpg","has":true},{"id":128,"t":"Thất lạc cõi người","a":"Osamu Dazai","y":1948,"c":"#eee9dd","img":"assets/new-0.jpg","has":true},{"id":129,"t":"21 bài học cho thế kỷ 21","a":"Yuval Noah Harari","y":2018,"c":"#f2f2ee","img":"assets/new-1.jpg","has":true},{"id":130,"t":"Homo Deus – Lược sử tương lai","a":"Yuval Noah Harari","y":2015,"c":"#202126","img":"assets/new-2.jpg","has":true},{"id":131,"t":"Sapiens – Lược sử loài người","a":"Yuval Noah Harari","y":2011,"c":"#f1eee9","img":"assets/new-3.jpg","has":true},{"id":132,"t":"Chiến binh cầu vồng","a":"Andrea Hirata","y":2005,"c":"#173c28","img":"assets/new-4.jpg","has":true},{"id":133,"t":"Quỷ Xá","a":"Dạ Lai Phong Vũ Thanh","y":2020,"c":"#292124","img":"assets/new-5.jpg","has":true},{"id":134,"t":"Cháu trai pháp sư","a":"C. S. Lewis","y":1955,"c":"#314521","img":"assets/new-6.png","has":true},{"id":135,"t":"Sư tử, phù thủy và cái tủ áo","a":"C. S. Lewis","y":1950,"c":"#123b38","img":"assets/new-7.png","has":true},{"id":136,"t":"Con ngựa và cậu bé","a":"C. S. Lewis","y":1954,"c":"#87481d","img":"assets/new-8.png","has":true},{"id":137,"t":"Hoàng tử Caspian","a":"C. S. Lewis","y":1951,"c":"#99541b","img":"assets/new-9.png","has":true},{"id":138,"t":"Trên con tàu hướng tới Bình Minh","a":"C. S. Lewis","y":1952,"c":"#194d68","img":"assets/new-10.png","has":true},{"id":139,"t":"Chiếc ghế bạc","a":"C. S. Lewis","y":1953,"c":"#48414b","img":"assets/new-11.png","has":true},{"id":140,"t":"Trận chiến cuối cùng","a":"C. S. Lewis","y":1956,"c":"#632738","img":"assets/new-12.png","has":true},{"id":141,"t":"Nghìn lẻ một đêm","a":"Nhiều tác giả (Antoine Galland biên dịch)","y":1704,"c":"#55407e","img":"assets/nghin-le-mot-dem.webp","has":true},{"id":142,"t":"Arsène Lupin Tái Xuất","a":"Maurice Leblanc","y":1918,"c":"#24242a","img":"assets/khoaverse-book-142.jpg","has":true},{"id":143,"t":"Bí Ẩn Nút Chai Pha Lê","a":"Maurice Leblanc","y":1912,"c":"#28262c","img":"assets/khoaverse-book-143.jpg","has":true},{"id":144,"t":"Bông Sen Vàng","a":"Sơn Tùng","y":2007,"c":"#7ea4b7","img":"assets/khoaverse-book-144.jpg","has":true},{"id":145,"t":"Sống Mòn","a":"Nam Cao","y":1944,"c":"#f0f0ec","img":"assets/khoaverse-book-145.jpg","has":true},{"id":146,"t":"Lời Thú Tội","a":"Maurice Leblanc","y":1913,"c":"#12565a","img":"assets/khoaverse-book-146.jpg","has":true},{"id":147,"t":"Mật Mã 813","a":"Maurice Leblanc","y":1910,"c":"#262632","img":"assets/khoaverse-book-147.jpg","has":true},{"id":148,"t":"Những Cuộc Phiêu Lưu Kỳ Lạ","a":"Maurice Leblanc","y":1907,"c":"#a93d24","img":"assets/khoaverse-book-148.jpg","has":true},{"id":149,"t":"Tết ở làng Địa Ngục","a":"Thảo Trang","y":2022,"c":"#8b2a20","img":"assets/tet-o-lang-dia-nguc.jpg","has":true},{"id":150,"t":"Trốn lên mái nhà để khóc","a":"LAM","y":2023,"c":"#d88b48","img":"assets/tron-len-mai-nha-de-khoc.jpg","has":true},{"id":151,"t":"Muôn Kiếp Nhân Sinh 1","a":"Nguyên Phong","y":2020,"c":"#17181c","img":"assets/muon-kiep-nhan-sinh-1.jpg","has":true},{"id":152,"t":"Muôn Kiếp Nhân Sinh 2","a":"Nguyên Phong","y":2021,"c":"#1f3a52","img":"assets/muon-kiep-nhan-sinh-2.jpg","has":true},{"id":153,"t":"Muôn Kiếp Nhân Sinh 3","a":"Nguyên Phong","y":2023,"c":"#14405f","img":"assets/muon-kiep-nhan-sinh-3.jpg","has":true},{"id":181,"t":"Alice ở xứ sở diệu kỳ","a":"Lewis Carroll","y":1865,"c":"#1a70a6","img":"assets/kv-sach-181.jpg","has":true},{"id":182,"t":"Alice lạc vào xứ sở diệu kỳ & Đi qua tấm gương","a":"Lewis Carroll","y":1871,"c":"#6b5140","img":"assets/kv-sach-182.jpg","has":true},{"id":183,"t":"Bá tước Monte Cristo","a":"Alexandre Dumas","y":1844,"c":"#9d937d","img":"assets/kv-sach-183.jpg","has":true},{"id":184,"t":"Bên kia đường có đứa dở hơi","a":"Wendelin Van Draanen","y":2001,"c":"#5ea173","img":"assets/kv-sach-184.jpg","has":true},{"id":185,"t":"Bến xe","a":"Thương Thái Vi","y":2017,"c":"#c2cbc3","img":"assets/kv-sach-185.jpg","has":true},{"id":186,"t":"Chiếc chìa khóa vàng","a":"Aleksey Tolstoy","y":1936,"c":"#459c5b","img":"assets/kv-sach-186.jpg","has":true},{"id":187,"t":"Chuyện con mèo dạy hải âu bay","a":"Luis Sepúlveda","y":1996,"c":"#1e4fb2","img":"assets/kv-sach-187.jpg","has":true},{"id":188,"t":"Chủ nghĩa Khắc kỷ – Phong cách sống bản lĩnh và bình thản","a":"William B. Irvine","y":2008,"c":"#2b2133","img":"assets/kv-sach-188.jpg","has":true},{"id":189,"t":"Những câu chuyện bí ẩn và ly kỳ nhất","a":"Edogawa Ranpo","y":2025,"c":"#840307","img":"assets/kv-sach-189.jpg","has":true},{"id":190,"t":"Hai vạn dặm dưới biển","a":"Jules Verne","y":1869,"c":"#0881dd","img":"assets/kv-sach-190.jpg","has":true},{"id":191,"t":"Hầu phu nhân và đao mổ lợn","a":"Đoàn Tử Lai Tập","y":2022,"c":"#ba0202","img":"assets/kv-sach-191.jpg","has":true},{"id":192,"t":"Kẻ sống sót","a":"Sharon Bolton","y":2019,"c":"#d6cdc4","img":"assets/kv-sach-192.jpg","has":true},{"id":193,"t":"Lớp có tang sự không cần điểm danh","a":"Doo Vandenis","y":2024,"c":"#2d6a60","img":"assets/kv-sach-193.jpg","has":true},{"id":194,"t":"Màu tím","a":"Bao’er Jinna","y":2007,"c":"#ded7c5","img":"assets/kv-sach-194.jpg","has":true},{"id":195,"t":"Những tù nhân của địa lý","a":"Tim Marshall","y":2015,"c":"#79c5aa","img":"assets/kv-sach-195.jpg","has":true},{"id":196,"t":"Nhà thờ Đức Bà Paris","a":"Victor Hugo","y":1831,"c":"#d0cfb9","img":"assets/kv-sach-196.jpg","has":true},{"id":197,"t":"Vườn hoa Mạt Dược ký sự – Những kỳ án nổi tiếng chưa có lời giải","a":"Hà Mạt Bì","y":2021,"c":"#28232a","img":"assets/kv-sach-197.jpg","has":true},{"id":198,"t":"Suối nguồn","a":"Ayn Rand","y":1943,"c":"#e6e3e1","img":"assets/kv-sach-198.jpg","has":true},{"id":199,"t":"Thiện, ác và smartphone","a":"Đặng Hoàng Giang","y":2017,"c":"#fefefe","img":"assets/kv-sach-199.jpg","has":true},{"id":200,"t":"Tuổi trẻ đáng giá bao nhiêu?","a":"Rosie Nguyễn","y":2016,"c":"#183c89","img":"assets/kv-sach-200.jpg","has":true},{"id":201,"t":"Đại dương đen","a":"Đặng Hoàng Giang","y":2020,"c":"#ffffff","img":"assets/kv-sach-201.jpg","has":true},{"id":202,"t":"Được học","a":"Tara Westover","y":2018,"c":"#e01c23","img":"assets/kv-sach-202.jpg","has":true},{"id":203,"t":"Gã hề ma quái","a":"Stephen King","y":1986,"c":"#ffffff","img":"assets/kv-sach-203.jpg","has":true},{"id":204,"t":"Ngàn mặt trời rực rỡ","a":"Khaled Hosseini","y":2007,"c":"#dab651","img":"assets/kv-sach-204.jpg","has":true},{"id":205,"t":"Người đua diều","a":"Khaled Hosseini","y":2003,"c":"#f9f3bd","img":"assets/kv-sach-205.jpg","has":true},{"id":206,"t":"Số không","a":"Umberto Eco","y":2015,"c":"#ffffff","img":"assets/kv-sach-206.jpg","has":true},{"id":207,"t":"Thao túng tâm lý","a":"Shannon Thomas","y":2016,"c":"#ed212d","img":"assets/kv-sach-207.jpg","has":true},{"id":208,"t":"Thấy mùa xuân","a":"Túng Hổ Khứu Hoa","y":2021,"c":"#afd58b","img":"assets/kv-sach-208.jpg","has":true},{"id":209,"t":"Tuyển tập Nam Cao","a":"Nam Cao","y":2002,"c":"#752b28","img":"assets/kv-sach-209.jpg","has":true},{"id":210,"t":"Tâm lý học hài hước","a":"Richard Wiseman","y":2007,"c":"#c2936f","img":"assets/kv-sach-210.jpg","has":true},{"id":211,"t":"Tâm lý học thành công","a":"Carol S. Dweck","y":2006,"c":"#bf1e2e","img":"assets/kv-sach-211.jpg","has":true},{"id":212,"t":"Tâm lý học tội phạm – Tập 1","a":"Stanton E. Samenow","y":1984,"c":"#630e11","img":"assets/kv-sach-212.jpg","has":true},{"id":213,"t":"Tâm lý học tội phạm – Tập 2","a":"Stanton E. Samenow","y":1984,"c":"#010101","img":"assets/kv-sach-213.jpg","has":true},{"id":214,"t":"Tâm lý học tội phạm – Phác họa chân dung kẻ phạm tội","a":"Diệp Hồng Vũ","y":2022,"c":"#87171b","img":"assets/kv-sach-214.jpg","has":true},{"id":215,"t":"Tâm lý học đám đông","a":"Gustave Le Bon","y":1895,"c":"#d3caaf","img":"assets/kv-sach-215.jpg","has":true},{"id":216,"t":"Án Mạng Bạn Cùng Lớp","a":"Higashino Keigo","y":1993,"c":"#0a0c09","img":"assets/kv-sach-216.jpg","has":true},{"id":217,"t":"Trái Tim Của Brutus","a":"Higashino Keigo","y":1989,"c":"#354338","img":"assets/kv-sach-217.jpg","has":true},{"id":218,"t":"Một Ai Của Ngày Đó","a":"Higashino Keigo","y":2011,"c":"#154754","img":"assets/kv-sach-218.jpg","has":true},{"id":219,"t":"Chú Hề Trong Ngôi Nhà Chữ Thập","a":"Higashino Keigo","y":1989,"c":"#060d0f","img":"assets/kv-sach-219.jpg","has":true},{"id":220,"t":"Xoắn Ốc Vô Hình","a":"Higashino Keigo","y":2021,"c":"#39a99d","img":"assets/kv-sach-220.jpg","has":true},{"id":221,"t":"Ngôi Nhà Của Người Cá Say Ngủ","a":"Higashino Keigo","y":2015,"c":"#ffffff","img":"assets/kv-sach-221.jpg","has":true},{"id":222,"t":"Cáp Treo Tình Yêu","a":"Higashino Keigo","y":2016,"c":"#588675","img":"assets/kv-sach-222.jpg","has":true},{"id":223,"t":"Thư","a":"Higashino Keigo","y":2003,"c":"#192648","img":"assets/kv-sach-223.jpg","has":true},{"id":224,"t":"Sự Cứu Rỗi Của Thánh Nữ","a":"Higashino Keigo","y":2008,"c":"#c22125","img":"assets/kv-sach-224.jpg","has":true},{"id":225,"t":"Người Mới Đến","a":"Higashino Keigo","y":2009,"c":"#dddddb","img":"assets/kv-sach-225.jpg","has":true},{"id":226,"t":"Ma Thuật Bị Cấm","a":"Higashino Keigo","y":2012,"c":"#254146","img":"assets/kv-sach-226.jpg","has":true},{"id":227,"t":"Giấc Mơ Tiên Tri","a":"Higashino Keigo","y":2000,"c":"#010001","img":"assets/kv-sach-227.jpg","has":true},{"id":228,"t":"Hoa Mộng Ảo","a":"Higashino Keigo","y":2013,"c":"#46414d","img":"assets/kv-sach-228.jpg","has":true},{"id":229,"t":"Hung Khí Hoàn Mỹ","a":"Higashino Keigo","y":1992,"c":"#4f68a3","img":"assets/kv-sach-229.jpg","has":true},{"id":230,"t":"Đơn phương","a":"Higashino Keigo","y":2001,"c":"#315c93","img":"assets/kv-sach-230.jpg","has":true},{"id":231,"t":"Cuộc Diễu Hành Thầm Lặng","a":"Higashino Keigo","y":2018,"c":"#0d0d0d","img":"assets/kv-sach-231.jpg","has":true},{"id":232,"t":"Phố Tan Màn Đêm","a":"Higashino Keigo","y":2007,"c":"#d2242a","img":"assets/kv-sach-232.jpg","has":true},{"id":233,"t":"Vũ điệu cuồng phong","a":"Higashino Keigo","y":2013,"c":"#0a080d","img":"assets/kv-sach-233.jpg","has":true},{"id":234,"t":"Thiên Nga Và Dơi","a":"Higashino Keigo","y":2021,"c":"#010101","img":"assets/kv-sach-234.jpg","has":true},{"id":235,"t":"Lễ tốt nghiệp","a":"Higashino Keigo","y":1986,"c":"#0d1b27","img":"assets/kv-sach-235.jpg","has":true},{"id":236,"t":"Chuyện tình thế giới song song","a":"Higashino Keigo","y":1995,"c":"#3861a8","img":"assets/kv-sach-236.jpg","has":true},{"id":237,"t":"Nhà Ảo Thuật Đen Và Vụ Án Mạng Tại Thị Trấn Không Tên","a":"Higashino Keigo","y":2020,"c":"#326362","img":"assets/kv-sach-237.jpg","has":true},{"id":238,"t":"Giới hạn của sứ mệnh và linh hồn","a":"Higashino Keigo","y":2006,"c":"#0a0416","img":"assets/kv-sach-238.jpg","has":true},{"id":239,"t":"Thánh Giá Rỗng","a":"Higashino Keigo","y":2014,"c":"#3e7079","img":"assets/kv-sach-239.jpg","has":true},{"id":240,"t":"Trứng Chim Cúc Cu Này Thuộc Về Ai","a":"Higashino Keigo","y":2010,"c":"#292621","img":"assets/kv-sach-240.jpg","has":true},{"id":241,"t":"Xích Sao Băng","a":"Higashino Keigo","y":2008,"c":"#0e0f13","img":"assets/kv-sach-241.jpg","has":true},{"id":242,"t":"Án Mạng Mười Một Chữ","a":"Higashino Keigo","y":1987,"c":"#013e8d","img":"assets/kv-sach-242.jpg","has":true},{"id":243,"t":"Chàng trai điều khiển cầu vồng","a":"Higashino Keigo","y":1994,"c":"#cfd2b7","img":"assets/kv-sach-243.jpg","has":true},{"id":244,"t":"Phương trình hạ chí","a":"Higashino Keigo","y":2011,"c":"#2c3535","img":"assets/kv-sach-244.jpg","has":true},{"id":245,"t":"Vụ Án Mạng Bên Hồ","a":"Higashino Keigo","y":2002,"c":"#2b6e82","img":"assets/kv-sach-245.jpg","has":true},{"id":246,"t":"Trước Khi Nhắm Mắt","a":"Higashino Keigo","y":2007,"c":"#001a35","img":"assets/kv-sach-246.jpg","has":true},{"id":247,"t":"Ma Nữ của Laplace","a":"Higashino Keigo","y":2015,"c":"#313032","img":"assets/kv-sach-247.jpg","has":true},{"id":248,"t":"Biệt thự cô lập trên núi tuyết","a":"Higashino Keigo","y":1992,"c":"#4475ba","img":"assets/kv-sach-248.jpg","has":true},{"id":249,"t":"Vụ Án Mạng Ở Nhà Khách Núi Hakuba","a":"Higashino Keigo","y":1986,"c":"#070f0e","img":"assets/kv-sach-249.jpg","has":true},{"id":250,"t":"Sự Xảo Quyệt Của Vệ Nữ","a":"Higashino Keigo","y":2016,"c":"#252b33","img":"assets/kv-sach-250.jpg","has":true},{"id":251,"t":"Vụ án mạng ở lữ quán Kairotei","a":"Higashino Keigo","y":1991,"c":"#a84f2e","img":"assets/kv-sach-251.jpg","has":true},{"id":252,"t":"Thảm hoạ tuyết trắng","a":"Higashino Keigo","y":2010,"c":"#040404","img":"assets/kv-sach-252.jpg","has":true},{"id":253,"t":"Hồi đó chúng ta là những kẻ ngốc","a":"Higashino Keigo","y":1995,"c":"#b1d3ac","img":"assets/kv-sach-253.jpg","has":true},{"id":254,"t":"Nghịch Lý 13","a":"Higashino Keigo","y":2009,"c":"#ec302b","img":"assets/kv-sach-254.jpg","has":true},{"id":255,"t":"Dữ Liệu Bạch Kim","a":"Higashino Keigo","y":2010,"c":"#1a3e5b","img":"assets/kv-sach-255.jpg","has":true},{"id":256,"t":"Sợi Chỉ Hy Vọng","a":"Higashino Keigo","y":2019,"c":"#1d1b1a","img":"assets/kv-sach-256.jpg","has":true},{"id":257,"t":"Người Giáo Viên Tàn Nhẫn","a":"Higashino Keigo","y":2003,"c":"#12ad97","img":"assets/kv-sach-257.jpg","has":true},{"id":258,"t":"Biến Thân","a":"Higashino Keigo","y":1991,"c":"#ad4f3b","img":"assets/kv-sach-258.jpg","has":true},{"id":259,"t":"Cánh Cổng Sát Nhân","a":"Higashino Keigo","y":2003,"c":"#142c25","img":"assets/kv-sach-259.jpg","has":true},{"id":260,"t":"Nỗi Niềm Của Thám Tử Galileo","a":"Higashino Keigo","y":2008,"c":"#11141e","img":"assets/kv-sach-260.jpg","has":true},{"id":261,"t":"Truy đuổi khói tuyết","a":"Higashino Keigo","y":2016,"c":"#0b0c0f","img":"assets/kv-sach-261.jpg","has":true},{"id":262,"t":"Tên Của Trò Chơi Là Bắt Cóc","a":"Higashino Keigo","y":2002,"c":"#1e2a3a","img":"assets/kv-sach-262.jpg","has":true},{"id":263,"t":"Thiên nga và dơi 2 – Kẻ phạm tội hư cấu","a":"Higashino Keigo","y":2024,"c":"#f4ebe0","img":"assets/kv-sach-263.jpg","has":true},{"id":264,"t":"Cánh Kỳ Lân","a":"Higashino Keigo","y":2011,"c":"#15264e","img":"assets/kv-sach-264.jpg","has":true},{"id":265,"t":"Siêu Án Mạng","a":"Higashino Keigo","y":2001,"c":"#4b608e","img":"assets/kv-sach-265.jpg","has":true},{"id":266,"t":"Vụ Án Không Có Kẻ Sát Nhân","a":"Higashino Keigo","y":1990,"c":"#08083e","img":"assets/kv-sach-266.jpg","has":true},{"id":267,"t":"Ngón Tay Đỏ","a":"Higashino Keigo","y":2006,"c":"#020201","img":"assets/kv-sach-267.jpg","has":true},{"id":268,"t":"Tokio","a":"Higashino Keigo","y":2002,"c":"#264aa1","img":"assets/kv-sach-268.jpg","has":true},{"id":269,"t":"Rượu Độc","a":"Higashino Keigo","y":1988,"c":"#08111c","img":"assets/kv-sach-269.jpg","has":true},{"id":270,"t":"Thanh Gươm Do Dự","a":"Higashino Keigo","y":2004,"c":"#0a131d","img":"assets/kv-sach-270.jpg","has":true},{"id":271,"t":"Những Kẻ Đáng Ngờ","a":"Higashino Keigo","y":1994,"c":"#0b1018","img":"assets/kv-sach-271.jpg","has":true},{"id":272,"t":"Khi Lời Cầu Nguyện Hạ Màn","a":"Higashino Keigo","y":2013,"c":"#052d37","img":"assets/kv-sach-272.jpg","has":true},{"id":273,"t":"Sau Giờ Học","a":"Higashino Keigo","y":1985,"c":"#61c8cf","img":"assets/kv-sach-273.jpg","has":true},{"id":274,"t":"Khách sạn mặt nạ 2 – Đêm trước lễ hội hóa trang","a":"Higashino Keigo","y":2014,"c":"#360c0b","img":"assets/kv-sach-274.jpg","has":true},{"id":275,"t":"Khách Sạn Mặt Nạ","a":"Higashino Keigo","y":2011,"c":"#171b1d","img":"assets/kv-sach-275.jpg","has":true},{"id":276,"t":"Chiếc ghế người","a":"Edogawa Ranpo","y":2023,"c":"#040507","img":"assets/kv-sach-276.jpg","has":true},{"id":277,"t":"Dấu vết của quỷ","a":"Edogawa Ranpo","y":2023,"c":"#050608","img":"assets/kv-sach-277.jpg","has":true},{"id":278,"t":"Gã hề địa ngục – Thám tử Akechi","a":"Edogawa Ranpo","y":2023,"c":"#78020f","img":"assets/kv-sach-278.jpg","has":true},{"id":279,"t":"Đảo quỷ","a":"Edogawa Ranpo","y":1929,"c":"#39383d","img":"assets/kv-sach-279.jpg","has":true},{"id":280,"t":"Tàng hạ","a":"Ngải Ngư","y":2021,"c":"#32b461","img":"assets/kv-sach-280.jpg","has":true},{"id":282,"t":"Tiếng chim hót trong bụi mận gai","a":"Colleen McCullough","y":1977,"c":"#178781","img":"assets/kv-sach-282.jpg","has":true},{"id":283,"t":"Việt ma tân lục – Tập 1: Vong oán","a":"Nhóm 4.0","y":2019,"c":"#190e13","img":"assets/kv-sach-283.jpg","has":true},{"id":284,"t":"GOTH – Những kẻ hắc ám","a":"Otsuichi","y":2002,"c":"#555642","img":"assets/kv-sach-284.jpg","has":true},{"id":285,"t":"Ngày đẹp trời để xem kangaroo","a":"Haruki Murakami","y":1983,"c":"#dfdfdd","img":"assets/kv-sach-285.jpg","has":true},{"id":286,"t":"Những chuyện lạ ở Tokyo","a":"Haruki Murakami","y":2005,"c":"#5d4f57","img":"assets/kv-sach-286.jpg","has":true},{"id":287,"t":"Phía Nam biên giới, phía Tây mặt trời","a":"Haruki Murakami","y":1992,"c":"#ffffff","img":"assets/kv-sach-287.jpg","has":true},{"id":288,"t":"Xứ sở diệu kỳ tàn bạo và chốn tận cùng thế giới","a":"Haruki Murakami","y":1985,"c":"#3a151c","img":"assets/kv-sach-288.jpg","has":true},{"id":289,"t":"Sau nửa đêm","a":"Haruki Murakami","y":2004,"c":"#eee8de","img":"assets/kv-sach-289.jpg","has":true},{"id":290,"t":"Tôi nói gì khi nói về chạy bộ","a":"Haruki Murakami","y":2007,"c":"#a5daed","img":"assets/kv-sach-290.jpg","has":true},{"id":291,"t":"Nhảy nhảy nhảy","a":"Haruki Murakami","y":1988,"c":"#8f9aa1","img":"assets/kv-sach-291.webp","has":true},{"id":292,"t":"Lắng nghe gió hát","a":"Haruki Murakami","y":1979,"c":"#cc7126","img":"assets/kv-sach-292.jpg","has":true},{"id":293,"t":"Bóng ma ở Lexington","a":"Haruki Murakami","y":1996,"c":"#08080a","img":"assets/kv-sach-293.jpg","has":true},{"id":294,"t":"Tazaki Tsukuru không màu và những năm tháng hành hương","a":"Haruki Murakami","y":2013,"c":"#7a674f","img":"assets/kv-sach-294.jpg","has":true},{"id":295,"t":"Giết chỉ huy đội kỵ sĩ","a":"Haruki Murakami","y":2017,"c":"#c0b190","img":"assets/kv-sach-295.jpg","has":true},{"id":296,"t":"Những người đàn ông không có đàn bà","a":"Haruki Murakami","y":2014,"c":"#fffee9","img":"assets/kv-sach-296.jpg","has":true},{"id":297,"t":"Ngôi thứ nhất số ít","a":"Haruki Murakami","y":2020,"c":"#08080d","img":"assets/kv-sach-297.jpg","has":true},{"id":298,"t":"Tuyển tập truyện ngắn Haruki Murakami","a":"Haruki Murakami","y":"","c":"#26292e","img":"assets/kv-sach-298.jpg","has":true},{"id":299,"t":"Người tình Sputnik","a":"Haruki Murakami","y":1999,"c":"#e3761e","img":"assets/kv-sach-299.jpg","has":true},{"id":300,"t":"Biên niên ký chim vặn dây cót","a":"Haruki Murakami","y":1994,"c":"#f54437","img":"assets/kv-sach-300.jpg","has":true},{"id":301,"t":"Sau động đất","a":"Haruki Murakami","y":2000,"c":"#6a4922","img":"assets/kv-sach-301.jpg","has":true},{"id":302,"t":"Người Ti-vi","a":"Haruki Murakami","y":1990,"c":"#c7c5c6","img":"assets/kv-sach-302.jpg","has":true},{"id":303,"t":"Cuộc săn cừu hoang","a":"Haruki Murakami","y":1982,"c":"#ffff30","img":"assets/kv-sach-303.jpg","has":true},{"id":304,"t":"Ngầm","a":"Haruki Murakami","y":1997,"c":"#000000","img":"assets/kv-sach-304.jpg","has":true},{"id":305,"t":"Kafka bên bờ biển","a":"Haruki Murakami","y":2002,"c":"#010108","img":"assets/kv-sach-305.jpg","has":true},{"id":306,"t":"Thành phố và những bức tường bất định","a":"Haruki Murakami","y":2023,"c":"#272b34","img":"assets/kv-sach-306.jpg","has":true},{"id":307,"t":"1Q84","a":"Haruki Murakami","y":2009,"c":"#594f4c","img":"assets/kv-sach-307.jpg","has":true},{"id":308,"t":"Hạt giống tâm hồn – Tập 1: Cho lòng dũng cảm và tình yêu cuộc sống","a":"Nhiều tác giả","y":2007,"c":"#c37f49","img":"assets/kv-sach-308.jpg","has":true},{"id":309,"t":"Hạt giống tâm hồn – Tập 2: Cho lòng dũng cảm và tình yêu cuộc sống","a":"Nhiều tác giả","y":2004,"c":"#a60556","img":"assets/kv-sach-309.jpg","has":true},{"id":310,"t":"Hạt giống tâm hồn – Tập 3: Từ những điều bình dị","a":"Nhiều tác giả","y":2004,"c":"#fde800","img":"assets/kv-sach-310.jpg","has":true},{"id":311,"t":"Hạt giống tâm hồn – Tập 4: Từ những điều bình dị","a":"Nhiều tác giả","y":2004,"c":"#f26524","img":"assets/kv-sach-311.jpg","has":true},{"id":312,"t":"Hạt giống tâm hồn – Tập 5: Dành cho phụ nữ","a":"Nhiều tác giả","y":2004,"c":"#e87c4f","img":"assets/kv-sach-312.jpg","has":true},{"id":313,"t":"Hạt giống tâm hồn – Tập 6: Dành cho phụ nữ","a":"Nhiều tác giả","y":2004,"c":"#9b457d","img":"assets/kv-sach-313.jpg","has":true},{"id":314,"t":"Hạt giống tâm hồn – Tập 7: Những câu chuyện cuộc sống","a":"Nhiều tác giả","y":2008,"c":"#3d417d","img":"assets/kv-sach-314.jpg","has":true},{"id":315,"t":"Hạt giống tâm hồn – Tập 8: Những câu chuyện cuộc sống","a":"Nhiều tác giả","y":2008,"c":"#ab826c","img":"assets/kv-sach-315.jpg","has":true},{"id":316,"t":"Hạt giống tâm hồn – Tập 9: Vượt qua thử thách","a":"Nhiều tác giả","y":2010,"c":"#296a97","img":"assets/kv-sach-316.jpg","has":true},{"id":317,"t":"Hạt giống tâm hồn – Tập 10: Theo dòng thời gian","a":"Nhiều tác giả","y":2010,"c":"#c3926a","img":"assets/kv-sach-317.jpg","has":true},{"id":318,"t":"Hạt giống tâm hồn – Tập 11: Những trải nghiệm cuộc sống","a":"Nhiều tác giả","y":2010,"c":"#927a96","img":"assets/kv-sach-318.jpg","has":true},{"id":319,"t":"Người bố cá gai của tôi","a":"Cho Chang-in","y":2025,"c":"#7593a8","img":"assets/kv-sach-319.jpg","has":true},{"id":320,"t":"13.67","a":"Chan Ho Kei","y":"","c":"#fefefe","img":"assets/kv-sach-320.jpg","has":true},{"id":321,"t":"Biến tấu Diogenes","a":"Chan Ho Kei","y":"","c":"#ffffff","img":"assets/kv-sach-321.jpg","has":true},{"id":322,"t":"Dê Mắt Quỷ","a":"Chan Ho Kei","y":"","c":"#030708","img":"assets/kv-sach-322.jpg","has":true},{"id":323,"t":"Hình Cảnh Mất Trí","a":"Chan Ho Kei","y":"","c":"#fefefe","img":"assets/kv-sach-323.jpg","has":true},{"id":324,"t":"Ma Trùng – Tập 1 – Dị Thể","a":"Chan Ho Kei","y":"","c":"#2f47c8","img":"assets/kv-sach-324.jpg","has":true},{"id":325,"t":"Ma Trùng – Tập 2 – Đen Trắng","a":"Chan Ho Kei","y":"","c":"#010101","img":"assets/kv-sach-325.jpg","has":true},{"id":326,"t":"Nghi Can Giấu Mặt","a":"Chan Ho Kei","y":"","c":"#2e2f6b","img":"assets/kv-sach-326.jpg","has":true},{"id":327,"t":"Người Trong Lưới","a":"Chan Ho Kei","y":"","c":"#eff2e5","img":"assets/kv-sach-327.jpg","has":true},{"id":328,"t":"Người Bóng Bay","a":"Chan Ho Kei","y":"","c":"#fcee0e","img":"assets/kv-sach-328.jpg","has":true},{"id":329,"t":"Vụ Mất Tích Thành Hamelin","a":"Chan Ho Kei","y":"","c":"#05523b","img":"assets/kv-sach-329.jpg","has":true},{"id":347,"t":"Chân dung Dorian Gray","a":"Oscar Wilde","y":1890,"c":"#fefffd","img":"assets/kv-sach-347.jpg","has":true},{"id":348,"t":"Cô thành trong gương","a":"Tsujimura Mizuki","y":"","c":"#363b2d","img":"assets/kv-sach-348.jpg","has":true},{"id":349,"t":"Người Ếch – Kẻ giết người hàng loạt","a":"Shichiri Nakayama","y":"","c":"#151a20","img":"assets/kv-sach-349.jpg","has":true},{"id":350,"t":"Phục Ưng","a":"Xuân Phong Lựu Hỏa","y":"","c":"#f4e7db","img":"assets/kv-sach-350.jpg","has":true},{"id":351,"t":"Chứng bệnh","a":"Ngọc Tự Nhân","y":"","c":"#ffffff","img":"assets/kv-sach-351.jpg","has":true},{"id":352,"t":"Mắt nào xanh nhất","a":"Toni Morrison","y":"","c":"#0766b1","img":"assets/kv-sach-352.jpg","has":true},{"id":353,"t":"999 lá thư gửi cho chính mình","a":"Miêu Công Tử","y":"","c":"#f6f4f2","img":"assets/kv-sach-353.jpg","has":true},{"id":354,"t":"Người ăn chay","a":"Han Kang","y":"","c":"#ea0f47","img":"assets/kv-sach-354.jpg","has":true},{"id":355,"t":"Sưởi ấm mặt trời","a":"José Mauro de Vasconcelos","y":"","c":"#4bb781","img":"assets/kv-sach-355.jpg","has":true},{"id":356,"t":"Eragon 1 – Cậu bé cưỡi rồng","a":"Christopher Paolini","y":"","c":"#01a852","img":"assets/kv-sach-356.jpg","has":true},{"id":357,"t":"Eragon 2 – Đại ca","a":"Christopher Paolini","y":"","c":"#f1643f","img":"assets/kv-sach-357.jpg","has":true},{"id":358,"t":"Eragon 3 – Hỏa kiếm","a":"Christopher Paolini","y":"","c":"#4b3d27","img":"assets/kv-sach-358.jpg","has":true},{"id":359,"t":"Eragon 4 – Di sản thừa kế","a":"Christopher Paolini","y":"","c":"#5c723f","img":"assets/kv-sach-359.jpg","has":true},{"id":360,"t":"Mật mã Da Vinci","a":"Dan Brown","y":"","c":"#7e1825","img":"assets/kv-sach-360.jpg","has":true},{"id":371,"t":"Dã thú đô thành","a":"Abiko Takemaru","y":"","c":"#1d110e","img":"assets/kv-sach-371.webp","has":true},{"id":372,"t":"Hãy chăm sóc mẹ","a":"Shin Kyung Sook","y":"","c":"#aecd9f","img":"assets/kv-sach-372.webp","has":true},{"id":373,"t":"Tội ác và trừng phạt","a":"Fyodor Dostoevsky","y":"","c":"#0b130e","img":"assets/kv-sach-373.webp","has":true},{"id":374,"t":"Xứ Cát","a":"Frank Herbert","y":"","c":"#fac837","img":"assets/kv-sach-374.webp","has":true},{"id":375,"t":"Đừng bao giờ nói dối","a":"Freida McFadden","y":"","c":"#242c3d","img":"assets/kv-sach-375.webp","has":true},{"id":376,"t":"Tuyển tập trinh thám Agatha Christie","a":"Agatha Christie","y":"","c":"#38502d","img":"assets/kv-sach-376.webp","has":false}];
+const shelf=CATALOG.map(b=>({...b,h:101+((b.id*7+3)%11)}));
+const N=shelf.length;
+const maxOffset=()=>Math.max(0,(N-1)*18.3+17.4-(1265-420));
+const leftOf=i=>420+i*18.3-shelfOffset;
+const safe=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[ch]));
+function dailyTen(){
+ const d=new Date(),day=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+ let seed=day>>>0;
+ const list=shelf.map((b,i)=>b.has?i:-1).filter(i=>i>=0);
+ for(let i=list.length-1;i>0;i--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const j=seed%(i+1);[list[i],list[j]]=[list[j],list[i]];
+ }
+ return list.slice(0,10);
+}
+let daily=dailyTen(),IL=daily.map(i=>shelf[i]);
+let sc=1,box={},vis=[],cur=-1,f=Math.min(5,IL.length-1),playing=false,tok=0,busy=false;
+let shelfOffset=0,shelfGoal=0,shelfRaf=0;
+function renderShelf(){
+ const leftLimit=Math.max(420, (box.vx0??0)+4);
+ const rightLimit=Math.min(1265,(box.vx1??1600)-4);
+ vis=[];
+ sp.forEach((b,i)=>{
+  const L=leftOf(i),ok=L>=leftLimit&&L+17.4<=rightLimit;
+  if(ok){b.style.left=L+'px';b.style.display='';vis.push(i)}
+  else b.style.display='none';
+ });
+}
+function driftShelf(){
+ shelfOffset+=(shelfGoal-shelfOffset)*.23;
+ if(Math.abs(shelfGoal-shelfOffset)<.35){shelfOffset=shelfGoal;shelfRaf=0}
+ renderShelf();
+ if(shelfRaf)shelfRaf=requestAnimationFrame(driftShelf);
+}
+function moveShelf(delta){
+ shelfGoal=Math.max(0,Math.min(maxOffset(),shelfGoal+delta));
+ if(!shelfRaf){shelfRaf=requestAnimationFrame(driftShelf)}
+}
+function revealSpine(i){
+ const L=leftOf(i);
+ if(L<438||L>1240){
+  shelfGoal=Math.max(0,Math.min(maxOffset(),i*18.3-380));
+  shelfOffset=shelfGoal;
+  if(shelfRaf){cancelAnimationFrame(shelfRaf);shelfRaf=0}
+  renderShelf();
+ }
+}
+const sp=shelf.map((a,i)=>{
+ const b=document.createElement('button'),h=a.h;
+ const c=(a.c||'#66717a').toLowerCase(),l=parseInt(c.slice(1),16)||0;
+ const lum=(.299*(l>>16)+.587*(l>>8&255)+.114*(l&255))/255;
+ b.className='sp';
+ b.style.cssText=`left:${420+i*18.3}px;top:${669-h}px;height:${h}px;background:${c};color:${lum<.54?'#f6f3ec':'#17181c'};--r:${(((i*53)%17)/16*1.7-.85).toFixed(2)}deg`;
+ b.setAttribute('aria-label',a.t+' — '+a.a);
+ b.innerHTML=`<i class="g"></i><div class="t">${safe(a.t)}<span> ${safe(a.a)}</span></div><div class="tip"><b>${safe(a.t)}</b><i>${safe(a.a)}</i></div>`;
+ b.onclick=()=>pull(i);cv.appendChild(b);return b;
+});
+const track=$('#track');
+function refreshDaily(){
+ daily=dailyTen();IL=daily.map(i=>shelf[i]);track.replaceChildren();
+ IL.forEach((a,i)=>{
+  const d=document.createElement('div');d.className='c';
+  d.style.backgroundImage=`url("${a.img}")`;d.draggable=false;d._i=i;
+  d.setAttribute('aria-label',a.t);/* No native dark tooltip over original book-cover image. */
+  d.setAttribute('role','button');d.tabIndex=0;
+  d.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!busy){setFocus(d._i);pull(daily[d._i])}}
+  });
+  track.appendChild(d);
+ });
+ f=Math.max(0,Math.min(f,IL.length-1));setFocus(f);
+}
+function setFocus(n){
+ if(!IL.length)return;
+ f=Math.max(0,Math.min(IL.length-1,n));
+ [...track.children].forEach((c,i)=>c.classList.toggle('f',i===f));
+ const l=f*129+22+60;
+ if(box.W)track.style.transform=`translateX(${box.W/2-l}px)`;
+ const a=IL[f];$('#cap').innerHTML=`<b>${safe(a.a)}</b>${safe(a.t)}<i>${safe(a.y)}</i>`;
+}
+function layout(){
+ const vw=innerWidth,vh=innerHeight;sc=Math.max(vw/1600,vh/893);
+ const ox=(vw-1600*sc)/2,oy=(vh-893*sc)/2;
+ cv.style.transform=`translate(${ox}px,${oy}px) scale(${sc})`;
+ const vx0=-ox/sc,vx1=vx0+vw/sc,vy0=-oy/sc,vy1=vy0+vh/sc;
+ const x0=Math.max(240,vx0+8),x1=Math.min(1265,vx1-8),y0=Math.max(62,vy0+8),y1=Math.min(640,vy1-8);
+ box={x0,y0,W:x1-x0,H:y1-y0,vx0,vx1};Object.assign(ui.style,{left:x0+'px',top:y0+'px',width:box.W+'px',height:box.H+'px'});
+ cv.classList.toggle('narrow',box.W<700);ui.classList.toggle('narrow',box.W<700);
+ const bb=Math.max(8,y1-545);['#ttl','#plr'].forEach(s=>$(s).style.bottom=bb+'px');$('#hint').style.bottom=Math.max(8,y1-530)+'px';
+ const cx=box.W/2-30;
+ Object.assign($('#sl').style,{left:cx-87+'px',top:'143px'});
+ Object.assign($('#vw').style,{left:cx-118+'px',top:273-118+'px'});
+ Object.assign($('#arm').style,{left:cx+266+'px',top:273-70+'px'});
+ renderShelf();$('#sh').style.display='';setFocus(f);
+}
+addEventListener('resize',layout);
+function clock(){
+ const d=new Date();
+ $('#tm').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ $('#dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+}
+clock();let lastDay=new Date().toDateString();
+setInterval(()=>{clock();const today=new Date().toDateString();if(today!==lastDay){lastDay=today;refreshDaily()}},1000);
+const D=ms=>R?0:ms;
+function anim(el,i,rev,dur,ease){
+ const a=sp[i],h=a.offsetHeight||shelf[i].h;
+ const dx=(leftOf(i)+8.7-box.x0)-(box.W/2-30),dy=(669-h/2-box.y0)-273;
+ const s0=`translate(${dx}px,${dy}px) scale(${17.4/174},${h/260})`,mid=`translate(${dx*.5}px,${dy*.5}px) scale(.25,.9)`;
+ let kf=[{transform:s0,filter:'brightness(.7)'},{offset:.5,transform:mid,filter:'brightness(.85)'},{transform:'none',filter:'none'}];
+ if(rev)kf.reverse();
+ return el.animate(kf,{duration:D(dur),easing:ease,fill:'forwards'});
+}
+function setTexts(a){
+ $('#sl').style.backgroundImage=`url("${a.img}")`;
+ $('#th').style.backgroundImage=`url("${a.img}")`;
+ $('#lab').style.background=a.c||'#b99b5c';
+ $('#ta').textContent=a.a;
+ $('#tt').textContent=a.t;
+ $('#tt').style.fontSize=a.t.length>42?'24px':a.t.length>26?'32px':'44px';
+ $('#tm2').textContent=`SÁCH NÓI · KHOAVERSE${a.y?' · '+a.y:''}`;
+ $('#pt').textContent=a.t+' · '+a.a;
+ $('#pk').textContent=a.has?'Đang tải chương...':'Chưa có nội dung chương';
+}
+function pull(i){
+ if(busy)return;
+ if(i<0||i>=N)return;
+ const my=++tok;
+ stop(true);
+ if(cur>=0){sp[cur].classList.remove('pulled');ui.classList.remove('land','out')}
+ revealSpine(i);
+ cur=i;busy=true;
+ kvListeningRemember(i);
+ const a=shelf[i];setTexts(a);
+ sp.forEach((b,j)=>b.classList.toggle('pulled',j===i));
+ ui.classList.add('rowhide');$('#hint').style.opacity=0;
+ $('#tg').children[0].classList.remove('on');$('#tg').children[1].classList.add('on');
+ const s=$('#sl');s.style.display='block';s.getAnimations().forEach(x=>x.cancel());
+ const an=anim(s,i,false,820,'cubic-bezier(.3,.7,.2,1)');ui.classList.add('out');
+ loadChapters(a);
+ an.finished.then(()=>{if(my!==tok)return;ui.classList.add('land');busy=false}).catch(()=>{if(my===tok){ui.classList.add('land');busy=false}});
+}
+function back(){
+ if(cur<0||busy)return;
+ const my=++tok,i=cur;stop(true);busy=true;ui.classList.remove('land','out');
+ setTimeout(()=>{
+  if(my!==tok)return;
+  const s=$('#sl'),an=anim(s,i,true,520,'cubic-bezier(.3,.7,.2,1)');
+  an.finished.then(()=>{
+   if(my!==tok)return;
+   s.style.display='none';s.getAnimations().forEach(x=>x.cancel());
+   sp[i].classList.remove('pulled');cur=-1;busy=false;
+   ui.classList.remove('rowhide');$('#hint').style.opacity='';
+   $('#tg').children[1].classList.remove('on');$('#tg').children[0].classList.add('on');
+  }).catch(()=>{if(my===tok){cur=-1;busy=false;ui.classList.remove('rowhide')}})
+ },D(220));
+}
+/* CHỈ giọng Piper của Net108Khai chính. Không dùng SpeechSynthesis hoặc giọng giả lập. */
+let chapterData=null,chapterKeys=[],chapterIndex=0,loadVersion=0,wantsPlay=false;
+let segmentList=[],segmentIndex=0,speechVersion=0,readingPaused=false;
+let voiceChoice='female',voiceWorker=null,voiceTicket=0,voiceRequests=new Map();
+let audioContext=null,audioSource=null,readyAudio=false,voiceLoopPromise=null;
+let leverEngaged=false;
+// Sync to the exact Net108Khai main-player keys when served from the same origin.
+function kvPref(key, fallback=''){try{return localStorage.getItem(key)??fallback}catch(_){return fallback}}
+function kvStore(key, value){try{localStorage.setItem(key,String(value))}catch(_){}}
+const kvProfiles={natural:[1,0,0,'medium'],slow:[.90,-.5,1,'long'],clear:[1,.25,-1,'short']};
+const kvPauses={short:0.055,medium:0.11,long:0.20};
+const voiceSettings={};
+for(const name of ['male','female']){
+ const suffix=name==='female'?'':'-male';
+ const pitch=Number(kvPref('kvPitch'+suffix,'0'));
+ const warmth=Number(kvPref('kvWarmth'+suffix,'0'));
+ const rate=Number(kvPref('kv-rate-'+name,kvPref('kv-listen-speed','1')));
+ const style=kvPref('kv-style-'+name,'natural');
+ const pause=kvPref('kv-pause-'+name,'medium');
+ voiceSettings[name]={pitch:Number.isFinite(pitch)?Math.max(-2,Math.min(2,pitch)):0,warmth:Number.isFinite(warmth)?Math.max(-3,Math.min(3,warmth)):0,
+   rate:Number.isFinite(rate)&&rate>=0.75&&rate<=1.5?rate:1,style:style in kvProfiles?style:'custom',pause:pause in kvPauses?pause:'medium'};
+}
+voiceChoice=kvPref('kv-listen-voice','male')==='female'?'female':'male';
+let voiceVolume=Math.max(0,Math.min(1,Number(kvPref('kv-listen-volume-voice','100'))/100||0));
+let voiceFX=null;
+function updateVoiceFX(){
+ const conf=voiceSettings[voiceChoice];
+ if(voiceFX&&audioContext&&audioContext.state!=='closed'){
+  const now=audioContext.currentTime;
+  voiceFX.low.gain.setTargetAtTime(conf.warmth,now,.035);
+  voiceFX.high.gain.setTargetAtTime(-conf.warmth*.6,now,.035);
+  voiceFX.output.gain.setTargetAtTime(voiceVolume,now,.015);
+ }
+ if(audioSource){
+  const now=audioContext?.currentTime||0;
+  audioSource.playbackRate.setTargetAtTime(conf.rate,now,.025);
+  if(audioSource.detune)audioSource.detune.setTargetAtTime(conf.pitch*100,now,.025);
+ }
+}
+function makeVoiceFX(ctx){
+ if(voiceFX&&voiceFX.ctx===ctx)return voiceFX;
+ const low=ctx.createBiquadFilter(),high=ctx.createBiquadFilter(),output=ctx.createGain();
+ low.type='lowshelf';low.frequency.value=350;
+ high.type='highshelf';high.frequency.value=2400;
+ low.connect(high).connect(output).connect(ctx.destination);
+ voiceFX={ctx,low,high,output};updateVoiceFX();
+ return voiceFX;
+}
+function syncVoicePanel(){
+ const config=voiceSettings[voiceChoice],panel=$('#kv-voice-panel');
+ panel.querySelectorAll('[data-kv-narrator]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kvNarrator===voiceChoice)));
+ $('#kv-voice-style').value=config.style;
+ $('#kv-voice-pause').value=config.pause;
+ $('#kv-voice-speed').value=config.rate;
+ $('#kv-voice-pitch').value=config.pitch;
+ $('#kv-voice-warmth').value=config.warmth;
+ $('#kv-voice-volume').value=Math.round(voiceVolume*100);
+ $('#kv-voice-speed-label').textContent=config.rate.toLocaleString('vi-VN',{maximumFractionDigits:2})+'×';
+ $('#kv-voice-pitch-label').textContent=config.pitch===0?'Gốc':(config.pitch>0?'+':'')+config.pitch.toLocaleString('vi-VN')+' bán âm';
+ $('#kv-voice-warmth-label').textContent=config.warmth===0?'Gốc':config.warmth>0?'Ấm hơn '+config.warmth:'Sáng hơn '+(-config.warmth);
+ $('#kv-voice-volume-label').textContent=Math.round(voiceVolume*100)+'%';
+}
+function updateVoiceProfile(name, updates, custom=true){
+ const config=voiceSettings[name];Object.assign(config,updates);
+ if(custom)config.style='custom';
+ kvStore('kv-style-'+name,config.style);
+ kvStore('kv-rate-'+name,config.rate);
+ kvStore('kv-pause-'+name,config.pause);
+ kvStore('kvPitch'+(name==='female'?'':'-male'),config.pitch);
+ kvStore('kvWarmth'+(name==='female'?'':'-male'),config.warmth);
+ kvStore('kv-listen-speed',config.rate);
+ syncVoicePanel();updateVoiceFX();
+}
+function showVoicePanel(show){
+ const panel=$('#kv-voice-panel'),btn=$('#kv-voice-settings-toggle');
+ panel.hidden=!show;btn.setAttribute('aria-expanded',String(!!show));
+ if(show)syncVoicePanel();
+}
+$('#kv-voice-settings-toggle').onclick=()=>{if(!requireKvPlayerAccess())return;showVoicePanel($('#kv-voice-panel').hidden)};
+$('#kv-voice-close').onclick=()=>showVoicePanel(false);
+$('#kv-voice-panel').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#kv-voice-panel').querySelectorAll('[data-kv-narrator]').forEach(button=>button.onclick=()=>{
+ if(button.dataset.kvNarrator===voiceChoice)return;
+ swapNarrator(button.dataset.kvNarrator);
+});
+$('#kv-voice-style').onchange=e=>{
+ const style=e.target.value,profile=kvProfiles[style];if(!profile)return;
+ const [rate,pitch,warmth,pause]=profile;
+ updateVoiceProfile(voiceChoice,{rate,pitch,warmth,pause,style},false);
+};
+$('#kv-voice-pause').onchange=e=>updateVoiceProfile(voiceChoice,{pause:e.target.value});
+$('#kv-voice-speed').oninput=e=>updateVoiceProfile(voiceChoice,{rate:Number(e.target.value)});
+$('#kv-voice-pitch').oninput=e=>updateVoiceProfile(voiceChoice,{pitch:Number(e.target.value)});
+$('#kv-voice-warmth').oninput=e=>updateVoiceProfile(voiceChoice,{warmth:Number(e.target.value)});
+$('#kv-voice-volume').oninput=e=>{
+ voiceVolume=Number(e.target.value)/100;
+ kvStore('kv-listen-volume-voice',Math.round(voiceVolume*100));
+ syncVoicePanel();updateVoiceFX();
+};
+$('#kv-voice-reset').onclick=()=>updateVoiceProfile(voiceChoice,{rate:1,pitch:0,warmth:0,pause:'medium',style:'natural'},false);
+addEventListener('pointerdown',e=>{
+ if(!$('#kv-voice-panel').hidden&&!e.target.closest('#kv-voice-panel')&&!e.target.closest('#kv-voice-settings-toggle'))showVoicePanel(false);
+});
+syncVoicePanel();
+let readerPending=false;
+const offlinePreview=location.protocol==='file:';
+const nativeActive=false;
+function markReading(active){
+ playing=!!active;readerPending=false;
+ ui.classList.toggle('play',playing);
+}
+function voiceLoading(label){
+ readerPending=true;playing=false;ui.classList.remove('play');
+ if(label)setVoiceStatus(label);
+}
+function cancelNative(){try{window.speechSynthesis?.cancel()}catch(_){}}
+function startOfflinePreview(){
+ markReading(false);wantsPlay=false;readingPaused=false;
+ voiceNotice('Đang mở file offline (file://): hãy chạy qua ứng dụng web Net108Khai để nghe sách nói.');
+}
+
+let kvAudioAuth=false, kvAudioStartToken=0;
+const kvLoginDialog=$('#kv-voice-login'),kvLoginForm=$('#kv-voice-login-form');
+const kvAccountName=$('#kv-account-name'),kvAccountAction=$('#kv-account-action');
+let kvAccountBusy=false;
+function updateAccountView(session){
+ const authorized=!!session?.authenticated;
+ kvAudioAuth=authorized;
+ kvAccountName.textContent=authorized?(String(session.displayName||'Thành viên Net108Khai')):'Khách';
+ kvAccountAction.textContent=authorized?'⇥  Đăng xuất':'⇥  Đăng nhập';
+ kvAccountAction.setAttribute('aria-label',authorized?'Đăng xuất tài khoản Net108Khai':'Đăng nhập Net108Khai');
+ kvAccountAction.title=authorized?'Đăng xuất tài khoản sách nói':'Đăng nhập để đồng bộ lịch sử nghe';
+ $('#kv-account-password').hidden=!authorized;
+ kvProfileSyncForAccount(authorized);
+ kvListeningSetAccount(authorized?session.displayName:'');
+ for(const item of ui.querySelectorAll('#disc,#pp,#pv,#nx,#arm,#kv-voice-settings-toggle,.eq'))
+  item.setAttribute('aria-disabled','false');
+}
+function showAccountLogin(){
+ showKvAuthView('login');
+ if(location.protocol==='file:'){
+  voiceNotice('Đăng nhập cần chạy qua ứng dụng web Net108Khai.');
+  return;
+ }
+ const msg=kvLoginForm.querySelector('[data-login-message]');
+ if(msg)msg.textContent='';
+ if(!kvLoginDialog.open){try{kvLoginDialog.showModal()}catch(_){kvLoginDialog.setAttribute('open','')}}
+ kvLoginForm.elements.email.focus();
+}
+// Thư viện sách nói công khai cho phép mọi độc giả nghe trực tiếp không cần đăng nhập bắt buộc.
+function requireKvPlayerAccess(){
+ return true;
+}
+kvAccountAction.addEventListener('click',async()=>{
+ if(kvAccountBusy)return;
+ if(!kvAudioAuth){showAccountLogin();return;}
+ kvAccountBusy=true;kvAccountAction.disabled=true;
+ try{
+  try{sessionStorage.removeItem('net108_auth_token');sessionStorage.removeItem('net108_user');}catch(_){}
+  try{window.speechSynthesis?.cancel();}catch(_){}
+  stop(true);updateAccountView({authenticated:false});
+  const old=document.querySelector('script[data-kv-chapter]');if(old)old.remove();
+  window.__BOOK_TEXT__=null;
+  if(cur>=0)setVoiceStatus('Đã đăng xuất · Đăng nhập để nghe sách');
+  hideVoiceNotice();
+ }catch(err){voiceNotice(String(err.message||err))}
+ finally{kvAccountBusy=false;kvAccountAction.disabled=false}
+});
+if(location.protocol!=='file:'){
+ verifyVoiceSession().catch(error=>{
+  updateAccountView({authenticated:false});
+  console.warn('[Net108Khai account]',error);
+ });
+}
+
+function hideVoiceNotice(){const n=$('#kv-voice-alert');n.hidden=true;$('#kv-voice-alert-text').textContent=''}
+function voiceNotice(message,needsLogin=false){
+ if(typeof showVoicePanel==='function')showVoicePanel(false);
+ const text=String(message||'Không tải được giọng đọc.');
+ setVoiceStatus(text);
+ $('#kv-voice-alert-text').textContent=text;
+ $('#kv-voice-alert').hidden=false;
+ if(needsLogin && !kvLoginDialog.open){try{kvLoginDialog.showModal()}catch(_){kvLoginDialog.setAttribute('open','')}}
+}
+$('#kv-voice-alert-close').onclick=hideVoiceNotice;
+$('#kv-voice-cancel').onclick=()=>{kvLoginDialog.close();kvLoginForm.elements.password.value=''};
+function getNet108Token(){
+ try{return sessionStorage.getItem('net108_auth_token')||localStorage.getItem('net108_auth_token')||''}catch(_){return ''}
+}
+async function verifyVoiceSession(){
+ if(kvAudioAuth)return true;
+ const token=getNet108Token();
+ if(!token){
+  updateAccountView({authenticated:false});
+  return false;
+ }
+ try{
+  const response=await fetch('/api/v1/auth/me',{
+   headers:{'Authorization':'Bearer '+token,'Accept':'application/json'},
+   cache:'no-store'
+  });
+  if(!response.ok){
+   updateAccountView({authenticated:false});
+   return false;
+  }
+  const data=await response.json();
+  const displayName=data?.fullName||data?.displayName||data?.name||data?.email||'Thành viên Net108Khai';
+  updateAccountView({authenticated:true,displayName});
+  return true;
+ }catch(_){
+  // Fallback: if saved user profile exists in sessionStorage, accept it
+  try{
+   const raw=sessionStorage.getItem('net108_user');
+   if(raw){
+    const u=JSON.parse(raw);
+    updateAccountView({authenticated:true,displayName:u.fullName||u.email||'Thành viên Net108Khai'});
+    return true;
+   }
+  }catch(__){}
+  updateAccountView({authenticated:false});
+  return false;
+ }
+}
+kvLoginForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const submit=kvLoginForm.querySelector('button[type="submit"]');
+ const msg=kvLoginForm.querySelector('[data-login-message]');
+ submit.disabled=true;msg.textContent='Đang đăng nhập…';
+ try{
+  unlockAudio();
+  const email=kvLoginForm.elements.email.value.trim();
+  const password=kvLoginForm.elements.password.value;
+  const response=await fetch('/api/v1/auth/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Accept':'application/json'},
+   body:JSON.stringify({email,password})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data?.accessToken){
+   throw Error(response.status===401?'Email hoặc mật khẩu không đúng.':(data?.detail||data?.title||data?.message||'Đăng nhập thất bại.'));
+  }
+  try{
+   sessionStorage.setItem('net108_auth_token',data.accessToken);
+   if(data.user)sessionStorage.setItem('net108_user',JSON.stringify(data.user));
+  }catch(_){}
+  const displayName=data?.user?.fullName||data?.user?.email||email||'Thành viên Net108Khai';
+  updateAccountView({authenticated:true,displayName});
+  msg.textContent='';kvLoginForm.elements.password.value='';kvLoginDialog.close();hideVoiceNotice();
+  if(cur>=0)loadChapters(shelf[cur]);
+  if(cur>=0&&leverEngaged&&!ui.classList.contains('voice-pause'))start();
+ }catch(error){msg.textContent=String(error.message||error).slice(0,190)}
+ finally{submit.disabled=false}
+});
+
+// ===== Net108Khai glass account management (UI only; credentials remain on server) =====
+const kvChangeForm=$('#kv-voice-change-form');
+const kvForgotForm=$('#kv-voice-forgot-form');
+const kvResetForm=$('#kv-voice-reset-form');
+const kvScreens={login:kvLoginForm,change:kvChangeForm,forgot:kvForgotForm,reset:kvResetForm};
+const kvAuthLabels={
+ login:['\u0110\u0103ng nh\u1eadp Net108Khai','\u0110\u0103ng nh\u1eadp b\u1eb1ng t\u00e0i kho\u1ea3n Net108Khai \u0111\u1ec3 nghe s\u00e1ch n\u00f3i.'],
+ change:['\u0110\u1ed5i m\u1eadt kh\u1ea9u','M\u1eadt kh\u1ea9u m\u1edbi s\u1ebd \u00e1p d\u1ee5ng cho c\u1ea3 Net108Khai v\u00e0 trang s\u00e1ch n\u00f3i.'],
+ forgot:['Qu\u00ean m\u1eadt kh\u1ea9u','Kh\u00f4i ph\u1ee5c t\u00e0i kho\u1ea3n b\u1eb1ng email \u0111\u00e3 \u0111\u0103ng k\u00fd.'],
+ reset:['\u0110\u1eb7t l\u1ea1i m\u1eadt kh\u1ea9u','Li\u00ean k\u1ebft kh\u00f4i ph\u1ee5c ch\u1ec9 c\u00f3 hi\u1ec7u l\u1ef1c trong 20 ph\u00fat.']
+};
+let kvRecoveryToken='';
+function showKvAuthView(view){
+ if(!kvScreens[view])view='login';
+ for(const [key,form] of Object.entries(kvScreens)){
+  form.hidden=key!==view;
+  const msg=form.querySelector('[data-kv-form-message], [data-login-message]');
+  if(msg){msg.textContent='';delete msg.dataset.ok;}
+ }
+ $('#kv-login-title').textContent=kvAuthLabels[view][0];
+ $('#kv-login-intro').textContent=kvAuthLabels[view][1];
+ if(view==='change' && kvLoginForm.elements.email.value && !kvChangeForm.elements.email.value)
+  kvChangeForm.elements.email.value=kvLoginForm.elements.email.value;
+ if(view==='forgot' && kvLoginForm.elements.email.value.includes('@'))
+  kvForgotForm.elements.email.value=kvLoginForm.elements.email.value;
+}
+function kvAuthShow(view){
+ showKvAuthView(view);
+ if(!kvLoginDialog.open)kvLoginDialog.showModal();
+ const active=kvScreens[view].querySelector('input:not([readonly])');
+ active?.focus({preventScroll:true});
+}
+function kvFormMessage(form,text,ok=false){
+ const el=form.querySelector('[data-kv-form-message], [data-login-message]');
+ if(el){el.textContent=text;el.dataset.ok=ok?'1':'0';}
+}
+for(const button of kvLoginDialog.querySelectorAll('[data-kv-eye]')){
+ button.addEventListener('click',()=>{
+  const field=document.getElementById(button.dataset.kvEye);
+  if(!field)return;
+  const reveal=field.type==='password';
+  field.type=reveal?'text':'password';
+  button.textContent=reveal?'\u1ea8n':'Hi\u1ec7n';
+  button.setAttribute('aria-label',reveal?'\u1ea8n m\u1eadt kh\u1ea9u':'Hi\u1ec7n m\u1eadt kh\u1ea9u');
+  button.setAttribute('aria-pressed',String(reveal));
+ });
+}
+for(const button of kvLoginDialog.querySelectorAll('[data-kv-go]'))
+ button.addEventListener('click',()=>kvAuthShow(button.dataset.kvGo));
+$('#kv-account-password').addEventListener('click',()=>kvAuthShow('change'));
+kvLoginDialog.addEventListener('close',()=>{
+ for(const el of kvLoginDialog.querySelectorAll('input[type=password],input[type=text][autocomplete="current-password"],input[type=text][autocomplete="new-password"]')){
+  el.value=''; if(el.type==='text')el.type='password';
+ }
+ for(const b of kvLoginDialog.querySelectorAll('[data-kv-eye]')){
+  b.textContent='Hi\u1ec7n';b.setAttribute('aria-pressed','false');
+ }
+});
+async function kvJsonPost(url,data){
+ const response=await fetch(url,{
+  method:'POST',credentials:'same-origin',cache:'no-store',
+  headers:{'Content-Type':'application/json','X-KV-Audio':'1'},
+  body:JSON.stringify(data)
+ });
+ const type=(response.headers.get('content-type')||'').toLowerCase();
+ if(!type.includes('application/json'))
+  throw Error(response.status===404?'Thi\u1ebfu API PHP tr\u00ean hosting. Ki\u1ec3m tra /testxyz/api/kv-wall.php.':'Kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c ph\u1ea3n h\u1ed3i t\u1eeb API.');
+ const payload=await response.json();
+ if(!response.ok){
+  if(response.status===429)throw Error('Thao t\u00e1c qu\u00e1 nhi\u1ec1u, th\u1eed l\u1ea1i sau.');
+  if(payload.error==='credentials')throw Error('T\u00e0i kho\u1ea3n ho\u1eb7c m\u1eadt kh\u1ea9u kh\u00f4ng \u0111\u00fang.');
+  if(payload.error==='newPassword')throw Error('M\u1eadt kh\u1ea9u m\u1edbi kh\u00f4ng h\u1ee3p l\u1ec7.');
+  if(payload.error==='invalid_link')throw Error('Li\u00ean k\u1ebft kh\u00f4ng h\u1ee3p l\u1ec7 ho\u1eb7c \u0111\u00e3 h\u1ebft h\u1ea1n.');
+  throw Error('API b\u00e1o l\u1ed7i HTTP '+response.status+' ('+(payload.error||'unknown')+').');
+ }
+ return payload;
+}
+kvChangeForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const f=kvChangeForm.elements;
+ if(f.nextPass.value!==f.confirmPass.value){
+  kvFormMessage(kvChangeForm,'Hai l\u1ea7n nh\u1eadp m\u1eadt kh\u1ea9u m\u1edbi kh\u00f4ng kh\u1edbp.');return;
+ }
+ if(new TextEncoder().encode(f.nextPass.value).length>72){
+  kvFormMessage(kvChangeForm,'M\u1eadt kh\u1ea9u m\u1edbi qu\u00e1 d\u00e0i (t\u1ed1i \u0111a 72 byte).');return;
+ }
+ const submit=kvChangeForm.querySelector('[type=submit]');submit.disabled=true;
+ kvFormMessage(kvChangeForm,'\u0110ang \u0111\u1ed5i m\u1eadt kh\u1ea9u...');
+ try{
+  await kvJsonPost('/testxyz/api/sach-noi.php?action=change',{
+   email:f.email.value.trim(),password:f.current.value,newPassword:f.nextPass.value
+  });
+  const id=f.email.value.trim();kvChangeForm.reset();kvLoginForm.elements.email.value=id;
+  kvAudioAuth=false;await verifyVoiceSession();
+  showKvAuthView('login');kvFormMessage(kvLoginForm,'\u0110\u00e3 \u0111\u1ed5i m\u1eadt kh\u1ea9u th\u00e0nh c\u00f4ng.',true);
+  if(cur>=0)loadChapters(shelf[cur]);
+ }catch(error){kvFormMessage(kvChangeForm,String(error.message||error))}
+ finally{submit.disabled=false;}
+});
+kvForgotForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const submit=kvForgotForm.querySelector('[type=submit]');submit.disabled=true;
+ kvFormMessage(kvForgotForm,'\u0110ang g\u1eedi y\u00eau c\u1ea7u...');
+ try{
+  await kvJsonPost('/testxyz/api/kv-wall.php?action=forgot',{email:kvForgotForm.elements.email.value.trim()});
+  kvFormMessage(kvForgotForm,'N\u1ebfu email \u0111\u01b0\u1ee3c c\u1ea5p quy\u1ec1n v\u00e0 m\u00e1y ch\u1ee7 g\u1eedi th\u01b0 \u0111ang ho\u1ea1t \u0111\u1ed9ng, li\u00ean k\u1ebft kh\u00f4i ph\u1ee5c s\u1ebd \u0111\u01b0\u1ee3c g\u1eedi \u0111\u1ebfn email. Ki\u1ec3m tra c\u1ea3 th\u01b0 r\u00e1c.',true);
+ }catch(error){kvFormMessage(kvForgotForm,String(error.message||error));}
+ finally{submit.disabled=false;}
+});
+kvResetForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const f=kvResetForm.elements;
+ if(!kvRecoveryToken){kvFormMessage(kvResetForm,'Thi\u1ebfu li\u00ean k\u1ebft kh\u00f4i ph\u1ee5c.');return;}
+ if(f.nextPass.value!==f.confirmPass.value){kvFormMessage(kvResetForm,'M\u1eadt kh\u1ea9u nh\u1eadp l\u1ea1i kh\u00f4ng kh\u1edbp.');return;}
+ if(new TextEncoder().encode(f.nextPass.value).length>72){kvFormMessage(kvResetForm,'M\u1eadt kh\u1ea9u qu\u00e1 d\u00e0i.');return;}
+ const submit=kvResetForm.querySelector('[type=submit]');submit.disabled=true;
+ kvFormMessage(kvResetForm,'\u0110ang x\u00e1c nh\u1eadn m\u1eadt kh\u1ea9u...');
+ try{
+  await kvJsonPost('/testxyz/api/kv-wall.php?action=reset',{
+   email:f.email.value.trim(),token:kvRecoveryToken,newPassword:f.nextPass.value
+  });
+  const email=f.email.value.trim();kvRecoveryToken='';kvResetForm.reset();
+  kvLoginForm.elements.email.value=email;
+  showKvAuthView('login');kvFormMessage(kvLoginForm,'\u0110\u00e3 \u0111\u1eb7t l\u1ea1i m\u1eadt kh\u1ea9u. H\u00e3y \u0111\u0103ng nh\u1eadp b\u1eb1ng m\u1eadt kh\u1ea9u m\u1edbi.',true);
+ }catch(error){kvFormMessage(kvResetForm,String(error.message||error));}
+ finally{submit.disabled=false;}
+});
+// Password recovery links carry the token in the URL fragment, never in the HTTP request.
+try{
+ const fragment=new URLSearchParams(location.hash.replace(/^#/,''));
+ const token=fragment.get('reset'),email=fragment.get('email');
+ if(token && email){
+  history.replaceState(null,'',location.pathname+location.search);
+  kvRecoveryToken=token;kvResetForm.elements.email.value=email;
+  kvAuthShow('reset');
+ }
+}catch(e){console.warn('[Net108Khai recovery]',e);}
+// ===== End account UI =====
+
+let wakeVoiceReader=null,queuedClip=null;
+const sampleRates={female:21545,male:21422};
+const setVoiceStatus=s=>{if(cur>=0&&s){$('#pk').textContent=s;$('#pk').title=s}};
+function chapterLabel(key){return /^\d+$/.test(String(key))?'Chương '+String(key):String(key)}
+function updateChapterUI(){
+ if(cur<0)return;
+ const key=chapterKeys[chapterIndex];
+ $('#pk').textContent=key==null?(shelf[cur].has?'Đang tải chương...':'Chưa có nội dung chương'):chapterLabel(key);
+}
+async function fetchChapterData(book){
+ const id=Number(book.id);
+ const files=id===22?['book-22-1.js','book-22.js']:id===8?['book-8.js','book-main.js']:[`book-${encodeURIComponent(book.id)}.js`];
+ const urls=[];
+ for(const file of files){
+  urls.push('/api/v1/library/chapters/'+file);
+  urls.push('chapters/'+file);
+ }
+ for(const url of urls){
+  try{
+   const resp=await fetch(url,{cache:'default'});
+   if(!resp.ok)continue;
+   const raw=(await resp.text()).trim();
+   if(!raw.startsWith('window.__BOOK_TEXT__='))continue;
+   let jsonStr=raw.slice('window.__BOOK_TEXT__='.length).trim();
+   if(jsonStr.endsWith(';'))jsonStr=jsonStr.slice(0,-1).trim();
+   const parsed=JSON.parse(jsonStr);
+   if(parsed && typeof parsed==='object' && Object.keys(parsed).length>0)return parsed;
+  }catch(_){}
+ }
+ return null;
+}
+function loadChapters(a){
+ const version=++loadVersion;chapterData=null;chapterKeys=[];chapterIndex=0;updateChapterUI();
+ if(!a.has){setVoiceStatus('Cuốn này chưa có dữ liệu chương');return}
+ setVoiceStatus('Đang tải chương sách…');
+ window.__BOOK_TEXT__=null;
+ fetchChapterData(a).then(parsed=>{
+  if(version!==loadVersion||cur<0||shelf[cur].id!==a.id)return;
+  if(!parsed){
+   wantsPlay=false;readerPending=false;markReading(false);
+   setVoiceStatus('Chưa tải được nội dung chương. Kiểm tra API /api/v1/library/chapters.');
+   return;
+  }
+  window.__BOOK_TEXT__=parsed;
+  chapterData=parsed;
+  chapterKeys=Object.keys(chapterData).filter(k=>String(chapterData[k]??'').trim().length>0);
+  chapterKeys.sort((x,y)=>{
+   const nx=Number(x),ny=Number(y);
+   return Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:String(x).localeCompare(String(y),'vi',{numeric:true});
+  });
+  updateChapterUI();
+  if(!chapterKeys.length){
+   if(wantsPlay){wantsPlay=false;markReading(false);voiceNotice('Cuốn sách này không có nội dung chương để đọc.');}
+   else setVoiceStatus('Sách chưa có văn bản để đọc');
+   return;
+  }
+  if(wantsPlay&&!readingPaused){
+   wantsPlay=false;
+   if(offlinePreview)startOfflinePreview();else beginSpeak();
+  }
+ }).catch(()=>{
+  if(version===loadVersion){
+   wantsPlay=false;readerPending=false;markReading(false);
+   setVoiceStatus('Không tải được chương sách lúc này.');
+  }
+ });
+}
+function splitText(text){
+ const raw=String(text||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ')
+   .replace(/\r/g,'').replace(/\s+/g,' ').trim();
+ const sentences=raw.match(/[^.!?。！？]+[.!?。！？]*|[^.!?。！？]+$/g)||[raw];
+ const out=[];let part='';
+ for(const sent of sentences){
+  const t=sent.trim();if(!t)continue;
+  if((part+' '+t).length<=145){part+=(part?' ':'')+t;continue}
+  if(part){out.push(part);part=''}
+  if(t.length<=145){part=t;continue}
+  const words=t.split(/\s+/),chunks=[];
+  let line='';
+  for(const word of words){
+   if((line+' '+word).length>145&&line){chunks.push(line);line=''}
+   if(word.length>145){if(line){chunks.push(line);line=''}
+    for(let k=0;k<word.length;k+=140)chunks.push(word.slice(k,k+140));
+   }else line+=(line?' ':'')+word;
+  }
+  if(line)chunks.push(line);
+  if(chunks.length){out.push(...chunks.slice(0,-1));part=chunks[chunks.length-1]}
+ }
+ if(part)out.push(part);
+ return out;
+}
+function disposeVoiceWorker(){
+ if(voiceWorker){voiceWorker.terminate();voiceWorker=null}
+ for(const req of voiceRequests.values()){clearTimeout(req.timer);req.reject(Error('Đã dừng'))}
+ voiceRequests.clear();queuedClip=null;
+}
+function createVoiceWorker(){
+ if(voiceWorker)return voiceWorker;
+ if(location.protocol==='file:')throw Error('Muốn nghe giọng Net108Khai, hãy mở trên https://khoaverse.fun/sach-noi/ (không chạy trực tiếp file HTML).');
+ const worker=new Worker('kv-audio/dual-voice.mjs?v=fix-testxyz-auth-20261207',{type:'module'});
+ voiceWorker=worker;
+ worker.onmessage=({data})=>{
+  if(worker!==voiceWorker)return;
+  if(data.diagnostic)return;
+  if(typeof data.progress==='number'){
+   if(readerPending||playing)setVoiceStatus(data.progress<100?`Đang tải giọng Net108Khai · ${data.progress}%`:'Đang khởi tạo giọng Net108Khai…');
+   return;
+  }
+  const req=voiceRequests.get(data.ticket);
+  if(!req)return;
+  voiceRequests.delete(data.ticket);clearTimeout(req.timer);
+  if(data.error){
+   const error=Error(String(data.error));
+   error.authRequired=data.authRequired===true;
+   req.reject(error);
+  }else req.resolve(data.samples);
+ };
+ const fail=event=>{
+  if(worker!==voiceWorker)return;
+  const reason=Error('Worker Piper không khởi động. Kiểm tra /sach-noi/kv-audio/ và MIME .mjs/.wasm trên hosting. '+String(event?.message||''));
+  for(const req of voiceRequests.values()){clearTimeout(req.timer);req.reject(reason)}
+  voiceRequests.clear();worker.terminate();voiceWorker=null;
+ };
+ worker.onerror=fail;worker.onmessageerror=fail;
+ return worker;
+}
+function requestVoiceClip(text){
+ return new Promise((resolve,reject)=>{
+  let worker;
+  try{worker=createVoiceWorker()}catch(error){reject(error);return}
+  const ticket=++voiceTicket;
+  const timer=setTimeout(()=>{
+   if(voiceRequests.has(ticket)){
+    voiceRequests.delete(ticket);reject(Error('Bộ tạo giọng phản hồi quá lâu. Hãy kiểm tra API hoặc kết nối mạng.'));
+   }
+  },90000);
+  voiceRequests.set(ticket,{resolve,reject,timer});
+  try{worker.postMessage({ticket,text,voice:voiceChoice,dialogue:false})}
+  catch(error){clearTimeout(timer);voiceRequests.delete(ticket);reject(error)}
+ });
+}
+function unlockAudio(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw Error('Trình duyệt không hỗ trợ phát sách nói.');
+ if(!audioContext||audioContext.state==='closed')audioContext=new AudioCtx();
+ // Unlock audio on direct click/pointer gesture, including iPhone Safari.
+ try{
+  const silence=audioContext.createBuffer(1,1,audioContext.sampleRate);
+  const node=audioContext.createBufferSource();
+  node.buffer=silence;node.connect(audioContext.destination);node.start();
+ }catch(_){}
+ audioContext.resume().catch(()=>{});
+ return audioContext;
+}
+function stopAudioNode(){
+ if(audioSource){const old=audioSource;audioSource=null;try{old.stop()}catch(_){}try{old.disconnect()}catch(_){}}
+}
+function wakeLoop(){const w=wakeVoiceReader;wakeVoiceReader=null;if(w)w()}
+async function waitWhilePaused(version){
+ while(version===speechVersion&&readingPaused){
+  await new Promise(resolve=>{wakeVoiceReader=resolve});
+ }
+ return version===speechVersion;
+}
+async function playClip(samples,version){
+ if(version!==speechVersion)return;
+ if(!(samples instanceof Float32Array) || samples.length<128)throw Error('Giọng đọc trả về đoạn âm thanh không hợp lệ');
+ let peak=0;
+ for(let i=0;i<samples.length;i+=Math.max(1,Math.floor(samples.length/4096))){
+  if(!Number.isFinite(samples[i]))throw Error('Piper trả về mẫu âm thanh không hợp lệ');
+  peak=Math.max(peak,Math.abs(samples[i]));
+ }
+ if(peak<0.00001)throw Error('Piper trả về âm thanh trống, không có giọng đọc');
+ const ctx=audioContext;
+ if(!ctx||ctx.state==='closed')throw Error('Bộ phát âm thanh chưa sẵn sàng');
+ const rate=sampleRates[voiceChoice];
+ const buffer=ctx.createBuffer(1,samples.length,rate);
+ buffer.copyToChannel(samples,0);
+ await ctx.resume();
+ if(ctx.state!=='running')throw Error('Trình duyệt chưa bật âm thanh. Hãy bấm Phát một lần nữa để cấp quyền.');
+ if(version!==speechVersion)return;
+ return new Promise((resolve,reject)=>{
+  const src=ctx.createBufferSource();
+  src.buffer=buffer;
+  src.connect(makeVoiceFX(ctx).low);
+  const current=voiceSettings[voiceChoice];
+  src.playbackRate.value=current.rate;
+  if(src.detune)src.detune.value=current.pitch*100;
+  src.onended=()=>{
+   if(audioSource===src){audioSource=null;markReading(false)}
+   try{src.disconnect()}catch(_){}resolve()
+  };
+  audioSource=src;
+  try{src.start(0);markReading(true)}catch(error){audioSource=null;markReading(false);reject(error)}
+ });
+}
+function prepareReading(){
+ if(cur<0||!chapterData||!chapterKeys.length)return false;
+ segmentList=splitText(chapterData[chapterKeys[chapterIndex]]);
+ segmentIndex=0;queuedClip=null;return segmentList.length>0;
+}
+function selectBestViVoice(gender){
+ const voices=window.speechSynthesis?.getVoices?.()||[];
+ const viVoices=voices.filter(v=>/^vi/i.test(v.lang||'')||/vietnamese|tiếng việt/i.test(v.name||''));
+ if(!viVoices.length)return null;
+ if(viVoices.length===1)return viVoices[0];
+ const preferFemale=gender==='female';
+ const femaleRx=/hoaimy|linh|lan|mai|my|chi|female|nữ/i;
+ const maleRx=/namminh|minh|an|hung|tuan|male|nam\b/i;
+ const hit=viVoices.find(v=>preferFemale?femaleRx.test(v.name):maleRx.test(v.name));
+ return hit||viVoices[0];
+}
+async function speakBrowserFallback(text,version){
+ return new Promise(resolve=>{
+  if(!('speechSynthesis' in window)||version!==speechVersion){resolve();return}
+  try{
+   window.speechSynthesis.cancel();
+   const utter=new SpeechSynthesisUtterance(text);
+   utter.lang='vi-VN';
+   const current=voiceSettings[voiceChoice]||{rate:1,pitch:0};
+   utter.rate=Math.max(0.6,Math.min(1.8,current.rate||1));
+   const basePitch=voiceChoice==='male'?0.92:1.06;
+   utter.pitch=Math.max(0.5,Math.min(1.8,basePitch+((current.pitch||0)*0.08)));
+   utter.volume=Math.max(0,Math.min(1,voiceVolume??1));
+   const chosenVoice=selectBestViVoice(voiceChoice);
+   if(chosenVoice)utter.voice=chosenVoice;
+   let settled=false;
+   const done=()=>{if(settled)return;settled=true;if(version===speechVersion)markReading(false);resolve()};
+   utter.onstart=()=>{if(version===speechVersion)markReading(true)};
+   utter.onend=done;
+   utter.onerror=done;
+   window.speechSynthesis.speak(utter);
+  }catch(_){resolve()}
+ });
+}
+async function playReadingLoop(version){
+ try{
+  while(version===speechVersion&&cur>=0){
+   if(!await waitWhilePaused(version))return;
+   if(segmentIndex>=segmentList.length){
+    if(chapterIndex+1>=chapterKeys.length){
+     markReading(false);setVoiceStatus('Đã đọc hết sách');
+     return;
+    }
+    chapterIndex++;updateChapterUI();
+    if(!prepareReading())continue;
+   }
+   const index=segmentIndex;
+   updateChapterUI();
+   setVoiceStatus(`Đang đọc · ${chapterLabel(chapterKeys[chapterIndex])}`);
+   await speakBrowserFallback(segmentList[index],version);
+   if(version!==speechVersion)return;
+   if(readingPaused)continue;
+   segmentIndex=index+1;
+   const gap=Math.round((kvPauses[voiceSettings[voiceChoice].pause]??0.11)*1000);
+   if(gap>0)await new Promise(resolve=>setTimeout(resolve,gap));
+  }
+ }catch(error){
+  if(version!==speechVersion)return;
+  markReading(false);wantsPlay=false;readingPaused=false;
+  voiceNotice('Giọng đọc tạm gián đoạn: '+String(error.message||error).slice(0,140));
+ }
+}
+function beginSpeak(){
+ if(cur<0||!chapterData||!chapterKeys.length)return;
+ ++speechVersion;const version=speechVersion;
+ readingPaused=false;wantsPlay=false;
+ if(!prepareReading()){setVoiceStatus('Chương này không có nội dung');return}
+ voiceLoading('Đang khởi động giọng đọc…');
+ voiceLoopPromise=playReadingLoop(version);
+}
+function start(){
+ if(cur<0)return;
+ ui.classList.remove('voice-pause');hideVoiceNotice();
+ if(!shelf[cur].has){wantsPlay=false;markReading(false);voiceNotice('Cuốn này chưa có dữ liệu chương để đọc.');return}
+ if(voiceVolume<=0){wantsPlay=false;markReading(false);voiceNotice('Âm lượng giọng đang ở 0%. Mở Chỉnh giọng và tăng âm lượng.');return}
+ if(offlinePreview){
+  startOfflinePreview();return;
+ }
+ const request=++kvAudioStartToken;
+ try{unlockAudio()}catch(_){}
+ const resumeOld=readingPaused&&!!voiceLoopPromise&&segmentList.length>0;
+ if(resumeOld){
+  wantsPlay=false;readingPaused=false;
+  setVoiceStatus(`Đang đọc · ${chapterLabel(chapterKeys[chapterIndex])}`);
+  wakeLoop();
+  return;
+ }
+ if(chapterData){
+  if(chapterKeys.length)beginSpeak();
+  else{wantsPlay=false;markReading(false);voiceNotice('Cuốn sách chưa có nội dung chương để đọc.')}
+ }else{
+  wantsPlay=true;
+  voiceLoading('Đang tải chương sách…');
+  if(!loadVersion)loadChapters(shelf[cur]);
+ }
+}
+function pause(){
+ ++kvAudioStartToken;
+ cancelNative();
+ if(!playing&&!wantsPlay&&!readerPending&&!nativeActive)return;
+ wantsPlay=false;readingPaused=true;readerPending=false;
+ ui.classList.remove('play');ui.classList.add('voice-pause');playing=false;
+ updateChapterUI();
+}
+function stop(full=true){
+ ++kvAudioStartToken;speechVersion++;wantsPlay=false;readingPaused=false;readerPending=false;
+ cancelNative();stopAudioNode();wakeLoop();
+ if(full){loadVersion++;chapterData=null;chapterKeys=[];chapterIndex=0;segmentList=[];segmentIndex=0;disposeVoiceWorker();leverEngaged=false;ui.classList.remove('arm-on');$('#arm').style.removeProperty('--pa')}
+ if(audioContext){audioContext.close().catch(()=>{});audioContext=null;voiceFX=null}
+ markReading(false);ui.classList.remove('voice-pause');voiceLoopPromise=null;hideVoiceNotice();
+}
+function toggle(){
+ if(cur<0||busy)return;
+ if(offlinePreview){
+  startOfflinePreview();
+  return;
+ }
+ if(playing||readerPending||wantsPlay){pause();return}
+ leverEngaged=true;syncLeverUI();start();
+}
+function changeChapter(delta){
+ if(cur<0)return;
+ if(!chapterKeys.length)return;
+ const next=Math.max(0,Math.min(chapterKeys.length-1,chapterIndex+delta));
+ if(next===chapterIndex)return;
+ const wasPlaying=playing||readerPending||wantsPlay,wasPaused=readingPaused;
+ speechVersion++;cancelNative();stopAudioNode();wakeLoop();queuedClip=null;disposeVoiceWorker();voiceLoopPromise=null;
+ chapterIndex=next;segmentList=[];segmentIndex=0;
+ markReading(false);readingPaused=false;updateChapterUI();
+ if(wasPlaying&&leverEngaged){
+  if(offlinePreview)startOfflinePreview();else start();
+ }else if(wasPaused){prepareReading();readingPaused=true;ui.classList.add('voice-pause')}
+}
+function swapNarrator(wanted){
+ const newVoice=wanted||(voiceChoice==='female'?'male':'female');
+ if(newVoice===voiceChoice)return;
+ voiceChoice=newVoice;kvStore('kv-listen-voice',newVoice);syncVoicePanel();updateVoiceFX();
+ const eq=ui.querySelector('.eq');
+ eq.setAttribute('aria-label','Đổi giọng đọc. Hiện tại: '+(newVoice==='female'?'Nữ':'Nam'));
+ eq.title='Giọng '+(newVoice==='female'?'nữ':'nam')+' · nhấn để đổi';
+ $('#tm2').textContent=`SÁCH NÓI · NET108KHAI · GIỌNG ${newVoice==='female'?'NỮ':'NAM'}`;
+ if(cur>=0){
+  const wasPlaying=playing||readerPending||wantsPlay;
+  const wasPaused=readingPaused;
+  speechVersion++;cancelNative();stopAudioNode();wakeLoop();disposeVoiceWorker();voiceLoopPromise=null;
+  markReading(false);readingPaused=false;
+  if(wasPlaying&&leverEngaged){
+   if(offlinePreview)startOfflinePreview();
+   else if(segmentList.length){voiceLoading('Đang đổi giọng đọc…');voiceLoopPromise=playReadingLoop(speechVersion)}
+   else start();
+  }else if(chapterData){
+   if(!segmentList.length)prepareReading();
+   readingPaused=wasPaused;
+   updateChapterUI();
+  }
+ }
+}
+{
+ const eq=ui.querySelector('.eq');
+ eq.setAttribute('role','button');eq.setAttribute('tabindex','0');
+ eq.setAttribute('aria-label','Đổi giọng đọc. Hiện tại: '+(voiceChoice==='male'?'Nam':'Nữ'));
+ eq.title='Giọng '+(voiceChoice==='male'?'nam':'nữ')+' · nhấn để đổi';
+ eq.addEventListener('click',()=>swapNarrator());
+ eq.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swapNarrator()}});
+}
+$('#disc').onclick=toggle;$('#pp').onclick=toggle;$('#sl').onclick=back;
+$('#pv').onclick=()=>changeChapter(-1);$('#nx').onclick=()=>changeChapter(1);
+$('#kv-prev').onclick=()=>moveShelf(-245);
+$('#kv-next').onclick=()=>moveShelf(245);
+$('#tg').onclick=e=>{
+ const v=e.target.dataset.v;
+ if(v==='wall'){back()}
+ else if(v==='shelf'&&cur<0){pull(daily[f]??0)}
+};
+const st=$('#strip');let dx0=null,dst=0,moved=false,pressedCover=-1;
+st.onpointerdown=e=>{
+ // Remember the actual cover under the finger/mouse BEFORE pointer capture.
+ const cover=e.target.closest('.c');
+ pressedCover=cover?cover._i:-1;
+ dx0=e.clientX;dst=f;moved=false;st.setPointerCapture(e.pointerId);st.classList.add('drag');
+};
+st.onpointermove=e=>{
+ if(dx0==null)return;
+ const d=(e.clientX-dx0)/sc;if(Math.abs(d)>5)moved=true;
+ const n=Math.round(dst-d/129);if(n!==f)setFocus(n)
+};
+st.onpointerup=e=>{
+ if(dx0==null)return;
+ const selected=pressedCover;
+ dx0=null;pressedCover=-1;st.classList.remove('drag');
+ // Every cover opens on the FIRST tap; only a real horizontal drag scrolls.
+ if(!moved&&selected>=0&&selected<daily.length&&!busy){
+  setFocus(selected);
+  pull(daily[selected]);
+ }
+};
+st.onpointercancel=()=>{dx0=null;pressedCover=-1;st.classList.remove('drag')};
+let wt=0;
+addEventListener('wheel',e=>{
+ if(e.target.closest('#kv-discovery'))return;
+ const n=Date.now();if(n-wt<28)return;
+ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(Math.abs(d)<4)return;wt=n;
+ const rect=cv.getBoundingClientRect(),localY=(e.clientY-rect.top)/sc;
+ if(localY>470){moveShelf(d*.75);e.preventDefault()}
+ else if(cur<0&&!busy){setFocus(f+(d>0?1:-1));e.preventDefault()}
+},{passive:false});
+addEventListener('keydown',e=>{
+ if(e.target.closest('#kv-discovery')||(e.key==='Escape'&&kvDiscoveryOpen())){if(e.key==='Escape')kvCloseDiscovery();return}
+ if(e.target.closest('#kv-voice-panel')||e.target.matches('input,select,textarea')){if(e.key==='Escape')showVoicePanel(false);return}
+ if(e.key==='ArrowRight'){cur>=0?changeChapter(1):setFocus(f+1)}
+ else if(e.key==='ArrowLeft'){cur>=0?changeChapter(-1):setFocus(f-1)}
+ else if(e.key==='Escape')back();
+ else if(e.key===' '&&cur>=0){e.preventDefault();toggle()}
+});
+// Cần gạt cơ học: chốt ở vị trí mới ngay khi thả, KHÔNG phụ thuộc biến playing.
+// Do đó Piper đang tải, lỗi đăng nhập, hoặc mạng chậm đều không kéo cần về vị trí cũ.
+const arm=$('#arm');
+let dragA=false,angA=0,armMoved=false,armDownX=0,armDownY=0;
+function syncLeverUI(){
+ ui.classList.toggle('arm-on',leverEngaged);
+ if(leverEngaged)arm.style.setProperty('--pa','27deg');
+ else arm.style.removeProperty('--pa');
+ arm.setAttribute('role','button');arm.setAttribute('tabindex','0');
+ arm.setAttribute('aria-label',leverEngaged?'Đưa cần gạt ra để dừng sách nói':'Đưa cần gạt vào để nghe sách nói');
+ arm.setAttribute('aria-pressed',String(leverEngaged));
+ arm.title=leverEngaged?'Kéo ra để dừng · Nút Phát dùng để nghe lại':'Kéo vào hoặc bấm để nghe sách';
+}
+function setLeverEngaged(value){
+ if(cur<0||busy)return;
+ if(!requireKvPlayerAccess())return;
+ const wasEngaged=leverEngaged;
+ leverEngaged=!!value;syncLeverUI();
+ if(leverEngaged){
+  ui.classList.remove('voice-pause');
+  // Không khởi động lại cho mỗi pixel kéo. Chỉ phát khi vừa gài hoặc người dùng bấm thử lại.
+  if(!wasEngaged||(!playing&&!readerPending&&!wantsPlay))start();
+ }else if(wasEngaged){
+  ui.classList.add('voice-pause');
+  if(playing||readerPending||wantsPlay||nativeActive)pause();
+ }
+}
+arm.onpointerdown=e=>{
+ if(cur<0||busy)return;
+ if(!requireKvPlayerAccess())return;
+ dragA=true;armMoved=false;armDownX=e.clientX;armDownY=e.clientY;
+ angA=leverEngaged?27:-8;
+ arm.classList.add('dr');
+ arm.setPointerCapture(e.pointerId);e.preventDefault();
+};
+arm.onpointermove=e=>{
+ if(!dragA)return;
+ if(Math.hypot(e.clientX-armDownX,e.clientY-armDownY)>6)armMoved=true;
+ const r=arm.getBoundingClientRect();
+ angA=Math.max(-12,Math.min(34,Math.atan2(r.left-e.clientX,e.clientY-r.top)*180/Math.PI));
+ // Trong lúc kéo chỉ đổi hình ảnh, không kích hoạt/huỷ worker nhiều lần.
+ arm.style.transform=`rotate(${angA}deg)`;
+};
+function endArmDrag(cancel=false){
+ if(!dragA)return;
+ dragA=false;arm.classList.remove('dr');arm.style.transform='';
+ if(cancel){syncLeverUI();return}
+ // Bấm vào cần cũng gài/tháo; kéo thì chốt theo góc cuối cùng.
+ setLeverEngaged(armMoved?angA>=11:!leverEngaged);
+}
+arm.onpointerup=()=>endArmDrag(false);
+arm.onpointercancel=()=>endArmDrag(true);
+arm.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&cur>=0&&!busy){e.preventDefault();if(!requireKvPlayerAccess())return;setLeverEngaged(!leverEngaged)}};
+syncLeverUI();
+
+/* Minimal discovery controls; use the existing real book shelf and pull() function. */
+const kvSearchPanel=$('#kv-search-panel'),kvRollPanel=$('#kv-roll-panel'),kvListeningPanel=$('#kv-listening-panel');
+const kvSearchToggle=$('#kv-search-open'),kvRollToggle=$('#kv-roll-open'),kvListeningToggle=$('#kv-listening-open');
+// Recent books are only navigation shortcuts, never a trusted login or playback token.
+// Keep this data scoped to the verified account, on the present browser only.
+let kvListeningAccount='',kvListeningHistory=[];
+const kvListeningKey=name=>'kv-testxyz-recent-books:'+encodeURIComponent(name.toLowerCase());
+function kvListeningSetAccount(name){
+ const account=typeof name==='string'?name.trim():'';
+ if(account===kvListeningAccount)return;
+ kvListeningAccount=account;
+ kvListeningHistory=[];
+ if(account){
+  try{
+   const parsed=JSON.parse(localStorage.getItem(kvListeningKey(account))||'[]');
+   if(Array.isArray(parsed))kvListeningHistory=[...new Set(parsed.map(Number).filter(id=>Number.isSafeInteger(id)&&shelf.some(b=>b.id===id)))].slice(0,5);
+  }catch(_){}
+  if(cur>=0)kvListeningRemember(cur);
+ }
+ if(!kvListeningPanel.hidden)kvDrawListening();
+}
+function kvListeningRemember(index){
+ if(!kvListeningAccount||index<0||index>=shelf.length)return;
+ const id=shelf[index].id;
+ kvListeningHistory=[id,...kvListeningHistory.filter(v=>v!==id)].slice(0,5);
+ try{localStorage.setItem(kvListeningKey(kvListeningAccount),JSON.stringify(kvListeningHistory))}catch(_){}
+ if(!kvListeningPanel.hidden)kvDrawListening();
+}
+function kvDrawListening(){
+ const list=$('#kv-listening-list');list.replaceChildren();
+ if(!kvListeningAccount){
+  const msg=document.createElement('p');msg.className='kv-discovery-empty';msg.textContent='Đăng nhập để xem sách đang nghe.';list.append(msg);return;
+ }
+ const recent=kvListeningHistory.map(id=>shelf.findIndex(b=>b.id===id)).filter(i=>i>=0);
+ if(!recent.length){
+  const msg=document.createElement('p');msg.className='kv-discovery-empty';msg.textContent='Chưa có sách đang nghe. Hãy chọn một cuốn từ kệ nhé.';list.append(msg);return;
+ }
+ for(const i of recent){
+  const book=shelf[i],isCurrent=cur===i;
+  const btn=document.createElement('button');btn.className='kv-result';btn.type='button';btn.setAttribute('role','listitem');
+  if(isCurrent)btn.setAttribute('aria-current','true');
+  const image=document.createElement('img');image.src=book.img;image.alt='';image.loading='lazy';
+  const text=document.createElement('span'),title=document.createElement('b'),author=document.createElement('small');
+  title.textContent=book.t;
+  author.textContent=book.a+(isCurrent&&chapterKeys.length?' · '+chapterLabel(chapterKeys[chapterIndex]):'');
+  text.append(title,author);
+  const status=document.createElement('em');
+  status.textContent=isCurrent?(playing?'Đang phát':(readerPending?'Đang tải':'Đang mở')):'Mở lại';
+  btn.append(image,text,status);
+  btn.addEventListener('click',()=>{
+   kvCloseDiscovery();
+   if(cur===i){
+    const player=$('#plr');player.classList.remove('kv-listening-flash');
+    void player.offsetWidth;player.classList.add('kv-listening-flash');
+    setTimeout(()=>player.classList.remove('kv-listening-flash'),1250);
+   }else if(!busy){pull(i)}
+  });
+  list.appendChild(btn);
+ }
+}
+function kvOpenListening(){
+ if(!kvAudioAuth){showAccountLogin();return}
+ const opening=kvListeningPanel.hidden;
+ kvCloseDiscovery();if(!opening)return;
+ kvDrawListening();kvListeningPanel.hidden=false;
+ kvListeningToggle.setAttribute('aria-expanded','true');
+}
+const kvQuery=$('#kv-book-query'),kvResults=$('#kv-book-results');
+const kvRollEligible=shelf.map((a,i)=>a.has?i:-1).filter(i=>i>=0);
+let kvRollSequence=0,kvRolledIndex=-1,kvLastRolledIndex=-1,kvFirstMatch=-1;
+function kvDiscoveryOpen(){return !kvSearchPanel.hidden||!kvRollPanel.hidden||!kvListeningPanel.hidden}
+function kvCloseDiscovery(){
+ kvRollSequence++;
+ kvSearchPanel.hidden=true;kvRollPanel.hidden=true;kvListeningPanel.hidden=true;
+ kvSearchToggle.setAttribute('aria-expanded','false');kvRollToggle.setAttribute('aria-expanded','false');kvListeningToggle.setAttribute('aria-expanded','false');
+ $('#kv-roll-main').classList.remove('is-rolling');
+}
+function kvNormalize(str){return String(str??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().trim()}
+function kvOpenIndex(i){
+ if(i<0||i>=N||busy)return;
+ kvCloseDiscovery();
+ pull(i); // Uses exactly the original cover pull animation and authorization guards.
+}
+function kvDrawSearchResults(){
+ const q=kvNormalize(kvQuery.value),indices=[];
+ if(q){
+  const hits=shelf.map((book,i)=>({i,score:kvNormalize(book.t).startsWith(q)?0:kvNormalize(book.t).includes(q)?1:kvNormalize(book.a).startsWith(q)?2:kvNormalize(book.a).includes(q)?3:99})).filter(v=>v.score<99);
+  hits.sort((a,b)=>a.score-b.score||a.i-b.i);
+  indices.push(...hits.slice(0,9).map(v=>v.i));
+ }else indices.push(...daily.slice(0,6));
+ kvFirstMatch=indices.length?indices[0]:-1;
+ kvResults.replaceChildren();
+ if(!indices.length){
+  const msg=document.createElement('p');msg.className='kv-discovery-empty';msg.textContent='Không tìm thấy sách phù hợp. Thử tên hoặc tác giả khác nhé.';
+  kvResults.appendChild(msg);return;
+ }
+ const frag=document.createDocumentFragment();
+ for(const i of indices){
+  const b=shelf[i],btn=document.createElement('button');btn.type='button';btn.className='kv-result';btn.setAttribute('role','option');
+  btn.setAttribute('aria-label',b.t+' - '+b.a);
+  const cover=document.createElement('img');cover.src=b.img;cover.alt='';cover.loading='lazy';
+  const text=document.createElement('span'),title=document.createElement('b'),author=document.createElement('small');
+  title.textContent=b.t;author.textContent=b.a+(b.y?' · '+b.y:'');text.append(title,author);
+  const availability=document.createElement('em');availability.textContent=b.has?'Rút sách':'Chưa có voice';
+  btn.append(cover,text,availability);btn.addEventListener('click',()=>kvOpenIndex(i));frag.appendChild(btn);
+ }
+ kvResults.appendChild(frag);
+}
+function kvOpenSearch(){
+ const opening=kvSearchPanel.hidden;
+ kvCloseDiscovery();if(!opening)return;
+ kvSearchPanel.hidden=false;kvSearchToggle.setAttribute('aria-expanded','true');
+ kvDrawSearchResults();kvQuery.focus();
+}
+function kvRandomIndex(){
+ if(!kvRollEligible.length)return -1;
+ let i=kvRollEligible[Math.floor(Math.random()*kvRollEligible.length)];
+ if(kvRollEligible.length>1){let tries=0;while((i===kvLastRolledIndex||i===cur)&&tries++<12)i=kvRollEligible[Math.floor(Math.random()*kvRollEligible.length)];}
+ return i;
+}
+function kvShowRolledBook(i){
+ const b=shelf[i];if(!b)return;
+ $('#kv-roll-cover').src=b.img;
+ $('#kv-roll-cover').alt='Bìa '+b.t;
+ $('#kv-roll-title').textContent=b.t;
+ $('#kv-roll-author').textContent=b.a+(b.y?' · '+b.y:'');
+}
+function kvStartRoll(){
+ if(!kvRollEligible.length){$('#kv-roll-status').textContent='Chưa có sách nghe được để roll.';return;}
+ const serial=++kvRollSequence;
+ const finalIndex=kvRandomIndex();
+ kvRolledIndex=-1;
+ $('#kv-roll-select').disabled=true;$('#kv-roll-again').disabled=true;
+ $('#kv-roll-main').classList.add('is-rolling');
+ $('#kv-roll-status').textContent='Đang lựa một cuốn sách cho bạn...';
+ let frame=0;
+ function tick(){
+  if(serial!==kvRollSequence||kvRollPanel.hidden)return;
+  if(frame>=14){
+   kvShowRolledBook(finalIndex);kvRolledIndex=finalIndex;kvLastRolledIndex=finalIndex;
+   $('#kv-roll-main').classList.remove('is-rolling');
+   $('#kv-roll-status').textContent='Đã chọn ngẫu nhiên từ '+kvRollEligible.length+' sách có nội dung nghe.';
+   $('#kv-roll-select').disabled=false;$('#kv-roll-again').disabled=false;return;
+  }
+  const k=kvRollEligible[Math.floor(Math.random()*kvRollEligible.length)];
+  kvShowRolledBook(k);frame++;
+  setTimeout(tick,37+frame*6);
+ }
+ tick();
+}
+function kvOpenRoll(){
+ if(!kvRollPanel.hidden){kvCloseDiscovery();return}
+ kvCloseDiscovery();kvRollPanel.hidden=false;kvRollToggle.setAttribute('aria-expanded','true');
+ kvStartRoll();
+}
+kvSearchToggle.addEventListener('click',kvOpenSearch);
+kvRollToggle.addEventListener('click',kvOpenRoll);
+kvListeningToggle.addEventListener('click',kvOpenListening);
+$('#kv-search-close').addEventListener('click',kvCloseDiscovery);
+$('#kv-roll-close').addEventListener('click',kvCloseDiscovery);
+$('#kv-listening-close').addEventListener('click',kvCloseDiscovery);
+$('#kv-roll-again').addEventListener('click',kvStartRoll);
+$('#kv-roll-select').addEventListener('click',()=>kvOpenIndex(kvRolledIndex));
+kvQuery.addEventListener('input',kvDrawSearchResults);
+kvQuery.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();kvOpenIndex(kvFirstMatch)}else if(e.key==='Escape'){e.preventDefault();kvCloseDiscovery();kvSearchToggle.focus()}});
+document.addEventListener('pointerdown',e=>{if(kvDiscoveryOpen()&&!e.target.closest('#kv-discovery'))kvCloseDiscovery()});
+
+refreshDaily();
+layout();
+
+const chosenBookId=new URLSearchParams(location.search).get('book');
+if(chosenBookId&&/^\d+$/.test(chosenBookId)){
+ const indexForBook=shelf.findIndex(a=>String(a.id)===chosenBookId);
+ if(indexForBook>=0){
+  setTimeout(()=>{if(cur<0&&!busy)pull(indexForBook)},250);
+ }
+}
+
+// ========== Net108Khai account profile: names and avatars kept server-side ==========
+const kvProfileDialog=$('#kv-profile-dialog'),kvProfileForm=$('#kv-profile-form');
+const kvProfileNameField=$('#kv-profile-name'),kvProfileAvatarButton=$('#av');
+const kvProfileNameButton=$('#kv-account-name'),kvProfilePreview=$('#kv-profile-preview');
+const kvProfileFile=$('#kv-profile-file'),kvProfileMessage=$('#kv-profile-message');
+let kvProfileEpoch=0;
+let kvProfileData={displayName:'',avatar:''},kvProfilePendingAvatar=undefined;
+let kvProfileDefaultName='';
+function kvProfileSetAvatar(el,data){
+ const value=typeof data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data)?data:'';
+ el.style.backgroundImage=value?'url("'+value+'")':'';
+ if(el===kvProfilePreview)el.classList.toggle('has-img',!!value);
+}
+function kvProfileSyncForAccount(authorized){
+ kvProfileDefaultName=authorized?kvProfileNameButton.textContent:'';
+ kvProfileData={displayName:'',avatar:''};
+ kvProfileSetAvatar(kvProfileAvatarButton,'');
+ if(!authorized){if(kvProfileDialog.open)kvProfileDialog.close();return;}
+ try{
+  const key='kv-local-profile:'+encodeURIComponent(kvProfileDefaultName.toLowerCase());
+  const saved=JSON.parse(localStorage.getItem(key)||'null');
+  if(saved){
+   kvProfileData={displayName:String(saved.displayName||''),avatar:String(saved.avatar||'')};
+   if(kvProfileData.displayName)kvProfileNameButton.textContent=kvProfileData.displayName;
+   kvProfileSetAvatar(kvProfileAvatarButton,kvProfileData.avatar);
+  }
+ }catch(_){}
+}
+function kvProfileOpen(){
+ if(!kvAudioAuth){showAccountLogin();return;}
+ kvProfilePendingAvatar=undefined;
+ kvProfileNameField.value=kvProfileData.displayName||kvProfileNameButton.textContent||kvProfileDefaultName;
+ kvProfileFile.value='';kvProfileMessage.textContent='';kvProfileMessage.classList.remove('ok');
+ kvProfileSetAvatar(kvProfilePreview,kvProfileData.avatar);
+ if(!kvProfileDialog.open){try{kvProfileDialog.showModal()}catch(_){kvProfileDialog.setAttribute('open','')}}
+ kvProfileNameField.focus();
+}
+kvProfileAvatarButton.addEventListener('click',kvProfileOpen);
+kvProfileNameButton.addEventListener('click',kvProfileOpen);
+$('#kv-profile-close').addEventListener('click',()=>kvProfileDialog.close());
+$('#kv-profile-cancel').addEventListener('click',()=>kvProfileDialog.close());
+$('#kv-profile-choose').addEventListener('click',()=>kvProfileFile.click());
+$('#kv-profile-remove').addEventListener('click',()=>{kvProfilePendingAvatar=null;kvProfileSetAvatar(kvProfilePreview,'')});
+kvProfileFile.addEventListener('change',async()=>{
+ const file=kvProfileFile.files&&kvProfileFile.files[0];if(!file)return;
+ kvProfileMessage.classList.remove('ok');kvProfileMessage.textContent='';
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024){kvProfileMessage.textContent='Chọn ảnh JPG, PNG hoặc WebP dưới 8 MB.';return;}
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=objectUrl;await img.decode();
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Không tạo được ảnh');
+  const edge=Math.min(img.naturalWidth,img.naturalHeight);
+  ctx.drawImage(img,(img.naturalWidth-edge)/2,(img.naturalHeight-edge)/2,edge,edge,0,0,256,256);
+  const compressed=canvas.toDataURL('image/jpeg',.82);
+  if(compressed.length>300000)throw Error('Ảnh quá lớn sau khi nén');
+  kvProfilePendingAvatar=compressed;
+  kvProfileSetAvatar(kvProfilePreview,compressed);
+ }catch(_){kvProfileMessage.textContent='Không xử lý được ảnh. Hãy thử ảnh JPG/PNG khác.';}
+ finally{URL.revokeObjectURL(objectUrl)}
+});
+kvProfileForm.addEventListener('submit',async(event)=>{
+ event.preventDefault();if(!kvAudioAuth){kvProfileDialog.close();showAccountLogin();return;}
+ const name=kvProfileNameField.value.trim();
+ if(Array.from(name).length<2||Array.from(name).length>40){kvProfileMessage.textContent='Tên hiển thị cần 2–40 ký tự.';return;}
+ const save=$('#kv-profile-save');save.disabled=true;
+ kvProfileMessage.classList.remove('ok');kvProfileMessage.textContent='Đang lưu hồ sơ...';
+ try{
+  const nextAvatar=kvProfilePendingAvatar!==undefined?kvProfilePendingAvatar:kvProfileData.avatar;
+  const payload={displayName:name,avatar:nextAvatar||''};
+  const key='kv-local-profile:'+encodeURIComponent((kvProfileDefaultName||name).toLowerCase());
+  localStorage.setItem(key,JSON.stringify(payload));
+  kvProfileData=payload;
+  kvProfileNameButton.textContent=kvProfileData.displayName;
+  kvProfileSetAvatar(kvProfileAvatarButton,kvProfileData.avatar);
+  kvProfileDialog.close();
+ }catch(e){kvProfileMessage.textContent=String(e.message||'Có lỗi khi lưu hồ sơ.');}
+ finally{save.disabled=false;}
+});
+// ================================================================================
+
+// Net108Khai live weather: browser permission + Open-Meteo current observations.
+// No GPS coordinates are persisted; only manually entered city names may be remembered.
+(function kvLiveWeather(){
+ const holder=document.getElementById('kv-weather-holder');
+ if(!holder)return;
+ const trigger=document.getElementById('kv-weather-trigger');
+ const panel=document.getElementById('kv-weather-panel');
+ const temp=document.getElementById('kv-weather-temp');
+ const desc=document.getElementById('kv-weather-desc');
+ const city=document.getElementById('kv-weather-city');
+ const status=document.getElementById('kv-weather-status');
+ const icon=document.getElementById('kv-weather-icon');
+ const locateButton=document.getElementById('kv-weather-locate');
+ const cityInput=document.getElementById('kv-weather-city-input');
+ const form=document.getElementById('kv-weather-search');
+ let position=null,lastUpdate=0,serial=0;
+ const cacheKey='kv_testxyz_weather_manual_city_v1';
+ const icons={
+  sun:'<circle cx="15" cy="12" r="4"/><path d="M15 1v3M15 20v3M4 12h3M23 12h3M7 4l2 2M21 18l2 2M23 4l-2 2M9 18l-2 2"/>',
+  moon:'<path d="M21 19A10 10 0 0 1 11 3a9 9 0 1 0 10 16z"/>',
+  partly:'<circle cx="21" cy="7" r="3.2"/><path d="M21 .8v1.4M26.8 7h-1.4M25 2.9l-1 1M17 2.9l1 1M5 20h12a3.6 3.6 0 0 0 .4-7.2A5 5 0 0 0 8 13.5 3.3 3.3 0 0 0 5 20z"/>',
+  cloud:'<path d="M5 19h17a4 4 0 0 0 0-8 7 7 0 0 0-13-1 4.5 4.5 0 0 0-4 9z"/>',
+  rain:'<path d="M5 14h17a4 4 0 0 0 0-8 7 7 0 0 0-13-1 4.5 4.5 0 0 0-4 9zM9 17l-2 4M16 17l-2 4M23 17l-2 4"/>',
+  snow:'<path d="M5 14h17a4 4 0 0 0 0-8 7 7 0 0 0-13-1 4.5 4.5 0 0 0-4 9zM8 20h4M10 18v4M18 20h4M20 18v4"/>',
+  storm:'<path d="M5 14h17a4 4 0 0 0 0-8 7 7 0 0 0-13-1 4.5 4.5 0 0 0-4 9zM14 16l-3 5h4l-2 3"/>'
+ };
+ function renderWeather(code,isDay){
+  const n=Number(code);
+  let label='Thời tiết hiện tại',type='partly';
+  if(n===0){label='Trời quang';type=isDay?'sun':'moon'}
+  else if(n===1){label='Ít mây';type='partly'}
+  else if(n===2){label='Mây rải rác';type='partly'}
+  else if(n===3){label='Nhiều mây';type='cloud'}
+  else if(n===45||n===48){label='Sương mù';type='cloud'}
+  else if(n>=51&&n<=57){label='Mưa phùn';type='rain'}
+  else if(n>=61&&n<=67){label=n>=65?'Mưa to':'Trời mưa';type='rain'}
+  else if((n>=71&&n<=77)||(n>=85&&n<=86)){label='Có tuyết';type='snow'}
+  else if(n>=80&&n<=82){label='Mưa rào';type='rain'}
+  else if(n>=95){label='Mưa giông';type='storm'}
+  icon.innerHTML=icons[type];
+  return label;
+ }
+ function message(v){status.textContent=v;}
+ async function loadWeather(where){
+  const my=++serial;
+  position=where;
+  message('Đang lấy thời tiết mới nhất...');
+  desc.textContent='Đang cập nhật...';
+  city.textContent=where.label;
+  try{
+   const p=new URLSearchParams({latitude:String(where.lat),longitude:String(where.lon),current:'temperature_2m,weather_code,is_day',timezone:'auto'});
+   const resp=await fetch('https://api.open-meteo.com/v1/forecast?'+p,{signal:AbortSignal.timeout(12000),cache:'no-store'});
+   if(!resp.ok)throw new Error('HTTP '+resp.status);
+   const data=await resp.json();
+   if(my!==serial)return;
+   const c=data&&data.current;
+   if(!c||!Number.isFinite(Number(c.temperature_2m))||!Number.isFinite(Number(c.weather_code)))throw new Error('Thiếu dữ liệu thời tiết');
+   temp.textContent=Math.round(c.temperature_2m)+'°C';
+   desc.textContent=renderWeather(c.weather_code,Number(c.is_day)===1);
+   lastUpdate=Date.now();
+   trigger.title=where.label+' · '+desc.textContent+' · '+temp.textContent+' (Open-Meteo)';
+   const hour=new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+   message('Cập nhật lúc '+hour+' · Nguồn: Open-Meteo.');
+  }catch(err){
+   if(my!==serial)return;
+   temp.textContent='--°C';
+   desc.textContent='Chưa có thời tiết';
+   message('Không tải được thời tiết. Kiểm tra mạng và thử lại.');
+   console.warn('[Net108Khai weather]',err);
+  }
+ }
+ function locate(silent){
+  if(!navigator.geolocation){message('Trình duyệt không hỗ trợ định vị. Hãy nhập thành phố.');return;}
+  locateButton.disabled=true;
+  message('Đang xác định vị trí, vui lòng cấp quyền trên trình duyệt...');
+  navigator.geolocation.getCurrentPosition(
+   pos=>{
+    locateButton.disabled=false;
+    try{localStorage.removeItem(cacheKey)}catch(_){}
+    loadWeather({lat:Number(pos.coords.latitude.toFixed(3)),lon:Number(pos.coords.longitude.toFixed(3)),label:'Vị trí của bạn',kind:'gps'});
+   },
+   err=>{
+    locateButton.disabled=false;
+    message(err.code===1?'Chưa được cấp quyền vị trí. Bạn có thể nhập tên thành phố.':err.code===3?'Định vị quá lâu. Hãy thử lại hoặc nhập tên thành phố.':'Không lấy được vị trí. Hãy nhập thành phố.');
+    if(!silent)cityInput.focus();
+   },
+   {enableHighAccuracy:false,timeout:12000,maximumAge:10*60*1000}
+  );
+ }
+ async function searchCity(q){
+  const text=String(q||'').trim();
+  if(text.length<2){message('Hãy nhập tên thành phố.');return;}
+  message('Đang tìm '+text+'...');
+  try{
+   const uri='https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:text,count:'1',language:'vi',format:'json'});
+   const response=await fetch(uri,{signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   const found=data.results&&data.results[0];
+   if(!found){message('Không tìm thấy thành phố. Hãy thử tên khác.');return;}
+   try{localStorage.setItem(cacheKey,text)}catch(_){}
+   loadWeather({lat:Number(found.latitude),lon:Number(found.longitude),label:[found.name,found.admin1].filter(Boolean).join(', '),kind:'city',query:text});
+  }catch(error){message('Không tìm được thành phố. Kiểm tra kết nối mạng và thử lại.');console.warn('[Net108Khai weather search]',error)}
+ }
+ function openPanel(open){panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));}
+ trigger.addEventListener('click',()=>openPanel(panel.hidden));
+ document.getElementById('kv-weather-close').addEventListener('click',()=>openPanel(false));
+ locateButton.addEventListener('click',()=>locate(false));
+ form.addEventListener('submit',event=>{event.preventDefault();searchCity(cityInput.value)});
+ document.addEventListener('pointerdown',event=>{if(!holder.contains(event.target))openPanel(false)});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)openPanel(false)});
+ setInterval(()=>{if(position)loadWeather(position)},15*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&position&&Date.now()-lastUpdate>15*60*1000)loadWeather(position)});
+ let saved='';try{saved=localStorage.getItem(cacheKey)||''}catch(_){}
+ if(saved){cityInput.value=saved;searchCity(saved)}
+ else if(navigator.permissions&&navigator.geolocation){
+  // Reuse an earlier permission, but never show a fresh permission prompt on page load.
+  navigator.permissions.query({name:'geolocation'}).then(p=>{
+   if(p.state==='granted'&&!position)locate(true);
+  }).catch(()=>{});
+ }
+})();
+
+</script><button type="button" onclick="window.location.href='/sach3d/index.html'" style="position:fixed;left:16px;bottom:16px;z-index:9999;padding:8px 16px;border-radius:999px;border:1px solid rgba(10,92,54,0.3);background:rgba(255,255,255,0.92);color:#0A5C36;font:700 12px/1 sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.12)">← Quay lại Kệ 3D</button></body></html>

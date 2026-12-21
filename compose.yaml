@@ -54,6 +54,7 @@ services:
       Ai__Endpoint: ${AI_ENDPOINT:-}
       Ai__Model: ${AI_MODEL:-}
       Ai__ApiKey: ${AI_API_KEY:-}
+      Shipping__FlatParcelFeeVnd: ${SHIPPING_FLAT_PARCEL_FEE_VND:-0}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -61,7 +62,9 @@ services:
         condition: service_started
     volumes:
       - protection_keys:/app/keys
+      - product_assets:/app/App_Data/product-assets
 
 volumes:
+  product_assets:
   sqlserver_data:
   protection_keys:

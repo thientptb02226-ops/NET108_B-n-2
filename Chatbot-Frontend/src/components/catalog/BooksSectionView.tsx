@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import {
   Search,
   Bell,
-  ChevronDown,
   BookOpen,
   Bookmark,
   MoreHorizontal,
@@ -472,7 +471,7 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                   </button>
                 </div>
 
-                {/* Right Bell + User Profile Pill */}
+                {/* Right Bell */}
                 <div className="books-user-dock hidden md:flex items-center gap-3">
                   <button
                     type="button"
@@ -483,16 +482,6 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                     <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-emerald-400" />
                   </button>
 
-                  <div className="books-user-pill flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-3.5 py-1">
-                    <div className="w-7 h-7 rounded-full bg-indigo-400/80 grid place-items-center text-xs font-bold text-white">
-                      N
-                    </div>
-                    <div className="text-left leading-tight">
-                      <p className="books-user-name text-xs font-semibold text-white">Net108 Reader</p>
-                      <p className="books-user-handle text-[10px] text-white/60">@net108khai</p>
-                    </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-white/60 ml-1" />
-                  </div>
                 </div>
               </div>
 

@@ -78,6 +78,7 @@ foreach (var provider in new[] { "Google", "Facebook" })
         options.ClientSecret = clientSecret;
         options.SignInScheme = "ExternalCookie";
         options.CallbackPath = "/signin-google";
+        GoogleEmailTrust.Configure(options);
     });
     else authentication.AddFacebook("Facebook", options =>
     {
@@ -252,6 +253,7 @@ identityRoutes.MapIdentityApi<CommerceUser>();
 app.MapAccountEndpoints();
 app.MapAddressEndpoints();
 app.MapCommerceEndpoints();
+app.MapProductAssetEndpoints();
 app.MapCheckoutQuoteEndpoints();
 app.MapCheckoutBatchEndpoints();
 app.MapReadingSampleEndpoints();
@@ -259,6 +261,7 @@ app.MapShipmentEndpoints();
 app.MapNotificationEndpoints();
 app.MapReturnEndpoints();
 app.MapKnowledgeEndpoints();
+app.MapAdvertisementEndpoints();
 app.MapAdminStaffEndpoints();
 app.MapAdminOverviewEndpoints();
 app.MapWarehouseEndpoints();

@@ -63,3 +63,28 @@ test('F08.2: Critical storefront & admin views exist and compile cleanly', () =>
     assert.ok(fs.existsSync(path.join(SRC_DIR, rel)), `Missing required view: ${rel}`);
   }
 });
+
+test('F05.2 / F05.3 / F06.3 / F07.2: API client wires shipments, returns, assistant actions, and admin knowledge', () => {
+  const apiSource = fs.readFileSync(path.join(SRC_DIR, 'api.ts'), 'utf8');
+  for (const symbol of [
+    'getOrderShipments',
+    'getOrderReturns',
+    'requestOrderReturn',
+    'getAdminReturns',
+    'decideAdminReturn',
+    'getAdminKnowledge',
+    'approveAdminKnowledge',
+    'withdrawAdminKnowledge',
+    'getAdminKnowledgeRevisions',
+    'confirmAgentAction',
+    'rejectAgentAction',
+    'previewAssistantCartAction',
+    'confirmAssistantCartAction',
+    'undoAssistantCartAction',
+  ]) {
+    assert.ok(apiSource.includes(symbol), `Expected api.ts to contain ${symbol}`);
+  }
+  assert.ok(apiSource.includes('/orders/${encodeURIComponent(orderId)}/returns'), 'Return endpoint should use plural /returns');
+  assert.ok(apiSource.includes('/assistant/actions/${encodeURIComponent(actionId)}/confirm'), 'Assistant action confirm should match backend route');
+  assert.ok(fs.existsSync(path.join(SRC_DIR, 'components/admin/AdminKnowledgeView.tsx')), 'AdminKnowledgeView.tsx must exist');
+});

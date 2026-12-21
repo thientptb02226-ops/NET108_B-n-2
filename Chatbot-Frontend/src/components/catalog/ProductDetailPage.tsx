@@ -24,6 +24,7 @@ import { Camera3DExperience } from './Camera3DExperience';
 import { FashionTryOnModal } from './FashionTryOnModal';
 import { getWishlist, toggleWishlist } from '../../wishlist';
 import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
+import { getProductModelGallery } from '../../data/productModelGallery';
 
 const RECENT_FASHION_KEY = 'net108_recent_fashion_v1';
 
@@ -148,6 +149,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       ];
 
   const [selectedVariant, setSelectedVariant] = useState<Variant>(variants[0]);
+  const modelGallery = getProductModelGallery(product);
+  const [selectedModelId, setSelectedModelId] = useState('blue');
+  const selectedModel = modelGallery.find(model => model.id === selectedModelId) ?? modelGallery[0];
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [viewMode, setViewMode] = useState<'3d' | 'image'>(product.category === 'fashion' && !product.model3dUrl ? 'image' : '3d');
   const [recentFashionIds, setRecentFashionIds] = useState<string[]>(() =>
@@ -156,6 +161,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   useEffect(() => {
     setSelectedVariant(variants[0]);
+    setSelectedModelId('blue');
+    setSelectedImage(null);
     setQty(1);
     setViewMode(product.category === 'fashion' && !product.model3dUrl ? 'image' : '3d');
     if (product.category === 'fashion') {
@@ -201,6 +208,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       : 0;
 
   const resolved3dModelUrl =
+    selectedModel?.src ||
     product.model3dUrl ||
     (product.category === 'fashion'
       ? '/assets/models/demo-shirt.glb'
@@ -329,7 +337,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </div>
               ) : (
                 <img
-                  src={product.imageUrl || '/assets/catalog_mockups/cat_nha_gia_kim.jpg'}
+                  src={selectedImage || selectedModel?.image || product.imageUrl || '/assets/catalog_mockups/cat_nha_gia_kim.jpg'}
                   alt={product.name}
                   className="w-full h-full object-cover"
                 />
@@ -350,11 +358,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <Rotate3D className="w-5 h-5" />
                 <span className="text-[10px] font-bold mt-0.5">3D View</span>
               </button>
-              {galleryImages.map((img, idx) => (
+              {modelGallery.map(model => (
+                <button key={model.id} type="button" title={`Xem mẫu ${model.name}`} aria-label={`Xem mẫu ${model.name}`}
+                  aria-pressed={selectedModel?.id === model.id}
+                  onClick={() => { setSelectedModelId(model.id); setViewMode('3d'); setSelectedImage(null); }}
+                  className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[#f8f4eb] text-[#233b2b] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${selectedModel?.id === model.id ? 'border-[#0A5C36]' : 'border-transparent hover:border-emerald-500'}`}>
+                  <img src={model.image} alt="" className="h-14 w-full object-contain" />
+                  <span className="block text-[10px] font-semibold">{model.name}</span>
+                </button>
+              ))}
+              {modelGallery.length === 0 && galleryImages.map((img, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => setViewMode('image')}
+                  onClick={() => { setSelectedImage(img); setViewMode('image'); }}
                   className="w-16 h-16 rounded-xl border border-white/15 overflow-hidden shrink-0 hover:border-[#0A5C36] cursor-pointer"
                 >
                   <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
@@ -381,6 +398,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </button>
               )}
             </div>
+
+            {modelGallery.length > 0 && <p className="mt-2 text-xs text-[#52665a]">Chọn mẫu bên trên để xem 3D. Phiên bản mua hàng được chọn ở phần Phân loại sản phẩm.</p>}
 
             {/* Quick Garment Swapper for Fashion Products (Recently Clicked Items) */}
             {product.category === 'fashion' && recentFashionProducts.length > 1 && (

@@ -133,6 +133,7 @@ public sealed class Product
     public string? WarehouseName { get; set; }
     public bool IsDemo { get; set; }
     public bool IsPublished { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<ProductVariant> Variants { get; set; } = [];
 }

@@ -5,7 +5,11 @@ interface Props {
   name: string;
 }
 
-export function ProductModelViewer({ src, name }: Props) {
+export function ProductModelViewer(props: Props) {
+  return <Model key={props.src} {...props} />;
+}
+
+function Model({ src, name }: Props) {
   const element = useRef<HTMLElement | null>(null);
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);

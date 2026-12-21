@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Net108Khai — kiểm tra model sản phẩm</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f1e7;color:#20382d;font:15px/1.5 system-ui}header,main{max-width:1240px;margin:auto;padding:24px}h1{font-size:26px;margin:0}p{max-width:80ch}input,select,button{min-height:44px;border:1px solid #a9b8ac;border-radius:8px;padding:8px 12px;background:white;color:inherit;font:inherit}input{width:min(100%,420px)}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#e1ecdf;border-color:#245e40}:focus-visible{outline:2px solid #245e40;outline-offset:3px}.controls{display:flex;flex-wrap:wrap;gap:12px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px;margin-top:24px}article{border-bottom:1px solid #cbd3c7;padding-bottom:16px}article img{width:100%;aspect-ratio:1;object-fit:contain}article h2{font-size:15px;min-height:45px}small{display:block;overflow-wrap:anywhere;color:#536454}article button{width:100%;margin-top:12px}dialog{width:min(900px,96vw);max-height:94vh;border:1px solid #a9b8ac;border-radius:14px;background:#f7f1e7;color:inherit;padding:20px}dialog::backdrop{background:#13291db3}.top{display:flex;justify-content:space-between;gap:12px}model-viewer{width:100%;height:50vh;min-height:280px;background:#ece7da}#samples{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}#samples button{max-width:220px}#status{min-height:24px}
+</style>
+<header><h1>Model sản phẩm Net108Khai</h1><p>Bộ model minh họa theo danh mục ngày 04/12/2026. Đây là trang kiểm tra tài nguyên, chưa phải giao diện cửa hàng đã tích hợp. Xem 3D cần Internet để tải model-viewer; ảnh thu nhỏ và các file GLB đều nằm trong gói.</p><div class="controls"><input id="search" aria-label="Tìm tên, ID hoặc SKU" placeholder="Tìm tên, ID hoặc SKU"><select id="category" aria-label="Danh mục"><option value="">Tất cả danh mục</option></select></div><p id="count" role="status">Đang đọc manifest…</p></header>
+<main><div id="grid"></div></main>
+<dialog id="detail"><div class="top"><h2 id="title"></h2><button id="close">Đóng</button></div><model-viewer camera-controls auto-rotate shadow-intensity="1" id="viewer"></model-viewer><p id="status" role="status"></p><div id="samples"></div><a id="download" download>Tải file GLB đang chọn</a><p>Màu và hình khối mang tính minh họa; không dùng model để kết luận kích thước, chất liệu hoặc thử đồ thực tế.</p></dialog>
+<script type="module">
+const $=id=>document.getElementById(id);
+const local=url=>url.replace('/assets/store-models/','./');
+let catalog;
+function show(product){
+  $('title').textContent=product.name;$('samples').replaceChildren();
+  function select(sample){
+    $('status').textContent='Đang tải 3D…';$('viewer').src=local(sample.src);$('viewer').alt=product.name+' — '+sample.name;
+    $('download').href=local(sample.src);$('download').textContent='Tải GLB: '+sample.name;
+    for(const button of $('samples').children)button.setAttribute('aria-pressed',String(button.dataset.id===sample.id));
+  }
+  for(const sample of product.samples){const b=document.createElement('button');b.textContent=sample.name+(sample.variantId===null?' · mẫu xem':'');b.dataset.id=sample.id;b.onclick=()=>select(sample);$('samples').append(b)}
+  select(product.samples[0]);$('detail').showModal();
+}
+function render(){
+ const q=$('search').value.toLocaleLowerCase('vi');const cat=$('category').value;
+ const products=catalog.products.filter(p=>(!cat||p.category===cat)&&[p.name,p.productId,...p.skus].join(' ').toLocaleLowerCase('vi').includes(q));
+ $('count').textContent=`${products.length} / ${catalog.products.length} sản phẩm`;$('grid').replaceChildren();
+ for(const product of products){const a=document.createElement('article'),img=document.createElement('img'),h=document.createElement('h2'),id=document.createElement('small'),b=document.createElement('button');img.src=local(product.samples[0].image);img.alt=product.name;img.loading='lazy';h.textContent=product.name;id.textContent=product.productId;b.textContent=`Xem 3D · ${product.samples.length} mẫu`;b.onclick=()=>show(product);a.append(img,h,id,b);$('grid').append(a)}
+}
+$('close').onclick=()=>$('detail').close();$('viewer').addEventListener('load',()=>$('status').textContent='Kéo để xoay; cuộn để thu phóng.');$('viewer').addEventListener('error',()=>$('status').textContent='Không tải được model. Kiểm tra đường dẫn GLB và kết nối tải model-viewer.');
+try{const r=await fetch('./manifest.json');if(!r.ok)throw Error(r.status);catalog=await r.json();for(const c of [...new Set(catalog.products.map(p=>p.category))]){const o=document.createElement('option');o.value=c;o.textContent=c;$('category').append(o)}$('search').oninput=render;$('category').onchange=render;render()}catch(error){$('count').textContent='Không đọc được manifest. Mở bằng HTTP: python -m http.server 8090 --bind 127.0.0.1 --directory assets/commerce-models'}
+</script>
+</html>

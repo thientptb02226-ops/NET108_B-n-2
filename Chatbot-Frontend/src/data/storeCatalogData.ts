@@ -431,6 +431,7 @@ export const STORE_CATALOG_PRODUCTS: Product[] = [
   // ==========================================
   {
     id: 'stat-01',
+    model3dUrl: '/assets/models/stationery-notebook.glb',
     name: 'Sổ Tay Chấm Dot Grid A5 Định Lượng 120gsm Chống Thấm',
     description: 'Sổ tay bìa cứng khâu chỉ mở phẳng 180 độ, giấy kem dịu mắt chuyên dùng cho ghi chép và Bullet Journal.',
     currency: 'VND',
@@ -447,6 +448,7 @@ export const STORE_CATALOG_PRODUCTS: Product[] = [
   },
   {
     id: 'stat-02',
+    model3dUrl: '/assets/models/stationery-gel-pens.glb',
     name: 'Bộ 5 Bút Gel Mực Đen Êm Tay Ngòi 0.5mm Nhanh Khô',
     description: 'Bút bi nước mực gel ra đều, đệm tay cao su mềm chống mỏi khi ghi chép bài giảng dài.',
     currency: 'VND',
@@ -463,6 +465,7 @@ export const STORE_CATALOG_PRODUCTS: Product[] = [
   },
   {
     id: 'stat-03',
+    model3dUrl: '/assets/models/stationery-planner.glb',
     name: 'Sổ Lập Kế Hoạch Daily Planner A5 Bìa Da Mềm',
     description: 'Sổ lên lịch học tập và làm việc theo tuần/tháng, tích hợp dây đánh dấu trang và túi đựng tài liệu.',
     currency: 'VND',
@@ -479,6 +482,7 @@ export const STORE_CATALOG_PRODUCTS: Product[] = [
   },
   {
     id: 'stat-04',
+    model3dUrl: '/assets/models/stationery-highlighters.glb',
     name: 'Bộ 6 Bút Highlight Dạ Quang Pastel Dịu Mắt',
     description: 'Bút đánh dấu dòng quan trọng trong sách với tông màu pastel nhẹ nhàng, không làm nhòe chữ in.',
     currency: 'VND',
@@ -495,6 +499,7 @@ export const STORE_CATALOG_PRODUCTS: Product[] = [
   },
   {
     id: 'stat-05',
+    model3dUrl: '/assets/models/stationery-folder.glb',
     name: 'Bìa Hồ Sơ Phân Ngăn A4 Đựng Tài Liệu & Đề Cương',
     description: 'Cặp tài liệu 12 ngăn có nhãn phân loại môn học, chống thấm nước và giữ giấy tờ phẳng phiu.',
     currency: 'VND',
@@ -511,6 +516,7 @@ export const STORE_CATALOG_PRODUCTS: Product[] = [
   },
   {
     id: 'stat-06',
+    model3dUrl: '/assets/models/stationery-sticky-notes.glb',
     name: 'Tập Giấy Ghi Chú Sticky Notes & Index Tab Đánh Dấu Trang',
     description: 'Bộ 400 tờ giấy note và thẻ đánh dấu trang trong suốt, bám dính tốt và bóc ra không để lại keo.',
     currency: 'VND',
