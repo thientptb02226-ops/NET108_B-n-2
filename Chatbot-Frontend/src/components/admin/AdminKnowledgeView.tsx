@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpenCheck, CheckCircle2, History, Loader2, RefreshCw, Search, ShieldAlert, XCircle } from "lucide-react";
+import { BookOpenCheck, Bot, CheckCircle2, History, Loader2, RefreshCw, Search, ShieldAlert, XCircle } from "lucide-react";
 import { api } from "../../api";
+import { AdminAiChatPanel } from "./AdminAiChatPanel";
 
 interface KnowledgeDoc {
     id: string;
@@ -30,6 +31,7 @@ const STATUS_META: Record<string, { label: string; cls: string }> = {
 };
 
 export function AdminKnowledgeView() {
+    const [activeSubTab, setActiveSubTab] = useState<"chat" | "knowledge">("chat");
     const [items, setItems] = useState<KnowledgeDoc[]>([]);
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(true);
@@ -92,6 +94,40 @@ export function AdminKnowledgeView() {
 
     return (
         <div className="space-y-4">
+            {/* Sub-tab switcher: AI Admin Chat vs Knowledge Base */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-800/80">
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab("chat")}
+                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer ${
+                            activeSubTab === "chat"
+                                ? "bg-[#0A5C36] text-white shadow-xs"
+                                : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                        }`}
+                    >
+                        <Bot className="h-4 w-4" />
+                        Chat AI Quản trị
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab("knowledge")}
+                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer ${
+                            activeSubTab === "knowledge"
+                                ? "bg-[#0A5C36] text-white shadow-xs"
+                                : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                        }`}
+                    >
+                        <BookOpenCheck className="h-4 w-4" />
+                        Nguồn tri thức AI ({items.length})
+                    </button>
+                </div>
+            </div>
+
+            {activeSubTab === "chat" ? (
+                <AdminAiChatPanel />
+            ) : (
+            <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -300,6 +336,8 @@ export function AdminKnowledgeView() {
                         </div>
                     </div>
                 </div>
+            )}
+            </div>
             )}
         </div>
     );
