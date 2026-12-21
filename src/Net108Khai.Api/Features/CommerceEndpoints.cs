@@ -49,16 +49,17 @@ public static class CommerceEndpoints
         privateApi.MapPost("/orders/{id:guid}/cancel", CancelOrder);
     }
 
-    private static async Task<IResult> GetProducts(string? q, string? category, Guid? sellerId, int? page, int? pageSize, CommerceDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetProducts(string? q, string? category, Guid? sellerId, int? page, int? pageSize, bool? buyableOnly, CommerceDbContext db, CancellationToken ct)
     {
         if (q?.Length > 100) return Error(400, "invalid_query", "Search text is too long.");
         if (category is not null && !ValidCategory(category)) return Error(400, "invalid_category", "Unknown product category.");
         if (page is < 1 or > 10000) return Error(400, "invalid_page", "Page must be between 1 and 10000.");
         var p = page ?? 1;
         var size = Math.Clamp(pageSize ?? 20, 1, 50);
-        var query = db.Products.AsNoTracking().Where(x => x.IsPublished && x.DeletedAt == null);
+        var query = CatalogVisibility.PublicProducts(db);
         if (category is not null) query = query.Where(x => x.Category == category);
         if (sellerId.HasValue) query = query.Where(x => x.SellerId == sellerId.Value);
+        if (buyableOnly == true) query = query.Where(x => x.Variants.Any(v => v.IsActive && v.Stock > 0));
         if (!string.IsNullOrWhiteSpace(q))
         {
             var term = q.Trim();
@@ -67,35 +68,42 @@ public static class CommerceEndpoints
                 x.Variants.Any(v => EF.Functions.Like(v.Sku, $"%{term}%")));
         }
         var total = await query.CountAsync(ct);
-        var products = await query.OrderBy(x => x.Name).ThenBy(x => x.Id)
+        var products = await query
+            .OrderByDescending(x => x.Variants.Any(v => v.IsActive && v.Stock > 0))
+            .ThenBy(x => x.Name)
+            .ThenBy(x => x.Id)
             .Skip((p - 1) * size).Take(size).Include(x => x.Variants)
             .ThenInclude(x => x.Attributes).AsSplitQuery().ToListAsync(ct);
         var ids = products.Select(x => x.Id).ToArray();
         var readingSlugs = await db.ReadingSamples.AsNoTracking()
             .Where(x => ids.Contains(x.ProductId) && x.Status == "published")
             .ToDictionaryAsync(x => x.ProductId, x => x.Slug, ct);
-        return Results.Ok(new { items = products.Select(x => ToProductView(x, readingSlugs.GetValueOrDefault(x.Id))),
+        var available = (await InventoryLots.Available(db, products.SelectMany(x => x.Variants).Select(x => x.Id).ToArray(), ct))
+            .GroupBy(x => x.VariantId).ToDictionary(x => x.Key, x => x.Sum(y => y.Quantity));
+        return Results.Ok(new { items = products.Select(x => ToProductView(x, readingSlugs.GetValueOrDefault(x.Id), available)),
             page = p, pageSize = size, total });
     }
 
     private static async Task<IResult> GetProduct(Guid id, CommerceDbContext db, CancellationToken ct)
     {
-        var product = await db.Products.AsNoTracking().Include(x => x.Variants).ThenInclude(x => x.Attributes)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsPublished && x.DeletedAt == null, ct);
+        var product = await CatalogVisibility.PublicProducts(db).Include(x => x.Variants).ThenInclude(x => x.Attributes)
+            .SingleOrDefaultAsync(x => x.Id == id, ct);
         if (product is null) return Results.NotFound();
         var readingSlug = await db.ReadingSamples.AsNoTracking()
             .Where(x => x.ProductId == id && x.Status == "published")
             .Select(x => x.Slug).SingleOrDefaultAsync(ct);
-        return Results.Ok(ToProductView(product, readingSlug));
+        var available = (await InventoryLots.Available(db, product.Variants.Select(x => x.Id).ToArray(), ct))
+            .GroupBy(x => x.VariantId).ToDictionary(x => x.Key, x => x.Sum(y => y.Quantity));
+        return Results.Ok(ToProductView(product, readingSlug, available));
     }
 
-    private static object ToProductView(Product product, string? readingSampleSlug) => new
+    private static object ToProductView(Product product, string? readingSampleSlug, Dictionary<Guid, int> available) => new
     {
         product.Id, product.Name, product.Description, currency = "VND",
         product.Category, product.ImageUrl, product.Model3dUrl, product.SellerId, product.SellerName, product.WarehouseName, product.IsDemo,
         isBook = product.Category == "books", readingSampleSlug,
         variants = product.Variants.Where(v => v.IsActive).OrderBy(v => v.Sku)
-            .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, v.Stock,
+            .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, stock = Math.Min(v.Stock, available.GetValueOrDefault(v.Id)), v.TracksExpiry,
                 attributes = v.Attributes.ToDictionary(a => a.Key, a => a.Value) })
     };
 
@@ -136,7 +144,7 @@ public static class CommerceEndpoints
         product.SellerId, product.SellerName, product.WarehouseName, product.IsDemo, product.IsPublished, product.CreatedAt,
         currency = "VND",
         variants = product.Variants.OrderBy(v => v.Sku)
-            .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, v.Stock, v.IsActive,
+            .Select(v => new { v.Id, v.Sku, v.Name, v.PriceVnd, v.Stock, v.IsActive, v.TracksExpiry,
                 attributes = v.Attributes.ToDictionary(a => a.Key, a => a.Value) })
     };
 
@@ -166,6 +174,8 @@ public static class CommerceEndpoints
         return order is null ? Results.NotFound() : Results.Ok(new
         {
             order.Id, order.Status, order.PaymentMethod, paymentStatus = "unconfirmed", order.TotalVnd, order.CreatedAt,
+            subtotalVnd = order.Items.Sum(i => CommercePricing.LineTotal(i.UnitPriceVnd, i.Quantity)),
+            shippingVnd = order.TotalVnd - order.Items.Sum(i => CommercePricing.LineTotal(i.UnitPriceVnd, i.Quantity)),
             order.ExpiresAt, order.DeliveredAt, currency = "VND",
             deliveryAddress = order.DeliveryRecipientName is null ? null : new
             {
@@ -174,7 +184,7 @@ public static class CommerceEndpoints
                 district = order.DeliveryDistrict, city = order.DeliveryCity
             },
             timeline = OrderTimeline(order),
-            lines = order.Items.Select(x => new { x.VariantId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
+            lines = order.Items.Select(x => new { x.VariantId, x.ProductSnapshotId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
         });
     }
 
@@ -202,13 +212,15 @@ public static class CommerceEndpoints
         var shipments = await db.Shipments.Where(x => x.OrderId == id).ToListAsync(ct);
         if (shipments.Any(x => x.Status != expected))
             return Error(409, "shipment_state_conflict", "Shipment milestones differ; update each shipment separately.");
+        if (request.ToStatus == OrderStatuses.Preparing && !await InventoryReservations.Consume(db, order, UserId(user), ct))
+            return Error(409, "reservation_unavailable", "The order reservation expired or its lots are unavailable.");
         foreach (var shipment in shipments)
         {
-            shipment.Status = request.ToStatus;
-            shipment.UpdatedAt = now;
-            if (request.ToStatus == OrderStatuses.Delivered) shipment.DeliveredAt = now;
+            ShipmentHistory.Transition(db, shipment, request.ToStatus, now,
+                UserId(user), "order");
         }
         order.Status = request.ToStatus;
+        if (request.ToStatus == OrderStatuses.Preparing) order.ExpiresAt = null;
         if (request.ToStatus == OrderStatuses.Delivered) order.DeliveredAt = now;
         db.OrderStatusEvents.Add(new OrderStatusEvent { OrderId = id, FromStatus = expected,
             ToStatus = request.ToStatus, ActorUserId = UserId(user), OccurredAt = now });
@@ -284,7 +296,7 @@ public static class CommerceEndpoints
         }).ToList();
         db.Products.Add(product);
         foreach (var variant in product.Variants)
-            db.WarehouseStocks.Add(new WarehouseStock { WarehouseId = defaultWarehouse.Id, VariantId = variant.Id, Quantity = variant.Stock });
+            db.WarehouseStocks.Add(new WarehouseStock { SellerId = variant.SellerId, WarehouseId = defaultWarehouse.Id, VariantId = variant.Id, Quantity = variant.Stock });
         foreach (var variant in product.Variants.Where(x => x.Stock > 0))
         {
             db.InventoryMovements.Add(new InventoryMovement { VariantId = variant.Id, Delta = variant.Stock, Reason = "initial_stock" });
@@ -297,7 +309,7 @@ public static class CommerceEndpoints
         return Results.Created($"/api/v1/admin/products/{product.Id}", new { product.Id, product.IsPublished });
     }
 
-    private static async Task<IResult> UpdateProduct(Guid id, UpdateProductRequest request, CommerceDbContext db, CancellationToken ct)
+    internal static async Task<IResult> UpdateProduct(Guid id, UpdateProductRequest request, CommerceDbContext db, CancellationToken ct)
     {
         if (!ValidProduct(request.Name, request.Description) || (request.Category is not null && !ValidCategory(request.Category)) || !ValidModelUrl(request.Model3dUrl) || (request.ImageUrl is { Length: > 0 } && !CommerceAssetUrl.ValidImage(request.ImageUrl))) return Error(400, "invalid_product", "Product data is invalid.");
         var product = await db.Products.FindAsync([id], ct);
@@ -373,16 +385,20 @@ public static class CommerceEndpoints
             : await db.Warehouses.AsNoTracking().SingleOrDefaultAsync(x => x.SellerId == sellerId && x.IsDefault && x.IsActive, ct);
         if (warehouse is null) return Error(400, "invalid_warehouse", "Choose an active warehouse owned by the product seller.");
         if (!await WarehouseEndpoints.CanAccessWarehouse(db, user, warehouse.Id, ct)) return Results.Forbid();
+        if (variant.TracksExpiry) return Error(409, "lot_document_required", "Use a stock document with lot details for expiry-tracked stock.");
         var balance = await db.WarehouseStocks.SingleOrDefaultAsync(x => x.WarehouseId == warehouse.Id && x.VariantId == id, ct);
         if (balance is null)
         {
-            balance = new WarehouseStock { WarehouseId = warehouse.Id, VariantId = id, Quantity = 0 };
+            balance = new WarehouseStock { SellerId = variant.SellerId, WarehouseId = warehouse.Id, VariantId = id, Quantity = 0 };
             db.WarehouseStocks.Add(balance);
         }
         var next = (long)variant.Stock + request.Delta;
         if (next is < 0 or > int.MaxValue) return Error(409, "invalid_stock", "Adjustment would make stock invalid.");
         var nextWarehouse = (long)balance.Quantity + request.Delta;
         if (nextWarehouse is < 0 or > int.MaxValue) return Error(409, "invalid_warehouse_stock", "Adjustment would make warehouse stock invalid.");
+        if (nextWarehouse + balance.Reserved > int.MaxValue ||
+            next + await InventoryReservations.TotalReserved(db, id, ct) > int.MaxValue)
+            return Error(409, "invalid_stock", "Physical stock including reservations exceeds the supported limit.");
         variant.Stock = (int)next;
         balance.Quantity = (int)nextWarehouse;
         db.InventoryMovements.Add(new InventoryMovement { VariantId = id, Delta = request.Delta, Reason = request.Reason.Trim(), ActorUserId = UserId(user) });
@@ -419,28 +435,39 @@ public static class CommerceEndpoints
         if (userId is null) return Results.Unauthorized();
         var cart = await db.Carts.AsNoTracking().Include(x => x.Items).ThenInclude(x => x.Variant).ThenInclude(x => x.Product)
             .SingleOrDefaultAsync(x => x.Id == id && x.UserId == userId, ct);
-        return cart is null ? Results.NotFound() : Results.Ok(ToCartView(cart));
+        if (cart is null) return Results.NotFound();
+        var available = (await InventoryLots.Available(db, cart.Items.Select(x => x.VariantId).ToArray(), ct))
+            .GroupBy(x => x.VariantId).ToDictionary(x => x.Key, x => x.Sum(y => y.Quantity));
+        var productIds = cart.Items.Select(x => x.Variant.ProductId).ToArray();
+        var publicIds = (await CatalogVisibility.PublicProducts(db).Where(x => productIds.Contains(x.Id))
+            .Select(x => x.Id).ToListAsync(ct)).ToHashSet();
+        return Results.Ok(ToCartView(cart, available, publicIds));
     }
 
-    private static object ToCartView(Cart cart) => new
+    private static object ToCartView(Cart cart, Dictionary<Guid, int> stock, HashSet<Guid> publicProductIds) => new
     {
         cart.Id, currency = "VND", provisional = true,
         lines = cart.Items.OrderBy(x => x.Variant.Sku).Select(x => new
         {
             x.VariantId, x.Variant.Sku, productName = x.Variant.Product.Name,
             variantName = x.Variant.Name, x.Variant.PriceVnd, x.Quantity,
-            available = x.Variant.IsActive && x.Variant.Product.IsPublished && x.Variant.Stock >= x.Quantity
+            available = x.Variant.IsActive && publicProductIds.Contains(x.Variant.ProductId) &&
+                Math.Min(x.Variant.Stock, stock.GetValueOrDefault(x.VariantId)) >= x.Quantity
         }),
-        totalVnd = cart.Items.Sum(x => checked(x.Variant.PriceVnd * x.Quantity))
+        totalVnd = cart.Items.Sum(x => CommercePricing.LineTotal(x.Variant.PriceVnd, x.Quantity))
     };
 
-    private static async Task<IResult> SetCartItem(Guid id, Guid variantId, SetCartItemRequest request,
-        ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
+    private static Task<IResult> SetCartItem(Guid id, Guid variantId, SetCartItemRequest request,
+        ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct) =>
+        SetCartQuantity(id, variantId, request, user, db, ct);
+
+    internal static async Task<IResult> SetCartQuantity(Guid id, Guid variantId, SetCartItemRequest request,
+        ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct, bool allowReduction = false)
     {
         var userId = UserId(user);
         if (userId is null) return Results.Unauthorized();
         if (request.Quantity is < 0 or > 99) return Error(400, "invalid_quantity", "Quantity must be between 0 and 99.");
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
         var cart = await LockCart(db, id, ct);
         if (cart is null || cart.UserId != userId) return Results.NotFound();
         var item = await db.CartItems.SingleOrDefaultAsync(x => x.CartId == id && x.VariantId == variantId, ct);
@@ -448,23 +475,39 @@ public static class CommerceEndpoints
         {
             if (item is not null) db.CartItems.Remove(item);
         }
+        else if (allowReduction && item is not null && request.Quantity <= item.Quantity)
+            item.Quantity = request.Quantity;
         else
         {
-            var variant = await db.Variants.AsNoTracking().Include(x => x.Product).SingleOrDefaultAsync(x => x.Id == variantId, ct);
-            if (variant is null || !variant.IsActive || !variant.Product.IsPublished) return Results.NotFound();
-            if (variant.Stock < request.Quantity) return Error(409, "insufficient_stock", "Insufficient stock.");
+            var validation = await ValidateCartVariant(variantId, request.Quantity, db, ct);
+            if (validation.Error is not null) return validation.Error;
             if (item is null && await db.CartItems.CountAsync(x => x.CartId == id, ct) >= 100)
                 return Error(409, "cart_full", "Cart cannot contain more than 100 variants.");
             if (item is null) db.CartItems.Add(new CartItem { CartId = id, VariantId = variantId, Quantity = request.Quantity });
             else item.Quantity = request.Quantity;
         }
-        cart.UpdatedAt = DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.UtcNow;
+        cart.UpdatedAt = now > cart.UpdatedAt ? now : cart.UpdatedAt.AddTicks(1);
         await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        if (tx is not null) await tx.CommitAsync(ct);
         return Results.NoContent();
     }
 
-    private static async Task<IResult> Checkout(Guid id, HttpRequest http, ClaimsPrincipal user, CommerceDbContext db, CancellationToken ct)
+    internal static async Task<(ProductVariant? Variant, IResult? Error)> ValidateCartVariant(Guid variantId,
+        int quantity, CommerceDbContext db, CancellationToken ct)
+    {
+        var publicProducts = CatalogVisibility.PublicProducts(db);
+        var variant = await db.Variants.AsNoTracking().Include(x => x.Product)
+            .SingleOrDefaultAsync(x => x.Id == variantId && publicProducts.Any(p => p.Id == x.ProductId), ct);
+        if (variant is null || !variant.IsActive || !variant.Product.IsPublished) return (null, Results.NotFound());
+        if (variant.Stock < quantity) return (null, Error(409, "insufficient_stock", "Insufficient stock."));
+        if (InventoryLots.Plan(await InventoryLots.Available(db, [variantId], ct), variantId, quantity) is null)
+            return (null, Error(409, variant.TracksExpiry ? "insufficient_lot_stock" : "insufficient_stock", "Insufficient available warehouse stock."));
+        return (variant, null);
+    }
+
+    private static async Task<IResult> Checkout(Guid id, HttpRequest http, ClaimsPrincipal user, CommerceDbContext db,
+        CommercePricing pricing, CancellationToken ct)
     {
         var userId = UserId(user);
         if (userId is null) return Results.Unauthorized();
@@ -527,9 +570,12 @@ public static class CommerceEndpoints
             .Select(x => x.SellerId).Distinct().ToListAsync(ct);
         if (sellerIds.Count != 1)
             return Error(409, "multi_seller_checkout_requires_quote", "Create a checkout quote and batch for a cart with multiple sellers.");
+        if (pricing.FlatParcelFeeVnd > 0)
+            return Error(409, "quote_required", "Create and confirm a checkout quote to accept delivery fees.");
+        var createdAt = DateTimeOffset.UtcNow;
         var order = new Order { UserId = userId, CartId = id, IdempotencyKey = key,
             SellerId = sellerIds[0],
-            ExpiresAt = request?.PaymentMethod is null ? DateTimeOffset.UtcNow.AddMinutes(30) : null,
+            CreatedAt = createdAt, ExpiresAt = OrderHoldPolicy.Deadline(createdAt),
             AddressSelectionKey = selectionKey,
             PaymentMethod = request?.PaymentMethod };
         if (addressSnapshot is not null)
@@ -548,33 +594,39 @@ public static class CommerceEndpoints
             var variant = locked.SingleOrDefault();
             if (variant is null || !variant.IsActive || variant.Stock < item.Quantity)
                 return Error(409, "insufficient_stock", "A cart item is unavailable or lacks stock.");
-            var product = await db.Products.AsNoTracking().SingleAsync(x => x.Id == variant.ProductId, ct);
-            if (!product.IsPublished) return Error(409, "unavailable_product", "A cart product is unpublished.");
+            var product = await CatalogVisibility.PublicProducts(db).SingleOrDefaultAsync(x => x.Id == variant.ProductId, ct);
+            if (product is null) return Error(409, "unavailable_product", "A cart product or seller is unavailable.");
             var balances = await (from stock in db.WarehouseStocks
                 join warehouse in db.Warehouses on stock.WarehouseId equals warehouse.Id
                 where stock.VariantId == variant.Id && warehouse.SellerId == product.SellerId && warehouse.IsActive && stock.Quantity > 0
                 orderby warehouse.IsDefault descending, warehouse.Code
                 select stock).ToListAsync(ct);
-            var remaining = item.Quantity;
-            foreach (var balance in balances)
+            var available = await InventoryLots.Available(db, [variant.Id], ct);
+            var plan = InventoryLots.Plan(available.Where(x => x.SellerId == product.SellerId), variant.Id, item.Quantity);
+            if (plan is null) return Error(409, "warehouse_stock_mismatch", "Unexpired warehouse stock does not cover the requested quantity.");
+            foreach (var allocation in plan)
             {
-                if (remaining == 0) break;
-                var taken = Math.Min(remaining, balance.Quantity);
+                var balance = balances.Single(x => x.WarehouseId == allocation.WarehouseId);
+                var taken = allocation.Quantity;
                 balance.Quantity -= taken;
-                remaining -= taken;
-                db.OrderStockAllocations.Add(new OrderStockAllocation { OrderId = order.Id, VariantId = variant.Id,
+                db.OrderStockAllocations.Add(new OrderStockAllocation { SellerId = variant.SellerId, OrderId = order.Id, VariantId = variant.Id,
                     WarehouseId = balance.WarehouseId, Quantity = taken });
-                db.WarehouseMovements.Add(new WarehouseMovement { WarehouseId = balance.WarehouseId,
-                    VariantId = variant.Id, Delta = -taken, Reason = "order_placed", OrderId = order.Id, ActorUserId = userId });
+                var movement = new WarehouseMovement { WarehouseId = balance.WarehouseId,
+                    VariantId = variant.Id, Delta = -taken, Reason = "order_placed", OrderId = order.Id, ActorUserId = userId };
+                db.WarehouseMovements.Add(movement);
+                InventoryReservations.Hold(db, order, balance, taken, movement);
+                if (variant.TracksExpiry && await InventoryLots.Take(db, variant.Id, balance.WarehouseId, taken, movement, ct, order.Id,
+                        expectedLots: allocation.Lots) is null)
+                    return Error(409, "insufficient_lot_stock", "Unexpired lot stock changed; retry checkout.");
             }
-            if (remaining != 0) return Error(409, "warehouse_stock_mismatch", "Warehouse balances do not cover the requested quantity.");
             variant.Stock -= item.Quantity;
             db.InventoryMovements.Add(new InventoryMovement { VariantId = variant.Id, Delta = -item.Quantity,
                 Reason = "order_placed", OrderId = order.Id, ActorUserId = userId });
-            order.Items.Add(new OrderItem { VariantId = variant.Id, Sku = variant.Sku,
+            var snapshotId = await PurchasedProducts.Capture(db, product, variant, ct);
+            order.Items.Add(new OrderItem { VariantId = variant.Id, ProductSnapshotId = snapshotId, Sku = variant.Sku,
                 ProductName = product.Name, VariantName = variant.Name,
                 UnitPriceVnd = variant.PriceVnd, Quantity = item.Quantity });
-            order.TotalVnd = checked(order.TotalVnd + variant.PriceVnd * item.Quantity);
+            order.TotalVnd = checked(order.TotalVnd + CommercePricing.LineTotal(variant.PriceVnd, item.Quantity));
         }
         ShipmentEndpoints.CreateForOrder(db, order);
         db.Orders.Add(order);
@@ -611,6 +663,8 @@ public static class CommerceEndpoints
         return order is null ? Results.NotFound() : Results.Ok(new
         {
             order.Id, order.Status, order.PaymentMethod, paymentStatus = "unconfirmed", order.TotalVnd,
+            subtotalVnd = order.Items.Sum(i => CommercePricing.LineTotal(i.UnitPriceVnd, i.Quantity)),
+            shippingVnd = order.TotalVnd - order.Items.Sum(i => CommercePricing.LineTotal(i.UnitPriceVnd, i.Quantity)),
             order.CreatedAt, order.ExpiresAt, order.DeliveredAt, currency = "VND",
             timeline = OrderTimeline(order),
             deliveryAddress = order.DeliveryRecipientName is null ? null : new
@@ -619,7 +673,7 @@ public static class CommerceEndpoints
                 addressLine = order.DeliveryAddressLine, ward = order.DeliveryWard,
                 district = order.DeliveryDistrict, city = order.DeliveryCity
             },
-            lines = order.Items.Select(x => new { x.VariantId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
+            lines = order.Items.Select(x => new { x.VariantId, x.ProductSnapshotId, x.Sku, x.ProductName, x.VariantName, x.UnitPriceVnd, x.Quantity })
         });
     }
 
@@ -638,8 +692,8 @@ public static class CommerceEndpoints
         order.Status = OrderStatuses.Cancelled;
         foreach (var shipment in await db.Shipments.Where(x => x.OrderId == id).ToListAsync(ct))
         {
-            shipment.Status = OrderStatuses.Cancelled;
-            shipment.UpdatedAt = DateTimeOffset.UtcNow;
+            ShipmentHistory.Transition(db, shipment, OrderStatuses.Cancelled,
+                DateTimeOffset.UtcNow, userId, "cancelled");
         }
         db.OrderStatusEvents.Add(new OrderStatusEvent { OrderId = id, FromStatus = OrderStatuses.PendingPayment,
             ToStatus = OrderStatuses.Cancelled, ActorUserId = userId });
@@ -649,15 +703,18 @@ public static class CommerceEndpoints
         return Results.NoContent();
     }
 
-    internal static async Task RestoreStock(CommerceDbContext db, Order order, CancellationToken ct, string? actorUserId = null)
+    internal static async Task RestoreStock(CommerceDbContext db, Order order, CancellationToken ct, string? actorUserId = null,
+        string reservationState = "released")
     {
+        if (reservationState is not ("released" or "expired")) throw new ArgumentException("Invalid reservation terminal state");
+        var reservations = await db.StockReservations.Where(x => x.OrderId == order.Id).ToListAsync(ct);
         var lines = await db.OrderItems.Where(x => x.OrderId == order.Id).OrderBy(x => x.VariantId).ToListAsync(ct);
         foreach (var line in lines)
         {
             // Checkout and warehouse writes lock the variant before warehouse balances.
-            await db.Variants.FromSqlInterpolated(
+            var variant = (await db.Variants.FromSqlInterpolated(
                 $"SELECT * FROM [commerce].[ProductVariants] WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE [Id] = {line.VariantId}")
-                .ToListAsync(ct);
+                .ToListAsync(ct)).Single();
             var allocations = await db.OrderStockAllocations.Where(x => x.OrderId == order.Id && x.VariantId == line.VariantId)
                 .ToListAsync(ct);
             if (allocations.Count == 0)
@@ -667,23 +724,28 @@ public static class CommerceEndpoints
                     .Select(x => x.Product.SellerId).SingleAsync(ct);
                 var warehouseId = await db.Warehouses.Where(x => x.SellerId == sellerId && x.IsDefault)
                     .Select(x => x.Id).SingleAsync(ct);
-                allocations.Add(new OrderStockAllocation { OrderId = order.Id, VariantId = line.VariantId,
+                allocations.Add(new OrderStockAllocation { SellerId = variant.SellerId, OrderId = order.Id, VariantId = line.VariantId,
                     WarehouseId = warehouseId, Quantity = line.Quantity });
                 db.OrderStockAllocations.Add(allocations[0]);
             }
             foreach (var allocation in allocations)
             {
-                var changed = await db.WarehouseStocks.Where(x => x.WarehouseId == allocation.WarehouseId && x.VariantId == line.VariantId)
-                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.Quantity, x => x.Quantity + allocation.Quantity), ct);
-                if (changed == 0)
-                    db.WarehouseStocks.Add(new WarehouseStock { WarehouseId = allocation.WarehouseId,
-                        VariantId = line.VariantId, Quantity = allocation.Quantity });
-                db.WarehouseMovements.Add(new WarehouseMovement { WarehouseId = allocation.WarehouseId,
+                var reservation = reservations.SingleOrDefault(x => x.WarehouseId == allocation.WarehouseId && x.VariantId == line.VariantId);
+                if (reservation is null || reservation.State != "active" || reservation.Quantity != allocation.Quantity)
+                    throw new InvalidOperationException("Order reservation mismatch");
+                var balance = await db.WarehouseStocks.SingleAsync(x => x.WarehouseId == allocation.WarehouseId && x.VariantId == line.VariantId, ct);
+                if (balance.Reserved < allocation.Quantity) throw new InvalidOperationException("Reservation balance mismatch");
+                balance.Quantity = checked(balance.Quantity + allocation.Quantity);
+                balance.Reserved -= allocation.Quantity;
+                reservation.State = reservationState; reservation.ClosedAt = DateTimeOffset.UtcNow;
+                var movement = new WarehouseMovement { WarehouseId = allocation.WarehouseId,
                     VariantId = line.VariantId, Delta = allocation.Quantity, Reason = "order_released",
-                    OrderId = order.Id, ActorUserId = actorUserId });
+                    ReservedDelta = -allocation.Quantity, OrderId = order.Id, ActorUserId = actorUserId };
+                db.WarehouseMovements.Add(movement);
+                if (variant.TracksExpiry) await InventoryLots.Restore(db, order.Id, line.VariantId,
+                    allocation.WarehouseId, allocation.Quantity, movement, ct);
             }
-            await db.Variants.Where(x => x.Id == line.VariantId)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Stock, x => x.Stock + line.Quantity), ct);
+            variant.Stock = checked(variant.Stock + line.Quantity);
             db.InventoryMovements.Add(new InventoryMovement { VariantId = line.VariantId, Delta = line.Quantity,
                 Reason = "order_released", OrderId = order.Id, ActorUserId = actorUserId });
         }
@@ -714,9 +776,8 @@ public static class CommerceEndpoints
 public sealed record CreateVariantRequest(string Sku, string Name, long PriceVnd, int Stock, Dictionary<string, string>? Attributes = null, bool TracksExpiry = false);
 public sealed record CreateProductRequest(string Name, string Description, List<CreateVariantRequest> Variants, string? Category = null, string? Model3dUrl = null, Guid? SellerId = null, string? ImageUrl = null);
 public sealed record UpdateProductRequest(string Name, string Description, string? Category = null, string? Model3dUrl = null, string? ImageUrl = null);
+public sealed record UpdateVariantRequest(string Name, long PriceVnd, bool IsActive);
 public sealed record SetCartItemRequest(int Quantity);
 public sealed record StockAdjustmentRequest(int Delta, string Reason, Guid? WarehouseId = null);
 public sealed record CheckoutAddressRequest(Guid? AddressId, AddressRequest? DeliveryAddress, string? PaymentMethod);
 public sealed record OrderStatusRequest(string ToStatus);
-
-public sealed record UpdateVariantRequest(string Name, long PriceVnd, bool IsActive);

@@ -11,10 +11,14 @@ import {
   ShoppingCart,
   Ticket,
   Zap,
+  Hand,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
-import type { Product, Variant } from '../../types';
+import type { Product, Variant, VoucherItem, VoucherClaimItem } from '../../types';
 import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
 import { getWishlist, toggleWishlist } from '../../wishlist';
+import { api, getOrCreateVoucherGuestKey } from '../../api';
 
 interface PromotionsSectionViewProps {
   products: Product[];
@@ -22,6 +26,7 @@ interface PromotionsSectionViewProps {
   onAddToCart: (variant: Variant, qty: number, product: Product) => void;
   onBackToHome: () => void;
   onNavigateCategory?: (slug: string) => void;
+  onOpenVoucherEvent?: () => void;
 }
 
 type PromoTab = 'flash' | 'combo' | 'vouchers' | 'gifts' | 'members';
@@ -51,11 +56,31 @@ export const PromotionsSectionView: React.FC<PromotionsSectionViewProps> = ({
   onAddToCart,
   onBackToHome,
   onNavigateCategory,
+  onOpenVoucherEvent,
 }) => {
   const [activeTab, setActiveTab] = useState<PromoTab>('flash');
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => getWishlist().map((e) => e.id));
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [liveVouchers, setLiveVouchers] = useState<VoucherItem[]>([]);
+  const [claimedVouchers, setClaimedVouchers] = useState<VoucherClaimItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getPublicVouchers(getOrCreateVoucherGuestKey())
+      .then((res) => {
+        if (!active) return;
+        setLiveVouchers(res.items || []);
+        setClaimedVouchers(res.claimedVouchers || []);
+      })
+      .catch(() => {
+        // Fallback to local static vouchers if API unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Live countdown timer (starts at 12:34:56 matching mockup)
   const [secondsLeft, setSecondsLeft] = useState(12 * 3600 + 34 * 60 + 56);
@@ -454,49 +479,134 @@ export const PromotionsSectionView: React.FC<PromotionsSectionViewProps> = ({
           ))}
         </section>
 
-        {/* 5. VOUCHERS TICKET STRIP */}
+        {/* 5. HAND-TRACKING EVENT CTA + VOUCHERS TICKET STRIP */}
+        <section className="rounded-2xl border border-emerald-800/20 bg-gradient-to-r from-[#0A5C36] to-[#134E3A] p-5 sm:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-md">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+              <Sparkles className="w-3.5 h-3.5" />
+              Sự kiện AI Camera · 15 giây mỗi lượt
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+              Thử thách Bắt Nhịp Ngón Tay · Săn Voucher Toàn Sàn đến 50.000 ₫
+            </h2>
+            <p className="text-sm text-emerald-50/90 leading-relaxed">
+              Mở camera giơ 2 bàn tay trước ống kính, cụp đúng ngón tay sáng đèn trong 15 giây tăng tốc dần để mở khóa mã giảm giá dùng cho mọi sản phẩm trên Net108Khai.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenVoucherEvent) onOpenVoucherEvent();
+              else window.location.assign('/events/voucher-hunt');
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 px-5 py-3 text-sm font-bold text-[#1A2E20] shadow-md transition-colors cursor-pointer shrink-0 min-h-[44px]"
+          >
+            <Hand className="w-4 h-4" />
+            <span>Chơi ngay Săn Voucher</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </section>
+
         <section
           id="poppy-vouchers"
-          className="pt-2 pb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+          className="pt-2 pb-6 flex flex-col lg:flex-row lg:items-start justify-between gap-5"
         >
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-4 shrink-0 pt-1">
             <h2 className="font-serif text-3xl text-[#2A4030]">Mã Giảm Giá</h2>
             <span className="h-7 w-[1px] bg-[#D7CBB8]" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5B685E] leading-snug">
-              THÊM TIẾT KIỆM CHO NGÀY
+              DÙNG TẠI BƯỚC
               <br />
-              MUA SẮM THÊM RẠNG RỠ.
+              THANH TOÁN.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
-            {VOUCHERS.map((v) => (
-              <div
-                key={v.code}
-                className="relative rounded-xl border border-dashed border-[#DFB691] bg-[#FBEADC] px-4 py-3 flex items-center justify-between gap-3"
-              >
-                <span className="font-serif text-2xl font-bold text-[#C9682B] whitespace-nowrap">
-                  {v.amountLabel}
-                </span>
-                <div className="text-right text-xs">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6E5C4E]">
-                    {v.minOrder}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyVoucher(v.code)}
-                    className="mt-1 inline-flex items-center gap-1 font-bold text-[#2A4030] hover:text-[#C9682B] cursor-pointer"
+            {liveVouchers.length > 0
+              ? liveVouchers.map((v) => {
+                  const isClaimed = claimedVouchers.some((c) => c.code === v.code);
+                  const discountLabel =
+                    v.discountType === 'percent'
+                      ? `Giảm ${v.discountValue}%`
+                      : v.discountValue >= 1000
+                      ? `Giảm ${Math.round(v.discountValue / 1000)}K`
+                      : `Giảm ${formatVnd(v.discountValue)}`;
+                  return (
+                    <div
+                      key={v.id}
+                      className="relative rounded-xl border border-dashed border-[#DFB691] bg-[#FBEADC] px-4 py-3 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <span className="inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-[#2A4030] mb-1">
+                          {v.scope === 'platform' ? 'Toàn sàn' : `Shop: ${v.sellerName}`}
+                        </span>
+                        <div className="font-serif text-xl sm:text-2xl font-bold text-[#C9682B] whitespace-nowrap">
+                          {discountLabel}
+                        </div>
+                        <p className="text-[11px] text-[#5B685E] truncate">{v.title}</p>
+                      </div>
+                      <div className="text-right text-xs shrink-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6E5C4E]">
+                          {v.minOrderVnd > 0 ? `Đơn từ ${formatVnd(v.minOrderVnd)}` : 'Mọi đơn hàng'}
+                        </p>
+                        {isClaimed && (
+                          <p className="text-[10px] font-bold text-emerald-700 mt-0.5">Đã lưu vào ví</p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            try {
+                              localStorage.setItem(
+                                v.scope === 'platform'
+                                  ? 'net108_selected_platform_voucher'
+                                  : 'net108_selected_shop_voucher',
+                                v.code
+                              );
+                            } catch {
+                              // ignore
+                            }
+                            handleCopyVoucher(v.code);
+                          }}
+                          className="mt-1 inline-flex items-center gap-1 font-bold text-[#2A4030] hover:text-[#C9682B] cursor-pointer"
+                        >
+                          <span>Mã: {v.code}</span>
+                          {copiedCode === v.code ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 opacity-70" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              : VOUCHERS.map((v) => (
+                  <div
+                    key={v.code}
+                    className="relative rounded-xl border border-dashed border-[#DFB691] bg-[#FBEADC] px-4 py-3 flex items-center justify-between gap-3"
                   >
-                    <span>Mã: {v.code}</span>
-                    {copiedCode === v.code ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-700" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 opacity-70" />
-                    )}
-                  </button>
-                </div>
-              </div>
-            ))}
+                    <span className="font-serif text-2xl font-bold text-[#C9682B] whitespace-nowrap">
+                      {v.amountLabel}
+                    </span>
+                    <div className="text-right text-xs">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6E5C4E]">
+                        {v.minOrder}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyVoucher(v.code)}
+                        className="mt-1 inline-flex items-center gap-1 font-bold text-[#2A4030] hover:text-[#C9682B] cursor-pointer"
+                      >
+                        <span>Mã: {v.code}</span>
+                        {copiedCode === v.code ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-700" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 opacity-70" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))}
           </div>
         </section>
       </main>

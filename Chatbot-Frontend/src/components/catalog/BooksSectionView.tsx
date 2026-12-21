@@ -15,10 +15,11 @@ import {
   Check,
   RefreshCw,
 } from 'lucide-react';
-import type { Product, Variant } from '../../types';
+import type { Product, UserProfile, Variant } from '../../types';
 import { formatVnd } from '../../api';
 import { StoreOverlayHeader, type StoreNavigation } from '../common/StoreOverlayHeader';
 import { BOOKS_MODE_KEY, BOOKS_MODE_EVENT } from '../common/GlassSideDock';
+import { BookSoulAdvisorModal } from '../reader/BookSoulAdvisorModal';
 
 export interface BookShowcaseItem {
   id: string;
@@ -193,6 +194,11 @@ interface BooksSectionViewProps {
   onAddToCart: (variant: Variant, quantity: number, product?: Product) => void;
   onOpenCart: () => void;
   cartCount: number;
+  wishlistCount?: number;
+  currentUser?: UserProfile | null;
+  onOpenAuth?: () => void;
+  onOpenAdmin?: () => void;
+  onOpenOrders?: () => void;
   navigation: StoreNavigation;
   onOpenProduct?: (product: Product) => void;
 }
@@ -201,6 +207,11 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
   onAddToCart,
   onOpenCart,
   cartCount,
+  wishlistCount = 0,
+  currentUser = null,
+  onOpenAuth,
+  onOpenAdmin,
+  onOpenOrders,
   navigation,
   onOpenProduct,
 }) => {
@@ -222,11 +233,23 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
         // ignore storage errors
       }
     };
+    const handleMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === 'BUY_BOOK') {
+        const title = String(e.data.title || '').trim();
+        setBookSubMode('buy');
+        if (title) setSearchQuery(title);
+      }
+    };
     window.addEventListener(BOOKS_MODE_EVENT, sync);
-    return () => window.removeEventListener(BOOKS_MODE_EVENT, sync);
+    window.addEventListener('message', handleMessage);
+    return () => {
+      window.removeEventListener(BOOKS_MODE_EVENT, sync);
+      window.removeEventListener('message', handleMessage);
+    };
   }, []);
   const [activeGenreTab, setActiveGenreTab] = useState<'Discover' | 'Fiction' | 'Non-fiction' | 'Mystery'>('Discover');
   const [searchQuery, setSearchQuery] = useState('');
+  const [soulAdvisorOpen, setSoulAdvisorOpen] = useState(false);
   const [heroIndex, setHeroIndex] = useState(0);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [inspectingBook, setInspectingBook] = useState<BookShowcaseItem | null>(null);
@@ -355,7 +378,16 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
   return (
     <div className="books-section-page min-h-screen flex flex-col bg-[#1b1916] text-white font-sans select-none">
       {/* Shared storefront header (identical to all other category pages) */}
-      <StoreOverlayHeader navigation={navigation} activeNav="books" cartCount={cartCount} />
+      <StoreOverlayHeader
+        navigation={navigation}
+        activeNav="books"
+        cartCount={cartCount}
+        wishlistCount={wishlistCount}
+        currentUser={currentUser}
+        onOpenAuth={onOpenAuth}
+        onOpenAdmin={onOpenAdmin}
+        onOpenOrders={onOpenOrders}
+      />
 
       {/* Book mode switcher sub-bar: 2 Mua sách & Xoay 360° | 1 Đọc sách online sach3d */}
       <div className="books-mode-subbar relative z-20 bg-black/35 backdrop-blur-2xl border-b border-white/12 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-3">
@@ -392,11 +424,11 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
       {/* MODE 1: ĐỌC SÁCH ONLINE -> TRANG SÁCH 3D FILE "sach3d"                */}
       {/* ===================================================================== */}
       {bookSubMode === 'read3d' ? (
-        <div className="relative flex-1 w-full min-h-[calc(100vh-160px)] bg-[#0c1811]">
+        <div className="relative flex-1 w-full min-h-[780px] bg-[#0c1811]">
           <iframe
-            src="/sach3d/index.html"
+            src={`/sach3d/index.html${typeof window !== 'undefined' && window.location.search ? window.location.search : ''}`}
             title="Không gian đọc sách 3D (sach3d)"
-            className="w-full h-[calc(100vh-160px)] border-0"
+            className="w-full h-[max(calc(100vh-80px),780px)] border-0"
           />
         </div>
       ) : (
@@ -468,6 +500,14 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
                     className="books-genre-read3d-btn px-4 py-2 rounded-full text-xs font-semibold text-amber-300 hover:bg-white/10 transition-all cursor-pointer"
                   >
                     Đọc sách 3D →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSoulAdvisorOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-emerald-400 text-[#0A3824] hover:bg-emerald-300 transition-all cursor-pointer shrink-0"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Tâm sự chọn sách AI
                   </button>
                 </div>
 
@@ -1146,6 +1186,11 @@ export const BooksSectionView: React.FC<BooksSectionViewProps> = ({
           </div>
         </div>
       )}
+
+      <BookSoulAdvisorModal
+        open={soulAdvisorOpen}
+        onClose={() => setSoulAdvisorOpen(false)}
+      />
     </div>
   );
 };

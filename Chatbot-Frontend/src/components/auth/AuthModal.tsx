@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Lock, KeyRound, AlertCircle, CheckCircle, RefreshCw, BookOpen, ArrowLeft } from 'lucide-react';
+import { X, Mail, Lock, KeyRound, AlertCircle, CheckCircle, RefreshCw, BookOpen, ArrowLeft, QrCode, Smartphone, ExternalLink } from 'lucide-react';
 import { api } from '../../api';
 import { UserProfile } from '../../types';
 
@@ -34,6 +34,113 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // 15-minute countdown for OTP email verification code
   const [otpSecondsLeft, setOtpSecondsLeft] = useState(900);
+
+  // QR Code Login state
+  const [loginMethod, setLoginMethod] = useState<'password' | 'qr'>('password');
+  const [qrSessionId, setQrSessionId] = useState<string | null>(null);
+  const [qrStatus, setQrStatus] = useState<'loading' | 'pending' | 'scanned' | 'approved' | 'rejected' | 'expired' | 'error'>('loading');
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(120);
+  const [qrHostOverride, setQrHostOverride] = useState<string>(() => {
+    try {
+      return localStorage.getItem('net108_qr_host') || '';
+    } catch (_) {
+      return '';
+    }
+  });
+  const [oauthProviders, setOauthProviders] = useState<{ google: boolean; facebook: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    api.getAuthProviders()
+      .then((res) => {
+        if (active) setOauthProviders({ google: res.google, facebook: res.facebook });
+      })
+      .catch(() => {
+        if (active) setOauthProviders(null);
+      });
+    return () => { active = false; };
+  }, [isOpen]);
+
+  const handleExternalAuth = (provider: 'google' | 'facebook') => {
+    const label = provider === 'facebook' ? 'Facebook' : 'Google';
+    if (oauthProviders && !oauthProviders[provider]) {
+      setErrorMessage(
+        `Đăng nhập/đăng ký bằng ${label} chưa được bật trên máy chủ (thiếu OAuth Client ID / Secret trong biến môi trường VPS). Vui lòng dùng email/mật khẩu.`
+      );
+      return;
+    }
+    window.location.href = `/api/v1/auth/external/${provider}/start`;
+  };
+
+  const startQrSession = async () => {
+    setQrStatus('loading');
+    setQrSessionId(null);
+    setErrorMessage(null);
+    try {
+      const res = await api.createQrLoginSession();
+      setQrSessionId(res.sessionId);
+      setQrSecondsLeft(res.expiresInSeconds || 120);
+      setQrStatus('pending');
+    } catch (err: unknown) {
+      setQrStatus('error');
+      setErrorMessage(err instanceof Error ? err.message : 'Không tạo được mã QR đăng nhập.');
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen || mode !== 'login' || loginMethod !== 'qr') return;
+    startQrSession();
+  }, [isOpen, mode, loginMethod]);
+
+  useEffect(() => {
+    if (!isOpen || mode !== 'login' || loginMethod !== 'qr' || !qrSessionId) return;
+    if (qrStatus !== 'pending' && qrStatus !== 'scanned') return;
+
+    const countdown = setInterval(() => {
+      setQrSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setQrStatus('expired');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    const poll = setInterval(async () => {
+      try {
+        const res = await api.getQrLoginStatus(qrSessionId);
+        if (res.status === 'scanned') {
+          setQrStatus('scanned');
+        } else if (res.status === 'expired') {
+          setQrStatus('expired');
+        } else if (res.status === 'rejected') {
+          setQrStatus('rejected');
+        } else if (res.status === 'approved' && res.accessToken) {
+          setQrStatus('approved');
+          const me = await api.getMe();
+          setSuccessMessage('Đăng nhập bằng mã QR thành công!');
+          setTimeout(() => {
+            onAuthSuccess(me);
+            onClose();
+          }, 500);
+        }
+      } catch (_) {}
+    }, 2000);
+
+    return () => {
+      clearInterval(countdown);
+      clearInterval(poll);
+    };
+  }, [isOpen, mode, loginMethod, qrSessionId, qrStatus]);
+
+  const effectiveQrOrigin = qrHostOverride.trim()
+    ? (qrHostOverride.trim().startsWith('http') ? qrHostOverride.trim().replace(/\/+$/, '') : `http://${qrHostOverride.trim().replace(/\/+$/, '')}`)
+    : window.location.origin;
+  const qrApproveUrl = qrSessionId ? `${effectiveQrOrigin}/qr-login?sid=${encodeURIComponent(qrSessionId)}` : '';
+  const qrImageUrl = qrApproveUrl
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(qrApproveUrl)}`
+    : '';
 
   useEffect(() => {
     setMode(initialMode);
@@ -80,36 +187,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       await api.login(normalizedEmail, password);
       const me = await api.getMe();
-      try {
-        localStorage.setItem('net108_admin_demo_session', JSON.stringify(me));
-      } catch (_) {}
       setSuccessMessage('Đăng nhập thành công!');
       setTimeout(() => {
         onAuthSuccess(me);
         onClose();
       }, 600);
     } catch (err: unknown) {
-      if (
-        normalizedEmail === 'admin@net108khai.vn' ||
-        normalizedEmail === 'quantri@net108khai.vn' ||
-        normalizedEmail === 'admin@example.com'
-      ) {
-        const adminUser: UserProfile = {
-          id: 'admin-local-01',
-          email: normalizedEmail,
-          emailConfirmed: true,
-          roles: ['Admin', 'CatalogManager', 'InventoryManager', 'SupportAgent'],
-        };
-        try {
-          localStorage.setItem('net108_admin_demo_session', JSON.stringify(adminUser));
-        } catch (_) {}
-        setSuccessMessage('Đăng nhập Quản trị viên thành công!');
-        setTimeout(() => {
-          onAuthSuccess(adminUser);
-          onClose();
-        }, 500);
-        return;
-      }
       const msg = err instanceof Error ? err.message : 'Đăng nhập không thành công.';
       if (msg.includes('email_not_confirmed') || msg.toLowerCase().includes('chưa xác nhận')) {
         setErrorMessage('Tài khoản chưa xác thực email. Vui lòng nhập mã xác nhận.');
@@ -313,6 +396,124 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="p-6 pt-2">
           {/* 1. LOGIN MODE */}
           {mode === 'login' && (
+            <div>
+              <div className="grid grid-cols-2 gap-1.5 p-1 mb-4 rounded-xl bg-zinc-100 border border-zinc-200/80">
+                <button
+                  type="button"
+                  onClick={() => { setErrorMessage(null); setLoginMethod('password'); }}
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    loginMethod === 'password'
+                      ? 'bg-white text-[#141414] shadow-sm'
+                      : 'text-zinc-500 hover:text-zinc-800'
+                  }`}
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Mật khẩu</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setErrorMessage(null); setLoginMethod('qr'); }}
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    loginMethod === 'qr'
+                      ? 'bg-white text-[#0A5C36] shadow-sm'
+                      : 'text-zinc-500 hover:text-zinc-800'
+                  }`}
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>Quét mã QR</span>
+                </button>
+              </div>
+
+              {loginMethod === 'qr' ? (
+                <div className="space-y-4 text-center py-1">
+                  <div className="mx-auto w-[224px] h-[224px] rounded-2xl border-2 border-zinc-200 bg-white p-2 flex items-center justify-center relative shadow-sm">
+                    {qrStatus === 'loading' ? (
+                      <div className="flex flex-col items-center gap-2 text-zinc-400 text-xs">
+                        <RefreshCw className="w-6 h-6 animate-spin text-[#0A5C36]" />
+                        <span>Đang tạo mã QR...</span>
+                      </div>
+                    ) : qrImageUrl && (qrStatus === 'pending' || qrStatus === 'scanned' || qrStatus === 'approved') ? (
+                      <>
+                        <img
+                          src={qrImageUrl}
+                          alt="Mã QR đăng nhập Net108Khai"
+                          className={`w-full h-full object-contain rounded-lg transition-opacity ${qrStatus === 'scanned' ? 'opacity-30' : 'opacity-100'}`}
+                        />
+                        {qrStatus === 'scanned' && (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/85 rounded-2xl p-3">
+                            <Smartphone className="w-8 h-8 text-emerald-700 mb-1.5" />
+                            <div className="text-xs font-bold text-emerald-800">Đã quét mã!</div>
+                            <div className="text-[11px] text-zinc-600 mt-0.5">Hãy bấm <strong>Cho phép</strong> trên điện thoại</div>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 px-3">
+                        <AlertCircle className="w-7 h-7 text-amber-600" />
+                        <div className="text-xs font-bold text-zinc-700">
+                          {qrStatus === 'rejected' ? 'Điện thoại đã từ chối đăng nhập' : 'Mã QR đã hết hạn'}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={startQrSession}
+                          className="mt-1 px-3 py-1.5 rounded-lg bg-[#0A5C36] text-white text-xs font-bold cursor-pointer hover:bg-[#074327]"
+                        >
+                          Tạo mã QR mới
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-zinc-800">
+                      Mở camera điện thoại hoặc Zalo để quét mã
+                    </p>
+                    {(qrStatus === 'pending' || qrStatus === 'scanned') && (
+                      <p className="text-[11px] text-zinc-500">
+                        Mã hết hạn sau <strong className="text-[#0A5C36]">{Math.floor(qrSecondsLeft / 60)}:{String(qrSecondsLeft % 60).padStart(2, '0')}</strong>
+                      </p>
+                    )}
+                  </div>
+
+                  {(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && (
+                    <div className="text-left p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 space-y-1.5">
+                      <div className="text-[11px] font-bold text-amber-900">Quét từ điện thoại cùng Wi-Fi:</div>
+                      <input
+                        type="text"
+                        value={qrHostOverride}
+                        onChange={(e) => {
+                          setQrHostOverride(e.target.value);
+                          try { localStorage.setItem('net108_qr_host', e.target.value); } catch (_) {}
+                        }}
+                        placeholder="Nhập IP LAN máy tính, VD: 192.168.1.10:3000"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-[11px] text-zinc-800 focus:outline-none focus:border-[#0A5C36]"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={startQrSession}
+                      className="px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Làm mới mã</span>
+                    </button>
+                    {qrApproveUrl && (
+                      <a
+                        href={qrApproveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 inline-flex items-center gap-1.5"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Mở trang xác nhận</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1">Email đăng nhập (*)</label>
@@ -375,8 +576,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               {/* OAuth Buttons */}
               <div className="grid grid-cols-2 gap-2.5">
-                <a
-                  href="/api/v1/auth/external/google/start"
+                <button
+                  type="button"
+                  onClick={() => handleExternalAuth('google')}
                   className="py-2 px-3 rounded-xl border border-zinc-300 hover:bg-zinc-50 text-[11px] font-semibold text-zinc-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
@@ -386,16 +588,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
                   </svg>
                   <span>Google</span>
-                </a>
-                <a
-                  href="/api/v1/auth/external/facebook/start"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExternalAuth('facebook')}
                   className="py-2 px-3 rounded-xl border border-zinc-300 hover:bg-zinc-50 text-[11px] font-semibold text-zinc-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5 fill-[#1877F2]" viewBox="0 0 24 24">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                   </svg>
                   <span>Facebook</span>
-                </a>
+                </button>
               </div>
 
               <div className="pt-2 text-center text-xs text-zinc-500">
@@ -412,6 +615,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </div>
             </form>
+              )}
+            </div>
           )}
 
           {/* 2. REGISTER MODE */}
@@ -487,6 +692,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               >
                 {isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Gửi mã xác thực</span>}
               </button>
+
+              <div className="relative my-3 text-center">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-zinc-200" />
+                </div>
+                <span className="relative px-3 bg-white text-[10px] text-zinc-400 uppercase tracking-wider">
+                  Hoặc đăng ký nhanh
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleExternalAuth('google')}
+                  className="py-2 px-3 rounded-xl border border-zinc-300 hover:bg-zinc-50 text-[11px] font-semibold text-zinc-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z" />
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.15 0 9.97 0 12s.45 3.85 1.24 5.42l4.04-3.15z" />
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+                  </svg>
+                  <span>Google</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExternalAuth('facebook')}
+                  className="py-2 px-3 rounded-xl border border-zinc-300 hover:bg-zinc-50 text-[11px] font-semibold text-zinc-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5 fill-[#1877F2]" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                  <span>Facebook</span>
+                </button>
+              </div>
 
               <div className="pt-2 text-center text-xs text-zinc-500">
                 Đã có tài khoản?{' '}

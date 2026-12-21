@@ -1,7 +1,11 @@
 import { ProductMediaFields } from "./ProductMediaFields";
+import { ProductAiSuggestionPanel } from "./ProductAiSuggestionPanel";
+import { AdminNewProductForm } from "./AdminNewProductForm";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
     Activity,
+    AlertOctagon,
+    AlertTriangle,
     ArrowDownToLine,
     ArrowLeftRight,
     ArrowUpFromLine,
@@ -9,6 +13,7 @@ import {
     Bell,
     BookOpen,
     BookOpenCheck,
+    Bot,
     Boxes,
     Building2,
     ChevronDown,
@@ -17,6 +22,7 @@ import {
     ClipboardList,
     DatabaseBackup,
     ExternalLink,
+    FileClock,
     FlaskConical,
     Gift,
     Headphones,
@@ -25,30 +31,35 @@ import {
     Loader2,
     LogOut,
     Megaphone,
+    MessageSquare,
     Package,
     PenTool,
     QrCode,
-    Search,
     Settings2,
     ShieldCheck,
     Shirt,
     Sparkles,
     Store,
+    Ticket,
     TrendingUp,
     Users,
     Warehouse,
     Wrench,
+    Zap,
 } from "lucide-react";
 import { api, formatVnd } from "../../api";
-import type { AdminOverview, Product, UserProfile, WmsSeller } from "../../types";
+import type { AdminAutomationOverview, AdminOverview, Product, UserProfile, WmsSeller } from "../../types";
 import { AuthModal } from "../auth/AuthModal";
 import { AdminModulePreview, type PendingSection } from "./AdminModulePreview";
 import { AdminOverviewDashboard } from "./AdminOverviewDashboard";
+import { AdminRightCopilotPanel } from "./AdminRightCopilotPanel";
 import { AdminStockView } from "./AdminStockView";
+import { AdminVouchersView } from "./AdminVouchersView";
+import { AdminShopChatView } from "./AdminShopChatView";
 import { AdminWarehouseOpsView, type WarehouseOpTab } from "./AdminWarehouseOpsView";
 import { AdminSystemOpsView, type SystemOpTab } from "./AdminSystemOpsView";
 
-type Section = "overview" | "products" | "stock" | PendingSection | WarehouseOpTab | SystemOpTab;
+type Section = "overview" | "products" | "stock" | "vouchers" | "shop-chat" | PendingSection | WarehouseOpTab | SystemOpTab;
 
 const WAREHOUSE_OP_TABS: WarehouseOpTab[] = [
     "categories",
@@ -101,9 +112,15 @@ const SYSTEM_SUBMENU: { id: Section; label: string; icon: typeof Settings2 }[] =
 const nav: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "overview", label: "Tổng quan", icon: LayoutDashboard },
     { id: "orders", label: "Đơn hàng", icon: ClipboardList },
+    { id: "automation", label: "Tự động hóa", icon: Zap },
+    { id: "exceptions", label: "Cần xử lý", icon: AlertTriangle },
+    { id: "execution-logs", label: "Nhật ký thực thi", icon: FileClock },
+    { id: "ai-commerce-ops", label: "AI Commerce Studio", icon: Bot },
     { id: "products", label: "Sản phẩm", icon: Package },
     { id: "warehouses", label: "Nghiệp vụ kho", icon: Warehouse },
     { id: "sellers", label: "Người bán & Gian hàng", icon: Store },
+    { id: "vouchers", label: "Quản lý Voucher", icon: Ticket },
+    { id: "shop-chat", label: "Tin nhắn khách (Chat Shop)", icon: MessageSquare },
     { id: "support", label: "Đổi trả & CSKH", icon: Headphones },
     { id: "advertisements", label: "Quảng cáo", icon: Megaphone },
     { id: "knowledge", label: "Trợ lý AI & Tri thức", icon: Sparkles },
@@ -128,14 +145,21 @@ const PRODUCT_SUBMENU: { key: "all" | NonNullable<Product["category"]>; label: s
     { key: "gifts", label: "Quà tặng", icon: Gift },
 ];
 
+const ADMIN_ONLY_NAV_IDS: Section[] = ["sellers", "advertisements", "settings"];
+
 interface Props {
     currentUser: UserProfile | null;
     onUserUpdated: (user: UserProfile) => void;
     onBack: () => void;
+    mode?: "admin" | "seller";
 }
 
-export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props) {
-    const [verified, setVerified] = useState<UserProfile | null>(currentUser?.roles.includes("Admin") ? currentUser : null);
+export function PlatformAdminPage({ currentUser, onUserUpdated, onBack, mode = "admin" }: Props) {
+    const isSellerMode = mode === "seller";
+    const visibleNav = isSellerMode ? nav.filter((item) => !ADMIN_ONLY_NAV_IDS.includes(item.id)) : nav;
+    const isAllowed = (user: UserProfile | null) =>
+        isSellerMode ? Boolean(user) : Boolean(user?.roles.includes("Admin"));
+    const [verified, setVerified] = useState<UserProfile | null>(isAllowed(currentUser) ? currentUser : null);
     const [checking, setChecking] = useState(true);
     const [signInOpen, setSignInOpen] = useState(false);
 
@@ -157,6 +181,14 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
     const [products, setProducts] = useState<Product[]>([]);
     const [sellers, setSellers] = useState<WmsSeller[]>([]);
     const [overview, setOverview] = useState<AdminOverview | null>(null);
+    const [automationOverview, setAutomationOverview] = useState<AdminAutomationOverview | null>(null);
+    const [copilotOpen, setCopilotOpen] = useState(true);
+    const [commandBarText, setCommandBarText] = useState("");
+    const [pendingCopilotCommand, setPendingCopilotCommand] = useState<{ id: number; text: string } | null>(null);
+    const [selectedOrderId, setSelectedOrderId] = useState("");
+    const [selectedOrderCode, setSelectedOrderCode] = useState("");
+    const [ordersRefreshNonce, setOrdersRefreshNonce] = useState(0);
+    const [seedingSamples, setSeedingSamples] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
@@ -224,7 +256,7 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
         api.getMe()
             .then((user) => {
                 if (!alive) return;
-                setVerified(user.roles.includes("Admin") ? user : null);
+                setVerified(isAllowed(user) ? user : null);
                 onUserUpdated(user);
             })
             .catch(() => {
@@ -257,9 +289,39 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
     }, [verified, page, loadProducts]);
 
     const loadOverview = useCallback(async () => {
-        try { setOverview(await api.getAdminOverview()); }
-        catch (err) { setError(err instanceof Error ? err.message : "Không tải được tổng quan quản trị."); }
+        try {
+            const [ov, autoOv] = await Promise.all([
+                api.getAdminOverview(),
+                api.getAutomationOverview().catch(() => null),
+            ]);
+            setOverview(ov);
+            setAutomationOverview(autoOv);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không tải được tổng quan quản trị.");
+        }
     }, []);
+
+    const handleTriggerCopilot = useCallback((prompt: string) => {
+        setCopilotOpen(true);
+        setPendingCopilotCommand({ id: Date.now(), text: prompt });
+    }, []);
+
+    const handleSeedSamples = async () => {
+        setSeedingSamples(true);
+        setError("");
+        setNotice("");
+        try {
+            const res = await api.seedAutomationSamples();
+            setNotice(res.message);
+            await loadOverview();
+            await loadProducts(search, page);
+            setOrdersRefreshNonce((n) => n + 1);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Không nạp được 3 đơn mẫu kiểm thử.");
+        } finally {
+            setSeedingSamples(false);
+        }
+    };
 
     useEffect(() => {
         if (verified?.roles.includes("Admin")) void loadOverview();
@@ -510,35 +572,75 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
     return (
         <div className="admin-experience min-h-screen bg-[#0A3824] flex flex-col font-sans text-[#1E2B22]">
             {/* Unified Dark Forest Green Top Header */}
-            <header className="h-16 border-b border-white/10 bg-[#0A3824] px-4 sm:px-6 flex items-center justify-between gap-4 text-white shrink-0">
-                <div className="flex items-center gap-6">
+            <header className="h-16 border-b border-white/10 bg-[#0A3824] px-4 sm:px-6 flex items-center justify-between gap-3 text-white shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                     <button type="button" onClick={onBack} className="flex flex-col text-left cursor-pointer group">
                         <span className="font-serif text-xl font-bold tracking-tight text-white group-hover:text-emerald-200 transition-colors">Net108Khai</span>
                         <span className="text-[10px] text-white/70 -mt-1">AI native Commerce · Back Office</span>
                     </button>
+                    {automationOverview && (
+                        <span className="hidden xl:inline-flex items-center rounded-full border border-emerald-300/30 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-100">
+                            {automationOverview.adapterLabel}
+                        </span>
+                    )}
                 </div>
 
-                {/* Global Quick Search (Ctrl+K — adapted from localhost:5185) */}
+                {/* Topbar AI Command Bar (Ctrl+K) */}
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
-                        handleSwitchSection("products");
-                        void loadProducts(search, 1);
+                        if (!commandBarText.trim()) return;
+                        handleTriggerCopilot(commandBarText.trim());
+                        setCommandBarText("");
                     }}
-                    className="hidden md:flex flex-1 max-w-md items-center relative"
+                    className="hidden md:flex flex-1 max-w-xl items-center gap-2 relative"
                 >
-                    <Search className="h-4 w-4 text-white/60 absolute left-3.5 pointer-events-none" />
-                    <input
-                        ref={quickSearchRef}
-                        type="search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Tìm nhanh phiếu, SKU, sản phẩm... (Ctrl+K)"
-                        className="w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-4 py-1.5 text-xs text-white placeholder:text-white/55 outline-none focus:border-emerald-300 focus:bg-white/15 transition-colors"
-                    />
+                    <div className="relative flex-1">
+                        <Sparkles className="h-4 w-4 text-emerald-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                            ref={quickSearchRef}
+                            type="text"
+                            value={commandBarText}
+                            onChange={(e) => setCommandBarText(e.target.value)}
+                            placeholder={`Ra lệnh AI (${selectedOrderCode ? `đang chọn ${selectedOrderCode}` : `trang ${section}`}) · Ctrl+K`}
+                            className="w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-24 py-1.5 text-xs text-white placeholder:text-white/60 outline-none focus:border-emerald-300 focus:bg-white/15 transition-colors"
+                        />
+                        <span className="hidden lg:inline-block absolute right-2 top-1/2 -translate-y-1/2 rounded bg-white/15 px-1.5 py-0.5 text-[10px] text-emerald-100">
+                            {selectedOrderCode || section}
+                        </span>
+                    </div>
+                    <button
+                        type="submit"
+                        className="rounded-xl bg-emerald-500/90 hover:bg-emerald-400 px-3 py-1.5 text-xs font-bold text-[#0A3824] transition-colors cursor-pointer shrink-0"
+                    >
+                        Thực hiện
+                    </button>
                 </form>
 
-                <div className="flex items-center gap-2.5 text-white/85">
+                <div className="flex items-center gap-2 text-white/85 shrink-0">
+                    {automationOverview?.killSwitchEnabled && (
+                        <button
+                            type="button"
+                            onClick={() => handleSwitchSection("automation")}
+                            className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+                            title="Kill Switch đang bật"
+                        >
+                            <AlertOctagon className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">Đang dừng AI</span>
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => setCopilotOpen((prev) => !prev)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                            copilotOpen
+                                ? "bg-emerald-400 text-[#0A3824]"
+                                : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                        }`}
+                    >
+                        <Bot className="h-3.5 w-3.5" />
+                        <span>Trợ lý AI</span>
+                    </button>
                     <button
                         type="button"
                         onClick={onBack}
@@ -547,14 +649,16 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         <span>Về cửa hàng</span>
                         <ExternalLink className="h-3 w-3" />
                     </button>
-                    <button type="button" onClick={() => handleSwitchSection("products")} className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Tìm kiếm">
-                        <Search className="h-4 w-4" />
-                    </button>
-                    <button type="button" onClick={() => handleSwitchSection("support")} className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Thông báo">
+                    <button type="button" onClick={() => handleSwitchSection("exceptions")} className="relative p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Ngoại lệ cần xử lý">
                         <Bell className="h-4 w-4" />
+                        {(automationOverview?.needsInterventionCount ?? 0) > 0 && (
+                            <span className="absolute -top-0.5 -right-0.5 rounded-full bg-amber-400 px-1 text-[10px] font-bold text-[#0A3824]">
+                                {automationOverview?.needsInterventionCount}
+                            </span>
+                        )}
                     </button>
                     <div className="flex items-center gap-2 pl-1">
-                        <span className="hidden lg:inline-block text-xs font-medium text-emerald-200 max-w-[170px] truncate" title={verified.email}>
+                        <span className="hidden xl:inline-block text-xs font-medium text-emerald-200 max-w-[150px] truncate" title={verified.email}>
                             {verified.email}
                         </span>
                         <button
@@ -570,11 +674,11 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                 </div>
             </header>
 
-            {/* Main Body Container: Left Dark Green Sidebar + Right Cream Workspace */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-[235px_minmax(0,1fr)]">
+            {/* Main Body Container: Left Sidebar + Center Workspace + Right AI Copilot Panel */}
+            <div className="flex-1 flex flex-col lg:flex-row min-w-0">
                 {/* Left Navigation Sidebar */}
-                <nav aria-label="Quản trị" className="bg-[#0A3824] px-3 py-4 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto border-b lg:border-b-0 border-white/10">
-                    {nav.map((item) => {
+                <nav aria-label={isSellerMode ? "Kênh Người Bán" : "Quản trị"} className="bg-[#0A3824] lg:w-[235px] shrink-0 px-3 py-4 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto border-b lg:border-b-0 border-white/10">
+                    {visibleNav.map((item) => {
                         const isActive = section === item.id || (section === "stock" && item.id === "warehouses");
                         if (item.id === "products") {
                             return (
@@ -804,19 +908,26 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                 type="button"
                                 onClick={() => handleSwitchSection(item.id)}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`inline-flex min-h-10 shrink-0 items-center gap-3 rounded-xl px-3.5 py-2 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                                className={`inline-flex min-h-10 shrink-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                                     isActive ? "bg-[#215B3F] text-white font-semibold shadow-xs border border-white/15" : "text-white/75 hover:bg-white/10 hover:text-white"
                                 }`}
                             >
-                                <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                <span className=" whitespace-nowrap">{item.label}</span>
+                                <span className="inline-flex items-center gap-3">
+                                    <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span className="whitespace-nowrap">{item.label}</span>
+                                </span>
+                                {item.id === "exceptions" && (automationOverview?.needsInterventionCount ?? 0) > 0 && (
+                                    <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-[#0A3824]">
+                                        {automationOverview?.needsInterventionCount}
+                                    </span>
+                                )}
                             </button>
                         );
                     })}
                 </nav>
 
-                {/* Right Main Content Panel */}
-                <main className="min-w-0 bg-[#F4F1EA] lg:rounded-tl-2xl p-5 sm:p-7 space-y-6">
+                {/* Center Main Content Panel */}
+                <main className="flex-1 min-w-0 bg-[#F4F1EA] lg:rounded-tl-2xl p-5 sm:p-7 space-y-6">
                     {error && (
                         <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
                             {error}
@@ -836,7 +947,10 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                         <>
                             <AdminOverviewDashboard
                                 overview={overview}
+                                automationOverview={automationOverview}
                                 loading={loading}
+                                seedingSamples={seedingSamples}
+                                onSeedSamples={() => void handleSeedSamples()}
                                 onSync={() => { void loadProducts(search, page); void loadOverview(); }}
                                 onOpenCreateProduct={() => {
                                     handleSwitchSection("products");
@@ -1052,125 +1166,16 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                             </form>
 
                             {showCreateProduct && (
-                                <div className="rounded-2xl border border-[#DCE3D7] bg-[#FFFDF9] p-5 sm:p-6 shadow-md">
-                                    <h2 className="text-lg font-bold text-[#14291D]">Thêm sản phẩm mới lên sàn</h2>
-                                    <p className="mt-1 text-xs text-[#5B695E]">Hỗ trợ đầy đủ các ngành: Quần áo (size/màu), Văn phòng phẩm, Đồ dùng & Dụng cụ, Sách & Mô hình 3D.</p>
-                                    <form onSubmit={createProduct} className="mt-4 grid gap-4 sm:grid-cols-2">
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Tên sản phẩm *
-                                            <input
-                                                required
-                                                maxLength={200}
-                                                value={newProduct.name}
-                                                onChange={(event) => setNewProduct({ ...newProduct, name: event.target.value })}
-                                                placeholder="VD: Áo Khoác Cardigan Len Học Đường / Bút Máy..."
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            />
-                                        </label>
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Danh mục ngành hàng *
-                                            <select
-                                                required
-                                                value={newProduct.category}
-                                                onChange={(event) => setNewProduct({ ...newProduct, category: event.target.value as NonNullable<Product["category"]> })}
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            >
-                                                <option value="fashion">Quần áo & Thời trang</option>
-                                                <option value="stationery">Văn phòng phẩm</option>
-                                                <option value="tools">Đồ dùng & Dụng cụ học tập / làm việc</option>
-                                                <option value="books">Sách in & Đọc sách online</option>
-                                                <option value="gifts">Quà tặng</option>
-                                            </select>
-                                        </label>
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Người bán *
-                                            <select value={newProduct.sellerId} onChange={(event) => setNewProduct({ ...newProduct, sellerId: event.target.value })} className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal">
-                                                <option value="">Net108Khai</option>
-                                                {sellers.filter((seller) => seller.isActive && seller.name !== "Net108Khai").map((seller) => <option key={seller.id} value={seller.id}>{seller.name}</option>)}
-                                            </select>
-                                        </label>
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Mã SKU *
-                                            <input
-                                                required
-                                                maxLength={80}
-                                                value={newProduct.sku}
-                                                onChange={(event) => setNewProduct({ ...newProduct, sku: event.target.value })}
-                                                placeholder="VD: FS-205-L hoặc ST-301"
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            />
-                                        </label>
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Tên biến thể (Size / Màu / Phiên bản) *
-                                            <input
-                                                required
-                                                maxLength={150}
-                                                value={newProduct.variantName}
-                                                onChange={(event) => setNewProduct({ ...newProduct, variantName: event.target.value })}
-                                                placeholder="VD: Size L · Màu Xanh Rêu (hoặc Bìa cứng)"
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            />
-                                        </label>
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Giá bán (VNĐ) *
-                                            <input
-                                                required
-                                                type="number"
-                                                min="1000"
-                                                step="1000"
-                                                value={newProduct.priceVnd}
-                                                onChange={(event) => setNewProduct({ ...newProduct, priceVnd: event.target.value })}
-                                                placeholder="VD: 249000"
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            />
-                                        </label>
-                                        <label className="grid gap-1 text-xs font-semibold">
-                                            Tồn kho ban đầu *
-                                            <input
-                                                required
-                                                type="number"
-                                                min="0"
-                                                step="1"
-                                                value={newProduct.stock}
-                                                onChange={(event) => setNewProduct({ ...newProduct, stock: event.target.value })}
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] bg-white px-3 text-sm font-normal"
-                                            />
-                                        </label>
-                                        <div className="sm:col-span-2">
-                                            <ProductMediaFields key="new-product-media" imageUrl={newProduct.imageUrl} model3dUrl={newProduct.model3dUrl}
-                                                onImageChange={url => setNewProduct(previous => ({ ...previous, imageUrl: url }))}
-                                                onModelChange={url => setNewProduct(previous => ({ ...previous, model3dUrl: url }))}
-                                                onBusyChange={setMediaBusy} />
-                                        </div>
-                                        <label className="grid gap-1 text-xs font-semibold sm:col-span-2">
-                                            Mô tả chi tiết sản phẩm *
-                                            <textarea
-                                                required
-                                                maxLength={4000}
-                                                rows={3}
-                                                value={newProduct.description}
-                                                onChange={(event) => setNewProduct({ ...newProduct, description: event.target.value })}
-                                                placeholder="Mô tả chất liệu quần áo, thông số văn phòng phẩm, công năng dụng cụ hoặc tóm tắt nội dung sách..."
-                                                className="rounded-xl border border-[#D4DDD0] bg-white p-3 text-sm font-normal"
-                                            />
-                                        </label>
-                                        <div className="sm:col-span-2 flex gap-2.5">
-                                            <button
-                                                disabled={busyId === "create" || mediaBusy}
-                                                className="min-h-10 rounded-xl bg-[#0D4A2E] px-5 text-xs font-semibold text-white hover:bg-[#093822] disabled:opacity-50 cursor-pointer"
-                                            >
-                                                {busyId === "create" ? "Đang lưu…" : "Lưu & Xuất bản sản phẩm"}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowCreateProduct(false)}
-                                                className="min-h-10 rounded-xl border border-[#D4DDD0] px-4 text-xs font-semibold cursor-pointer"
-                                            >
-                                                Hủy
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
+                                <AdminNewProductForm
+                                    value={newProduct}
+                                    sellers={sellers.filter((s) => s.isActive)}
+                                    submitting={busyId === "create"}
+                                    mediaBusy={mediaBusy}
+                                    onChange={setNewProduct}
+                                    onMediaBusyChange={setMediaBusy}
+                                    onSubmit={createProduct}
+                                    onCancel={() => setShowCreateProduct(false)}
+                                />
                             )}
 
                             {editingProduct && (
@@ -1212,6 +1217,30 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                 className="rounded-xl border border-[#D4DDD0] bg-white p-3 text-sm font-normal"
                                             />
                                         </label>
+                                    </div>
+                                    <div className="mt-4">
+                                        <ProductAiSuggestionPanel
+                                            productId={editingProduct.id}
+                                            draft={{
+                                                name: editingProduct.name,
+                                                description: editingProduct.description,
+                                                category: editingProduct.category ?? "stationery",
+                                            }}
+                                            onApplyToForm={(patch) =>
+                                                setEditingProduct((previous) => {
+                                                    if (!previous) return null;
+                                                    const validCats = ["stationery", "books", "fashion", "tools", "gifts"] as const;
+                                                    const nextCat = validCats.find((c) => c === patch.category) ?? previous.category;
+                                                    return {
+                                                        ...previous,
+                                                        name: patch.name ?? previous.name,
+                                                        description: patch.description ?? previous.description,
+                                                        category: nextCat,
+                                                    };
+                                                })
+                                            }
+                                            onSavedViaAi={() => void loadProducts("", 1)}
+                                        />
                                     </div>
                                     <div className="mt-4">
                                         <ProductMediaFields key={editingProduct.id} imageUrl={editingProduct.imageUrl} model3dUrl={editingProduct.model3dUrl}
@@ -1258,7 +1287,28 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                                         onClick={() => setSelectedProductId(product.id)}
                                                         className={`cursor-pointer transition-colors ${selectedProduct?.id === product.id ? "bg-[#EDF5EC]" : "hover:bg-[#F7FAF5]"}`}
                                                     >
-                                                        <td className="px-5 py-3.5 font-bold text-[#14291D]">{product.name}</td>
+                                                        <td className="px-5 py-3.5">
+                                                            <div className="font-bold text-[#14291D]">{product.name}</div>
+                                                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                                                {product.variants.map((v) => {
+                                                                    const cls =
+                                                                        v.stock <= 0
+                                                                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                                                                            : v.stock <= 10
+                                                                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                                                                            : "bg-emerald-50 text-emerald-800 border-emerald-200";
+                                                                    return (
+                                                                        <span
+                                                                            key={v.id}
+                                                                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${cls}`}
+                                                                        >
+                                                                            <span>{v.name}:</span>
+                                                                            <strong>{v.stock > 0 ? `còn ${v.stock}` : "hết hàng"}</strong>
+                                                                        </span>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </td>
                                                         <td className="px-3 py-3.5">
                                                             <span className="rounded-full bg-[#FBF2DC] border border-[#DFC28B] px-2.5 py-0.5 text-[11px] font-semibold text-[#6B4812]">
                                                                 {product.category ? CATEGORY_LABELS[product.category] : "Đa ngành"}
@@ -1410,19 +1460,52 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                                             </div>
                                             <p className="mt-3 text-xs leading-5 text-[#49584C]">{selectedProduct.description}</p>
                                             <div className="mt-4 border-t border-[#E1E9DF] pt-3">
-                                                <p className="text-xs font-bold text-[#14291D] mb-2">Biến thể & Tồn kho ({selectedProduct.variants.length})</p>
-                                                <div className="divide-y divide-[#EEF2EB]">
-                                                    {selectedProduct.variants.map((variant) => (
-                                                        <div key={variant.id} className="flex justify-between gap-2 py-2.5 text-xs">
-                                                            <div>
-                                                                <p className="font-semibold text-[#18281D]">{variant.name}</p>
-                                                                <p className="font-mono text-[11px] text-[#617064]">
-                                                                    {variant.sku} · {formatVnd(variant.priceVnd)}
-                                                                </p>
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <p className="text-xs font-bold text-[#14291D]">
+                                                        Tồn kho từng mẫu ({selectedProduct.variants.length} phân loại)
+                                                    </p>
+                                                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-[#0D4A2E]">
+                                                        Tổng: {selectedProduct.variants.reduce((sum, v) => sum + v.stock, 0)} chiếc
+                                                    </span>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    {selectedProduct.variants.map((variant) => {
+                                                        const statusCls =
+                                                            variant.stock <= 0
+                                                                ? "bg-rose-100 text-rose-700"
+                                                                : variant.stock <= 10
+                                                                ? "bg-amber-100 text-amber-800"
+                                                                : "bg-emerald-100 text-emerald-800";
+                                                        const statusText =
+                                                            variant.stock <= 0
+                                                                ? "Hết hàng"
+                                                                : variant.stock <= 10
+                                                                ? "Sắp hết"
+                                                                : "Còn hàng";
+                                                        return (
+                                                            <div
+                                                                key={variant.id}
+                                                                className="rounded-xl border border-[#E6ECE2] bg-white p-2.5 text-xs space-y-1.5"
+                                                            >
+                                                                <div className="flex items-start justify-between gap-2">
+                                                                    <div className="min-w-0">
+                                                                        <p className="font-bold text-[#18281D]">{variant.name}</p>
+                                                                        <p className="font-mono text-[11px] text-[#617064]">
+                                                                            {variant.sku} · {formatVnd(variant.priceVnd)}
+                                                                        </p>
+                                                                    </div>
+                                                                    <div className="text-right shrink-0">
+                                                                        <div className="text-sm font-extrabold text-[#0D4A2E]">
+                                                                            {variant.stock} chiếc
+                                                                        </div>
+                                                                        <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${statusCls}`}>
+                                                                            {statusText}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
                                                             </div>
-                                                            <strong className="text-[#0D4A2E] shrink-0 self-center">{variant.stock} còn</strong>
-                                                        </div>
-                                                    ))}
+                                                        );
+                                                    })}
                                                 </div>
                                             </div>
                                             <div className="mt-4 space-y-2">
@@ -1464,6 +1547,19 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                     {/* 3. KHO & TỒN */}
                     {section === "stock" && <AdminStockView />}
 
+                    {/* 3A. QUẢN LÝ VOUCHER (ADMIN TOÀN SÀN & SELLER THEO SHOP) */}
+                    {section === "vouchers" && (
+                        <AdminVouchersView
+                            mode={mode}
+                            onDataChanged={() => {
+                                void loadOverview();
+                            }}
+                        />
+                    )}
+
+                    {/* 3A-2. TIN NHẮN KHÁCH HÀNG 2 CHIỀU (BUYER ↔ SHOP/ADMIN) */}
+                    {section === "shop-chat" && <AdminShopChatView mode={mode} />}
+
                     {/* 3B. NGHIỆP VỤ KHO CHUYÊN SÂU (TỪ LOCALHOST:5185) */}
                     {WAREHOUSE_OP_TABS.includes(section as WarehouseOpTab) && (
                         <AdminWarehouseOpsView
@@ -1483,11 +1579,45 @@ export function PlatformAdminPage({ currentUser, onUserUpdated, onBack }: Props)
                     {section !== "overview" &&
                         section !== "products" &&
                         section !== "stock" &&
+                        section !== "vouchers" &&
+                        section !== "shop-chat" &&
                         !WAREHOUSE_OP_TABS.includes(section as WarehouseOpTab) &&
                         !SYSTEM_OP_TABS.includes(section as SystemOpTab) && (
-                            <AdminModulePreview section={section as PendingSection} />
+                            <AdminModulePreview
+                                section={section as PendingSection}
+                                selectedOrderId={selectedOrderId}
+                                ordersRefreshNonce={ordersRefreshNonce}
+                                onSelectOrder={(orderId, code) => {
+                                    setSelectedOrderId(orderId);
+                                    setSelectedOrderCode(code ?? "");
+                                }}
+                                onAskCopilot={handleTriggerCopilot}
+                                onDataChanged={() => {
+                                    void loadOverview();
+                                    void loadProducts(search, page);
+                                    setOrdersRefreshNonce((n) => n + 1);
+                                }}
+                                onNavigateSection={(sec) => handleSwitchSection(sec as Section)}
+                            />
                         )}
                 </main>
+
+                {/* Right-Side AI Copilot Panel (Docked Desktop / Overlay Mobile) */}
+                <AdminRightCopilotPanel
+                    open={copilotOpen}
+                    onClose={() => setCopilotOpen(false)}
+                    activeSection={section}
+                    selectedOrderId={selectedOrderId || undefined}
+                    selectedOrderCode={selectedOrderCode || undefined}
+                    selectedProductId={selectedProductId || undefined}
+                    pendingCommand={pendingCopilotCommand}
+                    onDataInvalidated={() => {
+                        void loadOverview();
+                        void loadProducts(search, page);
+                        setOrdersRefreshNonce((n) => n + 1);
+                    }}
+                    onNavigateSection={(sec) => handleSwitchSection(sec as Section)}
+                />
             </div>
 
             {deleteProductTarget && (

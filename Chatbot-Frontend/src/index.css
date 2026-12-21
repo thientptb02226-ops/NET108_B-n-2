@@ -382,13 +382,24 @@
    Checkout/Invoice, Account, Orders, Search, Wishlist & Assistant pages.
    ============================================================================ */
 .commerce-store,
-.cart-page,
-.checkout-page,
 div.min-h-screen.bg-\[\#FAF7F0\],
 div.min-h-screen.bg-\[\#f8f4eb\],
 div.min-h-screen.bg-\[\#f4efe4\] {
   background: transparent !important;
   color: #ffffff !important;
+}
+
+.cart-page,
+.checkout-page {
+  background: rgba(15, 20, 17, 0.97) !important;
+  backdrop-filter: blur(24px);
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .cart-page,
+html[data-theme="light"] .checkout-page {
+  background: #f6f1e7 !important;
+  color: #1d3023 !important;
 }
 
 .commerce-store .store-utility {
@@ -412,7 +423,7 @@ div.min-h-screen.bg-\[\#f4efe4\] {
   color: #ffffff !important;
 }
 
-.commerce-store main > section,
+.commerce-store main:not(.voucher-hunt-shell) > section,
 .commerce-store main > div.bg-white,
 .cart-page > div > div,
 .checkout-page .bg-white,
@@ -457,7 +468,7 @@ div.min-h-screen.bg-\[\#f4efe4\] {
 }
 
 /* Catalog Category View Glassmorphism Frame */
-main.mx-auto.w-full.max-w-7xl {
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) {
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(24px);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -467,13 +478,13 @@ main.mx-auto.w-full.max-w-7xl {
   box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
 }
 
-main.mx-auto.w-full.max-w-7xl h1,
-main.mx-auto.w-full.max-w-7xl h2,
-main.mx-auto.w-full.max-w-7xl h3 {
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) h1,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) h2,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) h3 {
   color: #ffffff !important;
 }
 
-main.mx-auto.w-full.max-w-7xl p {
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) p {
   color: rgba(255, 255, 255, 0.78) !important;
 }
 
@@ -488,11 +499,11 @@ article[aria-labelledby^="product-title-"] .text-\[\#6D6A63\] {
 }
 
 /* Unified Frosted Glass Buttons, Pills, Inputs & Selects (matching /categories/books) */
-main.mx-auto.w-full.max-w-7xl button.bg-white,
-main.mx-auto.w-full.max-w-7xl button.bg-\[\#FAF7F0\],
-main.mx-auto.w-full.max-w-7xl select,
-main.mx-auto.w-full.max-w-7xl input,
-.commerce-store button.bg-white,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) button.bg-white,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) button.bg-\[\#FAF7F0\],
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) select,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) input,
+.commerce-store:not(:has(.voucher-hunt-shell)) button.bg-white,
 .commerce-store select,
 .cart-page button.bg-white,
 .checkout-page button.bg-white {
@@ -503,23 +514,23 @@ main.mx-auto.w-full.max-w-7xl input,
   border-radius: 9999px;
 }
 
-main.mx-auto.w-full.max-w-7xl button.bg-white:hover,
-.commerce-store button.bg-white:hover,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) button.bg-white:hover,
+.commerce-store:not(:has(.voucher-hunt-shell)) button.bg-white:hover,
 .cart-page button.bg-white:hover,
 .checkout-page button.bg-white:hover {
   background: rgba(255, 255, 255, 0.22) !important;
   border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
-main.mx-auto.w-full.max-w-7xl select option,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) select option,
 .commerce-store select option {
   background: #1a1815;
   color: #ffffff;
 }
 
-main.mx-auto.w-full.max-w-7xl .bg-white,
-main.mx-auto.w-full.max-w-7xl .bg-\[\#FAF7F0\],
-main.mx-auto.w-full.max-w-7xl .bg-\[\#F8FAF4\] {
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) .bg-white,
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) .bg-\[\#FAF7F0\],
+main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) .bg-\[\#F8FAF4\] {
   background: rgba(255, 255, 255, 0.08) !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   color: #ffffff !important;
@@ -631,8 +642,8 @@ html[data-theme="light"] header nav {
   border-color: rgba(20, 41, 29, 0.1) !important;
 }
 
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl,
-html[data-theme="light"] .commerce-store main > section,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell),
+html[data-theme="light"] .commerce-store main:not(.voucher-hunt-shell) > section,
 html[data-theme="light"] .cart-page > div > div,
 html[data-theme="light"] .checkout-page .bg-white,
 html[data-theme="light"] .checkout-page .bg-\[\#fffdf8\] {
@@ -657,9 +668,9 @@ html[data-theme="light"] .text-white\/90,
 html[data-theme="light"] .text-white\/85,
 html[data-theme="light"] .text-white\/80,
 html[data-theme="light"] .text-white\/75,
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl h1,
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl h2,
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl h3,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) h1,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) h2,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) h3,
 html[data-theme="light"] .checkout-page h1,
 html[data-theme="light"] .checkout-page h2,
 html[data-theme="light"] .checkout-page h3,
@@ -677,7 +688,7 @@ html[data-theme="light"] .cart-page strong {
 html[data-theme="light"] .text-white\/65,
 html[data-theme="light"] .text-white\/60,
 html[data-theme="light"] .text-white\/55,
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl p {
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) p {
   color: #4a5b50 !important;
 }
 
@@ -692,9 +703,36 @@ html[data-theme="light"] .text-amber-300 {
   color: #9a5b0c !important;
 }
 
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl button.bg-white,
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl select,
-html[data-theme="light"] main.mx-auto.w-full.max-w-7xl input,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\],
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] h2,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] strong,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] span,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] p {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] .text-emerald-200,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] .text-emerald-200\/90 {
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] .text-amber-300 {
+  color: #fcd34d !important;
+}
+
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] button.bg-amber-400,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] button.bg-amber-400 * {
+  color: #12261a !important;
+}
+
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] button.bg-emerald-500,
+html[data-theme="light"] .checkout-page .bg-\[\#0A3824\] button.bg-emerald-500 * {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) button.bg-white,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) select,
+html[data-theme="light"] main.mx-auto.w-full.max-w-7xl:not(.voucher-hunt-shell) input,
 html[data-theme="light"] .commerce-store button.bg-white,
 html[data-theme="light"] .commerce-store select,
 html[data-theme="light"] .checkout-page input,
@@ -1682,4 +1720,310 @@ html[data-theme="light"] .live-ar-tryon-modal .text-emerald-200 {
 html[data-theme="light"] .live-ar-tryon-modal .bg-emerald-500,
 html[data-theme="light"] .live-ar-tryon-modal .bg-emerald-500 * {
   color: #071A10 !important;
+}
+
+/* Mimosa Joy Fashion Theme for Product Detail Page — matches /categories/fashion */
+.pdp-fashion-theme {
+  background-color: #FAF3E8 !important;
+  color: #2F1E16 !important;
+}
+.pdp-fashion-theme section {
+  background-color: #FBF6EE !important;
+  border-color: #E6D7C3 !important;
+  color: #2F1E16 !important;
+}
+.pdp-fashion-theme .bg-\[\#0A5C36\] {
+  background-color: #3A241B !important;
+  color: #FAF3E8 !important;
+}
+.pdp-fashion-theme .bg-\[\#0A5C36\]:hover {
+  background-color: #2F1E16 !important;
+}
+.pdp-fashion-theme .border-\[\#0A5C36\] {
+  border-color: #9E6B43 !important;
+}
+.pdp-fashion-theme .text-emerald-300,
+.pdp-fashion-theme .text-emerald-400,
+.pdp-fashion-theme .text-emerald-600,
+.pdp-fashion-theme .text-emerald-700,
+.pdp-fashion-theme .text-\[\#0A5C36\] {
+  color: #9E6B43 !important;
+}
+.pdp-fashion-theme .text-white\/90,
+.pdp-fashion-theme .text-white\/85,
+.pdp-fashion-theme .text-white\/80,
+.pdp-fashion-theme .text-white\/75,
+.pdp-fashion-theme .text-white\/70,
+.pdp-fashion-theme .text-white\/60 {
+  color: #6B574A !important;
+}
+.pdp-fashion-theme .border-white\/20 {
+  border-color: #D8C5B4 !important;
+}
+.pdp-fashion-theme .text-white {
+  color: #2F1E16 !important;
+}
+.pdp-fashion-theme .bg-\[\#0A5C36\],
+.pdp-fashion-theme .bg-\[\#0A5C36\] *,
+.pdp-fashion-theme button.bg-\[\#0A5C36\] {
+  color: #FAF3E8 !important;
+}
+
+/* Seabreeze Stationery Theme for Product Detail Page — matches /categories/stationery */
+.pdp-stationery-theme {
+  background-color: #F7F1E7 !important;
+  color: #1D3549 !important;
+}
+.pdp-stationery-theme section {
+  background-color: #FCF9F4 !important;
+  border-color: #E6DAC8 !important;
+  color: #1D3549 !important;
+}
+.pdp-stationery-theme .bg-\[\#0A5C36\] {
+  background-color: #1F4E79 !important;
+  color: #FFFFFF !important;
+}
+.pdp-stationery-theme .bg-\[\#0A5C36\]:hover {
+  background-color: #163B5C !important;
+}
+.pdp-stationery-theme .border-\[\#0A5C36\] {
+  border-color: #1F4E79 !important;
+}
+.pdp-stationery-theme .text-emerald-300,
+.pdp-stationery-theme .text-emerald-400,
+.pdp-stationery-theme .text-emerald-600,
+.pdp-stationery-theme .text-emerald-700,
+.pdp-stationery-theme .text-\[\#0A5C36\] {
+  color: #1F4E79 !important;
+}
+.pdp-stationery-theme .text-white\/90,
+.pdp-stationery-theme .text-white\/85,
+.pdp-stationery-theme .text-white\/80,
+.pdp-stationery-theme .text-white\/75,
+.pdp-stationery-theme .text-white\/70,
+.pdp-stationery-theme .text-white\/60 {
+  color: #3B5164 !important;
+}
+.pdp-stationery-theme .border-white\/20 {
+  border-color: #CBD5E1 !important;
+}
+.pdp-stationery-theme .text-white {
+  color: #1D3549 !important;
+}
+.pdp-stationery-theme .bg-\[\#0A5C36\],
+.pdp-stationery-theme .bg-\[\#0A5C36\] *,
+.pdp-stationery-theme button.bg-\[\#0A5C36\] {
+  color: #FFFFFF !important;
+}
+
+/* Balloon & Bloom Gifts Theme for Product Detail Page — matches /categories/gifts */
+.pdp-gifts-theme {
+  background-color: #F8F4EC !important;
+  color: #1D3528 !important;
+}
+.pdp-gifts-theme section {
+  background-color: #FCF9F3 !important;
+  border-color: #E6DCCB !important;
+  color: #1D3528 !important;
+}
+.pdp-gifts-theme .bg-\[\#0A5C36\] {
+  background-color: #A93226 !important;
+  color: #FFFFFF !important;
+}
+.pdp-gifts-theme .bg-\[\#0A5C36\]:hover {
+  background-color: #8E281E !important;
+}
+.pdp-gifts-theme .border-\[\#0A5C36\] {
+  border-color: #A93226 !important;
+}
+.pdp-gifts-theme .text-emerald-300,
+.pdp-gifts-theme .text-emerald-400,
+.pdp-gifts-theme .text-emerald-600,
+.pdp-gifts-theme .text-emerald-700,
+.pdp-gifts-theme .text-\[\#0A5C36\] {
+  color: #A93226 !important;
+}
+.pdp-gifts-theme .text-white\/90,
+.pdp-gifts-theme .text-white\/85,
+.pdp-gifts-theme .text-white\/80,
+.pdp-gifts-theme .text-white\/75,
+.pdp-gifts-theme .text-white\/70,
+.pdp-gifts-theme .text-white\/60 {
+  color: #4D5D53 !important;
+}
+.pdp-gifts-theme .border-white\/20 {
+  border-color: #D8CEBD !important;
+}
+.pdp-gifts-theme .text-white {
+  color: #1D3528 !important;
+}
+.pdp-gifts-theme .bg-\[\#0A5C36\],
+.pdp-gifts-theme .bg-\[\#0A5C36\] *,
+.pdp-gifts-theme button.bg-\[\#0A5C36\] {
+  color: #FFFFFF !important;
+}
+
+/* Keep crisp white text on dark-green Back Office sidebar & header in both light and dark modes */
+html[data-theme="light"] nav.bg-\[\#0A3824\] button,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button span,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button svg {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+html[data-theme="light"] nav.bg-\[\#0A3824\] button[aria-current="page"],
+html[data-theme="light"] nav.bg-\[\#0A3824\] button[aria-current="page"] span,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button[aria-current="page"] svg,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button:hover,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button:hover span,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button:hover svg {
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] nav.bg-\[\#0A3824\] button.bg-white,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button.bg-white span,
+html[data-theme="light"] nav.bg-\[\#0A3824\] button.bg-white svg {
+  color: #0A3824 !important;
+}
+
+/* Taste-skill v2.5: subtle single hero entrance and pointer-only micro-lift */
+@keyframes tasteHeroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.taste-hero-enter {
+  animation: tasteHeroEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .taste-card-interactive {
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .taste-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -10px rgba(10, 56, 36, 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taste-hero-enter {
+    animation: none !important;
+    transform: none !important;
+  }
+  .taste-card-interactive,
+  .taste-card-interactive:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Voucher Hunt scoped contrast & surface protection against global light-theme overrides */
+.voucher-hunt-shell .voucher-hero {
+  background: linear-gradient(135deg, #07291B 0%, #0A5C36 58%, #104930 100%) !important;
+  color: #FFFFFF !important;
+}
+.voucher-hunt-shell .voucher-hero h1,
+.voucher-hunt-shell .voucher-hero p,
+.voucher-hunt-shell .voucher-hero span {
+  color: inherit;
+}
+.voucher-hunt-shell .voucher-hero .voucher-hero-amber {
+  color: #FCD34D !important;
+}
+.voucher-hunt-shell .voucher-hero .voucher-hero-mint {
+  color: #ECFDF5 !important;
+}
+.voucher-hunt-shell .voucher-camera-stage {
+  background-color: #0B2A1E !important;
+  color: #FFFFFF !important;
+}
+.voucher-hunt-shell .voucher-camera-stage p,
+.voucher-hunt-shell .voucher-camera-stage span.voucher-cam-text {
+  color: #F3FAF6 !important;
+}
+.voucher-hunt-shell .voucher-rank-default {
+  background-color: #FFFFFF !important;
+  color: #14291D !important;
+  border: 1px solid #DCE3D7 !important;
+}
+.voucher-hunt-shell input {
+  background-color: #FAF8F3 !important;
+  color: #14291D !important;
+}
+
+/* Lenis smooth scroll base */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* React Bits: ShinyText & SpotlightCard */
+@keyframes rbShinySweep {
+  0% {
+    background-position: 160% 50%;
+  }
+  100% {
+    background-position: -60% 50%;
+  }
+}
+
+.rb-shiny-text {
+  background-image: linear-gradient(
+    115deg,
+    currentColor 32%,
+    rgba(254, 240, 138, 0.96) 50%,
+    currentColor 68%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rbShinySweep var(--rb-shine-speed, 4.5s) ease-in-out infinite;
+}
+
+.rb-spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.rb-spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-color, rgba(251, 191, 36, 0.16)),
+    transparent 65%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-shiny-text {
+    animation: none !important;
+  }
+  .rb-spotlight-card::after {
+    display: none;
+  }
 }

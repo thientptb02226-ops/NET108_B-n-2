@@ -1,7 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ChatMessage, Product } from '../../types';
 import { api, formatVnd } from '../../api';
 import { Button } from '../common/Button';
+import { RichChatMessage } from '../common/RichChatMessage';
+import { VoiceSearchButton } from '../common/VoiceSearchButton';
+import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
+import {
+  extractVisualFeaturesFromImageFile,
+  scoreProductsLocallyByVisualFeatures,
+} from '../../data/visualSearchEngine';
 import { 
   Send, 
   Bot, 
@@ -10,11 +17,13 @@ import {
   AlertCircle, 
   ShoppingBag, 
   ArrowRight, 
+  Camera,
   Clock, 
   FileText, 
   ShieldCheck, 
   Headphones, 
-  CheckCircle2
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 
 interface AssistantChatProps {
@@ -32,9 +41,46 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
   }]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [pendingImage, setPendingImage] = useState<{ file: File; previewUrl: string } | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [handoffNotice, setHandoffNotice] = useState<string | null>(null);
   const [isCreatingHandoff, setIsCreatingHandoff] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const createdUrlsRef = useRef<string[]>([]);
+
+  const catalogPool = useMemo(() => {
+    const map = new Map<string, Product>();
+    for (const p of featuredProducts) map.set(p.id, p);
+    for (const p of STORE_CATALOG_PRODUCTS) {
+      if (!map.has(p.id)) map.set(p.id, p);
+    }
+    return Array.from(map.values());
+  }, [featuredProducts]);
+
+  useEffect(() => {
+    return () => {
+      createdUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+      createdUrlsRef.current = [];
+    };
+  }, []);
+
+  const attachImageFile = (file: File) => {
+    setImageError(null);
+    const isImage =
+      /^image\/(png|jpeg|webp)$/i.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name);
+    if (!isImage) {
+      setImageError('Chỉ hỗ trợ ảnh định dạng PNG, JPG hoặc WebP.');
+      return;
+    }
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      setImageError('Ảnh đính kèm tối đa 10 MB.');
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    createdUrlsRef.current.push(previewUrl);
+    setPendingImage({ file, previewUrl });
+  };
 
   const scrollToBottom = () => {
     const list = messagesRef.current;
@@ -45,23 +91,112 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
     scrollToBottom();
   }, [messages, isLoading]);
 
-  const handleSend = async (e?: React.FormEvent) => {
+  const toMatchedProducts = (
+    items: Array<{
+      id: string;
+      name: string;
+      category: string;
+      imageUrl?: string | null;
+      minPriceVnd: number;
+      totalStock: number;
+    }>
+  ): Product[] =>
+    items.map((item) => {
+      const existing = catalogPool.find((p) => p.id === item.id);
+      if (existing) return existing;
+      return {
+        id: item.id,
+        name: item.name,
+        description: `Phân loại ${item.category} · ${formatVnd(item.minPriceVnd)}`,
+        currency: 'VND',
+        category: (item.category as Product['category']) || 'stationery',
+        imageUrl: item.imageUrl || '/assets/products/demo-planner.jpg',
+        variants: [
+          {
+            id: `${item.id}-default`,
+            sku: item.id.slice(0, 12).toUpperCase(),
+            name: 'Tiêu chuẩn',
+            priceVnd: item.minPriceVnd,
+            stock: item.totalStock,
+            isActive: true,
+          },
+        ],
+      };
+    });
+
+  const handleSend = async (e?: React.FormEvent, rawOverride?: string) => {
     e?.preventDefault();
-    const query = input.trim();
-    if (!query || isLoading) return;
+    const query = (rawOverride !== undefined ? rawOverride : input).trim();
+    const activeImage = pendingImage;
+    if ((!query && !activeImage) || isLoading) return;
 
     const userMsg: ChatMessage = {
       id: 'msg-' + Date.now(),
       sender: 'user',
-      content: query,
+      content: query || 'Tìm sản phẩm tương tự theo ảnh này',
       timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+      attachedImageUrl: activeImage?.previewUrl,
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
+    if (activeImage) {
+      setPendingImage(null);
+      setImageError(null);
+    }
     setIsLoading(true);
 
     try {
+      if (activeImage) {
+        const extracted = await extractVisualFeaturesFromImageFile(activeImage.file);
+        const swatches = extracted.dominantColors.map((name, idx) => ({
+          name,
+          hex: extracted.colorHexes[idx] ?? '#94a3b8',
+        }));
+
+        try {
+          const visRes = await api.visualSearch({
+            imageBase64: extracted.imageBase64,
+            mimeType: extracted.mimeType,
+            fileName: extracted.fileName,
+            dominantColors: extracted.dominantColors,
+            colorHexes: extracted.colorHexes,
+            aspectHint: extracted.aspectHint,
+            brightnessHint: extracted.brightnessHint,
+            hintText: query || undefined,
+            maxResults: 6,
+          });
+          const latencyNote = visRes.latencyMs > 0 ? ` · ${visRes.latencyMs}ms` : '';
+          const botMsg: ChatMessage = {
+            id: 'bot-vis-' + Date.now(),
+            sender: 'assistant',
+            content: `**Nhận diện hình ảnh (${visRes.provider}${latencyNote}):** ${visRes.detectedItem}\n\n${visRes.rationale}`,
+            timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            visualColors: swatches,
+            products: toMatchedProducts(visRes.items ?? []),
+            sources: [visRes.provider, 'Catalog SQL Server'],
+          };
+          setMessages((prev) => [...prev, botMsg]);
+        } catch {
+          const localItems = scoreProductsLocallyByVisualFeatures(catalogPool, {
+            dominantColors: extracted.dominantColors,
+            hintText: query,
+            fileName: extracted.fileName,
+            maxResults: 6,
+          });
+          const botMsg: ChatMessage = {
+            id: 'bot-vis-' + Date.now(),
+            sender: 'assistant',
+            content: `Đã phân tích tông màu (${extracted.dominantColors.join(', ')}) và đối chiếu với danh mục hiện có:`,
+            timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            visualColors: swatches,
+            products: toMatchedProducts(localItems),
+          };
+          setMessages((prev) => [...prev, botMsg]);
+        }
+        return;
+      }
+
       const response = await api.askAssistant(query);
       
       const botMsg: ChatMessage = {
@@ -226,7 +361,30 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
                   : 'bg-white text-[#253729] rounded-tl-xs border border-[#e8e3d9]'
               }`}
             >
-              <p className="whitespace-pre-line leading-relaxed">{msg.content}</p>
+              {msg.attachedImageUrl && (
+                <img
+                  src={msg.attachedImageUrl}
+                  alt="Ảnh gửi kèm để tìm sản phẩm"
+                  className="max-h-52 w-auto rounded-xl border border-black/10 object-cover"
+                />
+              )}
+              <RichChatMessage content={msg.content} tone={msg.sender === 'user' ? 'user' : 'assistant'} />
+              {msg.visualColors && msg.visualColors.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {msg.visualColors.map((c, idx) => (
+                    <span
+                      key={`${c.name}-${idx}`}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full border border-black/15"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                      {c.name}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               {/* Citations & Evidence Tags */}
               {msg.sources && msg.sources.length > 0 && (
@@ -411,20 +569,103 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onSelectProduct, o
         ))}
       </div>
 
+      {/* Pending Image & Error Banner */}
+      {pendingImage && (
+        <div className="flex items-center justify-between gap-3 border-t border-emerald-200 bg-emerald-50/70 px-5 py-2 sm:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src={pendingImage.previewUrl}
+              alt="Ảnh chờ tìm sản phẩm"
+              className="h-12 w-12 shrink-0 rounded-xl border border-emerald-200 object-cover"
+            />
+            <div className="min-w-0">
+              <div className="truncate text-xs font-bold text-[#0A5C36]">{pendingImage.file.name}</div>
+              <div className="text-[11px] text-slate-600">
+                AI sẽ nhận diện ảnh và tìm sản phẩm phù hợp nhất
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPendingImage(null)}
+            aria-label="Gỡ ảnh đính kèm"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-slate-800 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {imageError && (
+        <div className="border-t border-rose-200 bg-rose-50 px-5 py-1.5 text-xs font-medium text-rose-700 sm:px-8">
+          {imageError}
+        </div>
+      )}
+
       {/* Input Form */}
-      <form onSubmit={handleSend} className="flex gap-2 border-t border-[#e4ded1] bg-[#fffdf8] p-4 sm:px-8">
+      <form onSubmit={(e) => void handleSend(e)} className="flex items-center gap-2 border-t border-[#e4ded1] bg-[#fffdf8] p-4 sm:px-8">
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const chosen = e.target.files?.[0];
+            e.target.value = '';
+            if (chosen) attachImageFile(chosen);
+          }}
+        />
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={() => imageInputRef.current?.click()}
+          title="Gửi ảnh để tìm sản phẩm (PNG, JPG, WebP)"
+          aria-label="Gửi ảnh tìm sản phẩm trong khung chat"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#d5dfd0] bg-[#fbf9f3] text-[#29503a] hover:border-[#0A5C36] hover:bg-emerald-50 hover:text-[#0A5C36] disabled:opacity-50 cursor-pointer"
+        >
+          <Camera className="h-5 w-5" />
+        </button>
+        <VoiceSearchButton
+          size="md"
+          popoverDirection="up"
+          popoverAlign="left"
+          title="Nói câu hỏi hoặc yêu cầu bằng tiếng Việt"
+          onTranscript={(cleaned, details) => {
+            const spoken = (details.originalTranscript || cleaned).trim();
+            if (spoken) {
+              void handleSend(undefined, spoken);
+            }
+          }}
+        />
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Nhập câu hỏi hoặc nhu cầu của bạn..."
-          className="min-h-12 flex-1 rounded-xl border border-[#d5dfd0] bg-[#fbf9f3] px-4 text-sm text-[#1d3023] transition-all focus:bg-white"
+          onPaste={(e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of Array.from(items)) {
+              if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) {
+                  e.preventDefault();
+                  attachImageFile(file);
+                  break;
+                }
+              }
+            }
+          }}
+          placeholder={
+            pendingImage
+              ? 'Thêm mô tả cho ảnh vừa chọn (tùy chọn)...'
+              : 'Nhập câu hỏi, bấm micro nói hoặc dán ảnh vào đây...'
+          }
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-[#d5dfd0] bg-[#fbf9f3] px-4 text-sm text-[#1d3023] transition-all focus:bg-white"
           disabled={isLoading}
         />
         <Button
           type="submit"
           variant="primary"
-          disabled={!input.trim() || isLoading}
+          disabled={(!input.trim() && !pendingImage) || isLoading}
           icon={<Send className="w-4 h-4" />}
         >
           Gửi

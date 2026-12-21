@@ -38,7 +38,11 @@ docs/
 ### 📁 `02-ky-thuat/` — Kiến Trúc & Kỹ Thuật
 - [SYSTEM_ARCHITECTURE.md](02-ky-thuat/SYSTEM_ARCHITECTURE.md): Kiến trúc tổng thể 7 lớp của hệ thống AI-Native Commerce.
 - [BACKEND-API-V1.md](02-ky-thuat/BACKEND-API-V1.md): Đặc tả hợp đồng API v1 (OpenAPI) giữa Frontend và Backend.
+- [ORDER-PRODUCT-SNAPSHOTS.md](02-ky-thuat/ORDER-PRODUCT-SNAPSHOTS.md): Nội dung sản phẩm đã mua bất biến, chống bản sao trùng giữa nhiều đơn và backfill lịch sử trung thực.
+- [PRODUCT-AI-SNAPSHOTS-ANTIGRAVITY.md](06-design/PRODUCT-AI-SNAPSHOTS-ANTIGRAVITY.md): Lệnh nối gợi ý nội dung AI trong form sản phẩm và hiển thị bản chụp sản phẩm đã mua.
+- [SUPPORT-HANDOFF-API.md](02-ky-thuat/SUPPORT-HANDOFF-API.md): Chọn tin/consent, preview/xác nhận và hàng đợi CSKH có quyền nhận phiếu, thu hồi/xóa và retention.
 - [BACKEND-AUTH.md](02-ky-thuat/BACKEND-AUTH.md): Kiến trúc xác thực JWT, RBAC, OAuth và Cookie an toàn.
+- [SECURITY-AUDIT-REPORT.md](02-ky-thuat/SECURITY-AUDIT-REPORT.md): Báo cáo kiểm toán bảo mật source-first (Cloudflare Security Audit Skill) cho Backend API & Frontend.
 - [CAMERA-3D-INTERACTION.md](02-ky-thuat/CAMERA-3D-INTERACTION.md): Điều khiển mô hình 3D bằng tay và thử áo 3D trên camera; phạm vi, giới hạn và cách kiểm tra.
 - [SQLSERVER-TRANSITION-LAB3.md](02-ky-thuat/SQLSERVER-TRANSITION-LAB3.md): Quyết định chuyển provider Commerce, migration Code First, dữ liệu cũ và ranh giới yêu cầu Lab 3.
 - [COMMERCE-DATABASE-DESIGN.md](02-ky-thuat/COMMERCE-DATABASE-DESIGN.md): ERD và từ điển bảng Code First mục tiêu cho nhiều seller/kho, đọc mẫu và AI.
@@ -51,13 +55,18 @@ docs/
 - [ASSIGNMENT-MVC-SPEC.md](03-san-pham/ASSIGNMENT-MVC-SPEC.md): Phạm vi, quyền, dữ liệu, màn hình và tiêu chí kiểm chứng ứng dụng MVC chấm Assignment.
 
 ### 📁 `04-van-hanh/` — Vận Hành & Hạ Tầng
+- [VPS-DEPLOYMENT-GUIDE.md](04-van-hanh/VPS-DEPLOYMENT-GUIDE.md): Hướng dẫn đưa toàn bộ hệ thống lên VPS Production (HTTPS, Email OTP SMTP/Resend, Google/Facebook OAuth, VietQR HMAC/SePay webhook).
+- [KHOAVERSE-PUBLIC-IMPORT.md](04-van-hanh/KHOAVERSE-PUBLIC-IMPORT.md): Nhập sách/ảnh/nội dung công khai, audio nền và giới hạn nguồn cần đăng nhập.
 - [COMMERCE-SQLSERVER-RUNBOOK.md](04-van-hanh/COMMERCE-SQLSERVER-RUNBOOK.md): Chạy Commerce API, migration và quy trình sao lưu/phục hồi SQL Server.
+- [FASHION-BOOKS-IMPORT.md](04-van-hanh/FASHION-BOOKS-IMPORT.md): Dữ liệu quần áo/sách đã nhập LocalDB, nội dung đọc/ảnh/model, công cụ nhập lặp an toàn và bàn giao frontend đọc API.
 - *(Tài liệu Docker Compose, CI/CD pipeline, Runbook phục hồi thảm họa và giám sát hệ thống)*.
 
 ### 📁 `05-mau/` — Biểu Mẫu & Checklist Tái Sử Dụng
 - [AI-COMMERCE-EXECUTION-CHECKLIST.md](05-mau/AI-COMMERCE-EXECUTION-CHECKLIST.md): Tiêu chí nghiệm thu cấp chức năng (`C00`–`C18`, `F01`–`F08`).
+- [WEB-E2E-HEALTH-AUDIT.md](05-mau/WEB-E2E-HEALTH-AUDIT.md): Báo cáo kiểm định lỗi, mức độ sẵn sàng CRUD/Tìm kiếm/Thanh toán/AI và danh sách lỗi cần sửa (QA & E2E).
 
 ### 📁 `06-design/` — Thiết Kế UI/UX & Động Lực Học
+- [KHOAVERSE-LIBRARY-ANTIGRAVITY.md](06-design/KHOAVERSE-LIBRARY-ANTIGRAVITY.md): Lệnh nối thư viện DB, kệ 3D và trình phát nhạc nền công khai.
 - [PHASE1-W02-FRONTEND-DESIGN.md](06-design/PHASE1-W02-FRONTEND-DESIGN.md): Hồ sơ thiết kế giao diện, bản đồ route, prototype đa người bán, a11y và yêu cầu API bàn giao cho Codex (Cổng W02).
 - [AI-COMMERCE-FULL-UI-MOCKUPS.md](06-design/AI-COMMERCE-FULL-UI-MOCKUPS.md): Sáu ảnh mockup cho 30 màn Commerce, tài khoản, đọc sách và quản trị.
 - [AI-COMMERCE-UI-IMPLEMENTATION-STATUS.md](06-design/AI-COMMERCE-UI-IMPLEMENTATION-STATUS.md): Nguồn tham khảo MotionSites/KhoaVerse, phần UI đã sửa và phần chưa đủ điều kiện nghiệm thu.
@@ -84,5 +93,8 @@ docs/
 - [STORE-MODELS-ANTIGRAVITY-HANDOFF.md](06-design/STORE-MODELS-ANTIGRAVITY-HANDOFF.md): Gói model minh họa cho 106 sản phẩm, mapping ID/SKU và lệnh tích hợp frontend dành cho Antigravity.
 - [PRODUCT-ASSET-UPLOAD.md](02-ky-thuat/PRODUCT-ASSET-UPLOAD.md): Upload ảnh/GLB trong form thêm/sửa sản phẩm, API, lưu trữ và kiểm tra.
 - [ADMIN-AI-AGENT-PLAN.md](02-ky-thuat/ADMIN-AI-AGENT-PLAN.md): Thiết kế đề xuất trợ lý công việc trong Admin dùng Gemini, danh sách nghiệp vụ, contract và tiêu chí nghiệm thu.
+- [ADMIN-AI-API.md](02-ky-thuat/ADMIN-AI-API.md): Contract AI Admin đã có backend tra cứu, báo cáo, preview/xác nhận sửa sản phẩm và gắn file; hướng dẫn nối frontend và kiểm tra Gemini.
+- [ADMIN-AI-AUTOMATION-SPEC.md](02-ky-thuat/ADMIN-AI-AUTOMATION-SPEC.md): Đặc tả kỹ thuật tự động hóa AI-Native cho trang Admin (Right-Side Copilot, OpenAPI 3.1, schema `AutonomyPolicies` & `AiOperationRuns`).
+- [COMMERCE-GLOSSARY-STATE-MACHINES.md](02-ky-thuat/COMMERCE-GLOSSARY-STATE-MACHINES.md): Đối chiếu thuật ngữ, owner dữ liệu và trạng thái đơn/quote/giữ chỗ với baseline backend; tách các quyết định thanh toán còn thiếu.
 1. Khi thêm tài liệu `.md` mới, luôn phân loại vào đúng 1 trong các nhóm từ `01-` đến `06-` (hoặc `99-` nếu là nháp).
 2. Sau khi tạo file mới, bắt buộc cập nhật liên kết và mô tả ngắn 1 dòng vào danh mục trên.

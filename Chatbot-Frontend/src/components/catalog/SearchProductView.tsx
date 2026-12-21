@@ -1,11 +1,18 @@
-import React, { useState } from 'react';
-import { Search, X, ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Camera, Search, ShoppingBag, X, ChevronDown, ChevronUp } from 'lucide-react';
 import { DarkGreenHeader } from '../common/DarkGreenHeader';
-import { UserProfile } from '../../types';
+import { VoiceSearchButton } from '../common/VoiceSearchButton';
+import { VisualSearchModal } from './VisualSearchModal';
+import { Product, UserProfile, Variant } from '../../types';
+import { formatVnd } from '../../api';
+import { STORE_CATALOG_PRODUCTS } from '../../data/storeCatalogData';
 
 interface SearchProductViewProps {
   initialQuery?: string;
+  products?: Product[];
   onNavigate: (path: string) => void;
+  onSelectProduct?: (product: Product) => void;
+  onAddToCart?: (variant: Variant, qty: number, product: Product) => void;
   currentUser: UserProfile | null;
   onOpenAuth: () => void;
   cartCount?: number;
@@ -13,22 +20,70 @@ interface SearchProductViewProps {
 }
 
 export const SearchProductView: React.FC<SearchProductViewProps> = ({
-  initialQuery = 'sổ tay chấm dot',
+  initialQuery = '',
+  products = [],
   onNavigate,
+  onSelectProduct,
+  onAddToCart,
   currentUser,
   onOpenAuth,
   cartCount = 0,
   wishlistCount = 0,
 }) => {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [activeTab, setActiveTab] = useState<'all' | 'books' | 'stationery'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'books' | 'stationery' | 'fashion' | 'tools' | 'gifts'>('all');
   const [inStockOnly, setInStockOnly] = useState(false);
   const [selectedBrands, setSelectedBrands] = useState('all');
+  const [sortBy, setSortBy] = useState<'relevance' | 'price_asc' | 'price_desc'>('relevance');
+  const [isVisualSearchOpen, setIsVisualSearchOpen] = useState(false);
 
-  const suggestions = ['sổ tay', 'bút gel', 'sách tiểu thuyết', 'planning', 'giấy ghi chú'];
+  const suggestions = ['sổ tay', 'bút pastel', 'áo blazer', 'atomic habits', 'giấy ghi chú'];
+
+  const mergedProducts = useMemo(() => {
+    const map = new Map<string, Product>();
+    for (const p of products) map.set(p.id, p);
+    for (const p of STORE_CATALOG_PRODUCTS) {
+      if (!map.has(p.id)) map.set(p.id, p);
+    }
+    return Array.from(map.values());
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = mergedProducts.filter((p) => {
+      if (activeTab !== 'all' && p.category !== activeTab) return false;
+      const totalStock = (p.variants ?? []).reduce((s, v) => s + Math.max(0, v.stock), 0);
+      if (inStockOnly && totalStock <= 0) return false;
+      if (selectedBrands !== 'all') {
+        const sellerLow = (p.sellerName ?? '').toLowerCase();
+        if (!sellerLow.includes(selectedBrands)) return false;
+      }
+      if (!q) return true;
+      const hay = `${p.name} ${p.description} ${p.category ?? ''} ${p.sellerName ?? ''}`.toLowerCase();
+      return q.split(/\s+/).every((tok) => hay.includes(tok));
+    });
+
+    const minPrice = (p: Product) => {
+      const prices = (p.variants ?? []).map((v) => v.priceVnd);
+      return prices.length > 0 ? Math.min(...prices) : 0;
+    };
+
+    if (sortBy === 'price_asc') {
+      return [...list].sort((a, b) => minPrice(a) - minPrice(b));
+    }
+    if (sortBy === 'price_desc') {
+      return [...list].sort((a, b) => minPrice(b) - minPrice(a));
+    }
+    return list;
+  }, [mergedProducts, searchQuery, activeTab, inStockOnly, selectedBrands, sortBy]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+  };
+
+  const handlePickProduct = (product: Product) => {
+    if (onSelectProduct) onSelectProduct(product);
+    else onNavigate(`/product/${encodeURIComponent(product.id)}`);
   };
 
   return (
@@ -74,23 +129,41 @@ export const SearchProductView: React.FC<SearchProductViewProps> = ({
 
           {/* Search Pill Bar */}
           <form onSubmit={handleSearch} className="w-full max-w-2xl relative flex items-center">
-            <div className="relative flex-1 flex items-center bg-white rounded-full shadow-md border border-black/10 overflow-hidden pl-5 pr-2 py-1.5">
+            <div className="relative flex-1 flex items-center bg-white rounded-full shadow-md border border-black/10 pl-5 pr-2 py-1.5">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Nhập tên sách, văn phòng phẩm..."
+                placeholder="Nhập tên sách, đồ dùng hoặc bấm micro / ảnh..."
                 className="w-full bg-transparent text-sm text-[#141414] font-medium placeholder-zinc-400 focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="p-1 text-zinc-400 hover:text-black mr-2 cursor-pointer"
+                  aria-label="Xóa từ khóa"
+                  className="p-1 text-zinc-400 hover:text-black mr-1 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
+              <div className="flex items-center gap-0.5 mr-1">
+                <VoiceSearchButton
+                  size="sm"
+                  onTranscript={(cleaned) => {
+                    if (cleaned) setSearchQuery(cleaned);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsVisualSearchOpen(true)}
+                  aria-label="Tìm kiếm bằng hình ảnh"
+                  title="Tìm kiếm bằng hình ảnh"
+                  className="p-1.5 min-h-[32px] min-w-[32px] rounded-full text-[#3F5347] hover:text-[#0A5C36] hover:bg-emerald-50 inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Camera className="w-4 h-4" />
+                </button>
+              </div>
               <button
                 type="submit"
                 className="bg-[#0A3824] hover:bg-[#144D33] text-white p-2.5 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-xs"
@@ -145,12 +218,31 @@ export const SearchProductView: React.FC<SearchProductViewProps> = ({
               </div>
               <div className="space-y-2 text-xs text-zinc-700">
                 <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input type="checkbox" className="rounded accent-[#0A3824] cursor-pointer" />
+                  <input
+                    type="checkbox"
+                    checked={activeTab === 'books'}
+                    onChange={(e) => setActiveTab(e.target.checked ? 'books' : 'all')}
+                    className="rounded accent-[#0A3824] cursor-pointer"
+                  />
                   <span>Sách giấy</span>
                 </label>
                 <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input type="checkbox" className="rounded accent-[#0A3824] cursor-pointer" />
+                  <input
+                    type="checkbox"
+                    checked={activeTab === 'stationery'}
+                    onChange={(e) => setActiveTab(e.target.checked ? 'stationery' : 'all')}
+                    className="rounded accent-[#0A3824] cursor-pointer"
+                  />
                   <span>Văn phòng phẩm</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={activeTab === 'fashion'}
+                    onChange={(e) => setActiveTab(e.target.checked ? 'fashion' : 'all')}
+                    className="rounded accent-[#0A3824] cursor-pointer"
+                  />
+                  <span>Thời trang</span>
                 </label>
               </div>
             </div>
@@ -211,113 +303,170 @@ export const SearchProductView: React.FC<SearchProductViewProps> = ({
             </div>
           </aside>
 
-          {/* Right Main Results / Empty State (Matching Ảnh 1) */}
+          {/* Right Main Results / Empty State */}
           <div className="space-y-6">
             {/* Header Result + Tabs & Sort */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-black/8 pb-3">
               <div>
                 <h2 className="font-serif text-lg font-bold text-[#141414]">
-                  Kết quả cho &ldquo;{searchQuery || 'sổ tay chấm dot'}&rdquo;
+                  {searchQuery.trim()
+                    ? `Kết quả cho "${searchQuery.trim()}" (${filteredProducts.length})`
+                    : `Tất cả sản phẩm (${filteredProducts.length})`}
                 </h2>
-                <div className="flex items-center gap-6 mt-3 text-xs font-medium text-zinc-600">
-                  <button
-                    onClick={() => setActiveTab('all')}
-                    className={`pb-1.5 transition-colors cursor-pointer relative ${
-                      activeTab === 'all'
-                        ? 'text-[#0A3824] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#0A3824]'
-                        : 'hover:text-black'
-                    }`}
-                  >
-                    Tất cả
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('books')}
-                    className={`pb-1.5 transition-colors cursor-pointer relative ${
-                      activeTab === 'books'
-                        ? 'text-[#0A3824] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#0A3824]'
-                        : 'hover:text-black'
-                    }`}
-                  >
-                    Sách giấy
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('stationery')}
-                    className={`pb-1.5 transition-colors cursor-pointer relative ${
-                      activeTab === 'stationery'
-                        ? 'text-[#0A3824] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#0A3824]'
-                        : 'hover:text-black'
-                    }`}
-                  >
-                    Văn phòng phẩm
-                  </button>
+                <div className="flex flex-wrap items-center gap-5 mt-3 text-xs font-medium text-zinc-600">
+                  {([
+                    { id: 'all', label: 'Tất cả' },
+                    { id: 'books', label: 'Sách giấy' },
+                    { id: 'stationery', label: 'Văn phòng phẩm' },
+                    { id: 'fashion', label: 'Thời trang' },
+                    { id: 'tools', label: 'Dụng cụ học tập' },
+                  ] as const).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`pb-1.5 transition-colors cursor-pointer relative ${
+                        activeTab === tab.id
+                          ? 'text-[#0A3824] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#0A3824]'
+                          : 'hover:text-black'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {/* Sort Selector */}
               <div className="flex items-center gap-2 text-xs text-zinc-600">
                 <span>Sắp xếp:</span>
-                <select className="bg-white border border-black/10 rounded-xl px-3 py-1.5 text-xs font-medium text-[#141414] focus:outline-none cursor-pointer">
-                  <option>Phù hợp nhất</option>
-                  <option>Giá tăng dần</option>
-                  <option>Giá giảm dần</option>
-                  <option>Mới nhất</option>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as 'relevance' | 'price_asc' | 'price_desc')}
+                  className="bg-white border border-black/10 rounded-xl px-3 py-1.5 text-xs font-medium text-[#141414] focus:outline-none cursor-pointer"
+                >
+                  <option value="relevance">Phù hợp nhất</option>
+                  <option value="price_asc">Giá tăng dần</option>
+                  <option value="price_desc">Giá giảm dần</option>
                 </select>
               </div>
             </div>
 
-            {/* Empty State Card (Exact match with Ảnh 1) */}
-            <div className="bg-white rounded-3xl border border-black/8 p-8 sm:p-12 text-center flex flex-col items-center shadow-xs">
-              {/* Illustration: Open Dotted Notebook with Twig and Coffee Cup */}
-              <div className="w-56 h-28 mb-6 overflow-hidden rounded-2xl flex items-center justify-center">
-                <img
-                  src="/assets/utility/search_empty_notebook.jpg"
-                  alt="Sổ tay và cà phê"
-                  className="w-full h-full object-cover object-center"
-                />
+            {filteredProducts.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredProducts.map((product) => {
+                  const firstVar = product.variants?.[0];
+                  const minPrice = product.variants?.length
+                    ? Math.min(...product.variants.map((v) => v.priceVnd))
+                    : 0;
+                  return (
+                    <article
+                      key={product.id}
+                      className="group flex flex-col overflow-hidden rounded-3xl border border-black/8 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#0A5C36] hover:shadow-md"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handlePickProduct(product)}
+                        className="aspect-[4/3] w-full overflow-hidden bg-[#F3EDE2] cursor-pointer"
+                      >
+                        <img
+                          src={product.imageUrl || '/assets/products/demo-planner.jpg'}
+                          alt={product.name}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </button>
+                      <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
+                        <div>
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#0A5C36]">
+                            {product.category || 'cửa hàng'}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handlePickProduct(product)}
+                            className="mt-1 line-clamp-2 text-left text-sm font-bold text-[#141414] hover:text-[#0A5C36] cursor-pointer"
+                          >
+                            {product.name}
+                          </button>
+                          <p className="mt-1 line-clamp-2 text-xs text-zinc-600">{product.description}</p>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 border-t border-black/6 pt-3">
+                          <span className="text-sm font-bold text-[#0A3824]">{formatVnd(minPrice)}</span>
+                          {firstVar && onAddToCart && (
+                            <button
+                              type="button"
+                              onClick={() => onAddToCart(firstVar, 1, product)}
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#0A3824] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#144D33] cursor-pointer"
+                            >
+                              <ShoppingBag className="w-3.5 h-3.5" />
+                              Thêm giỏ
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-
-              {/* Title & Guidance */}
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#141414] mb-3">
-                Chưa tìm thấy sản phẩm phù hợp
-              </h3>
-              <div className="text-xs sm:text-sm text-zinc-600 max-w-md text-left space-y-1 mb-8 leading-relaxed">
-                <p className="font-medium text-zinc-800">
-                  Hãy thử một trong các cách sau để có kết quả tốt hơn:
-                </p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Kiểm tra lại chính tả hoặc rút gọn từ khóa.</li>
-                  <li>Thử từ khóa tương tự, ví dụ: &ldquo;sổ tay dot&rdquo;, &ldquo;sổ dot&rdquo;.</li>
-                  <li>Bỏ bớt bộ lọc hoặc mở rộng danh mục.</li>
-                </ul>
+            ) : (
+              <div className="bg-white rounded-3xl border border-black/8 p-8 sm:p-12 text-center flex flex-col items-center shadow-xs">
+                <div className="w-56 h-28 mb-6 overflow-hidden rounded-2xl flex items-center justify-center">
+                  <img
+                    src="/assets/utility/search_empty_notebook.jpg"
+                    alt="Sổ tay và cà phê"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#141414] mb-3">
+                  Chưa tìm thấy sản phẩm phù hợp
+                </h3>
+                <div className="text-xs sm:text-sm text-zinc-600 max-w-md text-left space-y-1 mb-8 leading-relaxed">
+                  <p className="font-medium text-zinc-800">
+                    Hãy thử một trong các cách sau để có kết quả tốt hơn:
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>Kiểm tra lại chính tả hoặc bấm biểu tượng micro để nói lại.</li>
+                    <li>Thử từ khóa khác, ví dụ: &ldquo;sổ tay&rdquo;, &ldquo;bút pastel&rdquo;, &ldquo;áo blazer&rdquo;.</li>
+                    <li>Hoặc bấm biểu tượng camera để tìm trực tiếp bằng hình ảnh.</li>
+                  </ul>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('sổ tay')}
+                    className="px-5 py-2.5 rounded-2xl bg-[#0A3824] hover:bg-[#144D33] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+                  >
+                    <Search className="w-4 h-4" />
+                    <span>Thử từ khóa gợi ý</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setInStockOnly(false);
+                      setSelectedBrands('all');
+                      setActiveTab('all');
+                    }}
+                    className="px-5 py-2.5 rounded-2xl bg-white hover:bg-zinc-50 border border-black/15 text-[#141414] text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+                  >
+                    Xóa bộ lọc
+                  </button>
+                </div>
               </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('sổ tay')}
-                  className="px-5 py-2.5 rounded-2xl bg-[#0A3824] hover:bg-[#144D33] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
-                >
-                  <Search className="w-4 h-4" />
-                  <span>Thử từ khóa gợi ý</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setInStockOnly(false);
-                    setSelectedBrands('all');
-                  }}
-                  className="px-5 py-2.5 rounded-2xl bg-white hover:bg-zinc-50 border border-black/15 text-[#141414] text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-                >
-                  Xóa bộ lọc
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </main>
+
+      <VisualSearchModal
+        isOpen={isVisualSearchOpen}
+        onClose={() => setIsVisualSearchOpen(false)}
+        products={mergedProducts}
+        onSelectProduct={(id, fallbackProd) => {
+          if (fallbackProd) handlePickProduct(fallbackProd);
+          else onNavigate(`/product/${encodeURIComponent(id)}`);
+        }}
+        onApplyQuery={(q) => setSearchQuery(q)}
+      />
     </div>
   );
 };

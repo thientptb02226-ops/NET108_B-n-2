@@ -19,6 +19,7 @@ export type GatewaySelection = 'fashion' | 'books' | 'tools' | 'stationery' | 'a
 interface CategoryGatewayLandingProps {
   onSelectGateway: (selection: GatewaySelection) => void;
   onNavigate: (path: string) => void;
+  onSearch?: (query: string) => void;
   onOpenCart: () => void;
   onOpenAuth: () => void;
   currentUser: UserProfile | null;
@@ -85,6 +86,7 @@ const GATEWAY_CARDS: {
 export const CategoryGatewayLanding: React.FC<CategoryGatewayLandingProps> = ({
   onSelectGateway,
   onNavigate,
+  onSearch,
   onOpenCart,
   onOpenAuth,
   currentUser,
@@ -96,7 +98,8 @@ export const CategoryGatewayLanding: React.FC<CategoryGatewayLandingProps> = ({
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (heroQuery.trim()) {
-      onNavigate(`/categories/all?q=${encodeURIComponent(heroQuery.trim())}`);
+      if (onSearch) onSearch(heroQuery.trim());
+      else onNavigate(`/categories/all?q=${encodeURIComponent(heroQuery.trim())}`);
     } else {
       onNavigate('/assistant');
     }
@@ -108,7 +111,7 @@ export const CategoryGatewayLanding: React.FC<CategoryGatewayLandingProps> = ({
       <StoreOverlayHeader
         navigation={{
           home: () => onNavigate('/'),
-          search: () => onNavigate('/categories/all'),
+          search: (q) => (onSearch ? onSearch(q) : onNavigate('/categories/all')),
           category: (cat) => {
             if (cat === 'flash' || cat === 'gifts') onNavigate(`/categories/${cat}`);
             else onSelectGateway(cat as GatewaySelection);
@@ -130,6 +133,11 @@ export const CategoryGatewayLanding: React.FC<CategoryGatewayLandingProps> = ({
         onOpenAdmin={() => onNavigate('/admin')}
         onOpenOrders={() => onNavigate('/orders')}
         onOpenFlashSale={() => onNavigate('/categories/flash')}
+        searchQuery={heroQuery}
+        onSearchChange={(q) => setHeroQuery(q)}
+        onSearchSubmit={(q) => {
+          if (q.trim() && onSearch) onSearch(q.trim());
+        }}
       />
 
       {/* 1. BOTANICAL HERO BANNER */}

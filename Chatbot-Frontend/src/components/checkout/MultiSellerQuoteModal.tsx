@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CartLine, CheckoutBatchResponse, CheckoutQuote, CustomerAddress, Order } from '../../types';
 import { api, formatVnd, getAuthToken } from '../../api';
-import { StoreOverlayHeader, type StoreNavigation } from '../common/StoreOverlayHeader';
+import { type StoreNavigation } from '../common/StoreOverlayHeader';
+import { DynamicVietQrCard } from './DynamicVietQrCard';
 import {
   Store,
   CheckCircle2,
@@ -38,7 +39,6 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
   lines,
   totalVnd,
   onOrderBatchSuccess,
-  navigation,
   onUpdateQuantity,
   onRemoveItem,
 }) => {
@@ -51,6 +51,7 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash_on_delivery' | 'bank_transfer' | 'card'>('cash_on_delivery');
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [paymentConfirmed, setPaymentConfirmed] = useState<{ paidAt: string | null; txId: string | null } | null>(null);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [isQuoting, setIsQuoting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,6 +70,7 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setCreatedOrder(null);
+      setPaymentConfirmed(null);
       setQuote(null);
       setSubmitError('');
       cartIdRef.current = null;
@@ -109,6 +111,27 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
     return () => { active = false; };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || !createdOrder || paymentMethod !== 'bank_transfer' || paymentConfirmed || !getAuthToken()) return;
+    let active = true;
+    const checkStatus = () => {
+      api.getOrderPaymentStatus(createdOrder.id)
+        .then((res) => {
+          if (!active) return;
+          if (res.paymentStatus === 'paid') {
+            setPaymentConfirmed({ paidAt: res.paidAt, txId: res.paymentTransactionId });
+          }
+        })
+        .catch(() => { /* silent retry */ });
+    };
+    checkStatus();
+    const timer = window.setInterval(checkStatus, 4000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isOpen, createdOrder, paymentMethod, paymentConfirmed]);
+
   if (!isOpen) return null;
 
   const displayLines = hasPlacedOrder && placedLines.length > 0 ? placedLines : lines;
@@ -129,8 +152,18 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
       if (!cartIdRef.current) cartIdRef.current = (await api.createCart()).id;
       for (const line of displayLines) await api.updateCartItem(cartIdRef.current, line.variantId, line.quantity);
       cartSyncedRef.current = true;
-      const fullAddress = `${addressLine.trim()}, ${district.trim()}, ${city.trim()}`;
-      const q = await api.getCheckoutQuote(cartIdRef.current, fullAddress);
+      const addressPayload = selectedAddressId
+        ? { addressId: selectedAddressId }
+        : {
+            deliveryAddress: {
+              recipientName: recipientName.trim() || 'Khách hàng',
+              phone: phone.trim() || '0900000000',
+              addressLine: addressLine.trim(),
+              district: district.trim(),
+              city: city.trim(),
+            },
+          };
+      const q = await api.getCheckoutQuote(cartIdRef.current, addressPayload);
       setQuote(q);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Không thể lấy báo giá từ hệ thống.');
@@ -180,7 +213,7 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
         cartSyncedRef.current = true;
       }
       if (quote) {
-        const batch = await api.createCheckoutBatch(quote.quoteId, quote.version, checkoutKeyRef.current!);
+        const batch = await api.createCheckoutBatch(quote.quoteId, quote.version, checkoutKeyRef.current!, paymentMethod);
         setPlacedLines([...displayLines]);
         if (batch.orders && batch.orders.length > 0) {
           setCreatedOrder(batch.orders[0]);
@@ -212,13 +245,11 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
 
   return (
     <div
-      className="checkout-page fixed inset-0 z-50 overflow-y-auto bg-[#f4efe4] text-[#1d3023]"
+      className="checkout-page fixed inset-0 z-50 overflow-y-auto bg-[#0f1411] text-white"
       role="dialog"
       aria-modal="true"
       aria-label="Xác nhận đơn hàng"
     >
-      <StoreOverlayHeader navigation={navigation} />
-
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8">
         {/* Top Action Bar */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -692,12 +723,24 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
                   />
                   <QrCode className="h-4 w-4 text-[#0A5C36] shrink-0" />
                   <div>
-                    <div>Chuyển khoản ngân hàng</div>
+                    <div>Chuyển khoản ngân hàng (VietQR)</div>
                     <div className="text-[11px] font-normal text-[#6d685f]">
-                      Chưa có thông tin chuyển khoản trong phiên bản này
+                      Quét QR tự động điền đúng {formatVnd(createdOrder?.totalVnd ?? computedTotalVnd)}
                     </div>
                   </div>
                 </label>
+
+                {paymentMethod === 'bank_transfer' && (
+                  <div className="pt-1">
+                    <DynamicVietQrCard
+                      compact
+                      amountVnd={createdOrder?.totalVnd ?? computedTotalVnd}
+                      description={`NET108KHAI ${
+                        createdOrder ? createdOrder.id.slice(0, 8) : displayLines[0]?.sku || 'ORDER'
+                      }`}
+                    />
+                  </div>
+                )}
 
                 <label
                   className={`flex items-center gap-3 rounded-2xl border p-3 cursor-pointer transition-all ${
@@ -766,7 +809,13 @@ export const MultiSellerQuoteModal: React.FC<MultiSellerQuoteModalProps> = ({
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-emerald-200/90">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Thanh toán chưa được xác nhận</span>
+                <span>
+                  {paymentConfirmed
+                    ? `✓ Đã nhận thanh toán tự động${paymentConfirmed.txId ? ` (${paymentConfirmed.txId})` : ''}`
+                    : createdOrder && paymentMethod === 'bank_transfer'
+                    ? 'Đang chờ đối soát VietQR tự động...'
+                    : 'Thanh toán chưa được xác nhận'}
+                </span>
               </div>
             </div>
           </aside>

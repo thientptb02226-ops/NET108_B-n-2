@@ -17,12 +17,60 @@ public static class AccountEndpoints
     public static void MapAccountEndpoints(this WebApplication app)
     {
         var auth = app.MapGroup("/api/v1/auth");
+        auth.MapGet("/providers", GetProviders);
         auth.MapPost("/confirm-email-code", ConfirmEmailCode).RequireRateLimiting("auth");
         auth.MapGet("/external/{provider}/start", StartExternal).RequireRateLimiting("auth");
         auth.MapGet("/external/{provider}/callback", ExternalCallback).RequireRateLimiting("auth");
         auth.MapPost("/external/exchange", ExchangeExternalCode).RequireRateLimiting("auth");
         auth.MapGet("/me", Me).RequireAuthorization().RequireRateLimiting("account");
         auth.MapPost("/logout", Logout).RequireAuthorization().RequireRateLimiting("account");
+
+        app.MapPost("/api/v1/admin/ops/test-email", SendDiagnosticTestEmail)
+            .RequireAuthorization(policy => policy.RequireRole("Admin"))
+            .RequireRateLimiting("auth");
+    }
+
+    private static async Task<IResult> GetProviders(
+        IAuthenticationSchemeProvider schemes,
+        SmtpIdentityEmailSender emailSender)
+    {
+        var google = await schemes.GetSchemeAsync("Google") is not null;
+        var facebook = await schemes.GetSchemeAsync("Facebook") is not null;
+        return Results.Ok(new
+        {
+            google,
+            facebook,
+            emailProvider = emailSender.ActiveProvider,
+            emailConfigured = emailSender.IsConfigured()
+        });
+    }
+
+    private static async Task<IResult> SendDiagnosticTestEmail(
+        DiagnosticEmailRequest request,
+        SmtpIdentityEmailSender emailSender,
+        CancellationToken ct)
+    {
+        var to = request.ToEmail?.Trim();
+        if (string.IsNullOrWhiteSpace(to) || to.Length > 254 || !to.Contains('@'))
+            return Results.Problem(statusCode: 400, title: "invalid_email", detail: "Địa chỉ email nhận thử không hợp lệ.");
+
+        try
+        {
+            await emailSender.SendDiagnosticTestAsync(to, ct);
+            return Results.Ok(new
+            {
+                sent = true,
+                provider = emailSender.ActiveProvider,
+                toEmail = to
+            });
+        }
+        catch (SmtpException)
+        {
+            return Results.Problem(
+                statusCode: 503,
+                title: "email_unavailable",
+                detail: $"Không gửi được email kiểm tra qua provider '{emailSender.ActiveProvider}'. Hãy kiểm tra cấu hình SMTP hoặc Resend API Key.");
+        }
     }
 
     private static Task<IResult> ConfirmEmailCode(ConfirmEmailCodeRequest request,
@@ -32,9 +80,14 @@ public static class AccountEndpoints
     private static async Task<IResult> StartExternal(string provider, IAuthenticationSchemeProvider schemes, IConfiguration config)
     {
         var scheme = NormalizeProvider(provider);
+        var callbackUrl = config["Frontend:AuthCallbackUrl"];
         if (scheme is null || await schemes.GetSchemeAsync(scheme) is null)
+        {
+            if (!string.IsNullOrWhiteSpace(callbackUrl))
+                return RedirectError(callbackUrl, "provider_not_configured", provider.ToLowerInvariant());
             return Results.NotFound(new { error = "provider_not_configured" });
-        if (string.IsNullOrWhiteSpace(config["Frontend:AuthCallbackUrl"]))
+        }
+        if (string.IsNullOrWhiteSpace(callbackUrl))
             return Results.Problem("Frontend:AuthCallbackUrl is required.", statusCode: 503);
         var properties = new AuthenticationProperties
         {
@@ -53,51 +106,76 @@ public static class AccountEndpoints
         if (scheme is null || string.IsNullOrWhiteSpace(callbackUrl)) return Results.BadRequest();
         var external = await context.AuthenticateAsync("ExternalCookie");
         await context.SignOutAsync("ExternalCookie");
+        var providerKey = scheme.ToLowerInvariant();
         if (!external.Succeeded || external.Principal is null ||
             !external.Properties!.Items.TryGetValue("provider", out var actualProvider) || actualProvider != scheme)
-            return RedirectError(callbackUrl, "external_auth_failed");
+            return RedirectError(callbackUrl, "external_auth_failed", providerKey);
         var providerId = external.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
         var email = external.Principal.FindFirstValue(ClaimTypes.Email);
         if (string.IsNullOrWhiteSpace(providerId) || string.IsNullOrWhiteSpace(email))
-            return RedirectError(callbackUrl, "provider_email_required");
+            return RedirectError(callbackUrl, "provider_email_required", providerKey);
 
         var user = await users.FindByLoginAsync(scheme, providerId);
         if (user is null)
         {
-            if (await users.FindByEmailAsync(email) is not null)
-                return RedirectError(callbackUrl, "account_exists_use_password");
-            user = new CommerceUser { UserName = email, Email = email, EmailConfirmed = false };
-            await using var tx = await db.Database.BeginTransactionAsync();
-            try
+            var existingByEmail = await users.FindByEmailAsync(email);
+            if (existingByEmail is not null)
             {
-                var created = await users.CreateAsync(user);
-                if (!created.Succeeded) return RedirectError(callbackUrl, "account_creation_failed");
-                var linked = await users.AddLoginAsync(user, new UserLoginInfo(scheme, providerId, scheme));
-                if (!linked.Succeeded) return RedirectError(callbackUrl, "account_link_failed");
-                await tx.CommitAsync();
+                return RedirectError(callbackUrl, "account_exists_use_password", providerKey);
             }
-            catch (DbUpdateException)
+            else
             {
-                return RedirectError(callbackUrl, "account_exists_use_password");
+                user = new CommerceUser { UserName = email, Email = email, EmailConfirmed = false };
+                await using var tx = await db.Database.BeginTransactionAsync();
+                try
+                {
+                    var created = await users.CreateAsync(user);
+                    if (!created.Succeeded) return RedirectError(callbackUrl, "account_creation_failed", providerKey);
+                    var linked = await users.AddLoginAsync(user, new UserLoginInfo(scheme, providerId, scheme));
+                    if (!linked.Succeeded) return RedirectError(callbackUrl, "account_link_failed", providerKey);
+                    await tx.CommitAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    return RedirectError(callbackUrl, "account_exists_use_password", providerKey);
+                }
             }
         }
         if (!string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
-            return RedirectError(callbackUrl, "provider_email_mismatch");
-        if (await users.IsLockedOutAsync(user)) return RedirectError(callbackUrl, "account_locked");
+            return RedirectError(callbackUrl, "provider_email_mismatch", providerKey);
+        if (await users.IsLockedOutAsync(user)) return RedirectError(callbackUrl, "account_locked", providerKey);
         if (!await users.IsEmailConfirmedAsync(user) && GoogleEmailTrust.CanConfirm(scheme, external.Principal, user.Email))
         {
             var confirmation = await users.GenerateEmailConfirmationTokenAsync(user);
             if (!(await users.ConfirmEmailAsync(user, confirmation)).Succeeded)
-                return RedirectError(callbackUrl, "account_confirmation_failed");
+                return RedirectError(callbackUrl, "account_confirmation_failed", providerKey);
         }
         if (!await users.IsEmailConfirmedAsync(user))
         {
             var token = await users.GenerateEmailConfirmationTokenAsync(user);
             var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-            var link = $"{context.Request.Scheme}://{context.Request.Host}/api/v1/auth/confirmEmail?userId={Uri.EscapeDataString(user.Id)}&code={Uri.EscapeDataString(encoded)}";
+            var configuredBase = config["Backend:PublicBaseUrl"]?.Trim().TrimEnd('/');
+            string publicBaseUrl;
+            if (!string.IsNullOrWhiteSpace(configuredBase) &&
+                Uri.TryCreate(configuredBase, UriKind.Absolute, out var baseUri) &&
+                baseUri.Scheme is "http" or "https")
+            {
+                publicBaseUrl = baseUri.GetLeftPart(UriPartial.Authority);
+            }
+            else if (Uri.TryCreate(callbackUrl, UriKind.Absolute, out var cbUri) &&
+                     cbUri.Scheme is "http" or "https")
+            {
+                publicBaseUrl = cbUri.GetLeftPart(UriPartial.Authority);
+            }
+            else
+            {
+                publicBaseUrl = "http://localhost:5274";
+            }
+            var link = $"{publicBaseUrl}/api/v1/auth/confirmEmail?userId={Uri.EscapeDataString(user.Id)}&code={Uri.EscapeDataString(encoded)}";
             try { await sender.SendConfirmationLinkAsync(user, email, link); }
-            catch (SmtpException) { return RedirectError(callbackUrl, "email_delivery_failed"); }
-            return Results.Redirect(AppendQuery(callbackUrl, "status", "verify_email"));
+            catch (SmtpException) { return RedirectError(callbackUrl, "email_delivery_failed", providerKey); }
+            var verifyUrl = AppendQuery(AppendQuery(AppendQuery(callbackUrl, "status", "verify_email"), "provider", providerKey), "email", email);
+            return Results.Redirect(verifyUrl);
         }
 
         var code = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
@@ -106,7 +184,7 @@ public static class AccountEndpoints
             CodeHash = Hash(code), UserId = user.Id, ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(2)
         });
         await db.SaveChangesAsync();
-        return Results.Redirect(AppendQuery(callbackUrl, "code", code));
+        return Results.Redirect(AppendQuery(AppendQuery(callbackUrl, "code", code), "provider", providerKey));
     }
 
     private static async Task<IResult> ExchangeExternalCode(
@@ -151,10 +229,17 @@ public static class AccountEndpoints
         "google" => "Google", "facebook" => "Facebook", _ => null
     };
     private static string Hash(string code) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code)));
-    private static IResult RedirectError(string url, string error) => Results.Redirect(AppendQuery(url, "error", error));
+    private static IResult RedirectError(string url, string error, string? provider = null)
+    {
+        var next = AppendQuery(url, "error", error);
+        if (!string.IsNullOrWhiteSpace(provider))
+            next = AppendQuery(next, "provider", provider);
+        return Results.Redirect(next);
+    }
     private static string AppendQuery(string url, string key, string value) =>
         QueryHelpers.AddQueryString(url, key, value);
 
     public sealed record ConfirmEmailCodeRequest(string Email, string Code);
     public sealed record ExchangeExternalCodeRequest(string Code);
+    public sealed record DiagnosticEmailRequest(string ToEmail);
 }

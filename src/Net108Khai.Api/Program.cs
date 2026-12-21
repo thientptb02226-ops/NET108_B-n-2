@@ -17,16 +17,24 @@ using Net108Khai.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 var trustedProxies = builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [];
-if (trustedProxies.Length > 0)
+var trustedNetworks = builder.Configuration.GetSection("ReverseProxy:KnownNetworks").Get<string[]>() ?? [];
+if (trustedProxies.Length > 0 || trustedNetworks.Length > 0)
 {
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {
-        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+        options.ForwardLimit = 2;
         foreach (var proxy in trustedProxies)
         {
             if (!IPAddress.TryParse(proxy, out var address))
                 throw new InvalidOperationException($"Invalid trusted proxy address: {proxy}");
             options.KnownProxies.Add(address);
+        }
+        foreach (var cidr in trustedNetworks)
+        {
+            if (!System.Net.IPNetwork.TryParse(cidr, out var network))
+                throw new InvalidOperationException($"Invalid trusted proxy network CIDR: {cidr}");
+            options.KnownIPNetworks.Add(network);
         }
     });
 }
@@ -50,7 +58,12 @@ if (!builder.Environment.IsDevelopment())
         throw new InvalidOperationException("Production frontend auth callback must use HTTPS.");
 }
 
-builder.Services.AddDbContext<CommerceDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddSingleton<CommerceTelemetry>();
+builder.Services.AddSingleton(new CommercePricing(builder.Configuration));
+builder.Services.AddSingleton<CommerceSqlTelemetry>();
+builder.Services.AddSingleton<CommerceConnectionTelemetry>();
+builder.Services.AddDbContext<CommerceDbContext>((services, options) => options.UseSqlServer(connectionString)
+    .AddInterceptors(services.GetRequiredService<CommerceSqlTelemetry>(), services.GetRequiredService<CommerceConnectionTelemetry>()));
 var authentication = builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
     .AddBearerToken(IdentityConstants.BearerScheme)
     .AddCookie("ExternalCookie", options =>
@@ -86,6 +99,7 @@ foreach (var provider in new[] { "Google", "Facebook" })
         options.AppSecret = clientSecret;
         options.SignInScheme = "ExternalCookie";
         options.CallbackPath = "/signin-facebook";
+        options.Scope.Add("email");
         options.Fields.Add("email");
     });
 }
@@ -105,17 +119,39 @@ builder.Services.AddIdentityCore<CommerceUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<CommerceDbContext>()
     .AddApiEndpoints();
-builder.Services.AddTransient<IEmailSender<CommerceUser>, SmtpIdentityEmailSender>();
+builder.Services.AddTransient<SmtpIdentityEmailSender>();
+builder.Services.AddTransient<IEmailSender<CommerceUser>>(sp => sp.GetRequiredService<SmtpIdentityEmailSender>());
 builder.Services.AddSingleton<EmailCodeService>();
+builder.Services.AddSingleton<GuestSessionService>();
 builder.Services.Configure<Microsoft.AspNetCore.Identity.DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromMinutes(15));
-builder.Services.AddOpenApi();
-builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi(CommerceOpenApi.Configure);
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    if (System.Diagnostics.Activity.Current is { } activity)
+        context.ProblemDetails.Extensions["traceId"] = activity.TraceId.ToHexString();
+});
+builder.Services.AddExceptionHandler<SafeExceptionHandler>();
+// Replace unredacted framework request/SQL/provider logs with safe application events.
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.None);
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None);
+builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.None);
+builder.Services.AddHttpClient("email", client => client.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient("ai", client => client.Timeout = Timeout.InfiniteTimeSpan)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHttpClient("tryon", client => client.Timeout = TimeSpan.FromSeconds(140))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddTransient<AiSelectionGateway>();
+builder.Services.AddTransient<AdminAiGateway>();
+builder.Services.AddTransient<TryOnAiService>();
+builder.Services.AddSingleton<IShippingCarrierAdapter, SimulatedCarrierAdapter>();
+builder.Services.AddSingleton<IOrderNotificationSender, SimulatedNotificationSender>();
+builder.Services.AddScoped<OrderFulfillmentAutomationService>();
 builder.Logging.AddFilter("System.Net.Http.HttpClient.ai", LogLevel.Warning);
 builder.Services.AddHostedService<OrderExpiryWorker>();
+builder.Services.AddHostedService<ConversationRetentionWorker>();
 builder.Services.AddHostedService<CommerceOutboxWorker>();
+builder.Services.AddHostedService<OrderAutomationSweepWorker>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -123,8 +159,11 @@ builder.Services.AddRateLimiter(options =>
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("assistant", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("ai-heavy", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 6, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("account", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
@@ -132,7 +171,7 @@ builder.Services.AddRateLimiter(options =>
 var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
 if (origins.Length > 0)
     builder.Services.AddCors(options => options.AddPolicy("frontend", policy =>
-        policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+        policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithExposedHeaders("X-Correlation-Id")));
 
 var app = builder.Build();
 
@@ -167,23 +206,29 @@ if (args.Contains("--verify-db", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
-if (string.IsNullOrWhiteSpace(app.Configuration["Smtp:Host"]) ||
-    string.IsNullOrWhiteSpace(app.Configuration["Smtp:From"]) ||
-    (!app.Environment.IsDevelopment() &&
-     (string.IsNullOrWhiteSpace(app.Configuration["Smtp:User"]) || string.IsNullOrWhiteSpace(app.Configuration["Smtp:Password"]))))
+var emailProvider = app.Configuration["Email:Provider"]?.Trim().ToLowerInvariant() ?? "smtp";
+if (emailProvider == "resend")
+{
+    var resendFrom = app.Configuration["Email:From"] ?? app.Configuration["Smtp:From"];
+    if (string.IsNullOrWhiteSpace(app.Configuration["Email:ResendApiKey"]) || string.IsNullOrWhiteSpace(resendFrom))
+        throw new InvalidOperationException("Email:Provider=resend requires Email:ResendApiKey and Email:From (or Smtp:From).");
+}
+else if (string.IsNullOrWhiteSpace(app.Configuration["Smtp:Host"]) ||
+         string.IsNullOrWhiteSpace(app.Configuration["Smtp:From"]) ||
+         (!app.Environment.IsDevelopment() &&
+          (string.IsNullOrWhiteSpace(app.Configuration["Smtp:User"]) || string.IsNullOrWhiteSpace(app.Configuration["Smtp:Password"]))))
+{
     throw new InvalidOperationException("SMTP Host and From are required; production also requires User and Password.");
+}
 
+app.UseMiddleware<CommerceTelemetryMiddleware>();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
-    StatusCodeSelector = exception => exception switch
-    {
-        BadHttpRequestException => StatusCodes.Status400BadRequest,
-        SmtpException => StatusCodes.Status503ServiceUnavailable,
-        _ => StatusCodes.Status500InternalServerError
-    }
+    StatusCodeSelector = SafeExceptionHandler.StatusCode,
+    SuppressDiagnosticsCallback = _ => true
 });
 
-if (trustedProxies.Length > 0) app.UseForwardedHeaders();
+if (trustedProxies.Length > 0 || trustedNetworks.Length > 0) app.UseForwardedHeaders();
 if (origins.Length > 0) app.UseCors("frontend");
 app.UseAuthentication();
 app.Use(async (context, next) =>
@@ -250,10 +295,15 @@ identityRoutes.AddEndpointFilter(async (invocation, next) =>
     return await next(invocation);
 });
 identityRoutes.MapIdentityApi<CommerceUser>();
+app.MapQrLoginEndpoints();
 app.MapAccountEndpoints();
+app.MapPaymentWebhookEndpoints();
 app.MapAddressEndpoints();
 app.MapCommerceEndpoints();
+app.MapOrderProductSnapshotEndpoints();
 app.MapProductAssetEndpoints();
+app.MapLibraryAudioEndpoints();
+app.MapLibraryContentEndpoints();
 app.MapCheckoutQuoteEndpoints();
 app.MapCheckoutBatchEndpoints();
 app.MapReadingSampleEndpoints();
@@ -269,7 +319,25 @@ app.MapInventoryReconciliationEndpoints();
 app.MapStockDocumentEndpoints();
 app.MapSellerApplicationEndpoints();
 app.MapAssistantEndpoints();
+app.MapAiNativeStorefrontEndpoints();
+app.MapAdminAssistantEndpoints();
+app.MapAdminAutomationEndpoints();
+app.MapVoucherEndpoints();
+app.MapShopChatEndpoints();
+app.MapLoyaltyEndpoints();
+app.MapConversationEndpoints();
+app.MapSupportHandoffEndpoints();
+app.MapAssistantReadTools();
+app.MapAssistantActionEndpoints();
+app.MapAssistantReturnEndpoints();
+app.MapAssistantCartEndpoints();
 app.MapAiInvocationEndpoints();
+app.MapTryOnEndpoints();
+app.MapGet("/api/v1/admin/observability", (string? component, int? traceLimit, CommerceTelemetry telemetry) =>
+    component is not null and not ("api" or "db" or "tool" or "provider") || traceLimit is < 0 or > 256
+        ? Results.Problem(statusCode: 400, title: "invalid_query")
+        : Results.Ok(telemetry.Snapshot(component, traceLimit ?? 100)))
+    .RequireAuthorization(policy => policy.RequireRole("Admin")).RequireRateLimiting("account");
 
 app.Run();
 
